@@ -234,8 +234,8 @@
   .phead #prevhost{position:static!important;margin:0;padding:0 0 12px;border-bottom:1px solid var(--line);background:var(--panel)}
   body.popopen #prevhost{position:sticky;top:-1px;z-index:6;background:var(--panel);padding:0 0 12px;margin:0 0 6px;border-bottom:1px solid var(--line)}
   #pop-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000} body.popopen #pop-bg{display:block}
-  #pop-x{display:none;position:fixed;top:calc(5vh + 8px);right:calc(4vw + 12px);z-index:1002;background:#17181b;border:1px solid var(--line);color:var(--text);border-radius:8px;width:38px;height:38px;font-size:20px;cursor:pointer} body.popopen #pop-x{display:block}
-  @media(min-width:1160px){#pop-x{right:calc(50vw - 528px)}}
+  #pop-x{display:none;position:fixed;top:calc(5vh + 8px);right:calc(4vw + 36px);z-index:1002;background:#17181b;border:1px solid var(--line);color:var(--text);border-radius:8px;width:38px;height:38px;font-size:20px;cursor:pointer} body.popopen #pop-x{display:block}
+  @media(min-width:1160px){#pop-x{right:calc(50vw - 504px)}}
   #pop-edit{display:none;position:fixed;z-index:1002;top:calc(5vh + 8px);right:calc(4vw + 58px);gap:6px;height:38px;align-items:center} #pop-edit .btn{margin:0;height:38px;padding:0 14px;white-space:nowrap} body.popopen.editing #pop-edit{display:flex}
   @media(min-width:1160px){#pop-edit{right:calc(50vw - 482px)}}
   @media(min-width:1160px){body.editing.popmode.popopen .panel.on{max-width:none}body.editing #pop-x{right:calc(4vw + 12px)}body.editing #pop-edit{right:calc(4vw + 58px)}}   /* the editor uses the full page width, so Save / Save as new / close sit at the right of the page */
@@ -268,7 +268,7 @@
   #ha-pick .hp-row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer} #ha-pick .hp-row:hover{background:rgba(255,255,255,.06)} #ha-pick .hp-row.cur{outline:1px solid var(--accent);outline-offset:-1px}
   #ha-pick .hp-row img{width:22px;height:22px;filter:invert(.85)} #ha-pick .hp-n{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #ha-pick .hp-id{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #ha-pick .hp-v{font-size:13px;color:var(--accent);white-space:nowrap}
   #ha-pick .hp-foot{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)} #ha-pick .hp-foot span{flex:1}
-  .helplink{float:right;margin:0 52px 6px 8px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:3px 10px;color:var(--text);text-decoration:none;background:transparent} .helplink:hover{border-color:var(--accent);color:var(--accent)} .vsw .helplink{float:none;margin:0 0 0 auto}
+  .helplink{float:right;margin:0 0 6px 8px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:3px 10px;color:var(--text);text-decoration:none;background:transparent} .helplink:hover{border-color:var(--accent);color:var(--accent)} .vsw .helplink{float:none;margin:0 0 0 auto} .pgtitle .helplink{float:none;margin:0 0 0 auto;flex:none;display:inline-flex;align-items:center;box-sizing:border-box;height:38px;padding:0 12px;background:#17181b;line-height:1}   /* same height and look as the close button beside it */
   .combo{position:absolute;left:0;right:0;top:100%;max-height:260px;overflow-y:auto;background:#17181b;border:1px solid var(--accent);border-radius:8px;z-index:30;display:none;margin-top:2px}
   .copt{display:flex;align-items:center;gap:9px;padding:5px 10px;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .copt img{width:20px;height:20px;flex:none;filter:invert(1);opacity:.9}
@@ -385,6 +385,7 @@
   details.npgrp>summary{display:flex;align-items:baseline} details.npgrp>summary small{flex:1;min-width:0;text-align:right;padding-left:12px;margin-left:auto!important}
   details.npgrp>summary small{font-weight:500;font-size:12px;letter-spacing:.2px;text-transform:none;color:var(--muted);margin-left:8px}
   details.npgrp[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+  details.npgrp{clear:right}   /* do not wrap beside the floated ? Help link (it squeezed the first box short of the right edge) */
   details.npgrp>summary::before{content:'▸';display:inline-block;width:20px;color:var(--gc)} details.npgrp[open]>summary::before{content:'▾'}
   .npbody{padding:0 14px 14px} .secbox{margin-top:10px}
   .seccard{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:#17181b}
@@ -1624,7 +1625,7 @@
   </div>
 
   <div class="card" id="settings" style="display:none">
-    <div class="pgtitle" style="display:flex"><span class="pti" data-ico="connection"></span><span>Connections</span><button type="button" id="st-back" title="Close" aria-label="Close" style="margin-left:auto;background:#17181b;border:1px solid var(--line);color:var(--text);border-radius:8px;width:38px;height:38px;font-size:20px;cursor:pointer">&times;</button></div>
+    <div class="pgtitle" style="display:flex"><span class="pti" data-ico="connection"></span><span>Connections</span><button type="button" id="st-back" title="Close" aria-label="Close" style="margin-left:8px;background:#17181b;border:1px solid var(--line);color:var(--text);border-radius:8px;width:38px;height:38px;font-size:20px;cursor:pointer">&times;</button></div>
     <p class="note">Connections and secrets. Changes to the connection settings save automatically.</p>
 
     <details class="npgrp api-sec" data-k="Weather"><summary>Weather<span class="cdot" data-dot="wx"></span></summary><div class="npbody">
@@ -2897,7 +2898,7 @@ async function rcSync() {          // the remote is part of the Now playing sect
 { const HELP = { message: 'message', clock: 'clock', nowplaying: 'now-playing', weather: 'weather', headlines: 'headlines', trains: 'trains', flights: 'flights', countdown: 'countdown', sprites: 'sprites', playlist: 'playlists', music: 'music-server', presets: 'radio-presets', remotectl: 'remote-control', library: 'remote-control.html#library', rokuset: 'roku-settings', screens: 'custom-screens', custom: 'custom-screens', edit: 'custom-screens', npdesign: 'now-playing' };
   const mk = pg => { const a = document.createElement('a'); a.className = 'helplink'; a.href = '/guide/' + (pg.includes('.') ? pg : pg + '.html'); a.target = '_blank'; a.rel = 'noopener'; a.textContent = '? Help'; a.title = 'Open this page in the user guide'; return a; };
   document.querySelectorAll('.panel').forEach(p => { const k = p.id.replace(/^p-/, ''); if (HELP[k]) p.insertBefore(mk(HELP[k]), p.firstChild); });
-  const st = document.querySelector('#settings > .pgtitle'); if (st) st.appendChild(mk('connections')); }
+  const st = document.querySelector('#settings > .pgtitle'); if (st) st.insertBefore(mk('connections'), st.querySelector('#st-back')); }   // Help first, then the close button, both pushed to the right
 /* ---------- Home Assistant entity picker ---------- */
 let haEnt = [], haAt = 0, haErr = '';
 async function loadEntities(force) {
@@ -3724,7 +3725,21 @@ document.querySelectorAll('#modes button[data-mode]').forEach(b => { const i = d
 document.querySelectorAll('#modes button[data-mode]').forEach(b => {                    // a heading at the top of each page: the icon, then the name
   const p = $('#p-' + b.dataset.mode); if (!p) return;
   const h = document.createElement('div'); h.className = 'pgtitle'; const i = document.createElement('span'); i.className = 'pti'; i.appendChild(ICO(MODE_ICONS[b.dataset.mode] || 'extra')); const n = document.createElement('span'); n.textContent = b.dataset.title || b.textContent.trim(); h.append(i, n); p.prepend(h);
+  const hl = p.querySelector(':scope > .helplink'); if (hl) h.appendChild(hl);          // the ? Help link sits in the heading, just left of the close button
 });
+/* in a popup the ? Help button sits directly beside the close button, same height, lined up with it */
+function placeHelp() {
+  document.querySelectorAll('.pgtitle .helplink').forEach(a => { a.style.position = ''; a.style.top = ''; a.style.right = ''; a.style.zIndex = ''; });
+  const h = document.querySelector('.panel.on .pgtitle .helplink'), x = $('#pop-x'), B = document.body;
+  if (!h || !x || !B.classList.contains('popopen') || B.classList.contains('editing') || (typeof isMob === 'function' && isMob())) return;
+  const r = x.getBoundingClientRect(); if (!r.width) return;
+  h.style.position = 'fixed'; h.style.top = r.top + 'px'; h.style.right = (document.documentElement.clientWidth - r.left + 8) + 'px'; h.style.zIndex = '1002';
+}
+{ const q = () => requestAnimationFrame(placeHelp);
+  new MutationObserver(q).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  new MutationObserver(q).observe($('#pop-x'), { attributes: true, attributeFilter: ['style'] });
+  window.addEventListener('resize', q); q(); }
+
 
 /* ---------- Screens: each one is a file in the screens folder; a starred (favourite) screen is one the remote's Screens key flicks through ---------- */
 const SC = { list: [], cur: '', filter: 'all', pv: {}, pvm: { M2000: {}, M1000: {} }, pvBusy: false, pvAgain: false };
