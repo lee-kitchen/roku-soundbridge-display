@@ -1,0 +1,14 @@
+{
+ "id": "now-playing-countdown-to-the-end",
+ "name": "Now playing: Countdown to the end",
+ "template": "nowplaying",
+ "favourite": false,
+ "when": "any",
+ "order": 4,
+ "patch": {
+  "mode": "nowplaying",
+  "np": {
+   "layout": "countdown"
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "id": "now-playing-segment-bar",
+ "name": "Now playing: Segment bar",
+ "template": "nowplaying",
+ "favourite": false,
+ "when": "any",
+ "order": 10,
+ "patch": {
+  "mode": "nowplaying",
+  "np": {
+   "layout": "segments"
+  }
+ }
+}

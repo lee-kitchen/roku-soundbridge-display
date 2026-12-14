@@ -1,0 +1,15 @@
+{
+ "id": "weather-big-temperature",
+ "name": "Weather: Big temperature",
+ "template": "weather",
+ "favourite": false,
+ "when": "any",
+ "order": 27,
+ "patch": {
+  "mode": "weather",
+  "weather": {
+   "layout": "big",
+   "cycle": false
+  }
+ }
+}

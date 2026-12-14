@@ -1,0 +1,14 @@
+{
+ "id": "clock-countdown",
+ "name": "Clock: Countdown",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 21,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "countdown"
+  }
+ }
+}

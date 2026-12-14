@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custom screens - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Custom screens</h1>
+<p class="lead">Design your own layouts from parts, and keep them in the Screen library.</p>
+<p class="where">In the app: Main menu &rarr; Custom</p>
+<h2>What it is</h2>
+<p>Custom screens are where you <b>design your own display</b>. The ready-made pages (Clock, Weather, Now playing and the rest) give you a fixed arrangement. A custom screen starts from a blank display and lets you place any mix of parts where you want them: a clock beside a temperature, a train time under a headline, your solar power and the room temperature from Home Assistant, or a sensor reading from an MQTT device. Anything the app can show can be combined on one screen.</p>
+<h2>Why it is useful</h2>
+<ul><li><b>Smart-home dashboard.</b> Show live values from <b>Home Assistant</b> or <b>MQTT</b> on the SoundBridge: temperatures, power use, battery level, whether the garage door is open, the washing machine state. The unit becomes a small always-on status display.</li>
+<li><b>One screen, many sources.</b> Combine the time, weather, now playing, headlines, trains, flights, countdowns, images and sprites on the same display.</li>
+<li><b>Look exactly how you want.</b> You choose the position, size, font and alignment of every part.</li>
+<li><b>Reusable.</b> Every design is saved in the Screen library. You can put it in a <a href="playlists.html">playlist</a>, star it for the remote, or copy it from the <code>screens</code> folder to share it.</li></ul>
+<p><b>Custom</b> is the Screen library: every named screen you can show, including the ready-made ones. It needs a large screen (it is greyed out on a phone).</p>
+<h2>The library</h2>
+<ul><li>Each screen is a file in the <code>screens</code> folder, so it can be copied, backed up or shared by hand.</li>
+<li>Star the screens you want the remote's Screens key to flick through; starred ones are listed first.</li>
+<li>Save changes with <b>Save</b>, or <b>Save as new</b> to keep a copy.</li></ul>
+<h2>The editor</h2>
+<p>The editor shows one large copy of the display.</p>
+<ul><li><b>Add item</b> puts a part on the display. Right-click a part to change its options.</li>
+<li>Drag a part to move it; zoom and a snap grid help with placing.</li>
+<li><b>Auto-fit</b> spreads the parts evenly across the display.</li></ul>
+<h3>Making a screen, step by step</h3>
+<ol><li>Open <b>Custom</b> and start a new screen (or open one to change).</li>
+<li>Press <b>Add item</b> and choose a part, for example <b>Time</b>.</li>
+<li>Drag it to where you want it. Right-click it to set its font, size, alignment and other options.</li>
+<li>Add more parts. Use the snap grid to line them up, or <b>Auto-fit</b> to spread them evenly.</li>
+<li>Press <b>Save</b>. To use it, put it in a playlist, or star it so the remote's Screens key can pick it.</li></ol>
+<h3>Parts you can add</h3>
+<ul><li>Text, time, date and the analogue clock.</li>
+<li>Now playing parts: artist, title, album, time, bars, album art, equaliser and level meters. (A "Preview with" row appears when a screen has one.)</li>
+<li>Weather, headlines, train and flight parts.</li>
+<li><b>Home Assistant</b> values, bars and icons. Choose an item from the drop-down, or use <b>Browse all items&hellip;</b> to search and filter. A value can carry the item's own icon on its left or right.</li>
+<li><b>MQTT</b> values from a topic.</li>
+<li><a href="countdown.html">Countdown</a> parts, with their own target dates if you wish.</li>
+<li>Images, Material Design icons and sprites.</li></ul>
+<h2>Home Assistant parts</h2>
+<p>First set the address and token in <a href="connections.html">Connections</a>. Then add a Home Assistant part to a screen:</p>
+<ul><li><b>Home Assistant value.</b> Shows the state of one item, such as a temperature, a power reading or "on" and "off". Choose the item from the drop-down, or press <b>Browse all items&hellip;</b> to search and filter your items in a window.</li>
+<li><b>Show the item's icon.</b> Tick this (it is on by default) to draw the item's own icon beside the value, on its left or right. Untick it to hide the icon and its size and name options.</li>
+<li><b>Home Assistant bar (0-100).</b> Draws an item as a bar, which suits a percentage such as a battery level.</li>
+<li><b>Icon.</b> Shows an item's icon, or any Material Design icon, on its own.</li>
+<li>Give a value a <b>label</b> (for example "Lounge") to put text before it. With no label, it sits right beside its icon.</li></ul>
+<div class="note">Home Assistant is read-only: the app only reads values and never changes anything in Home Assistant. Values refresh about every 15 seconds, and only while the screen being shown uses one.</div>
+<h2>MQTT parts</h2>
+<p>First set the broker in <a href="connections.html">Connections</a>. The <b>MQTT value</b> part then shows the latest message on a topic, for example a sensor reading published by a device.</p>
+<ul><li>Type in the <b>MQTT topic</b> box to look up topics your broker is sending.</li>
+<li>If the message is JSON, pick a <b>JSON field</b> to show just one value from it, or choose "Whole message" to show it as it is.</li>
+<li>Numbers can be shown as received or rounded to 0, 1, 2 or 3 decimal places.</li>
+<li>The app only listens to the broker. It does not publish anything.</li></ul>
+<h2>Other ideas</h2>
+<ul><li>A <b>Countdown</b> to a holiday beside the weather.</li>
+<li>Your own <b>image</b> or logo as a background mark, with text on top.</li>
+<li>A <b>sprite</b> walking along the bottom of a clock.</li>
+<li>Lines, boxes and filled blocks to divide the display into areas.</li></ul>
+<h2>Tips</h2>
+<ul><li>The display is 512 &times; 32 on the M2000, so it is short. Use small fonts, or one large part with a few small ones.</li>
+<li>Parts that show live data (now playing, weather, Home Assistant) show sample values while you design. For Now playing parts a "Preview with" row lets you choose sample text or what is playing now.</li>
+<li>The editor needs a large screen, so use a computer or tablet rather than a phone. Once saved, the screen shows on the display whatever device you use.</li></ul>
+<p>For the Home Assistant and MQTT connections, see <a href="connections.html">Connections</a>.</p>
+</main><script src="guide.js"></script></body></html>

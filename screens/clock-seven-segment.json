@@ -1,0 +1,14 @@
+{
+ "id": "clock-seven-segment",
+ "name": "Clock: Seven-segment",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 12,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "segments"
+  }
+ }
+}

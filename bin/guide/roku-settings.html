@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roku settings and backup - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Roku settings and backup</h1>
+<p class="lead">The unit itself, and your own settings.</p>
+<p class="where">In the app: Main menu &rarr; Roku settings</p>
+<h2>What it does</h2>
+<p>This page is the SoundBridge's own <b>settings menu, on a full screen</b>. The unit has a small display and a handful of keys, so changing a setting there means stepping through menus and typing letters with the arrows. Here the app reads the settings from the unit and changes them over the network, and the unit saves them straight away, as if you had set them on the unit itself. Nothing is stored in the app: they are the Roku's own settings, so they are still there if you stop using the app.</p>
+<h2>The Roku's own web page, and what replaces it</h2>
+<p>The SoundBridge already has a small web page of its own. Type its address into a browser (for example <code>http://192.168.1.149/</code>, on the standard web port, 80) and you get four tabs: <b>Now Playing</b>, <b>Presets</b>, <b>Configuration</b> and <b>Status</b>. Configuration is where you change the player name and language.</p>
+<p><img src="roku-own-web-page.png" onerror="this.style.display='none'" alt="The SoundBridge's own Configuration web page, with Player Name and Language sections" style="max-width:100%;border:1px solid #555;border-radius:6px"></p>
+<p><i>The unit's built-in Configuration page.</i></p>
+<p><b>This app replaces that page.</b> It does everything the built-in page does and more: playback and volume, the 18 presets, the settings above, the network, the clock, and the app's own screens, playlists and music server. It looks and works the same on a phone, which the old page was never designed for. The built-in page is still there and still works, and it is fine to keep as a fallback, but you should not need it.</p>
+<p class="note">The built-in page is small and old. The real remote control of the unit is a separate network service (RCP, port 5555), which is what this app uses to do the same jobs with a modern page.</p>
+<h2>The same settings, made easier</h2>
+<table>
+<tr><th>Setting</th><th>On the unit's own menus</th><th>On this page</th></tr>
+<tr><td>Name</td><td>Typed one letter at a time</td><td>Type it on a keyboard and press <b>Save name</b></td></tr>
+<tr><td>Network</td><td>Menus on the display</td><td>All the details in one table; type the Wi-Fi name and password, or <b>Scan</b> for networks</td></tr>
+<tr><td>Standby and restart behaviour</td><td>Menu options</td><td>Two drop-downs, saved as you change them</td></tr>
+<tr><td>Language</td><td>Menu list</td><td>One drop-down; set it back to English if you pick one you cannot read</td></tr>
+<tr><td>Clock and time zone</td><td>Set by hand</td><td>One button sets the Roku's clock from your computer, and a drop-down sets the time zone (and daylight saving)</td></tr>
+<tr><td>About</td><td>Scroll through screens</td><td>Model, software version, addresses, link and power in one table</td></tr>
+<tr><td>Restart</td><td>Power off and on</td><td>One button, with a warning first</td></tr>
+</table>
+<h2>What the app adds</h2>
+<ul><li><b>Finding the unit.</b> <b>Find&hellip;</b> scans your network for a SoundBridge, and the page can detect the model (M2000, M1000, M1001 or M500) and adjust the app to its display.</li>
+<li><b>Connection test.</b> A <b>Test</b> button checks that the app can reach the unit.</li>
+<li><b>Clock comparison.</b> The Roku's time and your computer's time are shown side by side, so a wrong clock is obvious.</li>
+<li><b>Wi-Fi set-up from the cable.</b> You can save a Wi-Fi network on the Roku while it is still on its cable, with guidance on the order to do it in. This is much easier than entering a password on the unit.</li>
+<li><b>Software update trial.</b> A dry run of the Roku's update check against your computer. It cannot update the firmware and is not yet implemented: see the <a href="firmware.html">Firmware page</a>.</li>
+<li><b>App backup.</b> One file that saves and restores everything you have made in the app (below). The original has no equivalent because it has none of these things.</li></ul>
+<p class="note">The unit's own menus and the original remote still work and see the same settings. Changing a value in either place changes it in both. The M500's display is text only, so this page is the main part of the app that applies to it.</p>
+<h2>The unit</h2>
+<p>The network (cable and Wi-Fi), power and standby, menu language, clock, about (model and software version) and restart. This is also where the SoundBridge's address is set and where the <a href="firmware.html">software update trial</a> lives.</p>
+<h2>Back up this app</h2>
+<p>One file holding your layouts, screens, playlists, short links, pictures, sprites and icons. Keep it somewhere safe. Restoring puts them back (the current config is kept as <code>roku-config.before-restore.json</code> first). The Home Assistant token and the program itself are not included.</p>
+<h2>Where your settings live</h2>
+<p>Your settings and secrets are in the <code>app_config</code> folder. Set <code>ROKU_DATA</code> to keep them, and the sprite, font, icon and picture folders, somewhere else.</p>
+</main><script src="guide.js"></script></body></html>

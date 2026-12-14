@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connections - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Connections</h1>
+<p class="lead">Where the app gets live information from, and the passwords and tokens it needs.</p>
+<p class="where">In the app: Main menu &rarr; Connections</p>
+<h2>What it is</h2>
+<p>The Roku does not know about weather, trains or your smart home. The app fetches that information from other services and draws it on the display. This page is where you tell the app <b>where</b> to get it, and give it any <b>token or password</b> a service needs. Without a connection set up, the screens that depend on it have nothing to show. The SoundBridge's own address is not here: it is on <a href="roku-settings.html">Roku settings</a>.</p>
+<h2>Check each one at a glance</h2>
+<p>Each connection has a coloured dot beside its name:</p>
+<ul><li><span style="color:#4ade80">&#9679;</span> <b>green:</b> connected and answering.</li>
+<li><span style="color:#fbbf24">&#9679;</span> <b>amber:</b> set up, but the service is not answering. Hover over the dot for the reason.</li>
+<li><span style="color:#f87171">&#9679;</span> <b>red:</b> not set up yet.</li></ul>
+<p>The <b>Test</b> button beside a token or password checks it straight away, so you know it works before you build a screen on it.</p>
+<h2>The connections</h2>
+<table><tr><th>Connection</th><th>What it is for</th></tr>
+<tr><td>Weather location</td><td>the place for the <a href="weather.html">Weather</a> screens</td></tr>
+<tr><td>Home Assistant</td><td>values for <a href="custom-screens.html">custom screens</a>. Enter the address and a long-lived access token. The token is saved in <code>app_config/ha-token.txt</code> and is never sent to the page.</td></tr>
+<tr><td>MQTT</td><td>values from a broker, for custom screens. The password is kept in <code>app_config/mqtt-password.txt</code>.</td></tr>
+<tr><td>National Rail token</td><td>optional, for <a href="trains.html">Trains</a>. Kept in <code>app_config/rail-token.txt</code>.</td></tr></table>
+<h2>Setting each one up</h2>
+<ul><li><b>Weather.</b> Type a town name (or <code>latitude,longitude</code>) and choose Celsius or Fahrenheit. The weather comes from the free Open-Meteo service, so there is no account or key to get, and it updates about every 15 minutes.</li>
+<li><b>Home Assistant.</b> Enter its address (for example <code>http://homeassistant.local:8123</code>) and a <b>long-lived access token</b>, which you create in Home Assistant on your profile page. Paste the token here and press <b>Save token</b>, then <b>Test</b>. After that, the Home Assistant parts on <a href="custom-screens.html">Custom screens</a> offer a drop-down and a browse window of your items, so you never type an item name.</li>
+<li><b>MQTT.</b> Enter the broker's address and port (1883 is the usual one, with a TLS tick-box for secure brokers), plus a user name and password if the broker needs them. Then use MQTT value parts on Custom screens to show a topic's latest message, such as a sensor reading.</li>
+<li><b>National Rail.</b> Trains needs a free token. Register on the National Rail Darwin site, paste the token here and press <b>Test</b>. Train times come through the free Huxley service.</li></ul>
+<h2>Keeping secrets safe</h2>
+<ul><li>Tokens and passwords are <b>write-only</b>. Once saved they are kept in files in the <code>app_config</code> folder and are <b>never sent back to the page</b>, so they cannot be read from a browser. To change one, paste a new value. <b>Remove</b> deletes it.</li>
+<li>They are not included in the app <a href="roku-settings.html">backup</a>, so a backup file is safe to keep or share.</li>
+<li>Anyone on your home network who can open the app can replace a token, so keep the app on a network you trust.</li></ul>
+<p>Home Assistant is read-only: the app only reads values. It refreshes every 15 seconds while a screen that uses one is showing.</p>
+</main><script src="guide.js"></script></body></html>

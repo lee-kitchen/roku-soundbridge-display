@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screen playlists - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Screen playlists</h1>
+<p class="lead">What the display shows, and when. A playlist is one or more screens shown in sequence.</p>
+<p class="where">In the app: Main menu &rarr; Screen Playlists</p>
+
+<p>A <b>playlist</b> is one or more screens that are shown one after another. Each step is any screen you can choose: one of the ready-made templates (a clock, the weather, a Now playing design and so on), one of your own <a href="custom-screens.html">custom designs</a>, or one of your starred favourites. Each step has its own number of seconds on the display and a transition into it. When the last step has been shown the list starts again. A playlist with just one screen simply holds that screen.</p>
+
+<h2>Three situations, three playlists</h2>
+<p>The unit is always in one of three situations, and the app keeps a separate playlist for each:</p>
+<ol>
+<li><b>When playing</b>: music or a radio stream is playing (or paused).</li>
+<li><b>When nothing is playing</b>: the unit is on, but nothing is playing.</li>
+<li><b>Standby</b>: the unit has been put in standby.</li>
+</ol>
+
+<h2>What the SoundBridge does by itself</h2>
+<p>Out of the box the SoundBridge has one fixed look for each situation. (This comes from Roku's user guides; details can differ a little by model and software version.)</p>
+<table>
+<tr><th>Situation</th><th>What the SoundBridge shows on its own</th></tr>
+<tr><td><b>Playing</b></td><td>The <b>Now Playing</b> screen is the default while something plays. The title and the elapsed / total time are on one line, and the artist and album with a progress bar are on the other, with small icons for play, pause, stop, repeat and shuffle. A music <b>visualizer</b> can be shown full screen or at the right of the Now Playing screen. You can change the brightness and the text size (1 or 2 lines on the M1000 and M1001; 1, 2 or 4 lines on the M2000) and choose whether long information scrolls. That is the whole choice: one design, and nothing else can appear while music plays.</td></tr>
+<tr><td><b>Nothing playing</b></td><td>The unit's own <b>menus</b> (the Home menu and the library you are browsing). A setting, <i>Return to Now Playing when idle</i>, takes the display back to the Now Playing screen after you stop browsing. The guides describe the clock only for standby, not for this situation.</td></tr>
+<tr><td><b>Standby</b></td><td>The <b>date and time</b>, or a <b>blank</b> display, depending on a setting (<i>Display clock</i> or <i>Screen off</i>). On the remote, Left/Right set the clock's brightness and Up/Down cycle between large or small digits, time only, or time and date. The time comes from the internet: with no connection the unit cannot show the date and time in standby. The same standby choice is in the app's <a href="roku-settings.html">Roku settings</a> ("In standby, the Roku shows: the clock / nothing").</td></tr>
+</table>
+
+<h2>What the app adds</h2>
+<table>
+<tr><th>Situation</th><th>With the app</th></tr>
+<tr><td><b>When playing</b></td><td>A playlist of any of your screens, each for its own time, with transitions. Mix <a href="now-playing.html">Now playing</a> designs (classic, wide, big, countdown, album art, equaliser, segments, your own sections) with a <a href="clock.html">clock</a>, <a href="weather.html">weather</a>, <a href="headlines.html">headlines</a>, <a href="trains.html">trains</a>, <a href="flights.html">flights</a>, a <a href="countdown.html">countdown</a>, a <a href="message.html">message</a>, <a href="sprites.html">sprites</a> or a <a href="custom-screens.html">custom screen</a> with Home Assistant or MQTT values.</td></tr>
+<tr><td><b>When nothing is playing</b></td><td>A playlist of its own, for example the clock, then the weather, then a countdown. Now playing designs are not offered here, because there is no track to show.</td></tr>
+<tr><td><b>Standby</b></td><td>A playlist of its own: a blank screen, a slow clock, or whatever you choose. The app's power key puts the unit in standby (it stops playback) and the display follows this list; pressing power again switches back on with the display as it was. Now playing designs are not offered here either.</td></tr>
+</table>
+
+<h2>Setting up a playlist</h2>
+<ol>
+<li>Decide which screens you want: ready-made templates, your own designs made in <a href="custom-screens.html">Custom</a>, or both. Star the ones you use most to make them quick to add.</li>
+<li>Open <b>Screen Playlists</b> and choose the tab: <b>When playing</b>, <b>When nothing is playing</b> or <b>Standby</b>.</li>
+<li>Add steps. <b>+ Add step</b> adds one, <b>+ Add my favourites</b> adds a step for each starred screen not already in the list, and the replace button starts the list again from your favourites.</li>
+<li>For each step set the <b>seconds</b>, the <b>transition</b> into it, and its options. You can set every step's transition at once, and switch a step off without deleting it.</li>
+<li>Use the arrows to put the steps in order.</li>
+<li>Choose <b>Screen Playlists</b> on the main menu (or press Auto on the remote) to run them.</li>
+</ol>
+
+<div class="note">The <b>When nothing is playing</b> list cycles through its steps only while <b>Screen Playlists</b> is the chosen mode. In any other mode the display stays on that list's first screen.</div>
+<div class="note">A Now playing step has a <b>skip when idle</b> tick: with it on, the step is left out while nothing is playing, so the list moves straight on to the next screen instead of showing an empty track.</div>
+<div class="note">The remote's <b>Auto</b> key switches the playlist on (the display cycles through the steps) and off (the display holds one screen). With Auto off, press <b>Screens</b> then the left and right arrows to pick another screen from the playlist. See <a href="remote-control.html">Remote control</a>.</div>
+</main><script src="guide.js"></script></body></html>

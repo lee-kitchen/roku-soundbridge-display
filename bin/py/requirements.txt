@@ -1,0 +1,4 @@
+# Python 3.9 or newer
+Pillow>=10          # drawing and fonts
+tzdata              # time zones (needed on Windows; harmless elsewhere)
+mutagen             # optional: reads the tags of song files for the Music page

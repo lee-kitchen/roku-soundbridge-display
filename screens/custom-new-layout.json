@@ -1,0 +1,18 @@
+{
+ "id": "custom-new-layout",
+ "name": "Custom: New layout",
+ "template": "weather",
+ "favourite": false,
+ "when": "any",
+ "order": 42,
+ "patch": {
+  "mode": "weather",
+  "weather": {
+   "layout": "icon",
+   "font": 2,
+   "face": "",
+   "px": 14,
+   "bold": false
+  }
+ }
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music server - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Music server</h1>
+<p class="lead">Give the SoundBridge a music library of its own: playlists of radio stations and your own songs, with no other server needed.</p>
+<p class="where">In the app: Main menu &rarr; Music Server</p>
+
+<h2>What it is</h2>
+<p>The SoundBridge does not store music itself. It plays what it finds on the network: music from a <b>music server</b> (the manuals describe iTunes and similar server software running on a computer) and <b>internet radio</b>. Without a server on the network there is very little for it to play beyond internet radio and its 18 presets.</p>
+<p>This app can <b>be that server</b>. It shows itself to the SoundBridge as a standard UPnP/DLNA media server, so the unit finds it by itself and lists it under <b>Change Library</b>, just like any other server. The app has to be running for the server to be there.</p>
+
+<h2>What it does</h2>
+<ul>
+<li><b>Playlists of internet radio stations.</b> Give each station a name and a stream address and collect them into named playlists: morning news, jazz, chill, a favourite genre. A playlist can hold as many stations as you like, so you are no longer limited to the 18 presets.</li>
+<li><b>Playlists of your own songs.</b> Pick songs from a music folder, or add every song in a folder at once. Titles and artists are read from the tags inside the files (with a <b>Refresh titles from tags</b> button if you change them).</li>
+<li><b>The music folder itself.</b> The SoundBridge can also browse the music folder directly (<b>Music folder</b> on the unit), for songs you have not put in a playlist.</li>
+<li><b>Mixed playlists.</b> Songs and stations can share a playlist.</li>
+</ul>
+<p>Radio stations in a playlist go through the app's <a href="radio-presets.html">stream relay</a>, the same one the presets use. That means https, HLS and AAC stations, which the old unit cannot play on its own, work from a playlist too. Songs can be MP3, WMA, AAC/M4A, WAV or FLAC, the formats the SoundBridge plays.</p>
+
+<h2>How it improves on the original</h2>
+<table>
+<tr><th>On its own</th><th>With the app as its server</th></tr>
+<tr><td>Needs separate server software on a computer, left running, to play your own music.</td><td>The app is the server. Nothing else to install.</td></tr>
+<tr><td>18 radio presets.</td><td>Any number of radio playlists, in addition to the presets.</td></tr>
+<tr><td>Playlists are made in the server software's own program.</td><td>Playlists are made on a web page, from a phone or computer, and appear on the unit.</td></tr>
+<tr><td>Stations must be plain MP3 over http.</td><td>https, HLS and AAC stations work too, through the relay.</td></tr>
+</table>
+
+<h2>Where it is useful</h2>
+<h3>You do not have a music server on your network</h3>
+<p>This is the main case. If you have no iTunes, NAS media server, Plex or similar, the unit has almost nothing to play. With this app:</p>
+<ul>
+<li><b>You have songs on a computer or a drive.</b> Point the app at the folder, start the server, and the SoundBridge can browse and play them. No media-server software is needed.</li>
+<li><b>You only want radio.</b> Make playlists of your stations and use the SoundBridge as a radio with far more than 18 stations.</li>
+<li><b>You want an always-on, low-power setup.</b> On a Raspberry Pi (or any always-on device that runs the app) the same program drives the display, relays the streams and serves the music, so one small device does everything. A USB drive of music on the Pi is enough for a library.</li>
+</ul>
+<h3>You already have a server</h3>
+<p>The app's server runs alongside it. Your existing server keeps working; this one just adds playlists of radio and songs under its own name.</p>
+
+<h2>Setting it up</h2>
+<ol>
+<li>Open <b>Music Server</b> on the main menu.</li>
+<li>Under <b>Media server</b> set the <b>Server name on the Roku</b> and, if you have songs, the <b>Music folder</b> (for example <code>D:\Music</code> or <code>/home/pi/music</code>). The folder must be readable by the app.</li>
+<li>Press <b>Start the server</b>. A status dot on the Music Server tile shows when it is running.</li>
+<li>Make a playlist with <b>New playlist</b>. Add a station (name and stream address), or browse the music folder and add songs.</li>
+<li>On the SoundBridge press the Menu key, choose <b>Change Library</b>, pick your server name, then <b>Playlists</b> or <b>Music folder</b>.</li>
+</ol>
+
+<h2>Find: quick search from the remote</h2>
+<p>The pop-up <a href="remote-control.html">Remote</a> has a <b>Find</b> key that gives you immediate access to the music server. Instead of browsing menus on the unit, type a few letters of an <b>artist</b>, an <b>album</b> or a <b>song</b> and play the result straight away, from your phone or computer.</p>
+<ol>
+<li>Press <b>Find</b> on the remote and start typing (at least two letters).</li>
+<li>The results appear as you type, in three groups: <b>Artists</b> (with how many tracks each has), <b>Albums</b> and <b>Songs</b>.</li>
+<li>Tap a result to play it: an artist plays everything by them, an album plays the whole album, a song plays that song. The unit shows the proper artist and title.</li>
+</ol>
+<ul>
+<li><b>Fast.</b> The music folder is read once in the background (about 15 seconds the first time, and about 12 seconds for 40,000 tracks). After that, searching is instant. If you search during the first read, it asks you to try again in a moment.</li>
+<li><b>Recent and pinned.</b> Find remembers your last few choices so you can replay them with a tap. Press the star to pin one to the top of the list; pinned items stay until you remove them. These are kept in your browser on that device.</li>
+<li><b>It can take a few seconds to start.</b> The app tells the unit to open its search results and play them, and the unit needs a moment. The remote counts down while it settles.</li>
+<li>One search can queue up to 300 tracks.</li>
+<li>Find only appears while this app's own music server is running (and has a music folder set), because it searches that folder.</li>
+</ul>
+
+<h2>Good to know</h2>
+<ul>
+<li><b>Same network.</b> The SoundBridge finds the server by UPnP (UDP 1900), and plays from the app's web port 8091. Both must be reachable from the unit.</li>
+<li><b>Only one copy</b> of the app should have the server switched on.</li>
+<li><b>Browse only on the unit.</b> The server does not support search, so the Roku's own search lists come back empty. Use <b>Find</b> on the remote (above) to search instead.</li>
+<li>The page's playlists do not change what the display shows; that is controlled by <a href="playlists.html">screen playlists</a>.</li>
+<li>Playlists are stored in <code>app_config/playlists.json</code>. Set <code>ROKU_UPNP=0</code> to switch the server off completely, or <code>ROKU_UPNP_PORT</code> to change its port.</li>
+</ul>
+</main><script src="guide.js"></script></body></html>

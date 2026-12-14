@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The SoundBridge models - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>The SoundBridge models</h1>
+<p class="lead">What the Roku SoundBridge is, the models, how they differ, and what no longer works.</p>
+<p class="where">Reference: nothing to do in the app</p>
+<h2>What it is</h2>
+<p>The Roku SoundBridge is a <b>network music player</b>, sold in the mid-2000s. It has no hard drive. It connects to your home network by Ethernet or Wi-Fi, finds music on a computer or media server, and plays it through your stereo or powered speakers. It can also play internet radio stations. A small remote control and a glowing display on the front are how you use it. The display is a <b>VFD</b> (Vacuum Fluorescent Display) on most models, which is what this app draws on.</p>
+<p><img src="soundbridge-models.png" onerror="this.style.display='none'" alt="Three SoundBridge units and the remote control, from the Roku user guide" style="max-width:100%;border-radius:6px"></p>
+<p><i>The SoundBridge range and remote, from the cover of the Roku user guide (software v2.1). The largest unit is the M2000. The other two are the smaller models, and the one with the green display appears to be the text-only M500. &copy; Roku, shown for identification.</i></p>
+<h2>The models</h2>
+<table><tr><th>Model</th><th>Display</th><th>Wi-Fi</th><th>Notes</th></tr>
+<tr><td><b>M500</b></td><td>40 x 2 character LCD (text only)</td><td>CompactFlash card (802.11b)</td><td>The entry model. No graphics, so this app's screens cannot be drawn on it.</td></tr>
+<tr><td><b>M1000</b></td><td>280 x 16 pixel VFD</td><td>CompactFlash card (802.11b)</td><td>One or two lines of text, with a text-size control.</td></tr>
+<tr><td><b>M1001</b></td><td>280 x 16 pixel VFD</td><td>Built in, no card</td><td>The later redesign. Connectors are on the rear, and there are no removable end caps. Its user guide still calls it "M1000". It supports WPA, which the older models do not.</td></tr>
+<tr><td><b>M2000</b></td><td>512 x 32 pixel VFD</td><td>CompactFlash card (802.11b)</td><td>The largest, with a 17 inch case and the biggest display. One, two or four lines of text. The model this app was built on.</td></tr>
+<tr><td><b>SoundBridge Radio (R1000)</b></td><td>280 x 32 pixel VFD</td><td>Built in</td><td>A tabletop unit with built-in speakers, an AM/FM radio, an alarm clock and an SD card slot. A different shape to the others.</td></tr></table>
+<p>In most countries outside the US the SoundBridge was sold under licence by <b>Pinnacle Systems</b>: one model identical to the M1001, an M1001HR with a 280 x 32 display like the Radio, a version of the Radio, and a low-cost <b>HomeMusic M400PX</b> with a 16 x 2 character LCD, no Ethernet, no digital output and a plastic case. Pinnacle models did not have Apple's licence to connect to iTunes directly.</p>
+<p><img src="soundbridge-homemusic.jpg" alt="A Pinnacle SoundBridge HomeMusic, seen from the front" style="max-width:100%;border-radius:6px"></p>
+<p><i>A Pinnacle SoundBridge HomeMusic (front). Photo by Stiangutten, 2008, from <a href="https://commons.wikimedia.org/wiki/File:SB_2.JPG">Wikimedia Commons</a>, licensed CC BY-SA 3.0.</i></p>
+<div class="note">This app is built for and tested on an <b>M2000</b>. The M1000 and M1001 share a 280 x 16 display, and the app works out the display size from the unit. An M500 gets only the remote control and radio features. The Radio and the Pinnacle models are not tested.</div>
+<h2>Physical differences: the connectors</h2>
+<p>The M500, M1000 and M2000 have a <b>removable cap on each end</b>. The left cap covers the Ethernet port and the slot for a Wi-Fi card. The right cap covers the power socket and the audio outputs.</p>
+<p><img src="soundbridge-end-caps.png" onerror="this.style.display='none'" alt="A SoundBridge with its left end cap removed, then with its right end cap removed" style="max-width:100%;border-radius:6px"></p>
+<p><i>M500, M1000 and M2000: the left end cap removed (Ethernet and the Wi-Fi card slot) and the right end cap removed (AC power, RCA analogue out, optical Toslink and digital coax). From the Roku user guide, software v2.1. &copy; Roku.</i></p>
+<p>The <b>M1001</b> puts everything on the back of the case instead.</p>
+<p><img src="soundbridge-m1001-rear.png" onerror="this.style.display='none'" alt="The rear of the M1001, showing the audio connectors on the left and the Ethernet port on the right" style="max-width:100%;border-radius:6px"></p>
+<p><i>M1001 from the rear: digital outputs (optical and coax), the AC adapter socket and an analogue 1/8 inch (3.5 mm) socket at the left, and the wired Ethernet connection at the right. From the Roku user guide, software v2.5. &copy; Roku.</i></p>
+<table><tr><th></th><th>M500</th><th>M1000</th><th>M1001</th><th>M2000</th></tr>
+<tr><td>Connectors</td><td>under the end caps</td><td>under the end caps</td><td>on the rear</td><td>under the end caps</td></tr>
+<tr><td>Size</td><td>10 in wide, 2.37 in diameter</td><td>10 in, 2.37 in</td><td>not given</td><td>17 in, 2.75 in</td></tr>
+<tr><td>Weight</td><td>1.5 lb</td><td>1.5 lb</td><td>not given</td><td>2.75 lb</td></tr>
+<tr><td>Power supply</td><td>9 V, 1.3 A</td><td>9 V, 1.3 A</td><td>not given (owners report 5 V)</td><td>24 V, 0.75 A</td></tr></table>
+<p>Power supplies are <b>not interchangeable</b> between the M2000 and the others, so keep to the right adapter for your model.</p>
+<h2>What they all do</h2>
+<ul><li>Wired Ethernet (10 Mbps), and Wi-Fi 802.11b (which also works with 802.11g networks).</li>
+<li>Analogue stereo, digital coax (S/PDIF) and optical (Toslink) outputs.</li>
+<li>A remote control.</li>
+<li>Playing music from servers on your network: iTunes, Windows Media Connect and other UPnP servers, Rhapsody, SlimServer and similar. Formats include MP3, WAV, AAC (from iTunes), WMA and, with the right server, AIFF, Apple Lossless, FLAC and Ogg Vorbis.</li>
+<li>Internet radio, with <b>18 presets</b>.</li>
+<li>A standby clock, and a built-in web page (see <a href="roku-settings.html">Roku settings</a>).</li></ul>
+<h2>What is no longer supported</h2>
+<p>Roku stopped making SoundBridge products around <b>2008</b>, to concentrate on its video players, and had stopped selling them by January 2012. They are now unsupported. This is what that means in practice:</p>
+<ul><li><b>No new software.</b> Roku no longer provides updates. The update server the unit looks for (<code>soundbridgeupgrade.rokulabs.com</code>) no longer exists, and Roku's firmware downloads are no longer available. Owners report that the newest firmware they have seen is 3.0.52, and many units run 3.0.44. See <a href="firmware.html">Firmware</a>.</li>
+<li><b>Roku's radio service is gone.</b> The online radio directory (Radio Roku) that the unit used was shut down, and by about May 2018 internet radio was no longer supported by Roku. <b>Presets you have stored with a stream address still work</b> if the station still sends a stream the unit understands. This is where this app helps: see <a href="radio-presets.html">Radio presets</a>.</li>
+<li><b>Modern radio streams.</b> The unit plays plain http MP3 streams. Many stations now use https, HLS or AAC and the unit cannot play them. The app's stream relay converts them.</li>
+<li><b>iTunes and other servers.</b> The unit speaks the older iTunes sharing protocol and older UPnP. Owners report that connecting to current iTunes and Music apps can be unreliable. A UPnP/DLNA media server, including the one built into this app, is the dependable route. See <a href="music-server.html">Music server</a>.</li>
+<li><b>Wi-Fi security.</b> The M500, M1000 and M2000 support WEP security only. WPA was added in software 2.7 for the M1001, the Radio and the Pinnacle models, not for the older three. Modern WPA2 or WPA3 routers may therefore need a compatibility setting, a guest network, or a cable.</li>
+<li><b>Remote-control apps.</b> Owners report that the phone apps that used to control it have disappeared from the app stores. This app's web remote does that job.</li></ul>
+<h2>Open source and community</h2>
+<p>Roku's own sharing method for the SoundBridge was <b>RSP</b>, the Roku Server Protocol. Open-source projects picked it up and kept the unit useful after Roku moved on:</p>
+<ul><li><b>Firefly Media Server</b> (originally <code>mt-daapd</code>) is a free music server that speaks both iTunes sharing (DAAP) and RSP. Roku itself contributed code to it. It is the server most often paired with the SoundBridge, and Pinnacle recommended it for its own models. Firefly is no longer actively developed.</li>
+<li><b>forked-daapd</b>, now called <b>OwnTone</b>, is a rewrite that continues the work on Linux and FreeBSD. It serves your music files to the SoundBridge over RSP (and to iTunes over DAAP).</li>
+<li><b>Roku RCP.</b> The remote-control protocol this app uses (see the RCP command report in <code>manuals</code>) is also documented in places such as a CPAN module, <code>Roku::RCP</code>.</li>
+<li><b>Fixes by owners.</b> Owners have shared ways to keep the unit useful. One example is a small proxy (an nginx set-up) that turns the unit's plain http requests into https so it can play https radio streams. This app's <a href="radio-presets.html">stream relay</a> does that job without needing nginx.</li></ul>
+<p>The app's own music server (see <a href="music-server.html">Music server</a>) speaks UPnP, not RSP. RSP is only for the SoundBridge, so it is not used by Roku's modern streaming players.</p>
+<p>Owners share information on forums, listed at the end of this page. Treat all of it as unofficial.</p>
+<h2>Where this comes from</h2>
+<ul><li>The Roku user guides in the project's <code>manuals</code> folder (software v2.0, v2.1 and v2.5), summarised in <code>manuals/Model_Differences.md</code>.</li>
+<li>The Wikipedia article on the <a href="https://en.wikipedia.org/wiki/SoundBridge">SoundBridge</a> for the model list, the Pinnacle versions, the discontinuation dates and the Wi-Fi security notes.</li>
+<li>The Wikipedia articles on <a href="https://en.wikipedia.org/wiki/Firefly_Media_Server">Firefly Media Server</a> and <a href="https://github.com/owntone/owntone-server">OwnTone</a> (a GitHub project page) for RSP and its open-source servers.</li>
+<li>Owner posts, found in Roku's old community forum (its "Roku legacy products" board) and elsewhere, for firmware versions, power supplies and reports about iTunes. Those Roku community pages now redirect to Roku's support site when opened, so they are not linked here. These posts are not official Roku statements and may be out of date.</li></ul>
+<p class="note">Release dates, exact weights and sizes for the M1001 and Radio, and the Radio's full specification are not confirmed here. If you can add facts or corrections from your own unit or the original boxes, this page will be updated.</p>
+<h2>Forums and further reading</h2>
+<p>Few places still discuss the SoundBridge. These were checked when this page was written:</p>
+<ul><li><a href="https://www.audiosciencereview.com/forum/index.php?threads/a-streaming-blast-from-the-past-roku-soundbridge-m1000.23161/">A streaming blast from the past: Roku SoundBridge M1000</a> (Audio Science Review forum). The most active one found for general talk: owners are still replying, the latest in November 2025. It covers internet radio presets, the web settings page and the M1000 versus the M1001.</li>
+<li><a href="https://mind.work/2021/01/18/rescue-of-the-soundbridge-m1001/">Rescue of a SoundBridge M1001</a> (mind.work blog, January 2021). How to use an nginx proxy on a Raspberry Pi to let an M1001 play https radio streams, with reader comments.</li>
+<li><a href="https://forums.lyrion.org/forum/user-forums/logitech-media-server/90256-soundbridge">Soundbridge</a> (Lyrion Community forums, Logitech Media Server section). Lyrion is the community that continues the Logitech Media Server, the music server for Squeezebox players, and the SoundBridge can also be used with it. This is the thread reported to have recent posts. Related older threads there include <a href="https://forums.lyrion.org/forum/user-forums/3rd-party-hardware/30074-slimserver-and-roku-soundbridge">Slimserver and Roku Soundbridge</a> and <a href="https://forums.lyrion.org/forum/user-forums/3rd-party-hardware/64862-roku-slacker-and-squeezecenter">Roku, Slacker and Squeezecenter</a>. Posts found by a search say early SoundBridge software could act as a "Squeezebox 1" player for that server, with the server converting music to WAV, FLAC or MP3. A poster in the 2026 thread above says <b>Roku removed that emulation in later firmware</b>, when it moved to UPnP, so do not count on it. <i>The older threads were not read in full: the forum refuses automated readers.</i></li>
+<li><a href="https://forums.lyrion.org/forum/user-forums/3rd-party-hardware/1810756-soundbridge-m1001-firmware">Soundbridge M1001 firmware</a> (Lyrion Community forums, 3rd-party hardware, February to November 2026). <b>Active:</b> the latest post is 23 November 2026. Owners look for M1001 firmware (nobody has 3.0.52), and one explains how they updated a new-in-box unit to 3.0.44 with a home-made update server. It also notes that new-in-box units sold today may carry old software, and that the M1001 has no card slot. See <a href="firmware.html#others">Firmware</a> for a summary.</li>
+<li><a href="https://hifihaven.org/index.php?threads/did-anyone-stream-way-back-when-original-roku-soundbridge_.11759/">Did anyone stream way back when? (Original ROKU Soundbridge)</a> (The Gear Doorway, HiFi Haven forum, April to May 2024). An owner whose M1000 display failed asks what to replace it with. It is mostly about modern streamers such as the WiiM, Raspberry Pi players (Moode, piCorePlayer) and a used Squeezebox, with the SoundBridge as the starting point. Its radio and GUI are praised.</li>
+<li><a href="https://community.roonlabs.com/t/roku-soundbridge-can-t-connect/38335">Roku SoundBridge can't connect</a> (Roon community, 2018). Not active, but explains why an M1000 does not work as a Roon endpoint.</li>
+<li><a href="https://github.com/lnxmachine/rokusoundbridgeupgrade">Updating a Roku SoundBridge M1001 with a self-hosted nginx update server</a> (GitHub, lnxmachine). A write-up of updating an M1001 from software 2.4.4 to 3.0.44 with a home-made update server. See <a href="firmware.html#others">Firmware</a> for a summary.</li>
+<li><a href="https://github.com/owntone/owntone-server">OwnTone</a> (GitHub), the open-source music server that still serves the SoundBridge over RSP.</li></ul>
+<p class="note">Roku's own forums are gone: the old forum address no longer exists, and the Roku community "legacy products" pages now redirect to Roku's support site. Of the forums listed, the Audio Science Review thread (November 2025) and the Lyrion firmware thread (November 2026) have the most recent posts. No forum dedicated only to the SoundBridge was found. If you know of one, it can be added here.</p>
+</main><script src="guide.js"></script></body></html>

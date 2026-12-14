@@ -1,0 +1,965 @@
+{
+ "unit": "SoundBridge M2000, firmware 3.0.44, wired, music server DS923",
+ "categories": [
+  {
+   "name": "Playback and queue",
+   "commands": [
+    {
+     "cmd": "Play",
+     "desc": "Start or resume playback",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "Pause",
+     "desc": "Pause playback",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "PlayPause",
+     "desc": "Toggle play and pause",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "Stop",
+     "desc": "Stop playback",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "Next",
+     "desc": "Skip to the next track",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "Previous",
+     "desc": "Back to the previous track (or the start of this one)",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "Shuffle",
+     "desc": "Set shuffle on or off",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "Repeat",
+     "desc": "Set repeat (off, one, all)",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "GetTransportState",
+     "desc": "Is it playing, paused or stopped",
+     "works": "ok",
+     "note": "Answered \"Play\""
+    },
+    {
+     "cmd": "GetElapsedTime",
+     "desc": "Time played so far in the track",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "GetTotalTime",
+     "desc": "Length of the track",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "GetVolume",
+     "desc": "Current volume",
+     "works": "ok",
+     "note": "Answered 72"
+    },
+    {
+     "cmd": "SetVolume",
+     "desc": "Set the volume (0-100)",
+     "works": "ok",
+     "note": "Set to its current value: OK"
+    },
+    {
+     "cmd": "GetCurrentSongInfo",
+     "desc": "Details of the playing track (title, artist, album, genre, format, stream address)",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "ListNowPlayingQueue",
+     "desc": "The queue of tracks",
+     "works": "ok",
+     "note": "Returned the 10 queued tracks"
+    },
+    {
+     "cmd": "GetCurrentNowPlayingIndex",
+     "desc": "Position of the playing track in the queue",
+     "works": "ok",
+     "note": "Gives an error when nothing is playing from the queue"
+    },
+    {
+     "cmd": "PlayIndex",
+     "desc": "Play the queue entry at a position",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "QueueAndPlay",
+     "desc": "Replace the queue with items and play",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "QueueAndPlayOne",
+     "desc": "Play one item now",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "NowPlayingClear",
+     "desc": "Empty the queue",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "NowPlayingRemoveAt",
+     "desc": "Remove one entry from the queue",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "NowPlayingInsert",
+     "desc": "Add a track or album to the queue (play next, or at the end)",
+     "works": "",
+     "note": "Not tested: it changes the queue while music is playing"
+    },
+    {
+     "cmd": "PlayStation",
+     "desc": "Play an internet radio stream by address",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "PlayStationWithID",
+     "desc": "Play a station from the Roku Radio service",
+     "works": "",
+     "note": "The Roku Radio service no longer exists"
+    }
+   ]
+  },
+  {
+   "name": "Presets (the 18 radio presets)",
+   "commands": [
+    {
+     "cmd": "ListPresets",
+     "desc": "List the 18 presets",
+     "works": "ok",
+     "note": "Returned 18"
+    },
+    {
+     "cmd": "GetPresetInfo",
+     "desc": "Name, address and type of one preset",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "PlayPreset",
+     "desc": "Play a preset",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "SetPreset",
+     "desc": "Store the \"working song\" in a preset slot",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "SetWorkingSongInfo",
+     "desc": "Fill in the working song (title, address, format...)",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "ClearWorkingSong",
+     "desc": "Empty the working song",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "GetWorkingSongInfo",
+     "desc": "Read back the working song",
+     "works": "ok",
+     "note": "Answered (empty when nothing is being edited)"
+    },
+    {
+     "cmd": "UploadAllPresetsToRokuRadioServer",
+     "desc": "Back up the presets to the Roku Radio service",
+     "works": "",
+     "note": "Service no longer exists"
+    },
+    {
+     "cmd": "UpdateFromRokuRadioServer",
+     "desc": "Fetch presets from the Roku Radio service",
+     "works": "",
+     "note": "Service no longer exists"
+    }
+   ]
+  },
+  {
+   "name": "Music server and library browsing",
+   "commands": [
+    {
+     "cmd": "ListServers",
+     "desc": "List the music servers found",
+     "works": "ok",
+     "note": "Returned 5 (DS923, a TV, the app's playlists x2, Internet Radio)"
+    },
+    {
+     "cmd": "ServerConnect",
+     "desc": "Connect to a server",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "ServerDisconnect",
+     "desc": "Disconnect from the server",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "GetConnectedServer",
+     "desc": "Which server is connected",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "GetActiveServerInfo",
+     "desc": "Type and name of the server in use",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "ServerGetCapabilities",
+     "desc": "What the server can do (browse, search, playlists)",
+     "works": "ok",
+     "note": "DS923: browse only, no query support, no playlists"
+    },
+    {
+     "cmd": "ServerLaunchUI",
+     "desc": "Open the server's own menu on the Roku display",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SetServerFilter",
+     "desc": "Limit which servers are shown",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SetServerConnectPassword",
+     "desc": "Password for a protected server",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "ListContainerContents",
+     "desc": "List the folder you are in",
+     "works": "assumed",
+     "note": "The app's library browser"
+    },
+    {
+     "cmd": "GetCurrentContainerPath",
+     "desc": "Where you are in the folder tree",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "ContainerEnter",
+     "desc": "Go into a folder",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "ContainerExit",
+     "desc": "Go up a folder",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "ListSongs",
+     "desc": "All songs",
+     "works": "fail",
+     "note": "Returns nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "ListAlbums",
+     "desc": "All albums",
+     "works": "fail",
+     "note": "Returns nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "ListArtists",
+     "desc": "All artists",
+     "works": "fail",
+     "note": "Returns nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "ListComposers",
+     "desc": "All composers",
+     "works": "fail",
+     "note": "Returns nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "ListGenres",
+     "desc": "All genres",
+     "works": "fail",
+     "note": "Returns nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "ListLocations",
+     "desc": "Locations",
+     "works": "fail",
+     "note": "Error on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "ListMediaLanguages",
+     "desc": "Languages of the media",
+     "works": "fail",
+     "note": "Error on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "ListPlaylists",
+     "desc": "Server playlists",
+     "works": "fail",
+     "note": "Returns nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "ListPlaylistSongs",
+     "desc": "Songs in a server playlist",
+     "works": "",
+     "note": "Needs a playlist; none on DS923"
+    },
+    {
+     "cmd": "SearchSongs",
+     "desc": "Search songs",
+     "works": "fail",
+     "note": "Finds nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "SearchArtists",
+     "desc": "Search artists",
+     "works": "fail",
+     "note": "Finds nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "SearchAlbums",
+     "desc": "Search albums",
+     "works": "fail",
+     "note": "Finds nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "SearchComposers",
+     "desc": "Search composers",
+     "works": "fail",
+     "note": "Finds nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "SearchAll",
+     "desc": "Search everything",
+     "works": "fail",
+     "note": "Finds nothing on DS923. Retested 14 Dec 2026 against the app's own server (Roku UI playlists, with a playlist and a music folder): same, so it is not just DS923. The browse command ListContainerContents works on that server, but the server offers no search."
+    },
+    {
+     "cmd": "SetBrowseFilterAlbum",
+     "desc": "Filter lists to an album",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SetBrowseFilterArtist",
+     "desc": "Filter lists to an artist",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SetBrowseFilterComposer",
+     "desc": "Filter lists to a composer",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SetBrowseFilterGenre",
+     "desc": "Filter lists to a genre",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SetBrowseFilterLocation",
+     "desc": "Filter lists to a location",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SetBrowseFilterMediaLanguage",
+     "desc": "Filter lists to a language",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SetBrowseFilterTopStations",
+     "desc": "Filter to the Roku Radio top stations",
+     "works": "",
+     "note": "Service no longer exists"
+    },
+    {
+     "cmd": "SetBrowseFilterFavorites",
+     "desc": "Filter to favourites",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "GetSongInfo",
+     "desc": "Details of any song by its id",
+     "works": "",
+     "note": "Needs a song id; not tried"
+    },
+    {
+     "cmd": "SetSongListSort",
+     "desc": "Sort order of song lists",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SetBrowseListSort",
+     "desc": "Sort order of browse lists",
+     "works": "",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Display and visualizers",
+   "commands": [
+    {
+     "cmd": "GetDisplayData",
+     "desc": "The picture the display is showing right now (512 x 32)",
+     "works": "ok",
+     "note": "Drives the Real VFD view"
+    },
+    {
+     "cmd": "GetDisplayUpdateID",
+     "desc": "A counter that changes when the display changes",
+     "works": "ok",
+     "note": "Counts about 30 a second, so not useful for change detection"
+    },
+    {
+     "cmd": "DisplayUpdateEventSubscribe",
+     "desc": "Be told when the display changes",
+     "works": "ok",
+     "note": "Gave one event on subscribing, none after"
+    },
+    {
+     "cmd": "DisplayUpdateEventUnsubscribe",
+     "desc": "Stop the display change events",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "GetVisualizer",
+     "desc": "Which view the Roku is on (Clock, VU meters...)",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "SetVisualizer",
+     "desc": "Choose the view",
+     "works": "ok",
+     "note": "Set to its current value: OK"
+    },
+    {
+     "cmd": "ListVisualizers",
+     "desc": "The views the Roku has",
+     "works": "ok",
+     "note": "The same 6 the app lists"
+    },
+    {
+     "cmd": "GetVisualizerMode",
+     "desc": "Full or partial screen view",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "SetVisualizerMode",
+     "desc": "Choose full or partial",
+     "works": "ok",
+     "note": "Set to its current value: OK"
+    },
+    {
+     "cmd": "VisualizerMode",
+     "desc": "Alias of the mode commands",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "GetVizDataVU",
+     "desc": "Live level (VU) values",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "GetVizDataFreq",
+     "desc": "Live frequency bands",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "GetVizDataScope",
+     "desc": "Live waveform",
+     "works": "assumed",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Remote control",
+   "commands": [
+    {
+     "cmd": "IrDispatchCommand",
+     "desc": "Press a remote key (CK_PLAY, CK_MENU...)",
+     "works": "assumed",
+     "note": "The app's remote and brightness keys"
+    },
+    {
+     "cmd": "IrDemodSubscribe",
+     "desc": "Be sent the keys pressed on the real remote",
+     "works": "fail",
+     "note": "Accepted, but nothing arrived in two 40-second tests"
+    },
+    {
+     "cmd": "IrDemodUnsubscribe",
+     "desc": "Stop IR events",
+     "works": "ok",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Clock and time zone",
+   "commands": [
+    {
+     "cmd": "GetTime",
+     "desc": "The Roku's time",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "GetDate",
+     "desc": "The Roku's date",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "SetTime",
+     "desc": "Set the time",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "SetDate",
+     "desc": "Set the date",
+     "works": "assumed",
+     "note": ""
+    },
+    {
+     "cmd": "ListTimeZones",
+     "desc": "The 68 time zones",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "GetTimeZone",
+     "desc": "The zone in use",
+     "works": "ok",
+     "note": "London/Dublin Time"
+    },
+    {
+     "cmd": "SetTimeZone",
+     "desc": "Choose the zone (by position in the list)",
+     "works": "ok",
+     "note": "Added to the app this session; set to its current value: OK"
+    },
+    {
+     "cmd": "ListRegions",
+     "desc": "Regions (country list)",
+     "works": "ok",
+     "note": "Returns 244 entries; not used"
+    },
+    {
+     "cmd": "SetRegion",
+     "desc": "Choose the region",
+     "works": "",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Network",
+   "commands": [
+    {
+     "cmd": "GetIfConfig",
+     "desc": "Network interface details",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "GetLinkStatus",
+     "desc": "Cable link up or down",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "GetIPAddress",
+     "desc": "The Roku's address",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "GetMACAddress",
+     "desc": "The Roku's hardware address",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "ListWiFiNetworks",
+     "desc": "Wi-Fi networks in range",
+     "works": "fail",
+     "note": "This unit is wired: \"no Wi-Fi interface\""
+    },
+    {
+     "cmd": "GetWiFiNetworkSelection",
+     "desc": "The chosen Wi-Fi network",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "SetWiFiNetworkSelection",
+     "desc": "Choose a Wi-Fi network",
+     "works": "",
+     "note": "Not tried: this unit is wired"
+    },
+    {
+     "cmd": "SetWiFiPassword",
+     "desc": "Wi-Fi password",
+     "works": "",
+     "note": "Not tried: this unit is wired"
+    },
+    {
+     "cmd": "GetConnectedWiFiNetwork",
+     "desc": "The Wi-Fi network joined",
+     "works": "fail",
+     "note": "Empty on this wired unit",
+     "pin": true
+    },
+    {
+     "cmd": "GetWiFiSignalQuality",
+     "desc": "Wi-Fi signal strength",
+     "works": "fail",
+     "note": "Error on this wired unit"
+    }
+   ]
+  },
+  {
+   "name": "Device, language and settings",
+   "commands": [
+    {
+     "cmd": "GetFriendlyName",
+     "desc": "The Roku's name",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "SetFriendlyName",
+     "desc": "Rename the Roku",
+     "works": "ok",
+     "note": "Set to its current name: OK"
+    },
+    {
+     "cmd": "GetSoftwareVersion",
+     "desc": "Firmware version",
+     "works": "ok",
+     "note": "3.0.44"
+    },
+    {
+     "cmd": "GetBootMode",
+     "desc": "Boot mode",
+     "works": "ok",
+     "note": "Release"
+    },
+    {
+     "cmd": "GetOption",
+     "desc": "Read an option (standby mode, boot mode)",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "SetOption",
+     "desc": "Change an option",
+     "works": "ok",
+     "note": "Set to its current value: OK"
+    },
+    {
+     "cmd": "ListLanguages",
+     "desc": "Menu languages",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "GetLanguage",
+     "desc": "Menu language in use",
+     "works": "ok",
+     "note": ""
+    },
+    {
+     "cmd": "SetLanguage",
+     "desc": "Choose the menu language (by position)",
+     "works": "ok",
+     "note": "No reply line when set to its current value; language unchanged"
+    },
+    {
+     "cmd": "Reboot",
+     "desc": "Restart the Roku",
+     "works": "assumed",
+     "note": "Restart button in Roku settings (asks first)"
+    },
+    {
+     "cmd": "GetUniqueId",
+     "desc": "The Roku's unique id",
+     "works": "ok",
+     "note": "Same as its MAC address"
+    },
+    {
+     "cmd": "SetUniqueId",
+     "desc": "Change that id",
+     "works": "",
+     "note": "Not wanted"
+    },
+    {
+     "cmd": "GetInitialSetupComplete",
+     "desc": "Has first-time setup been done",
+     "works": "ok",
+     "note": "Complete"
+    },
+    {
+     "cmd": "SetInitialSetupComplete",
+     "desc": "Mark setup done",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "GetRequiredSetupSteps",
+     "desc": "Setup steps still to do",
+     "works": "ok",
+     "note": "Language"
+    },
+    {
+     "cmd": "GetTermsOfServiceUrl",
+     "desc": "Terms of service address",
+     "works": "ok",
+     "note": "A dead address"
+    },
+    {
+     "cmd": "AcceptTermsOfService",
+     "desc": "Accept the terms",
+     "works": "",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Firmware and reset",
+   "commands": [
+    {
+     "cmd": "CheckSoftwareUpgrade",
+     "desc": "Ask the update server if there is a newer version",
+     "works": "",
+     "note": "Roku's update server no longer exists (the app has a stand-in trial)"
+    },
+    {
+     "cmd": "ExecuteSoftwareUpgrade",
+     "desc": "Download and install an update",
+     "works": "",
+     "note": "See above"
+    },
+    {
+     "cmd": "ResetToFactoryDefaults",
+     "desc": "Wipe the Roku",
+     "works": "",
+     "note": "Deliberately not used"
+    }
+   ]
+  },
+  {
+   "name": "Protocol housekeeping",
+   "commands": [
+    {
+     "cmd": "help",
+     "desc": "List all the commands",
+     "works": "ok",
+     "note": "Where this list comes from"
+    },
+    {
+     "cmd": "exit",
+     "desc": "Close the connection",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "CancelTransaction",
+     "desc": "Cancel a running list command",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "GetListResultType",
+     "desc": "How lists are returned",
+     "works": "ok",
+     "note": "full"
+    },
+    {
+     "cmd": "SetListResultType",
+     "desc": "Change how lists are returned",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "GetListResult",
+     "desc": "Fetch part of a list",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "GetDataResultType",
+     "desc": "How data is returned",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SetDataResultType",
+     "desc": "Change how data is returned",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "GetProgressMode",
+     "desc": "Progress messages on or off",
+     "works": "ok",
+     "note": "off"
+    },
+    {
+     "cmd": "SetProgressMode",
+     "desc": "Switch progress messages",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "DeleteList",
+     "desc": "Free a stored list",
+     "works": "",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Raw network sockets and UPnP",
+   "commands": [
+    {
+     "cmd": "SocketDatagramOpen",
+     "desc": "Open a UDP socket from the Roku",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SocketStreamOpen",
+     "desc": "Open a TCP connection from the Roku",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SocketStreamListenerOpen",
+     "desc": "Listen for TCP connections on the Roku",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SocketStreamSpawn",
+     "desc": "Accept a connection",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SocketClose",
+     "desc": "Close a socket",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SocketReceiveBytes",
+     "desc": "Read from a socket",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SocketSendBytes",
+     "desc": "Write to a socket",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SocketEventSubscribe",
+     "desc": "Be told about socket activity",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "SocketEventUnsubscribe",
+     "desc": "Stop socket events",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "UPnPSearch",
+     "desc": "Look for UPnP devices from the Roku",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "UPnPGetDeviceInfo",
+     "desc": "Details of a UPnP device",
+     "works": "",
+     "note": ""
+    },
+    {
+     "cmd": "UPnPGetDeviceDescription",
+     "desc": "Description of a UPnP device",
+     "works": "",
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "cmd": "GetPowerState",
+   "what": "On or standby. The Roku answers it (\"on\") but leaves it out of its help list."
+  },
+  {
+   "cmd": "Reconnect, Hangup",
+   "what": "The app's own words for dropping and reopening its connection. They never go to the Roku."
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "id": "clock-flip",
+ "name": "Clock: Flip",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 23,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "flip"
+  }
+ }
+}

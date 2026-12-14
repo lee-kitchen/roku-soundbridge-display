@@ -1,0 +1,20 @@
+{
+ "id": "standby-blank-screen",
+ "name": "Standby: Blank screen",
+ "template": "message",
+ "favourite": false,
+ "when": "any",
+ "order": 900,
+ "patch": {
+  "mode": "message",
+  "layout": "two",
+  "font": 2,
+  "align": "center",
+  "lines": [
+   "",
+   "",
+   "",
+   ""
+  ]
+ }
+}

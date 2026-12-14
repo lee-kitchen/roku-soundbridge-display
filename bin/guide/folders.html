@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folders and files - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Folders and files</h1>
+<p class="lead">What is in the project folder, what the app needs to run, what is optional, and what it makes for itself.</p>
+
+<p>The project folder (called <code>roku</code> here) holds the program in <code>bin</code>, your own data beside it, and some extras. Only a small part is needed to run the app.</p>
+
+<h2>At a glance</h2>
+<pre><code>roku/
+  bin/                  the program (required)
+    py/                   the Python code (required)
+    ui.html               the web page (required)
+    guide/                this user guide (optional)
+    pwa/                  icons for installing on a phone (optional)
+    menuicons/            the menu and panel icons (recommended)
+    fontmetrics.json      sizes of the Roku's built-in fonts (recommended)
+    fontglyphs.json       the real pixels of those fonts (recommended)
+    roku-config.default.json   starting settings for a new install (recommended)
+  app_config/           your settings and secrets (made for you)
+  screens/              your saved screens (made and filled for you)
+  sprites/              the sprite library (made and filled for you)
+  fonts/                your own fonts (optional)
+  icons/                a cache of downloaded icons (made for you)
+  images/               pictures you upload (made when you upload one)
+  firmware/             a firmware file for the update trial (optional)
+  manuals/              the manuals and notes (optional)
+  blog/                 the press release and blog post (optional)
+  archive/              old copies (not needed)
+  ffmpeg/               ffmpeg.exe for AAC streams (optional)
+  Start-RokuUI-Python.cmd   Windows launcher (convenience)
+  README.md                 the overview</code></pre>
+
+<h2>Needed to run</h2>
+<table>
+<tr><th>Path</th><th>What it is</th><th>If it is missing</th></tr>
+<tr><td><code>bin/py/</code></td><td>the program. <code>roku_ui.py</code> is the entry point; <code>requirements.txt</code> lists the packages.</td><td>nothing runs</td></tr>
+<tr><td><code>bin/ui.html</code></td><td>the whole web page</td><td>the program starts but there is no page to open</td></tr>
+</table>
+<p>Python 3.9 or newer and the packages in <code>bin/py/requirements.txt</code> are also needed (see <a href="getting-started.html">Getting started</a>).</p>
+
+<h2>Recommended: the app runs without them, but worse</h2>
+<table>
+<tr><th>Path</th><th>What it is</th><th>If it is missing</th></tr>
+<tr><td><code>bin/fontmetrics.json</code>, <code>bin/fontglyphs.json</code></td><td>measured widths and pixels of the Roku's built-in fonts, used for layout and previews. <code>fontglyphs.json</code> can be re-made from the unit with the app's font capture.</td><td>text placement and previews are less exact</td></tr>
+<tr><td><code>bin/roku-config.default.json</code></td><td>the starting settings for a new install (no addresses or secrets)</td><td>a new install starts from the program's built-in defaults</td></tr>
+<tr><td><code>bin/menuicons/</code></td><td>the menu and panel icons (plain SVG files you can replace)</td><td>menus show without their icons</td></tr>
+</table>
+
+<h2>Optional</h2>
+<table>
+<tr><th>Path</th><th>What it is</th><th>If it is missing</th></tr>
+<tr><td><code>bin/guide/</code></td><td>this user guide</td><td>the Help links give "not found"</td></tr>
+<tr><td><code>bin/pwa/</code></td><td>the icons, launch screens and manifest that let a phone install the page as an app</td><td>the page cannot be installed on a phone's home screen; everything else works</td></tr>
+<tr><td><code>fonts/</code></td><td>your own <code>.ttf</code> or <code>.otf</code> typefaces for text on the display</td><td>only the built-in fonts and the system fonts are offered</td></tr>
+<tr><td><code>firmware/</code></td><td>an <code>UPDATE.ROK</code> file, offered (still with a deliberately wrong checksum) by the software update trial. It can hold certificates: keep it private.</td><td>the trial offers a block of zeros instead</td></tr>
+<tr><td><code>ffmpeg/</code></td><td><code>ffmpeg.exe</code> next to <code>bin/</code>. Not needed if ffmpeg is installed and on the PATH.</td><td>AAC radio streams cannot be relayed</td></tr>
+<tr><td><code>manuals/</code></td><td>the SoundBridge manuals, the model, firmware and command notes, and the command report that the app rebuilds when it starts</td><td>nothing; the report is simply not refreshed</td></tr>
+<tr><td><code>blog/</code></td><td>the press release, the blog post and their screenshots</td><td>nothing</td></tr>
+<tr><td><code>archive/</code></td><td>old copies of files kept for rolling back</td><td>nothing; safe to delete</td></tr>
+<tr><td><code>Start-RokuUI-Python.cmd</code>, <code>README.md</code></td><td>the Windows launcher and the overview</td><td>start the program from a command line instead</td></tr>
+</table>
+
+<h2>Made by the app: your data</h2>
+<p>The app creates these when it needs them, so a new install does not have to supply them. Together they are <b>your data</b>: back them up, and copy them to move to another computer. (The <b>Back up this app</b> button in <a href="roku-settings.html">Roku settings</a> saves the settings, screens, sprites, pictures and icons in one file.)</p>
+<table>
+<tr><th>Path</th><th>What it holds</th></tr>
+<tr><td><code>app_config/roku-config.json</code></td><td>your settings, saved by the app</td></tr>
+<tr><td><code>app_config/playlists.json</code></td><td>the Music page's playlists</td></tr>
+<tr><td><code>app_config/presetbanks.json</code></td><td>saved radio preset banks</td></tr>
+<tr><td><code>app_config/shortlinks.json</code></td><td>short links for long relay addresses</td></tr>
+<tr><td><code>app_config/standby.json</code></td><td>the standby playlist</td></tr>
+<tr><td><code>app_config/ha-token.txt</code>, <code>mqtt-password.txt</code>, <code>rail-token.txt</code></td><td>secrets, one line each, written from Connections and never sent to the page. Keep these private and out of any backup you share.</td></tr>
+<tr><td><code>screens/</code></td><td>one file for each saved screen; the ready-made ones are added the first time</td></tr>
+<tr><td><code>sprites/</code></td><td>the sprite library: a folder for each category (and <code>sprites/music</code> for album art). Seeded from the built-in drawings the first time.</td></tr>
+<tr><td><code>icons/</code></td><td>Material Design icons, downloaded the first time a screen uses each one. Can be deleted; they come back.</td></tr>
+<tr><td><code>images/</code></td><td>pictures you upload for the Custom layouts' Image widget. Made on the first upload.</td></tr>
+</table>
+<div class="note">An older install kept the settings files loose in the main folder. The first time the app starts it moves them into <code>app_config</code>.</div>
+
+<h2>Keeping your data somewhere else</h2>
+<p>Set the environment variable <code>ROKU_DATA</code> to another folder and the app keeps all of the data above there instead (<code>app_config</code>, <code>screens</code>, <code>sprites</code>, <code>fonts</code>, <code>icons</code>, <code>images</code> and <code>firmware</code>). The program in <code>bin</code> stays where it is. That makes it easy to update the program without touching your data, or to keep the data on another drive.</p>
+<p>The environment variable <code>ROKU_CONFIG</code> points the app at a different settings file, which is useful for testing without touching your real settings.</p>
+
+<h2>What to copy to a new computer</h2>
+<ol><li>The <code>bin</code> folder (and <code>Start-RokuUI-Python.cmd</code> on Windows).</li>
+<li>Your data: <code>app_config</code>, <code>screens</code>, <code>sprites</code>, <code>fonts</code> and <code>images</code>. (<code>icons</code> will rebuild itself.)</li>
+<li>Install the packages from <code>bin/py/requirements.txt</code>, then start it.</li></ol>
+<p>That is everything: the manuals, the blog folder and the archive are not needed.</p>
+</main><script src="guide.js"></script></body></html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Troubleshooting - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Troubleshooting</h1>
+<p class="lead">When something does not respond.</p>
+
+<table><tr><th>Problem</th><th>What to try</th></tr>
+<tr><td>The display and remote stop responding</td><td>The SoundBridge handles only a few connections. A connection dropped without a proper goodbye can stay half open and lock out new ones. Close any other copy of the app or script, then power-cycle the unit.</td></tr>
+<tr><td>Two things fighting over the display</td><td>Only one copy of the app (or any script using the <code>sketch</code> command) should run at a time.</td></tr>
+<tr><td>The display is blank after closing the remote</td><td>The unit does not repaint by itself. The app flips its view mode and back to bring it back; try switching to a screen again.</td></tr>
+<tr><td>Find your SoundBridge finds nothing</td><td>Check that the unit and the computer are on the same network, then type the unit's address in Roku settings.</td></tr>
+<tr><td>Home Assistant says there is no token, or a 401 error</td><td>Create a long-lived access token in Home Assistant and save it in Connections.</td></tr>
+<tr><td>A Home Assistant value is slow to change</td><td>Values refresh about every 15 seconds, and only while the screen being shown uses one.</td></tr>
+<tr><td>An AAC or https radio station will not play</td><td>The unit cannot play them. Use the stream relay; AAC needs ffmpeg installed.</td></tr>
+<tr><td>The update trial will not start</td><td>Ports 80 and 53 must be free. Some systems, such as a Synology NAS, reserve port 80.</td></tr>
+<tr><td>The page does not open from a phone</td><td>Start the app with <code>--lan</code> and allow ports 8090 (the page) and 8091 (the playlists) through any firewall.</td></tr>
+<tr><td>Custom is greyed out on a phone</td><td>The layout editor needs a large screen. Use it on a computer or tablet.</td></tr></table>
+</main><script src="guide.js"></script></body></html>

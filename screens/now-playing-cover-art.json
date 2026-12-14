@@ -1,0 +1,14 @@
+{
+ "id": "now-playing-cover-art",
+ "name": "Now playing: Cover art",
+ "template": "nowplaying",
+ "favourite": true,
+ "when": "any",
+ "order": 8,
+ "patch": {
+  "mode": "nowplaying",
+  "np": {
+   "layout": "art"
+  }
+ }
+}

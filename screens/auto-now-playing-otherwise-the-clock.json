@@ -1,0 +1,11 @@
+{
+ "id": "auto-now-playing-otherwise-the-clock",
+ "name": "Auto: Now playing, otherwise the clock",
+ "template": "auto",
+ "favourite": false,
+ "when": "any",
+ "order": 37,
+ "patch": {
+  "mode": "auto"
+ }
+}

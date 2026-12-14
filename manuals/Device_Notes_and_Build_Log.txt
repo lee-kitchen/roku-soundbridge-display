@@ -1,0 +1,591 @@
+*** NOTE (2026-12-02) *** This file is the original device notes and build log. It was written early on and
+stops around 2026-11-27: the program is bin/py/roku_ui.py, the default port is 8090, and
+many features since then (relay, radio presets, remote, sprite library, station icons, first-run scan...) are not
+described below. For how the app works now, read README.md in the roku folder.
+For what was found about the unit's firmware, shell and update process (2026-12-13/14), read manuals/Firmware_Notes.md.
+
+I have a legacy Roku M2000 media streamer.
+Its not much use these days, but the display is really good and its possible to display text or graphics on the screen using special commands.
+
+the Roku CLI can be accessed via TELNET it's IP address  192.168.1.149 using port 4444
+
+--- SoundBridge Shell 3.0.44 commands (output of 'help', telnet 192.168.1.149:4444) ---
+?               - displays this list
+help            - provides help on a command
+clear           - clears the terminal window
+stty            - sets shell tty parameters
+consoleprint    - sets consoleprint on or off
+version         - prints out the software version
+exit            - exits the shell
+cycles          - displays a count of processor cycles
+uptime          - reports system uptime
+reboot          - reboots the system
+ps              - lists threads
+ifconfig        - lists network interface configurations
+ping            - pings an ip address
+ipset           - sets up a manual config
+mfg             - performs mfg tests
+sketch          - draw on the display
+irman           - capture, monitor or send IR commands
+memstat         - prints out memory statistics
+romcheck        - print rom sizes
+log             - dump the persistent log
+logclear        - clear the log
+logadd          - add string to log
+attract         - attract eyeballs
+irwait          - wait for a specific IR command
+displaytype     - print type of currently connected DISplay
+time            - displays the current time
+clearsettings   - clears CascadeSettings and reboots
+softwareupgrade - perform software upgrades from network or local storage
+srbmod          - modify srb for oem test
+rcp             - enter the RCP shell
+
+
+=====================================================================
+DEVICE INFORMATION  (gathered 2026-11-26)
+=====================================================================
+Model/firmware : Roku SoundBridge (M2000), SoundBridge Shell 3.0.44 Release, blackfin revision 3
+Display        : "Large VFD" (displaytype). Monochrome (pen color 0 or 1). At least ~450px wide
+                 (test.txt draws text at x=414). Exact size not yet measured.
+Network        : Ethernet, DHCP. MAC 00:0D:4B:03:A5:6F, IP 192.168.1.149, mask 255.255.255.0,
+                 gateway/DNS 192.168.1.1
+Memory         : 13343k total, ~4760k used, high watermark 5069k
+ROM            : Rom0 512KB, Rom1 2MB
+Time           : device clock set correctly (NTP via cascade_sntpd thread)
+Listeners      : Shell telnet on port 4444 (thread shows "ShellTelnetListener:444"),
+                 RCP telnet on port 5555 (RCPTelnetListener:5555)
+
+Notes
+- Commands are sent as plain text terminated with CRLF. Prompt is "SoundBridge>".
+- "help <cmd>" only has text for: sketch, irman. All others say "No help for ...".
+- Avoid (system-changing): reboot, clearsettings, softwareupgrade, ipset, srbmod, mfg,
+  logclear. RCP also has ResetToFactoryDefaults, ExecuteSoftwareUpgrade, Reboot.
+
+=====================================================================
+SKETCH  (draw on the display)  - the focus of this project
+=====================================================================
+Interactive:      type "sketch" at the SoundBridge> prompt -> "sketch>" prompt. "quit" to leave.
+Non-interactive:  sketch -c <sketch-command>      (stays at SoundBridge> prompt)
+                  Finish with:  sketch -c quit    (releases the display back to the normal UI)
+
+Commands (from "help" inside sketch):
+  help                          - displays this list
+  rect x y w h                  - draws (filled) rect
+  framerect x y w h             - frames rect (outline)
+  point x y                     - draws point
+  line x1 y1 x2 y2              - draws line
+  blit x1 y1 x y w h            - blits from (x,y,w,h) to (x1,y1)
+  slide x n                     - slides the display x pixels n times
+  font n|list                   - chooses a font by number ("font list" lists fonts)
+  color n                       - chooses pen color (0 or 1)
+  text x y "text"               - draws text at point (x, y); use 'c' as x or y to center
+  marquee -stop|[-start] "text" - slides text across the display
+  encoding utf8|latin1          - selects utf8 or latin1 as character encoding
+  clear                         - clears display
+  quit                          - quits sketch
+
+Fonts ("font list"):
+   1 - Fixed8
+   2 - ZurichBold16
+   3 - ZurichBold32
+  10 - ZurichBold16
+  11 - ZurichLite16
+  12 - Fixed16
+  14 - SansSerif16
+
+Example (test.txt in this folder): now-playing screen with progress bar
+  font 2 / text 0 0 "Pet Shop Boys" / text 0 15 "Left To My Own Devices"
+  text 350 0 "00:45" ... framerect 350 18 100 10 / rect 350 18 50 10
+
+=====================================================================
+OTHER SHELL COMMANDS - extra detail
+=====================================================================
+irman  (the only other command with help text)
+  irman dispatch <key> [up|down]  - dispatch the named key as if pressed on the remote
+  irman echo [updown]             - echo user keypresses to the shell (still dispatched)
+  irman intercept [updown]        - intercept keypresses to the shell (NOT dispatched)
+  irman off                       - cancel echo/intercept
+  irman list                      - list known key names
+
+Key names (irman list):
+  CK_SELECT CK_NORTH CK_SOUTH CK_WEST CK_EAST CK_PLAY CK_PAUSE CK_STOP CK_NEXT CK_PREVIOUS
+  CK_MENU CK_EXIT CK_POWER CK_POWER_ON CK_POWER_OFF CK_SEARCH CK_ADD CK_SHUFFLE CK_REPEAT
+  CK_VOLUME_UP CK_VOLUME_DOWN CK_BRIGHTNESS CK_ROTARY_CLOCKWISE CK_ROTARY_COUNTERCLOCKWISE
+  CK_ROTARY_SWITCH CK_PRESET1..6 CK_SNOOZE CK_SOURCE CK_SCAN_UP CK_SCAN_DOWN CK_GROUP CK_ALARM
+  CK_PLAYLISTS CK_BROWSE_ARTISTS CK_BROWSE_ALBUMS CK_BROWSE_SONGS CK_BROWSE_GENRES
+  CK_BROWSE_COMPOSERS CK_PRESET_A1..A6 CK_PRESET_B1..B6 CK_PRESET_C1..C6 CK_INTERNET_RADIO
+  CK_FM_RADIO CK_AM_RADIO CK_LAST_MUSIC_SERVER CK_VOLUME_50 CK_BROWSE CK_PURPLE
+  CK_PRESET1_IR..CK_PRESET6_IR
+
+Read-only status commands that work: version, displaytype, uptime, time, ifconfig, memstat,
+romcheck, ps, cycles, log, ?
+
+=====================================================================
+RCP SHELL  (type "rcp" at SoundBridge> prompt; "exit" to return; also on port 5555)
+=====================================================================
+Prompt: "roku: ready". "help" lists these commands (no per-command help was queried):
+  General : exit help CancelTransaction GetListResultType SetListResultType GetListResult
+            GetDataResultType SetDataResultType GetProgressMode SetProgressMode DeleteList
+  Setup   : GetInitialSetupComplete SetInitialSetupComplete GetRequiredSetupSteps
+            ListLanguages GetLanguage SetLanguage ListRegions SetRegion
+  Network : GetIfConfig GetLinkStatus GetIPAddress GetMACAddress ListWiFiNetworks
+            GetWiFiNetworkSelection SetWiFiNetworkSelection SetWiFiPassword
+            GetConnectedWiFiNetwork GetWiFiSignalQuality
+  Clock   : GetTime GetDate SetTime SetDate ListTimeZones GetTimeZone SetTimeZone
+  System  : GetSoftwareVersion GetBootMode CheckSoftwareUpgrade ExecuteSoftwareUpgrade
+            ResetToFactoryDefaults Reboot GetFriendlyName SetFriendlyName GetOption SetOption
+            GetTermsOfServiceUrl AcceptTermsOfService GetUniqueId SetUniqueId
+  Visuals : GetVisualizer SetVisualizer VisualizerMode GetVisualizerMode SetVisualizerMode
+            ListVisualizers GetVizDataVU GetVizDataFreq GetVizDataScope
+  Display : GetDisplayData GetDisplayUpdateID DisplayUpdateEventSubscribe
+            DisplayUpdateEventUnsubscribe
+  IR      : IrDispatchCommand IrDemodSubscribe IrDemodUnsubscribe
+  Servers : ListServers SetServerFilter SetServerConnectPassword ServerConnect ServerLaunchUI
+            ServerDisconnect GetConnectedServer GetActiveServerInfo ServerGetCapabilities
+  Library : ListSongs ListAlbums ListArtists ListComposers ListGenres ListLocations
+            ListMediaLanguages ListPlaylists ListPlaylistSongs ListContainerContents
+            GetCurrentContainerPath ContainerEnter ContainerExit SearchSongs SearchArtists
+            SearchAlbums SearchComposers SearchAll SetBrowseFilter{Album,Artist,Composer,Genre,
+            Location,MediaLanguage,TopStations,Favorites} GetSongInfo SetSongListSort
+            SetBrowseListSort
+  Playback: ListNowPlayingQueue NowPlayingInsert NowPlayingClear NowPlayingRemoveAt
+            GetCurrentSongInfo PlayIndex QueueAndPlay QueueAndPlayOne PlayStation
+            PlayStationWithID Play Pause PlayPause Next Previous Stop Shuffle Repeat
+            GetTransportState GetElapsedTime GetTotalTime GetCurrentNowPlayingIndex
+            GetVolume SetVolume ListPresets GetPresetInfo PlayPreset SetPreset
+            GetWorkingSongInfo SetWorkingSongInfo ClearWorkingSong
+  Sockets : SocketDatagramOpen SocketStreamOpen SocketStreamListenerOpen SocketStreamSpawn
+            SocketClose SocketReceiveBytes SocketSendBytes SocketEventSubscribe
+            SocketEventUnsubscribe UPnPSearch UPnPGetDeviceInfo UPnPGetDeviceDescription
+  Radio   : UploadAllPresetsToRokuRadioServer UpdateFromRokuRadioServer
+
+Possibly useful for this project: GetCurrentSongInfo / GetElapsedTime / GetTotalTime
+(to feed the sketch now-playing display), GetDisplayData.
+
+
+=====================================================================
+DISPLAY SIZE & SKETCH BEHAVIOUR  (added 2026-11-26)
+=====================================================================
+Display resolution: 512 wide x 32 high pixels, monochrome (per web search; width ruler test on
+the device read ~510 visible, consistent with 512). Coordinates: x 0-511, y 0-31, origin top-left.
+Two lines of ZurichBold16 (font 2) fit exactly: y=0 and y=15/16.
+
+IMPORTANT - how to make drawings stay on screen:
+- "sketch -c <cmd>" over a connection that is then closed does NOT persist: the display stayed
+  blank (tested with ~110 commands).
+- Interactive mode WORKS: open telnet, type "sketch", send commands one per line (CRLF), and KEEP
+  THE CONNECTION OPEN. The drawing stays while connected. When "quit" is sent or the connection
+  closes, the display returns to the normal UI (screen goes clear/normal).
+- So a now-playing updater must hold one telnet session open and keep sending commands
+  (clear + text + rect ...) to update. Each command replies with the "sketch> " prompt.
+- Quoting: text strings use plain double quotes, e.g.  text 0 0 "Pet Shop Boys"
+
+
+=====================================================================
+FONT SAMPLES - TESTED ON DEVICE (all displayed correctly, confirmed by user)
+=====================================================================
+Send inside an open "sketch" session, "clear" between screens.
+Font 1  Fixed8        : 4 lines at y=0, 8, 16, 24
+Font 2  ZurichBold16  : 2 lines at y=0, 16
+Font 3  ZurichBold32  : 1 line at y=0 (uses full 32px height)
+Font 11 ZurichLite16  : 2 lines at y=0, 16
+Font 12 Fixed16       : 2 lines at y=0, 16
+Font 14 SansSerif16   : 2 lines at y=0, 16
+Centred text          : font 2 / text c 0 "Centred horizontally" / text c 16 "Using c for x"
+Now-playing layout    : font 2
+                        text 0 0 "Pet Shop Boys"
+                        text 0 16 "Left To My Own Devices"
+                        text 420 0 "00:45"
+                        text 420 16 "03:59"
+                        framerect 340 18 70 10
+                        rect 340 18 35 10      (fill width = 70 * elapsed/total)
+
+
+=====================================================================
+MARQUEE + SCRIPT  (added 2026-11-26)
+=====================================================================
+marquee: inside an open sketch session:  marquee -start "long text"   ... marquee -stop
+  (device accepted it; scrolls the text across the display.)
+
+RCP playback queries (port 5555, nothing playing at the time of test):
+  GetTransportState -> "GetTransportState: Stop"   (expect Play / Pause when playing)
+  GetCurrentSongInfo -> lines "GetCurrentSongInfo: <key>: <value>" (when idle: id empty, format
+                        unsupported). Field names while playing NOT yet verified (script assumes
+                        artist / title / name).
+  GetElapsedTime / GetTotalTime -> "0:00:00" format;  GetVolume -> 34
+
+
+=====================================================================
+WEB UI  (added 2026-11-26)
+=====================================================================
+Start:  Start-RokuUI-Python.cmd, or  python bin/py/roku_ui.py [--port 8090] [--ip 192.168.1.149] [--no-browser]
+Open:   http://localhost:8090/   (this PC only). Ctrl+C / close the window to stop; the display is
+        then released back to the normal Roku screen.
+Files:  bin/py (server: holds the telnet sketch session, builds scenes, HTTP API)
+        ui.html (the page: mode buttons, settings, live 512x32 preview of the exact commands sent)
+        roku-config.json (settings, auto-saved on every change, reloaded at next start)
+Modes:  Message (2 lines 16px / 1 big line / 4 small lines; font, alignment, scroll line 1)
+        Clock (seconds, 12/24h, day+date)   Now playing   Auto (now playing, else clock)   Off
+API:    GET /api/state   POST /api/config (Content-Type: application/json)
+Tested: all modes accepted by the Roku via the API; reconnects automatically if the link drops;
+        15s keep-alive. NOT yet verified: accented characters (sent as utf8), now-playing with a
+        real track (field names assumed artist/title - the page shows the raw fields to check).
+
+
+=====================================================================
+PARTIAL REDRAW  (added 2026-11-26)  - reduces flicker
+=====================================================================
+The app no longer sends "clear" on every update. Each part of the screen is an "element" with its
+own area (e.g. clock time x0-295, line 2 y16-31, artist, title, elapsed, total, progress bar).
+When an element's content changes only that area is erased (color 0 / rect x y w h / color 1) and
+redrawn; unchanged elements are not touched. A full clear + redraw still happens on (re)connect, when
+the mode/layout/group changes (message<->clock<->now playing), and for scrolling text.
+Fallback if erasing with "color 0" ever leaves stale pixels:  --full-redraw
+Debug: set the environment variable ROKU_DEBUG to a file path before starting to log every batch of commands sent.
+
+
+Per-digit clock (2026-11-26): the clock time is drawn one character per fixed cell (digit 24px wide,
+colon 12px, AM/PM suffix 44px) so each second only the changed digit's cell is erased and redrawn.
+Digits are left-aligned in their cell. If a digit looks clipped/overlapping, widen the cell width in
+the clock code (bin/py/clock.py). Cell-width test for font 3 was run (24px vs 20px) - 24px used as the safe choice.
+
+Clock digit width (2026-11-26): Clock settings in the web UI have a "Digit width" slider (12-30 px,
+default 24, stored as clock.digit in roku-config.json). Colon cell = half of it. Narrower = digits closer
+together. Changing it redraws the whole clock once.
+
+Sprites mode (2026-11-26): web UI mode "Sprites" - original 16x16 retro-style characters (explorer,
+wizard, ghost, robot, alien) walk across the display (drawn as 2x scaled rects, 2-frame leg animation,
+flip direction on each pass; "Random" picks a new character per pass). Settings: sprites.character,
+sprites.speed (1-5 = pixels per step 4..16). Sprite art now lives in sprites/.
+Frame rate is limited by the Roku (~2 frames/sec for ~30 rects), so higher speed = bigger hops.
+
+Sprite drawing speed (2026-11-26) - measured on the device:
+- Every drawing command (rect, point, ...) costs ~19 ms on the Roku regardless of size; 'color' ~3.5 ms,
+  clear ~77 ms, blit ~89 ms. So speed = fewest drawing commands, not smallest area.
+- Sprites are now drawn with a precomputed minimal rectangle cover (overlap allowed; C# helper RectCover
+  in the app, cached per sprite/frame/direction; verified pixel-exact): 334 -> 286 rects over all frames.
+- A "signed" cover (draw big shape then erase holes) was tried and was WORSE (162 vs 143 ops) - removed.
+- Main loop sleep reduced 100 -> 15 ms. Frame period ~550 ms -> see below. Possible further idea: use
+  blit to slide the sprite (1 command) instead of redrawing it; untested (overlap behaviour unknown).
+Result: frame period ~550 ms -> ~400 ms (about 2.5 frames/sec -> 40% faster than the first sprite version
+at speed 5). Remaining time is the Roku itself (~19 ms per draw command, ~17 rects + erase per frame).
+
+Sprites via blit (2026-11-27): blit tested on the device - sliding a 32x32 sprite left/right with
+"blit x1 y1 x y w h" on an overlapping region works cleanly in both directions (user-confirmed, smoother).
+Sprites mode now moves a fully on-screen sprite with 1 blit + erase of the vacated strip + erase and redraw
+of just the legs area (rows where the two walk frames differ) = ~10 commands/frame instead of ~20.
+Full redraw (erase box + all rects) is still used at the screen edges, on character change and after a
+reconnect. Frame period measured: ~550 ms (first version) -> ~400 ms (min-rect cover) -> ~230 ms (blit).
+Implementation: Add-SpriteScene builds the full element plus optional .inc / .incFrom (incremental
+commands valid only if the previous sent element's key equals .incFrom); Send-ToRoku applies it.
+
+Smoother/slower sprites (2026-11-27): no per-step timer any more - each step starts as soon as the previous is
+drawn (Roku sets the pace). Speed slider 1-5 = 1,2,3,4,6 px per step (was 4-16). Legs now swap every 12 px
+walked, not every step, so most frames are just blit + strip erase (~110 ms) and only leg frames cost ~200 ms.
+Measured at speed 4: ~5-9 fps, ~22 px/s average.
+
+Sprites speed/smoothness (2026-11-27): web UI Sprites settings are now Character (Random = new character each
+pass, or a fixed one), Speed (5-100 px/sec) and Smoothness (1-8 px per move). Config: sprites.speed (px/s),
+sprites.step (px). Old 1-5 speed values are migrated automatically. A move happens every step/speed seconds;
+measured cap on the Roku ~7 moves/sec (~120-190 ms incl. leg frames), so max speed ~= step x 7 px/s
+(e.g. step 3 -> ~21 px/s, step 8 -> ~42 px/s). The page shows a live hint when the request exceeds the cap.
+
+Chase mode (2026-11-27): Sprites > Character "Chase: chomper & ghosts". A round chomper (4 mouth frames) and three
+ghosts form ONE rigid 164px-wide group (4 slots, 44px apart) moved with a single blit (blit cost does not depend
+on size: 164x32 ~ same as 32x32). The group walks back and forth inside the screen; moving right the chomper chases
+frightened ghosts, moving left normal ghosts chase it (full redraw on each turn, ~1s). Mouth animation redraws only
+the facing half of the chomper; ghost skirts redraw only their bottom rows. Uses the same Speed/Smoothness sliders.
+Art: sprites/ ('chomper' A-D, 'scared', 'ghost'); original pixel designs, not copies of any game.
+
+Roku display read-back (found 2026-11-27): RCP "GetDisplayData" returns the current 512x32 display as 2048 bytes
+(hex), COLUMN-major: 4 bytes per column (x*4 .. x*4+3), top pixel = most significant bit of the first byte.
+Useful for checking drawings. slide x n = animated whole-screen scroll (~15 ms/step) but content shifted off an edge is
+not cleanly wrapped, so it is NOT used. NOTE: a large raw-socket+hex test script was blocked by Windows
+antivirus (AMSI) once; smaller scripts worked. Not bypassed.
+
+=====================================================================
+CLOCK TEMPLATES + MEASURED FONT METRICS  (added 2026-11-27)
+=====================================================================
+Measured on the device by drawing glyphs and reading the screen back (RCP GetDisplayData, column-major):
+  font  1 Fixed8       digit advance  6px, ink 5px wide, ink rows 0-6
+  font  2 ZurichBold16 digit advance  8px, ink x1-6 (6 wide), ink rows 2-13 (12 tall), colon ink x1-2
+  font  3 ZurichBold32 digit advance 14px, ink x1-12 (12 wide), ink rows 5-25 (21 tall!), colon ink x2-4
+  font 11 ZurichLite16 same as font 2     font 12 Fixed16: advance 8, rows 1-13     font 14 SansSerif16: advance 7, rows 3-12
+=> font 3 is only 12px-wide digits (my earlier 24px cells were far too wide; default digit spacing now 16, min 13).
+Clock templates (web UI > Clock > Template; each redraws only the changing digit/element):
+  classic    font-3 time (+ day/date block on the right, or centred without date)
+  segments   huge 7-segment digits 22x32px built from rects (rect cover cached), centred
+  dashboard  segment HH:MM + font-3 seconds + day/date block
+  stacked    time (small font) centred on line 1, date centred on line 2
+  oneline    time and date on a single line
+  analogue   16-gon clock face with ticks + hour/minute/second hands (hands redraw each second) + digital time + date
+Options: seconds, 12/24h, show date, blinking colon, small-text font (2/11/12/14), digit spacing (13-30).
+Config: clock.template / font / blink / digit in roku-config.json. Code: bin/py/clock.py.
+
+
+=====================================================================
+SUMMARY OF EVERYTHING BUILT - CHANGE LOG  (2026-11-26 / 2026-11-27)
+=====================================================================
+FILES IN THIS FOLDER
+  readme..txt        this file (device notes, commands, findings, change log)
+  test.txt           the original sample sketch commands (font/text/rect now-playing mock-up)
+  ui.html            the web page (settings, live 512x32 preview mirroring what is sent to the Roku)
+  roku-config.json   settings saved automatically by the web UI (reloaded at next start)
+
+HOW TO RUN
+  Double-click Start-RokuUI-Python.cmd,
+  open http://localhost:8090/ . Ctrl+C / close the window to stop; the display returns to the normal Roku screen.
+  Debug: set the environment variable ROKU_DEBUG to a file path first to log every batch of commands sent to the Roku.
+
+CHRONOLOGICAL CHANGES
+  1. Connected to the Roku shell (telnet 192.168.1.149:4444) and recorded the full command list + device info.
+  2. Explored "sketch" (draw on the display): commands, fonts, 512x32 monochrome display. Found that drawings only
+     stay on screen while the telnet connection stays open (sketch -c + disconnect shows nothing).
+  3. First script written: clock / message / now-playing (via RCP port 5555) using one open session.
+  4. Web UI built (the program + ui.html): modes Message, Clock, Now playing, Auto, Off; live preview; auto-saved config;
+     keep-alive + automatic reconnect.
+  5. Flicker reduction: partial redraw. Screen split into elements, each with its own area; only changed elements are
+     erased (color 0 rect) and redrawn instead of clear + redraw everything. --full-redraw switch = old behaviour.
+  6. Clock redraws one digit at a time (fixed-width cells) instead of the whole time.
+  7. Clock "Digit width" slider (later re-ranged to 13-30 as "Digit spacing"), blinking-colon option.
+  8. Sprites mode: original 16x16 retro characters (explorer, wizard, ghost, robot, alien) walking across the display,
+     Random or fixed character. Rectangle cover minimised (C# RectCover helper, cached) - drawing cost on the Roku is
+     ~19 ms PER COMMAND regardless of size, so fewer commands = faster.
+  9. Sprites moved with one "blit" (+ erase of vacated strip + redraw of just the legs): ~550 ms -> ~230 ms per frame.
+     Smoother/slower: walk cycle (legs) swaps every 12 px, small step sizes, no per-step timer.
+ 10. Sprite Speed (5-100 px/sec) and Smoothness (1-8 px per move) sliders; page shows a hint when the request is faster
+     than the Roku can draw (~7 moves/sec max, so max speed ~ step x 7 px/s).
+ 11. Chase mode (Sprites > Character "Chase"): chomper + 3 ghosts as one rigid 164px group moved with a single blit,
+     walking back and forth; chomper chases frightened ghosts going right, ghosts chase chomper going left.
+ 12. Found RCP "GetDisplayData" = read the screen back (2048 bytes, column-major, 4 bytes/column, MSB = top pixel).
+     Used it to MEASURE the fonts (digit advance/ink size, see CLOCK TEMPLATES section above).
+     "slide x n" tested: animated whole-screen scroll but edges do not wrap cleanly - not used.
+ 13. Clock templates (Clock > Template): Classic, Segments (7-seg digits), Dashboard, Stacked, One line, Analogue.
+     Options: seconds, 12/24h, date, blinking colon, small-text font (2/11/12/14), digit spacing.
+     Default digit spacing is now 16 (font 3 digits are only 12 px wide).
+
+THINGS FOUND / LIMITS (so they are not re-discovered)
+  - Drawing command cost ~19 ms; color ~3.5 ms; clear ~77 ms; blit ~60-90 ms for ANY size; slide ~15 ms per step.
+  - Only "help sketch" and "help irman" have help text in the Roku shell.
+  - Avoid on the device: reboot, clearsettings, softwareupgrade, ipset, srbmod, mfg, logclear, RCP ResetToFactoryDefaults.
+  - A large raw-socket + hex-decoding test script was blocked once by Windows antivirus (AMSI); not bypassed.
+  - Only one thing (this program) should hold the Roku sketch session at a time; stop the app before running other tests.
+  - Now-playing mode is untested with a real track (field names artist/title assumed; the page shows the raw fields).
+  - Accented characters are sent as UTF-8 and have not been verified on the display.
+  - Browser preview fonts are approximate; judge layouts on the Roku itself.
+
+NOT DONE / IDEAS
+  - Trains mode (Southampton Central SOU departures/arrivals): needs a free Rail Data Marketplace (National Rail
+    Live Departure Board) API key. The public Huxley2 proxy returned HTTP 500. Not built - waiting for a key.
+  - More sprites (dog/wolf, knight, spaceship), larger sprites, auto-start at boot (Task Scheduler).
+
+
+NOW PLAYING LAYOUTS + SIMULATED TRACK (2026-11-27)
+--------------------------------------------------
+Now playing mode has a Source and a Layout (page > Now playing).
+ Source "Simulated track": enter Artist, Title, Length (m:ss), Start at (m:ss). The time counts up in real time
+   (restarts whenever those details change or Restart track is pressed); optional Repeat. Needs no RCP connection.
+ Source "Real track from the Roku": uses RCP as before.
+ Layouts: classic (artist/title left, 00:45 / 03:59 + 100px bar on the right - copied from test.txt),
+          wide (one centred 'Artist - Title' line, elapsed | 408px bar | -remaining),
+          big (font 3 line + thin progress line along the bottom),
+          countdown (artist/title left, big font-3 time remaining on the right).
+ Flicker: times are drawn per character, and the progress bar grows by drawing only the new slice (inc/incFrom).
+ Config: roku-config.json "np" block. Auto mode treats a simulated track as always playing.
+
+
+WEATHER MODE (2026-11-27)
+-------------------------
+Page > Weather. Data: Open-Meteo (free, no key): geocoding-api.open-meteo.com for the place name, api.open-meteo.com for
+current conditions + 3-day forecast (temperature, feels-like, humidity, wind mph, WMO weather code, rain chance).
+ Fetched every 15 min (retry after 2 min on failure) only while Weather mode, or Auto with "alternate", is on.
+ Place can be a town name or "lat,lon". Units C/F (converted locally). Only the place text/coordinates leave the PC.
+ Layouts: icon (32px weather picture + big temp + description / feels / wind / humidity), big (large temp + description),
+          forecast (today, tomorrow, day after: icon, low, high, rain %).
+ Auto mode: now playing wins; otherwise clock, alternating with weather every N seconds if "alternate" is ticked.
+ Icons (clear, partly cloudy, cloud, rain, snow, storm, fog) are original 16x16 shapes drawn at 2x with the rectangle cover.
+ The degree sign is DRAWN as a small framerect (not the font glyph) and only placed after fixed-width digits.
+ NOTE: .NET web requests timed out on this PC for geocoding-api (broken IPv6 route); requests go through curl.exe instead.
+
+
+CUSTOM LAYOUT BUILDER (2026-11-27)
+----------------------------------
+Page > Custom. A layout = a named list of placed widgets (x, y, width, font, align, plus per-type options). Stored in
+roku-config.json under "custom" (layouts, active, autoPlaying, autoIdle).
+ Editor: click "+ widget" to add, drag the dashed boxes on the preview to move, arrow keys nudge (Shift = 8 px), Delete removes.
+ Auto mode can use one layout while music plays and another otherwise (else the built-in displays).
+ Widget registry: the widget registry in bin/py/config.py (25 types: time, seconds, am/pm, date, analogue clock; artist, title,
+ artist - title, elapsed, total, remaining, progress bar, pause marker; weather icon, temperature, conditions, feels like,
+ wind, humidity, rain chance, low/high; fixed text, line, box, filled block). TO ADD A TYPE: add a row to that list and a
+ case in Add-CustomWidget; the page palette picks it up automatically (future: Home Assistant entities).
+ Notes: text alignment (centre/right) for letters is estimated (fonts are proportional); digit widgets align exactly.
+ Overlapping widgets can erase each other when one redraws. Only one progress bar per layout is fully optimised.
+ Time formats: HH = 24h, hh = 12h with leading zero blanked. Starter layouts: "Music" (copy of the classic now-playing)
+ and "Clock and weather".
+
+
+HOME ASSISTANT (2026-11-27)
+---------------------------
+Read-only. Address in the page (Custom tab, default http://192.168.1.162:8124). Token: one line in ha-token.txt next to
+the app (HA profile > Security > Long-lived access tokens). The token is read by the server only; never sent to the page.
+ GET /api/ha/entities returns every entity (name, state, unit) for the page's searchable picker.
+ Widgets: "Home Assistant value" (entity + optional label; numbers tidied, units shown) and "Home Assistant bar (0-100)".
+ Polled every 15 s only while a shown layout uses an ha- widget. 401 => "rejected the token" message in the page.
+
+
+ICONS (2026-11-27)
+------------------
+Widget "Icon (Home Assistant / MDI)" in the Home Assistant group. Entity (optional) -> uses that entity's own icon attribute, else
+a Home-Assistant-style default from its kind/unit (battery level steps, flash for W, lightning-bolt for kWh, thermometer, ...).
+Or type an icon name (e.g. solar-power; ~7,400 names in the page's lookup list). Size 16/24/32 px.
+ Source: Material Design Icons via the public @mdi/svg package on jsDelivr; each SVG is fetched once on demand into the icons
+ folder (names list in icons\names.txt). Nothing about Home Assistant is sent. Fine detail blurs at 16 px; 24 px reads well.
+ How: C# MdiRaster parses the SVG path (lines, curves, arcs), scales it to fit, 4x4 supersampled non-zero fill -> bitmap ->
+ RectCover rectangles (same as the weather icons/sprites).
+ Starter layout "Solar": icon + value for generation, house load, battery %, grid (Sunsynk entities).
+
+
+PLAYLIST (2026-11-27)
+---------------------
+Page > Playlist (choose the Playlist mode button to run it). A list of steps: screen (Clock, Weather, Now playing, Custom layout +
+which layout, Message, Sprites), seconds (3-3600), include tick, up/down, remove. Cycles in order then repeats from the top.
+ "Skip when idle" on a Now playing step leaves it out of the cycle while nothing is playing (simulated track counts as playing).
+ Steps whose custom layout was deleted are skipped. Editing the playlist restarts the cycle. The page shows the current step + seconds left.
+ Background data (weather, Home Assistant, now playing) is fetched only for screens that are in the playlist. Config: "playlist" in roku-config.json.
+
+
+PLAYLIST TRANSITIONS (2026-11-27)
+---------------------------------
+Each playlist step has "Transition in" = how the previous screen leaves when that step starts (and an "apply to all" box).
+ cut (instant, the old behaviour), fade (4-pass line dither to black, ~0.7 s), wipe left-to-right / right-to-left / from centre /
+ to centre (black blocks sweep across, ~0.6 s, then the new screen is drawn piece by piece in the same direction),
+ scroll out left/right/up/down (blit shifts the whole screen, vacated strip erased; 8 or 4 steps, ~0.3-0.7 s).
+ Only commands already proven on the device are used (rect, blit, color, clear). A Send-Batch round trip costs ~80 ms whatever
+ its size, so effects use few, wide steps. The new screen cannot be clipped, so it is revealed element by element, not as a true wipe.
+ A transition only runs when the screen really changes (identical consecutive scenes are left alone). Config: step.transition.
+
+
+CUSTOM TYPEFACES (2026-11-27)
+-----------------------------
+Text widgets (Custom layouts) and Message mode can use any font instead of the Roku's built-in ones: "Typeface" list = built-in,
+your font files (fonts folder, .ttf/.otf), or any font installed on this PC. Size 8-30 px, bold option. Preview in the page uses the real font.
+ How: GDI+ rasterises the text on the PC (threshold 1-bit) -> run-merged rectangles -> drawn with rect commands (cached per text/face/size).
+ Cost: roughly 1 rect command (~19 ms) per stroke segment: a short title ~100-140 rects = 2-3 s; clock digits redraw one cell at a time.
+ Alignment is exact for custom fonts (real width known); text wider than its box is shortened with ~. Scrolling (marquee) messages stay built-in only.
+ Bundled (Google Fonts, SIL OFL 1.1, see fonts\README.txt): Press Start 2P, VT323, Share Tech Mono, Silkscreen, Bungee, Anton, Bebas Neue,
+ Audiowide, Righteous, DotGothic16, IBM Plex Mono, Chakra Petch, Squada One. Pixel fonts (Press Start 2P / Silkscreen at 8 px, VT323) are crisp.
+ Not covered: the fixed clock templates, built-in Now playing/Weather layouts and sprites still use Roku fonts; build them as Custom layouts to use a typeface.
+
+
+CLOCK TYPEFACE (2026-11-27)
+---------------------------
+Clock panel: optional Typeface + Time size + Bold. With a typeface the clock is rebuilt from Custom-layout widgets (time per-digit cells,
+AM/PM, date at about half size): classic, stacked, one-line and analogue arrangements; Segments and Dashboard use the Classic arrangement; the
+blinking-colon option is ignored. Send-Batch now sends long drawings in chunks of 60 commands with a timeout that grows with size
+(a custom-font clock is 100-200 rectangles; before, one big batch could time out with "the Roku did not respond in time").
+
+
+NOW PLAYING TYPEFACE (2026-11-27)
+---------------------------------
+Now playing panel: optional Typeface + Text size + Bold. With a typeface the chosen layout (classic / wide / big / countdown) is rebuilt from
+Custom-layout widgets (artist, title, per-digit times, progress bar). Two-row layouts cap the text at ~15 px; Big uses the full size;
+Countdown draws the time remaining at ~1.8x. Pause marker not shown. A first draw is 170-250 rectangles (about 3-5 s); after that only the
+time digits and the new slice of the bar redraw each second.
+
+
+NOW PLAYING FIELD TYPEFACES + SCROLLING (2026-11-27)
+----------------------------------------------------
+Now playing: separate typeface/size/bold overrides for Artist, Title and Times (start/length/remaining); "Same as above" follows the main typeface,
+"Roku built-in font" forces the built-in font for that field. "Scroll long text": off / artist / title / both, plus a speed (5-100 px/s).
+Custom-layout text widgets (artist, title, artist - title, fixed text, Home Assistant value, conditions, wind, humidity) have "Scroll if too long".
+ How scrolling works: the text is a bitmap (custom typeface; if none is chosen Segoe UI is used) looped through a fixed window. Each frame is ONE blit
+ that shifts the window plus a few rectangles for the newly exposed strip (inc/incFrom engine), so long text costs the same per frame. Measured on the device:
+ 10 px per frame every ~0.34 s (about 30 px/s), so requested speeds above that are capped by the Roku (blit ~90 ms + strip draw).
+ Only text wider than its box scrolls. Classic/Countdown scroll artist and title separately; Wide/Big scroll the combined "Artist - Title" line.
+ Bug found and fixed in the first version: a variable named S overwrote s (names were case-insensitive) in the custom now-playing code.
+
+
+NATIVE SCROLLING + NOW PLAYING SECTIONS (2026-11-27)
+----------------------------------------------------
+Native scrolling (Roku built-in fonts): glyph advances for fonts 1,2,3,11,12,14 (ASCII 32-126) were measured on the device by drawing "cI"
+and reading the display back (RCP GetDisplayData; fontmetrics.json). Fonts 2/3/11/14 are proportional (font 2: 0=8, W=14, i=4, space=4), 1 and 12 fixed.
+A scrolling built-in-font widget now moves ONE CHARACTER per frame: blit shifts the window left by that character's width, the freed strip is
+erased, and only the newly visible characters are drawn with the Roku's own text command (one text command, no rasterising, no rectangles).
+Measured ~0.22 s per frame, i.e. 6-14 px per step. Non-ASCII text, or a font without metrics, falls back to the bitmap (Segoe UI) scroller.
+Re-measure with the font capture in the app (stop other copies first; it needs the sketch session).
+Now playing > Layout "Sections": three boxes (Artist, Title, Time) each with X, Y, Width, Height, Align and an on/off tick; drag them on the page preview.
+ The Time section groups its items as one block: start / length, or start + remaining at the ends, or remaining only, or start only, plus an optional
+ progress bar under them. Text is centred top-to-bottom inside its box. Typeface overrides and scrolling still apply per field. Config: np.sections.
+
+
+FIXES / ADDITIONS (2026-11-27, later)
+-------------------------------------
+Clock typeface now has per-field overrides (Time / Day / Date, each its own typeface, size, bold, or "Roku built-in font"). Page: Clock tab groups
+ (Main typeface, Time, Day, Date) in the same coloured groups as Now playing. Stacked/One line use the Date settings for their single date line.
+Bug fixed: in ConvertTo-RokuConfig the Now playing sections code reused the variable $o (the incoming config) for a section - every setting converted after it
+ (layout, font, clock, ...) silently stopped saving whenever the posted config contained np.sections. Renamed to $so.
+Chakra Petch: Regular, Bold (earlier) + Light, Medium, SemiBold added to the fonts folder.
+
+
+MESSAGE: PER-LINE FONT / ALIGN / SCROLL (2026-11-27)
+----------------------------------------------------
+Each of the 4 message lines is now its own text widget: Font = same as defaults, a Roku built-in font (1,2,3,11,12,14) or any typeface, plus size,
+bold, alignment (same/left/centre/right) and "Scroll when too long". Lines scroll independently (native Roku-font scrolling or bitmap scrolling for typefaces).
+Defaults group: typeface/size/bold, Roku font (two-line layout), alignment, scroll speed. Layout decides how many lines show (two 16 px, one 32 px, four 8 px).
+The old whole-display marquee ("scroll line 1 across the display") is replaced by per-line scrolling (an old saved scroll=true now scrolls line 1).
+Also: text width for built-in fonts now uses the measured glyph widths (exact centre/right alignment and truncation), not an estimate.
+Config: lineOpts[4] {face ('' | 'b:N' | typeface), px, bold, scroll, align}, scrollSpeed.
+
+
+SCROLL DIRECTION (2026-11-27)
+-----------------------------
+Scrolling text can move LEFT (default) or RIGHT: per message line, Now playing (artist + title) and each Custom-layout text widget.
+ Right scroll, Roku built-in font: blit shifts the window right by the width of the character about to enter, the vacated left strip and any characters
+ pushed past the right edge are erased, and the one new character is drawn at the left edge with the Roku's own text command.
+ Right scroll, typeface: blit shifts right by the step and the newly exposed left strip is drawn from the bitmap.
+ Measured: left and right rows scroll at the same time (95 frames each in 30 s for built-in fonts, 81 for a typeface).
+ Also: the text bitmap cap was raised from 512 to 2048 px, so long custom-font text is measured at its real width (needed for scrolling it).
+
+
+REMOTE CONTROL (2026-11-27)
+---------------------------
+The SoundBridge's own web page (port 80, RomPager) is tiny: Now Playing (status + volume box), Presets (edit), Configuration, Status.
+ Real control is the RCP protocol on port 5555, so the page's "Remote control" button (top right) opens a card with:
+  - Now playing: title, artist, album, time, progress bar; Previous / Play-Pause / Stop / Next; Shuffle on/off; Repeat off/all/one; volume slider 0-100.
+  - Presets: the 18 internet-radio presets (names), click to PlayPreset n (0-based).
+  - Library: music server list (ServerDisconnect / ListServers / ServerConnect n), breadcrumb path, Top / Up / Reload, filter box, rows with
+    "Play" (QueueAndPlayOne n) and "From here" (QueueAndPlay n); clicking a row enters it (ContainerEnter n) and, if it is not a folder, plays it.
+ Facts learnt about RCP on this device (v3.0.44): browse state (current container) is PER CONNECTION; ContainerEnter/ServerConnect take an INDEX into the
+ LAST list on that connection (so list first); ListContainerContents of 2,121 albums took ~11 s; ServerConnect/ServerDisconnect/List* are "transactions"
+ (TransactionInitiated ... TransactionComplete) and the next command must wait; PlayPreset switches the active server to "Internet Radio", which cannot be
+ browsed (GenericError) until a music server is chosen again; Shuffle on|off, Repeat off|one|all.
+ Implementation: C# RcpChannel worker threads (one for browsing, one for status/quick controls) so slow lists never freeze the display loop.
+ POST /api/rc {ch:'b'|'s', cmds:[...]} -> job id; GET /api/rc/job?id=&ch=. Only whitelisted commands are accepted (no Reboot, factory reset, upgrade, sockets...).
+ While testing I played one song and one radio preset at volume 0 (restored to 34, stopped, music server restored to DS923).
+
+REMOTE: RADIO -> LIBRARY QUIRK (2026-11-27)
+After PlayPreset the Roku's active server is "Internet Radio". Switching back with ServerDisconnect + ServerConnect from RCP worked some times (right after
+the app started) and not others: ServerDisconnect answers ErrorDisconnected and ServerConnect answers ConnectionFailedAlreadyConnected (tried: Stop,
+NowPlayingClear, fresh sessions, Reconnect/Hangup, restarting the app, waiting 6 minutes). Reliable recovery is on the Roku itself (menu: Music Library > DS923)
+or a restart of the Roku. The Roku<->Synology link itself is fine (browse + play worked repeatedly). The Remote page now explains this.
+
+NOW PLAYING FROM THE REAL ROKU - FIXED (2026-11-27)
+---------------------------------------------------
+Source "Real track from the Roku" always showed "Nothing playing": the old RCP reader waited for a blank line after each reply, but the
+Roku ends replies with a single newline, so every poll timed out (state 'unavailable'). Update-NowPlaying now asks through a background RcpChannel
+(GetTransportState, GetCurrentSongInfo, GetElapsedTime, GetTotalTime once a second, one request in flight, answer collected on a later pass), so it
+never blocks the display loop. Verified: artist, title, elapsed/total and bar now come from the playing track (radio presets give station/stream title).
+
+HEADLINES AND TRAINS SCREENS (2026-11-27)
+-----------------------------------------
+Two new modes (own tabs, also available as Playlist steps). Code: bin/py/feeds.py and bin/py/screens.py.
+ - Headlines: RSS feed (BBC presets or any https feed), fetched every 15 min with curl.exe, one headline at a time word-wrapped over the two
+   display lines (62 chars each, font 2), changes every N seconds (3-60). Curly quotes/dashes are converted to plain ASCII for the Roku fonts.
+ - Trains: National Rail live departures through the Huxley2 service (https://huxley2.azurewebsites.net). Station by name or 3-letter code
+   (names resolved with /crs/<name>), optional 'only trains calling at'. Shows 2 services per page, pages every 8 s, refresh every 60 s.
+   NEEDS A FREE TOKEN: on 2026-11-27 the public Huxley server returned HTTP 500 for departures without one. Register at
+   https://realtime.nationalrail.co.uk/OpenLDBWSRegistration and save the token alone in rail-token.txt in the app_config folder.
+   Row layout: time, destination, 'Plat n', status (On time / Exp hh:mm / Delayed / Cancelled). Not tested against live data (no token yet).
+
+Headlines options: style 'wrap' (one headline, as many lines as fit, measured widths) or 'scroll' (all headlines as one ticker); typeface/size/bold or built-in Roku font (1,2,11,12,14,3), alignment, scroll direction and speed. Drawn through Invoke-CustomPass like the Message screen.

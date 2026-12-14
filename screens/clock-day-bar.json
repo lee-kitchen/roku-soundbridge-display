@@ -1,0 +1,14 @@
+{
+ "id": "clock-day-bar",
+ "name": "Clock: Day bar",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 22,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "daybar"
+  }
+ }
+}

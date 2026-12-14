@@ -1,0 +1,14 @@
+{
+ "id": "clock-one-line",
+ "name": "Clock: One line",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 15,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "oneline"
+  }
+ }
+}

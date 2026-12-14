@@ -1,0 +1,15 @@
+{
+ "id": "weather-compact",
+ "name": "Weather: Compact",
+ "template": "weather",
+ "favourite": false,
+ "when": "any",
+ "order": 29,
+ "patch": {
+  "mode": "weather",
+  "weather": {
+   "layout": "compact",
+   "cycle": false
+  }
+ }
+}

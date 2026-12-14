@@ -1,0 +1,15 @@
+{
+ "id": "weather-high-and-low",
+ "name": "Weather: High and low",
+ "template": "weather",
+ "favourite": false,
+ "when": "any",
+ "order": 30,
+ "patch": {
+  "mode": "weather",
+  "weather": {
+   "layout": "hilo",
+   "cycle": false
+  }
+ }
+}

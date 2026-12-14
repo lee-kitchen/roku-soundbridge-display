@@ -1,0 +1,28 @@
+# your own settings and secrets (Home Assistant token, MQTT password, addresses)
+app_config/
+# Roku firmware file (can contain certificates; Roku's file)
+firmware/
+# old backup copies
+archive/
+# downloaded icon cache (made again when needed)
+icons/
+# pictures you upload
+images/
+# Roku's copyrighted user guides
+manuals/*.pdf
+# Python / editor leftovers
+__pycache__/
+*.pyc
+.venv/
+Thumbs.db
+*.log
+
+# Material that belongs to others, left out of the public repository
+# (pictures cropped from Roku's manuals and a screenshot of the Roku's own web page)
+bin/guide/soundbridge-models.png
+bin/guide/soundbridge-end-caps.png
+bin/guide/soundbridge-m1001-rear.png
+bin/guide/roku-own-web-page.png
+# radio station and car-maker logos (trademarks of their owners)
+sprites/Radio/
+sprites/Cars/

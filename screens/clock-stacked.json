@@ -1,0 +1,14 @@
+{
+ "id": "clock-stacked",
+ "name": "Clock: Stacked",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 14,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "stacked"
+  }
+ }
+}

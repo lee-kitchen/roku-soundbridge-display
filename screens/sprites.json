@@ -1,0 +1,11 @@
+{
+ "id": "sprites",
+ "name": "Sprites",
+ "template": "sprites",
+ "favourite": false,
+ "when": "any",
+ "order": 36,
+ "patch": {
+  "mode": "sprites"
+ }
+}

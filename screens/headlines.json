@@ -1,0 +1,11 @@
+{
+ "id": "headlines",
+ "name": "Headlines",
+ "template": "headlines",
+ "favourite": true,
+ "when": "any",
+ "order": 34,
+ "patch": {
+  "mode": "headlines"
+ }
+}

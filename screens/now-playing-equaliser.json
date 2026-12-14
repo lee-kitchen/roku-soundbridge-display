@@ -1,0 +1,14 @@
+{
+ "id": "now-playing-equaliser",
+ "name": "Now playing: Equaliser",
+ "template": "nowplaying",
+ "favourite": true,
+ "when": "any",
+ "order": 9,
+ "patch": {
+  "mode": "nowplaying",
+  "np": {
+   "layout": "eq"
+  }
+ }
+}

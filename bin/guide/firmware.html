@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firmware - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Firmware</h1>
+<p class="lead">What is known about updating the unit, and what is safe to try.</p>
+<p class="where">In the app: Main menu &rarr; Roku settings &rarr; Software update</p>
+<div class="warn"><b>Not yet implemented. This page is for reference only.</b> The app cannot update the SoundBridge's firmware <b>YET!</b> (This is work in progress.) What is described here is research and an untested trial, not a working feature. It has not been proven on a real update, because it needs an old unit and a newer firmware file to test against. Do not rely on it. This page will be rewritten once it has been tried on such a unit and the results are known.</div>
+<div class="warn">Flashing firmware can leave a unit unusable. Nothing in this app writes firmware: the update trial is a <b>dry run</b> that stops before anything is written.</div>
+<h2>The situation</h2>
+<ul><li>The tested unit (an M2000) running software 3.0.44.</li>
+<li>Roku's update server, <code>soundbridgeupgrade.rokulabs.com</code>, no longer exists, so the unit's own update check fails.</li>
+<li>The update check is plain HTTP and the unit downloads whatever address the reply gives it. The only integrity check found is the MD5 the server supplies; no signature check was found.</li>
+<li>The unit refuses a file larger than about 1.9 MB. The <code>update.rok</code> kept in the <code>firmware</code> folder is 2.39 MB, so it cannot be installed as it is.</li></ul>
+<h2>The software update trial</h2>
+<p>In <a href="roku-settings.html">Roku settings</a>, <b>Software update</b> switches on a stand-in on this computer: an HTTP server on port 80 that answers the unit's "is there an update?" question, and a small DNS server on UDP port 53 that answers only that one name with this computer's address and passes every other lookup to your router. It always sends a deliberately wrong MD5, so the unit can fetch the file but stops before it writes anything. It switches itself off after 30 minutes.</p>
+<p>For the unit to find it, give the unit this computer as its DNS server 1 with the shell's <code>ipset</code> command (see below). No proxy server or router change is needed. If your router can override a DNS name you could use that instead, but most cannot.</p>
+<h3>How the unit finds this app: <code>ipset</code>, with no proxy and no router changes</h3>
+<p>The unit looks for its update server by <b>name</b> (<code>soundbridgeupgrade.rokulabs.com</code>), and that name no longer exists on the internet. The trial answers that one question itself. Nothing else in your network has to change:</p>
+<ul><li><b>No proxy server.</b> You do not need NGINX, a reverse proxy or any web server of your own. The app's trial is the web server (port 80) and it speaks to the unit directly.</li>
+<li><b>No router changes.</b> You do not have to add a DNS override or any other setting to the router. Many routers cannot do that anyway.</li>
+<li><b>No network-wide change.</b> Only the one SoundBridge is pointed at the app. Every other device on your network carries on exactly as before.</li></ul>
+<p>It works in three small steps:</p>
+<ol><li><b>The app runs a tiny DNS server</b> (UDP port 53) while the trial is on. It answers <b>only</b> the update server's name, with this computer's address, and passes every other lookup on to your router.</li>
+<li><b>You tell the unit to use it.</b> In the unit's shell, run the <code>ipset</code> command and set the unit's <b>DNS server 1 to this computer</b> and <b>DNS server 2 to your router</b>. Then restart the unit. This changes the unit's network settings, and only the unit's.</li>
+<li><b>The unit asks for its update.</b> Its update check looks up the server name, gets this computer's address from the app, and talks to the trial's web server there. <code>softwareupgrade checknet</code> in the unit's shell shows whether it worked.</li></ol>
+<ul><li><b>Safe fallback.</b> Because your router is DNS server 2, the unit still resolves every name normally if the computer is switched off or the trial has stopped. (The trial switches itself off after 30 minutes.)</li>
+<li><b>To undo it,</b> run <code>ipset</code> again, choose <b>A</b> (automatic) and restart the unit. It goes back to getting its settings from the router.</li>
+<li>Ports <b>80</b> and <b>53</b> must be free on the computer running the app.</li></ul>
+<p class="note">The commands are typed in the unit's own shell, not in the app. The app can run the trial, but it does not change the unit's network settings for you. How far this has got: on the test M2000 the unit found the trial and was offered the dry-run update, and then stopped because the file is too large. Nothing was downloaded or written.</p>
+<h2 id="others">Related work by others</h2>
+<p>Someone else has written up updating a SoundBridge from a home-made update server: <a href="https://github.com/lnxmachine/rokusoundbridgeupgrade">Updating a Roku SoundBridge M1001 with a self-hosted nginx update server</a> (GitHub, lnxmachine). It is included here for reference. <b>None of it has been tried by this project.</b> What the write-up says:</p>
+<ul><li><b>Result.</b> One <b>M1001</b> was updated from software 2.4.4 to <b>3.0.44</b>. Other models are untested. The author says it is "unofficial and at your own risk", because the unit rewrites its own flash, and to keep it powered until it has rebooted.</li>
+<li><b>How the unit asks.</b> The unit makes a plain http request to <code>/cgi-bin/check-for-upgrades</code> with its MAC address and current version. The answer is read from <b>response headers</b> (<code>Url</code>, <code>Versionnumber</code>, <code>Md5sum</code> and <code>Bytesize</code>), not from the page body. Missing headers mean "up to date". The unit then downloads the file, checks its MD5 and reflashes.</li>
+<li><b>How it is pointed at the server.</b> A DNS override for <code>soundbridgeupgrade.rokulabs.com</code>, for the SoundBridge only, using a router setting or dnsmasq. The unit must use that DNS server. The update is then started from its software update menu.</li>
+<li><b>The server.</b> A small nginx config on a Linux machine. This is the proxy-server and DNS route that this app's trial avoids: the trial does the same job itself and uses the unit's <code>ipset</code> command instead of a router change (see above).</li>
+<li><b>The firmware file.</b> The author does not host it and points to a copy of 3.0.44 on archive.org. The write-up says the 3.0.44 image lists the M400, M500, M1000, M1001, M2000 and R1000 among its supported models.</li>
+<li><b>Warnings.</b> Never run the shell commands <code>srbset</code>, <code>srbuserset</code>, <code>srbmod</code> or <code>srboffset</code>, which write the unit's model, serial number and MAC address.</li></ul>
+<p class="note">The write-up is a single page by one author, tested on one M1001. It does not say whether the 1.9 MB size limit found on the M2000 applies to the M1001's file, and it has no licence. Treat it as a pointer, not as proof that an M2000 will behave the same way.</p>
+<h3>The Lyrion forum thread</h3>
+<p>The same write-up was shared in a Lyrion Community forum thread, <a href="https://forums.lyrion.org/forum/user-forums/3rd-party-hardware/1810756-soundbridge-m1001-firmware">Soundbridge M1001 firmware</a> (3rd-party hardware section, February to November 2026). What the owners there report:</p>
+<ul><li>An owner with an M1001 on software <b>2.5</b> wanted <b>2.7 for WPA</b> and found that Roku's firmware downloads had been removed. Nobody in the thread has found <b>3.0.52</b>.</li>
+<li>One poster said you can update an M1001 by telnet to port 4444, or from the "?" link in the unit's web page, which should offer a manual firmware update. The author of the write-up above <b>could not find any way to update by telnet or the web page</b>, so this is unresolved. This project has not found a firmware upload on the unit's web page either.</li>
+<li>The author updated a new-in-box M1001 (running 2.4.4) to 3.0.44 with dnsmasq and nginx, and put the 3.0.44 file on archive.org. They found that the shell's <code>softwareupgrade</code> does <b>not take a URL</b>. It accepts only <code>net</code>, <code>checknet</code>, <code>local</code> and <code>checklocal</code>, so the unit has to be fooled into asking a server it trusts. This matches what is found on the M2000 (<code>checknet</code> reports <code>ErrorDNSFailed</code> until the name is answered).</li>
+<li><code>checklocal</code> looks on the unit's own card slot, which the <b>M1001 does not have</b>. A poster also reports that <code>srbdecode</code>, which the write-up uses, is <b>not a command in the 3.0.44 shell</b>.</li>
+<li>A 2009 owner's paperwork said <b>software 3.0 was pre-installed</b> on a unit sold by Roku. New-in-box units sold later on eBay, labelled M1000 on the box and M1001 on the back, are likely to have older software.</li>
+<li>Asked whether the firmware could be copied from a working unit, the reply was that it would probably mean removing the flash chip and reading it, because the unit has no built-in tool for it. This is a guess.</li>
+<li>Another poster said Roku removed the Slimserver (Squeezebox 1) player emulation in later firmware, when it moved to UPnP.</li></ul>
+<p class="note">These are forum posts by owners, not tests by this project.</p>
+<h2>Another route: a CompactFlash card</h2>
+<p>There may be a way to update from a card instead of the network. The unit's shell has <code>softwareupgrade local</code> and <code>checklocal</code>, which look on local storage (the CompactFlash slot, the one the Wi-Fi card normally uses) rather than asking a server. The idea would be to put the update file on a CompactFlash card, put the card in the slot and run <code>checklocal</code>.</p>
+<ul><li><b>Untested.</b> It has not been tried. Run on its own today, <code>checklocal</code> only reports "upgrade not available", because there is no card to find.</li>
+<li><b>The file name is a guess.</b> From strings in the firmware it is probably <code>UPDATE.ROK</code>, but that is not confirmed.</li>
+<li><b>You need a card and a reader.</b> The M2000 slot is for a CompactFlash card; whether a given card is accepted is not known.</li>
+<li><b>The size limit may still apply.</b> The network route refuses a file over about 1.9 MB, and it is not known whether the card route has the same limit.</li>
+<li>The firmware also mentions a separate card route that uses a file called <code>Roku Update Authorization.txt</code> on an <code>sd:</code> card. How it works is not known.</li></ul>
+<div class="warn">This writes to the unit's flash memory if it works. Do not try it unless you accept the risk of leaving the unit unusable, and keep the Safe Mode recovery steps below in mind.</div>
+<h2>Recovery</h2>
+<p>The manuals say Safe Mode starts if the software is corrupted, or by powering on while holding any remote button. Its menu offers software update, network setup and factory defaults.</p>
+<h2>Full details</h2>
+<p>Everything found is in <code>manuals/Firmware_Notes.md</code>: the shell commands, the update check, the <code>update.rok</code> file format, the size limit, and what is still unknown.</p>
+</main><script src="guide.js"></script></body></html>

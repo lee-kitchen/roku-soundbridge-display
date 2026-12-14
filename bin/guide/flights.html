@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flights - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Flights</h1>
+<p class="lead">Aircraft near your home.</p>
+<p class="where">In the app: Main menu &rarr; More &rarr; Flights</p>
+<h2>What it is</h2>
+<p>A little radar for the sky. The display shows aircraft that are flying near you right now, with where they are going. It is a fun use for the SoundBridge, and it needs nothing but your location. The SoundBridge itself cannot do this. The app gets the data from free community ADS-B feeds (adsb.lol, with airplanes.live as a back-up).</p>
+<p>Live aircraft near a place you choose, from the free community ADS-B feeds adsb.lol and airplanes.live. The route of the nearest few comes from adsbdb.com. No account or key is needed.</p>
+<ul><li>Choose the place, radius and units (miles or kilometres).</li>
+<li>Modes include overhead (what is flying over you) and tracking chosen aircraft.</li>
+<li>Options for the route, the count, a progress bar and extra fields.</li></ul>
+<h2>What you can show</h2>
+<ul><li><b>Aircraft flying near me.</b> The nearest aircraft within your search distance, then the next, changing every 7 seconds.</li>
+<li><b>Flights I choose.</b> Enter up to six flight numbers (such as BA123 or the callsign BAW123). One that is airborne and picked up by the volunteer receivers shows its live position. Any other shows its route and "Not airborne".</li></ul>
+<h2>Templates</h2>
+<table><tr><th>Template</th><th>Look</th></tr>
+<tr><td>Nearest aircraft</td><td>over two lines, then the next one</td></tr>
+<tr><td>Everything at once</td><td>four small lines (M2000 only)</td></tr>
+<tr><td>Ticker</td><td>the nearest aircraft scroll along</td></tr></table>
+<h2>Options</h2>
+<ul><li><b>Place and range.</b> Leave the place blank to use your weather place. Distances can be in miles, kilometres or nautical miles.</li>
+<li><b>Look up where each flight is going.</b> Adds the route, and a progress bar when the route is known. Only the flight number is sent to adsbdb.com for this.</li>
+<li><b>Extra details</b> such as distance travelled. Details with no data for an aircraft are left out, and the arrival time is an estimate from the speed, not the airline's figure.</li>
+<li>Show "1 of 3" when there are several aircraft, and the seconds until the next one.</li></ul>
+</main><script src="guide.js"></script></body></html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radio presets - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Radio presets</h1>
+<p class="lead">Edit the 18 presets, keep banks of them, find stations and stream anything.</p>
+<p class="where">In the app: Main menu &rarr; Radio presets</p>
+<h2>What it is</h2>
+<p>The SoundBridge has <b>18 radio presets</b> (three banks of six, A1 to C6). Each one holds only a station name and a stream address, and one press of a preset key on the unit or its remote starts that station. This page is where you manage those 18 slots from your computer or phone, instead of on the unit's small display.</p>
+<h2>What it does</h2>
+<ul>
+<li><b>Edit all 18 in one window.</b> Change names and addresses, delete, reorder, and (an app feature) pick an icon for each station.</li>
+<li><b>Find stations for you.</b> Search a free worldwide directory, test a station on the SoundBridge and drop it into a preset, or let <b>Random</b> fill the empty slots by the kinds of music you like.</li>
+<li><b>Keep banks of presets.</b> Save the current 18 under a name (Morning, Party, Jazz...) and put any saved set back later in one step.</li>
+<li><b>Check and tidy.</b> Test that stations are still alive and fill in missing icons automatically.</li>
+<li><b>Play streams the unit cannot.</b> The built-in relay converts https, HLS and AAC streams to plain MP3.</li>
+</ul>
+<h2>How it improves on the original</h2>
+<ul>
+<li><b>Stations that work today.</b> Many stations have moved to https, HLS or AAC since the SoundBridge was made, and they simply fail on the unit. The relay makes them playable, so presets stay useful.</li>
+<li><b>No hunting for web addresses.</b> The original expects you to know a station's stream address. Here you search by name, country or genre and test it before saving.</li>
+<li><b>Real editing.</b> Reordering, bulk changes and a proper keyboard replace stepping through menus with the remote.</li>
+<li><b>Banks.</b> The unit has one set of 18. Banks give you as many sets as you like, and a backup of your favourites.</li>
+<li><b>Icons.</b> The Roku has no station icons at all: a preset is just a name and an address. Icons are an app feature. The app remembers a logo for each station by name and draws it on the display's Now playing screen (UK station logos are included).</li>
+<li><b>Warnings.</b> If presets point at the relay of a different computer that is switched off, the app tells you, because those stations would otherwise go silent for no obvious reason.</li>
+</ul>
+<p class="note">The presets themselves live on the Roku, so they still work from the unit's own remote even when this app is not running. The exception is a station that needs the relay: that one needs the computer running the app to be on.</p>
+<h2>The presets</h2>
+<p><b>Maintains Presets</b> opens a window with the 18 presets: edit, delete, move up and down (then <b>Save order</b>), pick an icon for each station (kept by the app, not on the Roku), and apply a relay address to all.</p>
+<h2>Preset banks</h2>
+<p>A bank is a named copy of all 18 presets. Save what is on the Roku now, put a saved bank back later. Banks are kept in <code>app_config/presetbanks.json</code>.</p>
+<h2>Tools</h2>
+<ul><li><b>Check stations</b> tests the stations in the list.</li>
+<li><b>Update icons</b> fills in the icon of every station that has none: first from the <code>radio - ...</code> pictures in the sprite library, then from the station's logo in the directory, and with the default radio icon if nothing matches.</li>
+<li><b>Random</b> fills the empty slots with random stations of the kinds of music you choose.</li>
+<li><b>Find a station</b> searches the free radio-browser.info directory, tests a station on the SoundBridge and adds it to a preset.</li></ul>
+<h2>Logos</h2>
+<p>Icons are stored by this app, not on the Roku, so they are not part of a preset and are not saved in a preset bank. The UK station icons are in <code>sprites/Radio</code>, made from the free RadioDNS UK logo set. A picture dropped there with the station's name is used straight away.</p>
+<h2>The stream relay</h2>
+<p>The old SoundBridge cannot play https or HLS (.m3u8) streams, and cannot play AAC. The app can relay them: it fetches the stream and serves it as plain MP3 at <code>http://&lt;this computer&gt;:8090/radio?u=&lt;address&gt;</code>. AAC is converted with <b>ffmpeg</b>. If a relayed address is longer than the 190 characters a preset can hold, a short link (<code>/radio?s=&lt;id&gt;</code>) is stored instead.</p>
+</main><script src="guide.js"></script></body></html>

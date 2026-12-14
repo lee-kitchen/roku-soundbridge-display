@@ -1,0 +1,14 @@
+{
+ "id": "clock-dashboard",
+ "name": "Clock: Dashboard",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 13,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "dashboard"
+  }
+ }
+}

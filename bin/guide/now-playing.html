@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Now playing - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Now playing</h1>
+<p class="lead">What is playing, on the display.</p>
+<p class="where">In the app: Main menu &rarr; More &rarr; Now playing</p>
+<h2>What it is</h2>
+<p>This is the screen that shows what the SoundBridge is playing. The Roku already has a now-playing view, and the first template, <b>Roku Default</b>, hands the display back to it. The other templates replace it with your own design, so you choose how the artist, title, time and progress are shown, with album art, a level meter or big text. You can also design your own layout.</p>
+<p>Choose a template for how the playing track is shown:</p>
+<table><tr><th>Template</th><th>Look</th></tr>
+<tr><td>Roku Default</td><td>the Roku shows its own now-playing view; the app lets go of the display</td></tr>
+<tr><td>Classic</td><td>artist / title, time and bar on the right</td></tr>
+<tr><td>Wide</td><td>one centred line, long progress bar</td></tr>
+<tr><td>Big</td><td>large text, thin progress line</td></tr>
+<tr><td>Countdown</td><td>big time remaining on the right</td></tr>
+<tr><td>Title and album / Track number</td><td>title, then artist and album, or track number and title, with elapsed / total and a bar</td></tr>
+<tr><td>Album art</td><td>the cover (or station logo) beside the text</td></tr>
+<tr><td>Equaliser</td><td>bouncing bars with the text</td></tr>
+<tr><td>Segments</td><td>title across the top with a segmented progress ladder</td></tr>
+<tr><td>Sections</td><td>place the artist, title and time yourself</td></tr></table>
+<ul><li>For radio streams, the display shows the date and/or time, the station name and an optional station icon.</li>
+<li>A level meter (visualiser) can be drawn from the Roku's live audio data.</li>
+<li>Station icons come from the <a href="radio-presets.html">radio presets</a> logos.</li></ul>
+<div class="note">While you design a Now playing screen the page shows a "Preview with" row so you can see it with sample text or with what is playing now. The row appears only when the screen has a Now playing part.</div>
+<h2>What it adds to the original</h2>
+<ul><li><b>Choice of look.</b> Ten ready-made templates and a <b>Sections</b> template where you place the artist, title and time yourself. The original has one view.</li>
+<li><b>Album art and station logos.</b> The cover (or a radio station's logo) is drawn beside the text. The Roku itself only has text.</li>
+<li><b>Radio-friendly.</b> For a stream you can show the time, the date or both instead of the progress bar, put the station name before the artist, and show the station's icon at the left. (The icons are stored by the app. See <a href="radio-presets.html">Radio presets</a>.)</li>
+<li><b>Status icons.</b> Play / pause, repeat and shuffle can be drawn in the top-right or bottom-right corner.</li>
+<li><b>Level meter.</b> The Equaliser template draws bouncing bars from the Roku's live audio data.</li>
+<li><b>Facts.</b> The display can show extra information about what is playing (see <a href="#facts">Facts</a> below).</li>
+<li><b>Try it first.</b> You can see the design with simulated track details (you enter an artist, title and length, and a pretend track counts up) or with the real track from the Roku.</li></ul>
+<h2 id="facts">Facts about what is playing</h2>
+<p>The app can look up <b>additional information</b> about the artist, the album or the song that is playing, and show it on the display. The Roku only knows the title, artist and album names. The app adds the rest, for example:</p>
+<ul><li>the <b>year</b>, <b>genre</b> and <b>length</b> of the song, and the album it is on;</li>
+<li>where and when the <b>artist began</b> ("Formed 1981 in London");</li>
+<li>a short description of the <b>artist</b>, of the <b>song</b> and of the <b>album</b>.</li></ul>
+<p>The information comes from the free iTunes, MusicBrainz and Wikipedia services. It is looked up once for each song, in the background, so a fact may take a moment to appear and a fact that cannot be found is simply left out. Only the artist and title are sent.</p>
+<h3>Where it works</h3>
+<ul><li><b>The current track</b> from your music server.</li>
+<li><b>A radio station that names its song.</b> Many internet radio stations send "artist - title" with the stream. When the current station does, the facts are available for that song too. A station that only sends its own name has no song to look up.</li></ul>
+<h3>Choosing the facts</h3>
+<p>In the Now playing page press <b>Choose and order facts&hellip;</b> to tick the facts you want and put them in the order you want. Set <b>Seconds on each fact</b> to decide how long each one stays on the display, between the artist, before the next one. Set it to 0 to stay on the artist. Longer facts scroll for as long as they need. The <b>Facts</b> button on the page shows the next fact straight away.</p>
+<h3>The Info key on the remote</h3>
+<p>The <span class="key"><i>&#9432;</i>info</span> key on the pop-up <a href="remote-control.html">Remote</a> is switched on when facts are available for what is playing. Press it to step through the facts you have chosen, one by one, and the display holds each for a few seconds. The key is greyed out when nothing is playing, when the Roku's own screen is showing, or when the radio station is not naming a song.</p>
+<h2>Fonts and scrolling</h2>
+<p>A <b>Main</b> group sets the typeface (a Roku font, or your own), the text size, bold and scrolling for all the text. Long titles scroll in the direction you choose.</p>
+</main><script src="guide.js"></script></body></html>

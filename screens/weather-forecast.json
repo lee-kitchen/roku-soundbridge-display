@@ -1,0 +1,15 @@
+{
+ "id": "weather-forecast",
+ "name": "Weather: Forecast",
+ "template": "weather",
+ "favourite": true,
+ "when": "any",
+ "order": 28,
+ "patch": {
+  "mode": "weather",
+  "weather": {
+   "layout": "forecast",
+   "cycle": false
+  }
+ }
+}

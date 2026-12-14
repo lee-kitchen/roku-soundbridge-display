@@ -1,0 +1,20 @@
+{
+ "id": "standby-in-standby",
+ "name": "Standby: In standby",
+ "template": "message",
+ "favourite": false,
+ "when": "any",
+ "order": 900,
+ "patch": {
+  "mode": "message",
+  "layout": "two",
+  "font": 2,
+  "align": "center",
+  "lines": [
+   "In standby",
+   "",
+   "",
+   ""
+  ]
+ }
+}

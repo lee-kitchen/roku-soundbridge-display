@@ -1,0 +1,14 @@
+{
+ "id": "clock-two-dials",
+ "name": "Clock: Two dials",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 24,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "dualdial"
+  }
+ }
+}

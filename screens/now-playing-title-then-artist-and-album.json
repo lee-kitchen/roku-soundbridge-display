@@ -1,0 +1,14 @@
+{
+ "id": "now-playing-title-then-artist-and-album",
+ "name": "Now playing: Title, then artist and album",
+ "template": "nowplaying",
+ "favourite": false,
+ "when": "any",
+ "order": 5,
+ "patch": {
+  "mode": "nowplaying",
+  "np": {
+   "layout": "album"
+  }
+ }
+}

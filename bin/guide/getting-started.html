@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Getting started - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Getting started</h1>
+<p class="lead">Install, start and connect in a few minutes.</p>
+
+<h2>What you need</h2>
+<ul><li>Python 3.9 or newer (it has been run with 3.12), on a PC, a Raspberry Pi or any other device that runs Python.</li>
+<li>The packages in <code>bin/py/requirements.txt</code>, which the launchers <b>install for you the first time</b> (see below): <b>Pillow</b> (drawing), <b>tzdata</b> (time zones, needed on Windows) and <b>mutagen</b> (optional: reads song tags for the Music page).</li>
+<li><b>ffmpeg</b> only if you want to relay AAC radio streams (see <a href="radio-presets.html">Radio presets</a>).</li>
+<li>A SoundBridge on the same network.</li></ul>
+<h2>What to copy to your device</h2>
+<p>Copy the <b><code>bin</code></b> folder. It is the only folder the app needs. Everything else is made by the app the first time it runs, or is optional. Copied on its own to an empty folder, <code>bin</code> starts, serves the page and this guide, and creates its own <code>app_config</code>, <code>screens</code> and <code>sprites</code> folders.</p>
+<table><tr><th>Copy</th><th>Why</th></tr>
+<tr><td><b><code>bin/</code></b> (required)</td><td>the program, the web page, this guide, the phone-install icons and the starting settings</td></tr>
+<tr><td><code>sprites/</code> (recommended)</td><td>a fresh install only gets the Characters and Christmas sprites. Copy your <code>sprites</code> folder as well to bring the UK radio station logos, the Cars logos and the Countdown icons.</td></tr>
+<tr><td><code>app_config/</code>, <code>screens/</code>, <code>images/</code> (to keep your own work)</td><td>your settings, saved screens and uploaded pictures. Copy them when you are moving an existing install. A new install does not need them.</td></tr>
+<tr><td><code>fonts/</code> (optional)</td><td>your own typefaces</td></tr>
+<tr><td><code>ffmpeg/</code> (optional)</td><td>only to relay AAC radio streams, if ffmpeg is not already installed</td></tr>
+<tr><td><code>firmware/</code>, <code>manuals/</code>, <code>blog/</code>, <code>archive/</code>, <code>icons/</code></td><td>not needed. <code>icons/</code> is only a cache and is downloaded again when needed.</td></tr></table>
+<p>Python and the packages in <code>bin/py/requirements.txt</code> must also be installed on the device (below). See <a href="folders.html">Folders and files</a> for the full list.</p>
+<h2>Start it</h2>
+<p>The simplest way is to use the launcher. The <b>first time</b> it runs, it checks for the packages the app needs and, if any are missing, installs them with pip automatically, so there is nothing to install by hand. This needs Python and an internet connection. Later runs start straight away. If the install fails, the launcher says so and shows the command to run by hand.</p>
+<h3>Windows</h3>
+<p>Double-click <code>Start-RokuUI-Python.cmd</code>. A window opens, installs the packages the first time, and starts the app.</p>
+<p>To run it without the launcher, install the packages once yourself and start it:</p>
+<pre><code>py -m pip install -r bin\py\requirements.txt
+python bin/py/roku_ui.py --lan --no-browser</code></pre>
+<h3>Linux, macOS, Raspberry Pi</h3>
+<pre><code>./bin/py/start-roku-ui.sh</code></pre>
+<p>The first time, the script installs the packages. On Raspberry Pi OS, and other systems where pip refuses system-wide installs, the script makes a virtual environment in a <code>.venv</code> folder in the project folder, installs the packages there and uses it from then on. You do not need to do anything. It needs Python 3.9 or newer with <code>pip</code> and <code>venv</code> (on Raspberry Pi OS: <code>sudo apt install python3-pip python3-venv</code>).</p>
+<p>To do it by hand instead:</p>
+<pre><code>python3 -m pip install -r bin/py/requirements.txt</code></pre>
+<p>Open <code>http://localhost:8090/</code>, or the computer's address from a phone on the same network. The page only answers private (home network) addresses. Do not forward its port to the internet.</p>
+<h2>A typical run command</h2>
+<p>To run the app on your own port (here 9000), reachable from your phone and other devices on the network, without opening a browser window:</p>
+<pre><code>python bin/py/roku_ui.py --port 9000 --lan --no-browser</code></pre>
+<p>On Windows you can use <code>py</code> instead of <code>python</code>. Then open <code>http://localhost:9000/</code>, or <code>http://&lt;the computer's address&gt;:9000/</code> from a phone. To name your SoundBridge's address as well:</p>
+<pre><code>python bin/py/roku_ui.py --port 9000 --lan --no-browser --ip 192.168.1.50</code></pre>
+<p>Run it from the project folder (the one that contains <code>bin</code>). The launchers pass any options on, so <code>Start-RokuUI-Python.cmd --port 9000</code> (Windows) and <code>./bin/py/start-roku-ui.sh --port 9000</code> (Linux, macOS) do the same. Without <code>--port</code> the port is 8090.</p>
+<h2>Options</h2>
+<table><tr><th>Option</th><th>What it does</th></tr>
+<tr><td><code>--port 9000</code></td><td>the web page port (default 8090)</td></tr>
+<tr><td><code>--lan</code></td><td>also answer other devices on your network</td></tr>
+<tr><td><code>--ip 192.168.1.50</code></td><td>the SoundBridge's address</td></tr>
+<tr><td><code>--no-browser</code></td><td>do not open a browser window</td></tr>
+<tr><td><code>--full-redraw</code></td><td>fallback: clear and redraw everything on every change</td></tr></table>
+<div class="warn">Run only <b>one</b> copy of the program. The SoundBridge allows one drawing session, so two copies draw over each other.</div>
+<h2>Using it on a phone: iPhone and iPad</h2>
+<p>The app is a web page, so a phone just needs to open it. You can then save it to the Home Screen as an icon that opens <b>full screen</b>, like an app, with no browser bars.</p>
+<h3>1. Point the phone at the app</h3>
+<ol><li>Start the app with <code>--lan</code> (the launchers already do). Without it, only the computer itself can open the page.</li>
+<li>Put the phone on the <b>same Wi-Fi network</b> as the computer running the app.</li>
+<li>Find the computer's address. On Windows, open a command prompt and type <code>ipconfig</code> and look for the IPv4 address. On Linux or a Raspberry Pi type <code>hostname -I</code>. It looks like <code>192.168.1.25</code>.</li>
+<li>On the phone open <b>Safari</b> and type <code>http://192.168.1.25:8090/</code>, using your own address (and your own port if you changed it). Note it is <b>http</b>, not https.</li></ol>
+<div class="note">If the page does not open, the computer's firewall may be blocking it. On Windows, allow Python through the firewall when asked. The page only answers devices on your home network. Do not forward its port to the internet. Give the computer a fixed address in your router (a "DHCP reservation") so the address does not change.</div>
+<h3>2. Add it to the Home Screen</h3>
+<ol><li>In Safari, with the app open, tap the <b>Share</b> button (a square with an arrow pointing up). On an iPhone it is at the bottom of the screen.</li>
+<li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+<li>Keep the name (<b>Roku Display</b>) or change it, and tap <b>Add</b>.</li></ol>
+<p>The icon appears on your Home Screen. Tap it and the app opens <b>full screen</b>, with its own icon and launch screen, and without Safari's address bar. It remembers your choices, such as the card or list view.</p>
+<h3>On a phone</h3>
+<ul><li>A phone starts with just the <b>remote</b>. Tap <b>Full app</b> for the rest of the app. See <a href="main-menu.html">The main menu</a>.</li>
+<li>The <b>Custom</b> layout editor needs a larger screen, so use a computer or tablet for that.</li>
+<li>If the computer's address ever changes, the icon stops working. Delete it and add it again with the new address.</li></ul>
+<h3>Android</h3>
+<p>Open the address in Chrome, tap the menu (&#8942;) and choose <b>Install app</b> or <b>Add to Home screen</b>. Phones differ, so the wording may vary. (Android is untested.)</p>
+<h2>First run</h2>
+<p>If no SoundBridge has been set up, the page shows <b>Find your SoundBridge</b>. It scans your network, shows each unit with its name and model, and <b>Use this one</b> saves it. If nothing is found you can <b>Skip</b> and type the address later in <a href="roku-settings.html">Roku settings</a>.</p>
+<p>A new install starts from <code>bin/roku-config.default.json</code>. Your own settings and secrets are kept in the <code>app_config</code> folder.</p>
+</main><script src="guide.js"></script></body></html>

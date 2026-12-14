@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprites - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Sprites</h1>
+<p class="lead">Small characters and logos on the display.</p>
+<p class="where">In the app: Main menu &rarr; More &rarr; Sprite Manager</p>
+<h2>What it is</h2>
+<p>Small animated characters that wander across the display. It is the playful end of the app: a Christmas scene, a pixel character walking along, or just a bit of life on an idle unit. The SoundBridge has nothing like it. Sprites are also used elsewhere: as icons on the <a href="countdown.html">Countdown</a> page and as the Sprite part of <a href="custom-screens.html">Custom screens</a>.</p>
+<p>The Sprite Manager shows wandering characters across the display. Wide sprites bounce between the edges.</p>
+<h2>The sprite library</h2>
+<p>A still sprite is a picture: <code>sprites/&lt;Category&gt;/&lt;Sprite&gt;.png</code>. An animated or multi-state sprite is a folder: <code>sprites/&lt;Category&gt;/&lt;Sprite&gt;/&lt;State&gt;/&lt;pictures&gt;</code>. Add pictures, GIFs or whole folders from the page, or put files in the folders by hand; the page's Refresh button picks them up.</p>
+<p>Categories: Cars (50 logos), Characters, Christmas, Countdown, Radio (UK station logos) and music. Sprites also appear in the Custom layouts' Sprite widget.</p>
+<div class="note">Station and car logos are trademarks of their owners and are for private use.</div>
+<h2>Using it</h2>
+<ul><li>Choose a <b>character</b> and its states (such as walking and idle).</li>
+<li><b>Speed</b> is how fast it crosses the display, and <b>smoothness</b> is how many pixels it moves each step. Fewer pixels per move is smoother but needs more frames a second.</li>
+<li>Upload pictures or a whole folder from the page. An animated GIF becomes several frames, and the folder names become the state names.</li>
+<li>Pictures with a transparent background light the solid pixels. Solid pictures light the bright pixels (tick <b>Invert</b> to swap).</li>
+<li>A sprite can be at most 32 pixels tall, to fit the display.</li></ul>
+</main><script src="guide.js"></script></body></html>

@@ -1,0 +1,14 @@
+{
+ "id": "clock-ticker",
+ "name": "Clock: Ticker",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 25,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "ticker"
+  }
+ }
+}

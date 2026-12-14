@@ -1,0 +1,14 @@
+{
+ "id": "now-playing-track-number-and-title",
+ "name": "Now playing: Track number and title",
+ "template": "nowplaying",
+ "favourite": false,
+ "when": "any",
+ "order": 6,
+ "patch": {
+  "mode": "nowplaying",
+  "np": {
+   "layout": "track"
+  }
+ }
+}

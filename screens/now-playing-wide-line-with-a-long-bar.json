@@ -1,0 +1,14 @@
+{
+ "id": "now-playing-wide-line-with-a-long-bar",
+ "name": "Now playing: Wide line with a long bar",
+ "template": "nowplaying",
+ "favourite": false,
+ "when": "any",
+ "order": 2,
+ "patch": {
+  "mode": "nowplaying",
+  "np": {
+   "layout": "wide"
+  }
+ }
+}

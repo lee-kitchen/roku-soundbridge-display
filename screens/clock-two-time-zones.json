@@ -1,0 +1,14 @@
+{
+ "id": "clock-two-time-zones",
+ "name": "Clock: Two time zones",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 19,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "dual"
+  }
+ }
+}

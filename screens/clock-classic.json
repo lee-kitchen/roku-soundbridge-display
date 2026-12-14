@@ -1,0 +1,14 @@
+{
+ "id": "clock-classic",
+ "name": "Clock: Classic",
+ "template": "clock",
+ "favourite": false,
+ "when": "any",
+ "order": 11,
+ "patch": {
+  "mode": "clock",
+  "clock": {
+   "template": "classic"
+  }
+ }
+}

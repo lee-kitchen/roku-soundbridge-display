@@ -1,0 +1,10 @@
+Required Notice: Copyright (c) 2026 Lee Kitchen
+
+This project's own code and writing are licensed under the PolyForm Noncommercial License 1.0.0 (see LICENSE).
+
+The licence does NOT cover material that belongs to others, which is not part of this project's licence:
+- Roku's firmware, user guides and trademarks (SoundBridge and Roku are Roku, Inc. trademarks).
+- Radio station and car-maker logos, which are trademarks of their owners.
+- Fonts, which keep their own licences (see fonts/).
+- Python packages that users install themselves (Pillow, tzdata, mutagen), which keep their own licences.
+This project is not affiliated with or endorsed by Roku.

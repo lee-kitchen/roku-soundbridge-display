@@ -1,0 +1,15 @@
+{
+ "id": "weather-icon-and-temperature",
+ "name": "Weather: Icon and temperature",
+ "template": "weather",
+ "favourite": true,
+ "when": "any",
+ "order": 26,
+ "patch": {
+  "mode": "weather",
+  "weather": {
+   "layout": "icon",
+   "cycle": false
+  }
+ }
+}

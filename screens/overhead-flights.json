@@ -1,0 +1,11 @@
+{
+ "id": "overhead-flights",
+ "name": "Overhead flights",
+ "template": "flights",
+ "favourite": false,
+ "when": "any",
+ "order": 97551996,
+ "patch": {
+  "mode": "flights"
+ }
+}

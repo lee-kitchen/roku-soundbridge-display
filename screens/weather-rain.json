@@ -1,0 +1,15 @@
+{
+ "id": "weather-rain",
+ "name": "Weather: Rain",
+ "template": "weather",
+ "favourite": false,
+ "when": "any",
+ "order": 32,
+ "patch": {
+  "mode": "weather",
+  "weather": {
+   "layout": "rain",
+   "cycle": false
+  }
+ }
+}

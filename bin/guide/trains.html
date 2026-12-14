@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trains - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Trains</h1>
+<p class="lead">Live UK train departures.</p>
+<p class="where">In the app: Main menu &rarr; More &rarr; Trains</p>
+<h2>What it is</h2>
+<p>A live departure board on the display for any UK station. It is handy by the front door or in the hall: glance at the unit to see whether to hurry. The SoundBridge cannot do this by itself. The app fetches the departures from National Rail, through the free Huxley service, and draws them.</p>
+<p>Pick a station to see its next departures, from National Rail through the free Huxley service. It shows the next two trains, then the two after, switching every few seconds.</p>
+<p>An optional National Rail token goes in <a href="connections.html">Connections</a>; it is stored in <code>app_config/rail-token.txt</code> and never sent to the page.</p>
+<h2>Setting it up</h2>
+<ol><li>Get a free National Rail token and paste it into <a href="connections.html">Connections</a>.</li>
+<li>Choose your <b>station</b>, by name or three-letter code.</li>
+<li>Optionally enter a second station under <b>Only trains calling at</b> to see only trains that go to or stop there.</li>
+<li>Choose a template, and the font, size and bold.</li></ol>
+<h2>Templates</h2>
+<table><tr><th>Template</th><th>Shows</th></tr>
+<tr><td>A list of the next departures</td><td>time, destination, platform and status</td></tr>
+<tr><td>The next train only</td><td>over two lines</td></tr></table>
+<p>The list shows the next two departures, then the two after, switching every 8 seconds. It refreshes every minute. Only the station names or codes are sent.</p>
+</main><script src="guide.js"></script></body></html>

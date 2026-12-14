@@ -1,0 +1,15 @@
+{
+ "id": "weather-wind",
+ "name": "Weather: Wind",
+ "template": "weather",
+ "favourite": false,
+ "when": "any",
+ "order": 31,
+ "patch": {
+  "mode": "weather",
+  "weather": {
+   "layout": "wind",
+   "cycle": false
+  }
+ }
+}

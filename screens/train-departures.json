@@ -1,0 +1,11 @@
+{
+ "id": "train-departures",
+ "name": "Train departures",
+ "template": "trains",
+ "favourite": false,
+ "when": "any",
+ "order": 35,
+ "patch": {
+  "mode": "trains"
+ }
+}
