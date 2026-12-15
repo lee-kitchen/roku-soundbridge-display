@@ -5,6 +5,22 @@ For what is inside the firmware image itself see [Firmware_Image_Format.md](Firm
 
 Sources: the unit's own shell (port 4444, read-only commands only) and strings read from `firmware/firmware-extracted/main.bin` and `firmware/update.rok`. Nothing was flashed.
 
+## Summary: does one update.rok fit every model? (15 December 2026)
+
+Short answer: **no, the working assumption is that there are multiple ROM builds, sized to the flash chip fitted, and this file is one of them, not a universal one.**
+
+What is established, in order of confidence:
+
+1. **The flash chip sets the limit, not the model name.** The update code reads the chip's ID at start-up and looks up its capacity in a table; the accepted size is that capacity minus three 64 KB sectors. Confirmed against the M2000 (chip ID 0x14, 2 MB, limit 1,900,544 bytes, matching the unit's own refusal point). The code lists further entries for 4 MB, 1 MB and 512 KB chips (see "The update limit depends on the flash chip" below); those are read from the code, not tested on other hardware.
+2. **This `update.rok` (2,393,476 bytes) does not fit the M2000's chip**, and cannot be the file the M2000 installed, because the owner updated this unit years ago from Roku's live server and it still runs 3.0.44 today.
+3. **This file is almost certainly the M1001 build.** The owner got it from the archive.org copy the Lyrion write-up points to, and an M1001 was flashed from that exact copy. Combined with point 1, that makes it the build for whatever chip size the M1001 has (probably 4 MB, by elimination against the M2000's 2 MB and the 1,900,544-byte line).
+4. **A third-party article (Andrew B. Powers, 2020)** says the second generation (including the M1001) "had a larger flash ROM" than the first generation (M500, M1000, M2000), with no figure given. This is consistent with 1 to 3 but is a magazine summary, not a Roku specification.
+5. **The image itself is built to run on several hardware variants**, not just one model: it carries drivers for five display types, two Ethernet chips, and several Wi-Fi paths (Agere/Atmel CompactFlash cards and the Philips BGW200/BGW211), and it reads the hardware at start-up to decide which to use. This supports a "union build per chip size" picture rather than one universal build: a bigger chip can hold the superset of code and resources; a smaller one needs a trimmed build.
+6. **The "three big CJK fonts" theory for how a 2 MB build might be trimmed does not hold.** The M2000 draws Japanese and Chinese correctly today (tested by drawing text on the unit and reading the screen back), so its installed build still carries CJK fonts despite being well under this file's size. Something else must be smaller in the 2 MB build, most likely the main program itself, or a different split between what is stored on the two flash chips.
+7. **Not settled:** what exactly differs in a 2 MB-sized build (main program size against resource placement); whether the M1001's chip has actually been read with `romcheck`; and whether the shell commands the M2000 doesn't expose (`flashburn`, `httpget`, `srbset`, the Wi-Fi and BGW commands, and others) are compiled out of a smaller build or only hidden at run time on every build alike. That last thread was not pursued further.
+
+See the dated sections below for the evidence behind each point.
+
 ## What the unit reports
 
 | Check | Result |
