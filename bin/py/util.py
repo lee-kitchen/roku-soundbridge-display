@@ -20,6 +20,17 @@ except OSError:
     pass
 LOCK = threading.RLock()                                                  # guards cfg + scene state shared by the display loop and the web threads
 
+def app_version():
+    """The app's version and release date from bin/version.json (written by the pre-commit hook); 'dev' if the file is missing."""
+    try:
+        import json
+        with open(os.path.join(APP, 'version.json'), encoding='utf-8') as f:
+            v = json.load(f)
+        return {'version': str(v.get('version', 'dev')), 'date': str(v.get('date', ''))}
+    except (OSError, ValueError):
+        return {'version': 'dev', 'date': ''}
+
+
 
 _TL = threading.local()
 

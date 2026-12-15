@@ -52,7 +52,7 @@ import upnp                                      # noqa: E402
 import screenlib                                 # noqa: E402
 import settings                                  # noqa: E402
 import weather                                   # noqa: E402
-from util import APP, CONF, DATA, S, cfg_override           # noqa: E402
+from util import APP, CONF, DATA, S, cfg_override, app_version           # noqa: E402
 
 _pass_count = [0]
 _wake = threading.Event()
@@ -214,6 +214,8 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(f.read(), 'text/html')
             elif p == '/api/state':
                 self._send(state_json())
+            elif p == '/api/version':                       # the app's version and release date
+                self._send(json.dumps(app_version()))
             elif p == '/api/radio/search':                  # internet radio stations from the free radio-browser.info directory
                 q = urllib.parse.parse_qs(u.query)
                 try:
@@ -872,7 +874,8 @@ def main():
     except OSError as e:
         sys.exit(f'Could not listen on port {a.port}: it is probably already running (close the other window first). {e}')
     httpd.daemon_threads = True
-    print(f"Roku display UI running at http://localhost:{a.port}/   (Roku {S.cfg['ip']})   Ctrl+C to stop")
+    _v = app_version()
+    print(f"Roku display UI {_v['version']} ({_v['date'] or 'no date'}) running at http://localhost:{a.port}/   (Roku {S.cfg['ip']})   Ctrl+C to stop")
     global PROXY_BASE
     _ads = lan_addresses()
     host_ad = os.environ.get('ROKU_HOST', '').strip() or (_ads[0] if _ads else '')            # ROKU_HOST: the address the Roku uses to reach this app (needed in Docker's bridge mode)

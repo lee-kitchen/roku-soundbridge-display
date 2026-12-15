@@ -195,6 +195,9 @@ Set `ROKU_DATA` to keep the settings, secrets and the data folders in another pl
   allow 8090 and 8091 on a firewall you may run.
 - Testing without touching your real settings or display: set the environment variable `ROKU_CONFIG` to a copy of the config file and
   use `--ip 192.0.2.1` (an unreachable address).
+- Version number: `bin/version.json` holds the version (`1.0.N`, where N is the commit number) and release date. A pre-commit hook in `.githooks/`
+  updates it on every commit and adds it to that commit. Switch the hook on once in each clone with `git config core.hooksPath .githooks`.
+  The page shows it next to the title (`/api/version` returns it), and the console prints it at start-up. Commits made on github.com do not bump it.
 - Custom typefaces are drawn with Pillow, so a few fonts can differ by a pixel in height or a few in width from how the same font looks in
   Windows (the built-in Roku fonts are exact); Pillow has no synthetic bold, so bold text is drawn twice, 1 px apart.
 

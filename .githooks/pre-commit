@@ -1,0 +1,10 @@
+#!/bin/sh
+# Bumps the app's version number and release date on every commit, and adds the result to that commit.
+# Version is 1.0.N where N is the number of this commit (commits so far + 1). Switch it on once with:
+#   git config core.hooksPath .githooks
+set -e
+root=$(git rev-parse --show-toplevel)
+n=$(( $(git rev-list --count HEAD 2>/dev/null || echo 0) + 1 ))
+today=$(date +%Y-%m-%d)
+printf '{\n  "version": "1.0.%s",\n  "build": %s,\n  "date": "%s"\n}\n' "$n" "$n" "$today" > "$root/bin/version.json"
+git add "$root/bin/version.json"

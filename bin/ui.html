@@ -732,7 +732,7 @@
 </div>
 <div class="wrap">
   <header>
-    <h1>Roku Soundbridge Display</h1>
+    <h1>Roku Soundbridge Display <small id="appver" style="font-size:12px;font-weight:500;color:var(--muted);margin-left:6px"></small></h1>
     <span id="status" class="pill"><i></i><span>Connecting…</span></span>
     <span id="jobbadge" class="pill" style="display:none;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" role="status"><i class="fwspin"></i><span></span></span>
     <button type="button" id="fwbadge" class="pill" style="display:none;cursor:pointer;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" title="The firmware update trial is running in the background. Click to open it"><i class="fwspin"></i><span>Update trial running</span></button>
@@ -5140,6 +5140,8 @@ function themeSet(t) {
 }
 $('#themebtn').addEventListener('click', () => { const i = THEMES.findIndex(x => x[0] === themeNow()); themeSet(THEMES[(i + 1) % THEMES.length][0]); });
 themeShow();
+
+fetch('/api/version').then(r => r.json()).then(v => { const e = document.getElementById('appver'); if (!e) return; e.textContent = v.version === 'dev' ? 'dev' : 'v' + v.version; e.title = 'Version ' + v.version + (v.date ? ', released ' + v.date : ''); }).catch(() => {});   // the version and release date (bin/version.json, bumped by the pre-commit hook)
 </script>
 </body>
 </html>
