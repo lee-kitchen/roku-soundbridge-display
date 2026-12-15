@@ -229,6 +229,17 @@ The size limit is not fixed per model. At start-up the firmware reads the flash 
 
 Nothing found confirms which file went to which model, or the flash chip of any model. No Roku release notes or compatibility list for 3.0.44 survive. Forum posts only show owners treating 3.0.44 as the newest version they have seen; a tester ran 3.0.44 and 3.0.52 on R1000s, M1001s and newer M1000s, and had no M500s, older M1000s or M2000s. Roku's download pages are gone.
 
+**Article by Andrew B. Powers (read 15 December 2026)**
+
+[Roku SoundBridge: saving a timeless network music player with nginx proxy](https://www.andrewbpowers.com/stories/2020/12/8/roku-soundbridge-saving-a-timeless-network-music-player-with-nginx-proxy) (8 December 2020) is about an nginx proxy for HTTPS radio streams, not about updating firmware. Its relevant statements, in its own words:
+
+- The first generation is the M500, M1000 and M2000. The second generation includes "the M1001 as the successor to the M1000".
+- "The second-generation SoundBridge models, including the M1001, were based on a different audio architecture than the first-generation M500, M1000, and M2000."
+- The second generation "had a larger flash ROM, and Wi-Fi was built in." No size is given.
+- It does not mention the R1000, ROM sizes in numbers, a firmware file or an update method.
+
+This supports the working assumption: the M1001 (second generation) has more flash than the M2000 (first generation), and the two generations may need different builds. It is a magazine-style summary by a third party, not a Roku specification, so it gives no figures.
+
 **What would settle it**
 
 1. Compare the MD5 of the 3.0.44 copy on archive.org (pointed to by the Lyrion write-up) with ours, `1d6c6bb1bdc055b2026bb72a834c6960`.
