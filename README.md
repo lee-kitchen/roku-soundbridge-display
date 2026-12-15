@@ -167,6 +167,9 @@ Set `ROKU_DATA` to keep the settings, secrets and the data folders in another pl
 | `Model_Differences.md` | what separates the M500, M1000, M1001 and M2000, from the manuals; the M1001 guide calls the unit "M1000" |
 | `Device_Notes_and_Build_Log.txt` | the original device notes and build log from the app's first version: shell and RCP command lists, display findings, early design history (out of date in places) |
 | `Firmware_Notes.md` | what was found about the unit's software update: the shell commands, the update check, the file format, the size limit, and what cannot be done |
+| `Firmware_Image_Format.md` | what is inside the 3.0.44 software image: file layout, checksums, load address, sizes, and what is still unknown |
+| `Firmware_Fonts.md`, `Firmware_Graphics.md`, `Firmware_Strings.md` | the image's fonts (decoded and drawn), its black-and-white bitmaps, and its message text in 11 languages. The pictures these show are kept on this computer only |
+| `Firmware_Servers_and_Presets.md` | the servers and services the firmware names (update, time, Roku Radio), what it reports, and where radio presets are stored |
 | `Roku-RCP-commands.md`, `.html`, `rcp-commands.json` | the 149 commands the Roku lists, which the app uses and which work. Rebuilt by `bin/py/rcp_report.py` each time the app starts (`--probe` retests the read-only commands first) |
 | `all_v2.1.pdf`, `m1001-userguide-v2.5.pdf`, `roku m1000-2000-v2.0.pdf` | the Roku user guides |
 

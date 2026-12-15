@@ -1,7 +1,7 @@
 # SoundBridge firmware and software upgrade notes
 
 Unit tested: SoundBridge M2000, software 3.0.44 Release, Blackfin revision 3, 12 December 2026.
-For what is inside the firmware image itself (chunks, checksums, resources, fonts, load address), see [Firmware_Image_Format.md](Firmware_Image_Format.md). This file is about the update process.
+For what is inside the firmware image itself see [Firmware_Image_Format.md](Firmware_Image_Format.md), with the fonts, graphics and text in [Firmware_Fonts.md](Firmware_Fonts.md), [Firmware_Graphics.md](Firmware_Graphics.md) and [Firmware_Strings.md](Firmware_Strings.md). For the servers the firmware names and where presets are stored, see [Firmware_Servers_and_Presets.md](Firmware_Servers_and_Presets.md). This file is about the update process.
 
 Sources: the unit's own shell (port 4444, read-only commands only) and strings read from `firmware/x/main.bin` and `firmware/update.rok`. Nothing was flashed.
 
