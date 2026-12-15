@@ -96,6 +96,7 @@ footer a{color:var(--accent)}
 <tr class="me"><td>0x14</td><td>M25P16 (the M2000 tested)</td><td class="n">32</td><td>2 MB</td><td class="n">1,900,544</td><td>too large by 492,932</td></tr>
 <tr><td>0x13</td><td>M25P80</td><td class="n">16</td><td>1 MB</td><td class="n">851,968</td><td>too large</td></tr>
 <tr><td>0x12</td><td>M25P40</td><td class="n">8</td><td>512 KB</td><td class="n">327,680</td><td>too large</td></tr></table>
+<p class="note">The M2000 tested was updated from Roku's server years ago and has a 2 MB flash, so the server sent it a different, smaller 3.0.44 build than this 2,393,476-byte file. That unit still draws Japanese and Chinese characters, so its build still had CJK fonts. See Firmware_Notes.md, "What the M2000 tells us about its own update". <span class="badge b-inferred">inferred</span></p>
 <p class="note">So the same file is only accepted where the flash is the 4 MB chip. Whether an M1001 has one is not known; it would explain why others could flash it. Code 0x11 (probably a 256 KB chip) was not decoded.</p>
 <div class="detail" id="detail2" aria-live="polite"></div>
 
@@ -267,7 +268,7 @@ function flash(){
     mk('Resources: over the limit','over',F.limit,ov,'The last part of the file, '+fmt(ov)+' bytes, sticks out past the line. The file as a whole is refused by the update check before any download starts. (The line is drawn where the limit falls; the resources are interleaved, so which items are past it depends on their order.)','Tested on the M2000: the unit answered ErrorUpgradeTooLarge.',[{label:'Firmware_Notes.md',href:'Firmware_Notes.md'}])],mark);
   // trimmed variants
   const v1=1812336, v2=1719340;
-  row('Without the three CJK fonts','1,812,336 bytes · fits, 88,208 bytes under',[mk('Whole file, no CJK fonts','main',0,v1,'The image with ID_FONT_CJK_16, ID_FONT_CHT_14 and ID_FONT_CHS_14 removed (580,908 bytes). Built in memory only and never saved or tried on a unit. The Japanese and both Chinese menu languages need these fonts.','Not tested on a unit. The firmware might fail if a resource it looks up is missing.',[{label:'Firmware_Fonts.md',href:'Firmware_Fonts.md'}],'inferred')],mark);
+  row('Without the three CJK fonts','1,812,336 bytes · fits, 88,208 bytes under',[mk('Whole file, no CJK fonts','main',0,v1,'The image with ID_FONT_CJK_16, ID_FONT_CHT_14 and ID_FONT_CHS_14 removed (580,908 bytes). Built in memory only and never saved or tried on a unit. The Japanese and both Chinese menu languages need these fonts. A size calculation only: the M2000 tested still draws CJK characters, so its own build did not simply leave these fonts out.','Not tested on a unit. The firmware might fail if a resource it looks up is missing.',[{label:'Firmware_Fonts.md',href:'Firmware_Fonts.md'}],'inferred')],mark);
   row('Also without three Wi-Fi code blocks','1,719,340 bytes · fits, 181,204 bytes under',[mk('Whole file, no CJK fonts, less Wi-Fi code','main',0,v2,'The same, with ID_BGW200_MICROCODE and ID_AGERE_MICROCODE_3 and _4 also removed. Not tried. Removing the wrong Wi-Fi code could break Wi-Fi.','Not tested on a unit.',[{label:'Firmware_Image_Format.md',href:'Firmware_Image_Format.md'}],'inferred')],mark);
   // rom 0
   row('Rom 0: the safe-mode boot ROM','512 KB, 8 sectors (a separate chip, not touched by an update)',[

@@ -119,3 +119,4 @@ A second, independent analysis of the same file sits alongside the findings abov
 - `Firmware_Fonts.md`, `Firmware_Graphics.md`, `Firmware_Strings.md` — the 18 fonts (decoded and drawn), the 105 bitmaps and the 764 messages in 11 languages.
 - `Firmware_Servers_and_Presets.md` — the servers the firmware names and where radio presets are stored.
 - `images/`, `bitmaps/`, `webpages/`, `IDR_SOUNDBRIDGE_STRINGS_table.tsv` — pictures and extracts used by those documents.
+- `cjk_display_test.py` — draws Japanese, Chinese and Korean text on a connected SoundBridge with its own fonts and reads the screen back (`python cjk_display_test.py <roku-ip>`). It only changes the display. Its result for the tested M2000 is in `Firmware_Notes.md`.

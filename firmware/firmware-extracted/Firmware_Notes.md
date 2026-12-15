@@ -206,3 +206,30 @@ The size limit is not fixed per model. At start-up the firmware reads the flash 
 - **Inferred, not tested:** the other rows. The pairing of ID code to chip name is by order and sector count. Code 0x11 uses a different instruction form and was not decoded (probably a 256 KB chip).
 - **What it suggests:** this one file can only be accepted where Rom 1 is the 4 MB chip. If the M1001 has one, that would explain why others could flash it with `update.rok` while the M2000 refuses it. Nothing found online confirms or refutes this (searched 15 December 2026).
 - **Does not prove backwards compatibility.** The size check is one of several; the image also names models (M400, M500, M1000, M2000, M1001, R1000), but no source says it has been run on all of them.
+
+## What the M2000 tells us about its own update (15 December 2026)
+
+**Facts from the owner and from tests on the unit**
+
+- **The unit was updated from Roku's server.** The owner updated this M2000 years ago, while the update server was still running. It now reports software 3.0.44 Release. So the server sent this unit a 3.0.44 build that fitted its flash.
+- **Its flash is 2 MB.** `romcheck` (15 December 2026): Rom 0 = 524,288 bytes, 8 sectors; Rom 1 = 2,097,152 bytes, 32 sectors; 65,536 bytes per sector. The update code writes the downloaded file from offset zero for its whole length, so the file this unit received was at most 1,900,544 bytes (the update limit) and in any case under 2,097,152.
+- **The `update.rok` in this repository is 2,393,476 bytes (identical copies at `firmware/update.rok` and `firmware/FlashCardUpdate/update.rok`). It cannot be the file this M2000 installed.** It is 492,932 bytes over the limit and 296,324 over the whole chip.
+- **The unit has CJK fonts.** `cjk_display_test.py` drew `A 日本語 中文 漢字 한` on the display with six of the unit's fonts and read the screen back. With the Zurich fonts (font numbers 2 and 3) the Japanese and Chinese characters drew correctly; Hangul showed an empty box. The other fonts showed boxes for every non-Western character. See ![the display read back](images/firmware-unit-cjk-display-test.png). The test does not tell the Japanese-style font (`CJK_16`) from the Chinese ones (`CHS_14`, `CHT_14`).
+
+**What follows (inferred)**
+
+- **The trimmed-fonts idea does not fit.** Earlier in this document, removing `CJK_16`, `CHT_14` and `CHS_14` (580,908 bytes) brings `update.rok` to 1,812,336 bytes, under the limit. But this unit, which got a file under the limit, still draws CJK, so its build did not simply leave those fonts out. Treat that variant as a size calculation only, not as a likely route for the M2000.
+- **The M2000 build was a different file.** Either its main program was smaller (for instance without some of the Wi-Fi code blocks), or its resources are stored somewhere other than Rom 1. Which is not known.
+- **Our file may be another model's build,** for example one for hardware with a 4 MB flash chip (see the per-chip table above). This is a guess.
+- **The server could send a different file to each unit.** The check sends `mymac` and `myver`, and can send `srb` (256 bytes read from flash; very probably holds the model and serial, since `srbset` writes them). The reply carries its own `Url`, `Md5sum` and `Bytesize`. No Roku server code survives, so its rules are unknown. The model names inside `update.rok` (M400, M500, M1000, M2000, M1001, R1000) may simply be a shared header.
+
+**Online search (15 December 2026)**
+
+Nothing found confirms which file went to which model, or the flash chip of any model. No Roku release notes or compatibility list for 3.0.44 survive. Forum posts only show owners treating 3.0.44 as the newest version they have seen; a tester ran 3.0.44 and 3.0.52 on R1000s, M1001s and newer M1000s, and had no M500s, older M1000s or M2000s. Roku's download pages are gone.
+
+**What would settle it**
+
+1. Compare the MD5 of the 3.0.44 copy on archive.org (pointed to by the Lyrion write-up) with ours, `1d6c6bb1bdc055b2026bb72a834c6960`.
+2. Ask an M1001 owner for the output of `romcheck` (the Rom 1 size shows the chip).
+3. Run the app's update trial against an old-software unit of another model and keep the request log (the query string, including whether `srb` is sent). Redact the MAC address, serial number and `srb` value before sharing.
+4. Ask anyone who updated an M2000 from Roku's server what file size and version they saw.
