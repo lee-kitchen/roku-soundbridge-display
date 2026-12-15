@@ -216,11 +216,13 @@ The size limit is not fixed per model. At start-up the firmware reads the flash 
 - **The `update.rok` in this repository is 2,393,476 bytes (identical copies at `firmware/update.rok` and `firmware/FlashCardUpdate/update.rok`). It cannot be the file this M2000 installed.** It is 492,932 bytes over the limit and 296,324 over the whole chip.
 - **The unit has CJK fonts.** `cjk_display_test.py` drew `A 日本語 中文 漢字 한` on the display with six of the unit's fonts and read the screen back. With the Zurich fonts (font numbers 2 and 3) the Japanese and Chinese characters drew correctly; Hangul showed an empty box. The other fonts showed boxes for every non-Western character. See ![the display read back](images/firmware-unit-cjk-display-test.png). The test does not tell the Japanese-style font (`CJK_16`) from the Chinese ones (`CHS_14`, `CHT_14`).
 
+**Where our file came from.** The owner downloaded this `update.rok` from archive.org, the copy the Lyrion write-up points to (the owner's account; the hash was not compared with a second copy). So it is the file the M1001 owners flashed (one M1001 went from 2.4.4 to 3.0.44 with it). That makes it a build known to install on an M1001, and, by the size rule, probably one for a unit with a 4 MB flash chip. This is inferred: the M1001's chip has not been read.
+
 **What follows (inferred)**
 
 - **The trimmed-fonts idea does not fit.** Earlier in this document, removing `CJK_16`, `CHT_14` and `CHS_14` (580,908 bytes) brings `update.rok` to 1,812,336 bytes, under the limit. But this unit, which got a file under the limit, still draws CJK, so its build did not simply leave those fonts out. Treat that variant as a size calculation only, not as a likely route for the M2000.
 - **The M2000 build was a different file.** Either its main program was smaller (for instance without some of the Wi-Fi code blocks), or its resources are stored somewhere other than Rom 1. Which is not known.
-- **Our file may be another model's build,** for example one for hardware with a 4 MB flash chip (see the per-chip table above). This is a guess.
+- **Our file is probably the M1001 build** (see where it came from, above), and so probably for a 4 MB flash chip. This is the working assumption: builds differ by hardware, and the server chose which to send. It does not yet explain how a 2 MB unit holds CJK fonts.
 - **The server could send a different file to each unit.** The check sends `mymac` and `myver`, and can send `srb` (256 bytes read from flash; very probably holds the model and serial, since `srbset` writes them). The reply carries its own `Url`, `Md5sum` and `Bytesize`. No Roku server code survives, so its rules are unknown. The model names inside `update.rok` (M400, M500, M1000, M2000, M1001, R1000) may simply be a shared header.
 
 **Online search (15 December 2026)**
