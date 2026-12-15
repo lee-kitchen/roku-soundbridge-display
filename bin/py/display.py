@@ -59,6 +59,26 @@ def _ask(host, port, cmds, wait=0.6):
     return '\n'.join(out)
 
 
+def romcheck():
+    """Read the unit's own flash chip sizes from its 'romcheck' shell command, so a software-update size limit can be
+    checked against the real hardware rather than guessed from the model name. Returns {'roms': [(index, bytes, sectors), ...],
+    'limit': bytes or None, 'raw': text, 'error': ''}. 'limit' is the biggest rom's capacity minus three 64 KB erase sectors,
+    the rule confirmed against an M2000 (2 MB chip, limit 1,900,544 bytes)."""
+    ip = S.cfg['ip']
+    try:
+        txt = _ask(ip, 4444, ['romcheck'])
+    except OSError as e:
+        return {'roms': [], 'limit': None, 'raw': '', 'error': f'Not connected: {e}'}
+    body = txt.split('> romcheck', 1)[-1]
+    roms = []
+    for m in re.finditer(r'rom\s*(\d+)\s*:\s*bytes\s*=\s*(\d+)\s*,\s*sectors\s*=\s*(\d+)', body, re.I):
+        roms.append((int(m.group(1)), int(m.group(2)), int(m.group(3))))
+    if not roms:
+        return {'roms': [], 'limit': None, 'raw': txt, 'error': "Could not read rom sizes from 'romcheck'"}
+    cap = max(r[1] for r in roms)
+    return {'roms': roms, 'limit': cap - 3 * 65536, 'raw': txt, 'error': ''}
+
+
 def detect():
     """Ask the unit what it is. Tries the telnet shell and RCP; looks for an M-number in any reply."""
     ip = S.cfg['ip']

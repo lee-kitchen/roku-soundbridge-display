@@ -1,11 +1,12 @@
-"""A trial of the SoundBridge software-update check, on this PC, to find out whether the Roku can fetch a firmware file from the local network.
+"""The SoundBridge software-update check, served from this PC, so a Roku on the local network can fetch and install a firmware file from here
+instead of from Roku's own (long-dead) update server.
 
 The Roku asks soundbridgeupgrade.rokulabs.com (plain HTTP, port 80) whether a newer version exists. The answer is in HTTP response headers:
-Url, Versionnumber, Md5sum and Bytesize. The Roku then downloads the file, checks its MD5, and only then erases and rewrites its flash.
-
-THIS IS A DRY RUN. The reply always carries a deliberately wrong MD5, so the Roku downloads the file, finds that the checksum does not match and
-stops before it writes anything. If a real firmware file is in the 'firmware' folder (UPDATE.ROK) it is what is offered, still with the wrong MD5;
-otherwise a block of zeros is. There is no switch here that gives the real MD5."""
+Url, Versionnumber, Md5sum and Bytesize. The Roku then downloads the file, checks the MD5 against what it was told, and only then erases and
+rewrites its flash. This serves the real MD5 of whatever firmware file is in the 'firmware' folder (UPDATE.ROK), so a unit that accepts it will
+actually flash it. The app itself checks the connected unit's own 'romcheck' flash size against the file before it will switch this on (see
+roku_ui.py), and refuses to start if the file does not fit. If there is no real firmware file in the 'firmware' folder, this reports that there
+is no update at all: it never invents a stand-in file, because once the checksum is real there is nothing safe to offer in place of one."""
 import hashlib
 import os
 import socket
@@ -18,10 +19,9 @@ import fwdns
 from util import DATA
 
 DIR = os.path.join(DATA, 'firmware')
-FW = {'upstream': os.environ.get('ROKU_DNS_UPSTREAM', '192.168.1.1'), 'dns': False, 'on': False, 'error': '', 'port': 80, 'since': 0.0, 'log': [], 'version': '3.0.99', 'source': '', 'advertise': None, 'cut': None}
+FW = {'upstream': os.environ.get('ROKU_DNS_UPSTREAM', '192.168.1.1'), 'dns': False, 'on': False, 'error': '', 'port': 80, 'since': 0.0, 'log': [], 'version': '3.0.99', 'source': ''}
 _srv = {'httpd': None, 'timer': None}
-DUMMY = 256 * 1024                          # the size of the file of zeros offered when there is no firmware file
-AUTO_OFF = 30 * 60                          # the trial switches itself off after half an hour
+AUTO_OFF = 30 * 60                          # the update server switches itself off after half an hour
 
 
 def _log(ip, what):
@@ -30,27 +30,23 @@ def _log(ip, what):
 
 
 def _file():
-    """(path or None, size). None means the block of zeros."""
+    """(path, size) of the real firmware file, or (None, 0) if there is none to offer."""
     p = os.path.join(DIR, 'UPDATE.ROK')
     if os.path.isfile(p):
         return p, os.path.getsize(p)
-    return None, DUMMY
+    return None, 0
 
 
-def _wrong_md5():
-    p, n = _file()
+def _md5(p):
     h = hashlib.md5()
-    if p:
-        with open(p, 'rb') as f:
-            for blk in iter(lambda: f.read(65536), b''):
-                h.update(blk)
-    else:
-        h.update(b'\0' * DUMMY)
-    return hashlib.md5((h.hexdigest() + ' dry run, not the real checksum').encode()).hexdigest()
+    with open(p, 'rb') as f:
+        for blk in iter(lambda: f.read(65536), b''):
+            h.update(blk)
+    return h.hexdigest()
 
 
 class _H(BaseHTTPRequestHandler):
-    server_version = 'SBUpdateTrial/1'
+    server_version = 'SBUpdate/1'
 
     def log_message(self, *a):
         pass
@@ -60,49 +56,39 @@ class _H(BaseHTTPRequestHandler):
         ip = self.client_address[0]
         if u.path == '/cgi-bin/check-for-upgrades':
             p, size = _file()
+            if not p:
+                FW['source'] = 'none (no firmware file in the firmware folder)'
+                _log(ip, f'asked whether there is an update ({u.query[:80]}): told it there is none, because no firmware file is in the firmware folder')
+                self.send_response(404)
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
             host = self.connection.getsockname()[0]
-            if FW['advertise']:
-                size = int(FW['advertise'])                 # test mode: claim a different size (see 'cut')
-            FW['source'] = 'UPDATE.ROK from the firmware folder' if p else 'a block of zeros (no firmware file in the firmware folder)'
-            _log(ip, f'asked whether there is an update ({u.query[:80]}): offered version {FW["version"]}, {size} bytes, from {FW["source"]}, with a wrong checksum on purpose')
+            FW['source'] = 'UPDATE.ROK from the firmware folder'
+            _log(ip, f'asked whether there is an update ({u.query[:80]}): offered version {FW["version"]}, {size} bytes, from {FW["source"]}, with its real checksum')
             self.send_response(200)
-            for k, v in (('Url', f'http://{host}/soundbridge/UPDATE.ROK'), ('Versionnumber', FW['version']), ('Md5sum', _wrong_md5()), ('Bytesize', str(size)),
+            for k, v in (('Url', f'http://{host}/soundbridge/UPDATE.ROK'), ('Versionnumber', FW['version']), ('Md5sum', _md5(p)), ('Bytesize', str(size)),
                          ('Cache-Control', 'no-store'), ('Content-Type', 'text/xml'), ('Content-Length', '0')):
                 self.send_header(k, v)
             self.end_headers()
         elif u.path.startswith('/soundbridge'):
             p, size = _file()
-            if FW['advertise']:
-                size = int(FW['advertise'])
-            cut = FW['cut']                                 # test mode: stop after this many bytes so the download never completes
+            if not p:
+                self.send_response(404)
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
             self.send_response(200)
             self.send_header('Content-Type', 'application/octet-stream')
             self.send_header('Content-Length', str(size))
             self.end_headers()
             sent = 0
             try:
-                if cut is not None:
-                    n = max(0, min(int(cut), size))
-                    if p:
-                        with open(p, 'rb') as f:
-                            self.wfile.write(f.read(n))
-                    else:
-                        self.wfile.write(b'\0' * n)
-                    self.wfile.flush()
-                    self.close_connection = True
-                    _log(ip, f'DOWNLOAD STARTED: sent {n} of the {size} bytes it was told to expect, then hung up on purpose. The unit cannot install an incomplete file')
-                    return
-                if p:
-                    with open(p, 'rb') as f:
-                        for blk in iter(lambda: f.read(16384), b''):
-                            self.wfile.write(blk)
-                            sent += len(blk)
-                else:
-                    while sent < size:
-                        n = min(16384, size - sent)
-                        self.wfile.write(b'\0' * n)
-                        sent += n
-                _log(ip, f'DOWNLOADED the whole file ({sent} bytes): the Roku can read a file from this PC. It should now reject it, because the checksum is wrong')
+                with open(p, 'rb') as f:
+                    for blk in iter(lambda: f.read(16384), b''):
+                        self.wfile.write(blk)
+                        sent += len(blk)
+                _log(ip, f'DOWNLOADED the whole file ({sent} bytes) with a correct checksum: it should now proceed to flash it')
             except OSError:
                 _log(ip, f'started downloading but stopped after {sent} of {size} bytes')
         elif u.path == '/cgi-bin/debug4':
@@ -147,7 +133,7 @@ def start():
     t.daemon = True
     t.start()
     _srv['timer'] = t
-    _log('app', 'update trial switched on')
+    _log('app', 'update server switched on')
 
 
 def stop():
@@ -163,11 +149,11 @@ def stop():
             h.server_close()
         except OSError:
             pass
-        _log('app', 'update trial switched off')
+        _log('app', 'update server switched off')
     FW['on'] = False
 
 
 def status():
     p, size = _file()
-    return {'on': FW['on'], 'error': FW['error'], 'port': FW['port'], 'ip': lan_ip(), 'log': list(FW['log']), 'file': 'UPDATE.ROK (' + str(size) + ' bytes)' if p else 'none: a block of zeros is used',
-            'left': max(0, int(AUTO_OFF - (time.time() - FW['since']))) if FW['on'] else 0, 'host': 'soundbridgeupgrade.rokulabs.com', 'dns': FW['dns'], 'upstream': FW['upstream'], 'advertise': FW['advertise'], 'cut': FW['cut']}
+    return {'on': FW['on'], 'error': FW['error'], 'port': FW['port'], 'ip': lan_ip(), 'log': list(FW['log']), 'file': ('UPDATE.ROK (' + str(size) + ' bytes)') if p else 'none: no update will be offered',
+            'left': max(0, int(AUTO_OFF - (time.time() - FW['since']))) if FW['on'] else 0, 'host': 'soundbridgeupgrade.rokulabs.com', 'dns': FW['dns'], 'upstream': FW['upstream']}

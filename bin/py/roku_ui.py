@@ -601,16 +601,25 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(json.dumps({'items': [{'label': a, 'text': b} for a, b in it], 'index': i, 'layout': str(S.cfg['np'].get('layout')), 'on': bool(S.cfg['np'].get('infoOn'))}))
             elif p == '/api/fwtrial':
                 d = json.loads(raw.decode('utf-8-sig'))
-                if 'advertise' in d or 'cut' in d:                  # test mode: claim a size and hang up after 'cut' bytes
-                    fwserver.FW['advertise'] = int(d['advertise']) if d.get('advertise') else None
-                    fwserver.FW['cut'] = int(d['cut']) if d.get('cut') is not None else None
+                blocked = None
                 if d.get('on'):
-                    fwserver.start()
+                    _, filesize = fwserver._file()
+                    if not filesize:
+                        blocked = 'No firmware file is in the firmware folder, so there is nothing to offer.'
+                    else:
+                        rc = display.romcheck()
+                        if rc['error']:
+                            blocked = f"Could not read the connected unit's own flash size to check it fits ({rc['error']}): refusing to risk it."
+                        elif filesize > rc['limit']:
+                            blocked = (f"This model cannot be updated as we do not yet have a local working firmware update file. "
+                                       f"Its own 'romcheck' reports a flash limit of {rc['limit']:,} bytes, and this firmware file is {filesize:,} bytes.")
+                        else:
+                            fwserver.start()
                 elif 'on' not in d:
                     pass
                 else:
                     fwserver.stop()
-                self._send(json.dumps(fwserver.status()))
+                self._send(json.dumps(dict(fwserver.status(), blocked=blocked)))
             elif p == '/api/fonttest':                    # character-set pages of the Roku's built-in fonts, to photograph: {page: n} shows page n, {off: true} ends it
                 try:
                     d = json.loads(raw.decode('utf-8-sig'))

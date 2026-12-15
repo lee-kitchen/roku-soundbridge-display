@@ -74,6 +74,7 @@ footer a{color:var(--accent)}
 <main>
 <h1>SoundBridge firmware map</h1>
 <p class="sub">The 3.0.44 software image (<span class="mono">update.rok</span>, 2,393,476 bytes) drawn as a storage map: each coloured block is a piece of the file, as wide as it is large. Hover a block to see what it holds; click it to pin the explanation and, where it has an inside, open it on the line below.</p>
+<p class="sub" style="border:1px solid #c66;background:#fff3f3;padding:0.6em 0.9em;border-radius:6px;"><b>This file is too big for the 2&nbsp;MB-flash models.</b> At 2,393,476 bytes it is well over the 1,900,544-byte limit the M500, M1000 and M2000 enforce on their own update (see "The limit depends on the flash chip, not the model" below), so this particular <span class="mono">update.rok</span> cannot be this 3.0.44 build for those units. It is most likely a build made for a later, larger-flash model (M1001 and similar). See <a href="Firmware_Notes.md">Firmware_Notes.md</a> for the full reasoning and what is still unconfirmed.</p>
 <div class="how"><span><b>Hover</b> or focus a block: quick description</span><span><b>Click</b> a block: full explanation, and zoom into the main program or the resources</span><span><b>Click a legend colour</b>: highlight every block of that kind</span><span><b>Keyboard:</b> Tab, arrow keys, Enter</span></div>
 
 <h2>1. The file, byte by byte</h2>

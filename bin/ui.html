@@ -735,7 +735,7 @@
     <h1>Roku Soundbridge Display <small id="appver" style="font-size:12px;font-weight:500;color:var(--muted);margin-left:6px"></small></h1>
     <span id="status" class="pill"><i></i><span>Connecting…</span></span>
     <span id="jobbadge" class="pill" style="display:none;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" role="status"><i class="fwspin"></i><span></span></span>
-    <button type="button" id="fwbadge" class="pill" style="display:none;cursor:pointer;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" title="The firmware update trial is running in the background. Click to open it"><i class="fwspin"></i><span>Update trial running</span></button>
+    <button type="button" id="fwbadge" class="pill" style="display:none;cursor:pointer;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" title="The firmware update server is running in the background. Click to open it"><i class="fwspin"></i><span>Update server running</span></button>
     <button type="button" id="realvfd" role="switch" aria-checked="false" aria-pressed="false" style="margin-left:auto" title="Show what the Roku's display is really showing, read back from the unit (instead of this app's own drawing of it)"><span class="rvsw"></span><span class="bt">Real VFD</span></button>
     <label id="vbwrap" hidden title="How bright the VFD pictures look in this app. Set it to match the Roku (the Roku cannot report its own brightness)" style="display:none;align-items:center;gap:6px;color:var(--muted);font-size:13px"><span aria-hidden="true">&#9728;</span><input type="range" id="vb" min="15" max="100" value="100" style="width:90px;margin:0" aria-label="VFD brightness"></label>
     <button type="button" class="btn" id="rc-rembtn" title="Remote control" aria-label="Remote control"><span class="bi">&#127898;</span><span class="bt"> Remote</span></button>
@@ -1532,7 +1532,7 @@
         <div class="linerow" style="margin-top:10px"><label for="rs-tz" style="margin:0">Time zone</label><select id="rs-tz" style="flex:1 1 200px;min-width:0"></select><button type="button" class="btn" id="rs-tz-save">Set time zone</button></div>
         <p class="rc-msg" id="rs-tz-msg" style="margin:6px 0 0">The Roku's own clock uses this zone (it decides daylight saving too).</p>
       </div></details>
-      <details class="npgrp g-main"><summary>About this Roku <small>model and software</small></summary><div class="npbody">
+      <details class="npgrp g-main"><summary>About this Roku <small>model and software<span id="rs-swver"></span></small></summary><div class="npbody">
         <table class="rs-tab" id="rs-info" style="border-collapse:collapse"></table>
         <div class="linerow" style="margin-top:8px"><button type="button" class="btn" id="rs-refresh">Refresh</button> <span class="rc-msg" id="rs-msg"></span></div>
       </div></details>
@@ -1540,12 +1540,30 @@
         <p class="note" style="margin:0 0 8px">Restarts the SoundBridge, like switching it off and on. It takes about a minute, and music stops. Your settings and presets are kept. It also clears the odd stuck state, such as the Roku refusing to connect to a server.</p>
         <div class="linerow"><button type="button" class="btn" id="rs-reboot">Restart the Roku&hellip;</button> <span class="rc-msg" id="rs-reboot-msg"></span></div>
       </div></details>
-      <details class="npgrp g-main"><summary>Software update <small>trial: can the Roku fetch firmware from this PC?</small></summary><div class="npbody">
-        <p class="note" style="margin:0 0 8px">Roku's own update server no longer exists. This switches on a small stand-in on this PC that answers the Roku's "is there an update?" question and lets it download a file from <b>here</b>. <b>It is a dry run: it never lets the Roku install anything.</b> The offered file always comes with a wrong checksum, so the Roku downloads it, finds it does not match and stops before writing to its memory. If the log shows "DOWNLOADED the whole file", the Roku can read firmware from this PC.</p>
-        <div class="linerow"><button type="button" class="btn btn-primary" id="fw-toggle">Switch the trial on</button> <button type="button" class="btn" id="fw-ref">Refresh</button> <span class="rc-msg" id="fw-msg"></span></div>
+      <details class="npgrp g-main"><summary>Software update <small>serve a firmware update to the Roku from this PC</small></summary><div class="npbody">
+        <p class="note" style="margin:0 0 8px">Roku's own update server no longer exists. This switches on a small stand-in on this PC that answers the Roku's "is there an update?" question and lets it download a file from <b>here</b>. <b>This is a real update: a Roku that accepts the file will erase and rewrite its flash.</b> The file comes with its true checksum. Before switching on, the app reads the connected unit's own flash size (the shell's <code>romcheck</code>) and refuses, with a message, if the firmware file is too big for it. Models with a 2 MB flash (M500, M1000, M2000) cannot take the file in this repository.</p>
+        <p class="rc-msg" style="margin:8px 0 0">The Roku looks for updates at <b id="fw-host">soundbridgeupgrade.rokulabs.com</b>, which no longer exists, so that name has to be sent to this PC. <b>You make this one-off change yourself, outside this app.</b> Choose one:</p>
+        <ul class="rc-msg" style="margin:4px 0 0;padding-left:20px">
+          <li><b>Option A: change your router</b> (nothing to change on the Roku)
+            <ul><li>In your router's DNS or host settings, make <b id="fw-host2">soundbridgeupgrade.rokulabs.com</b> point to <b id="fw-ip">this PC's address</b>.</li></ul></li>
+          <li style="margin-top:6px"><b>Option B: change the Roku</b> (if your router cannot do that)
+            <ul><li>The Roku's menu cannot change its DNS, so connect to its shell: telnet to the Roku's address, port 4444.</li>
+              <li>First note its current settings (run <code>ifconfig</code>, or Menu &gt; System configuration &gt; Show Wired Ethernet Status).</li>
+              <li>Run <code>ipset</code> and answer: <b>M</b> (manual), then its own IP address, subnet mask and default gateway exactly as noted, then DNS Server 1 = <b id="fw-ip2">this PC's address</b>. There is no prompt for a second DNS server.</li>
+              <li>The unit may stop responding after the last answer. If it does, unplug it for 10 seconds and plug it back in.</li>
+              <li>While this is set, the Roku asks this PC for every name lookup. This app answers only that one name and passes the rest to your router (<b id="fw-up">the router</b>), but if this PC or the app is off, the Roku cannot look up names. Set it back as soon as you are done.</li>
+              <li>Afterwards run <code>ipset</code> again, choose <b>A</b> (automatic), and restart the Roku.</li></ul></li>
+        </ul>
+        <p class="rc-msg" style="margin:8px 0 0">Then:</p>
+        <ol class="rc-msg" style="margin:4px 0 0;padding-left:20px">
+          <li>Switch the update on by pressing the button below. It listens on port 80 (and port 53 for Option B) and switches itself off after 30 minutes.</li>
+          <li>On the Roku press Menu &gt; Change library or configuration &gt; System configuration &gt; Software version and update, and choose Yes.</li>
+          <li>Watch the log below the buttons.</li>
+        </ol>
+        <p class="rc-msg" style="margin:8px 0 0"><b>The file that gets installed:</b> this app sends the Roku whatever file is saved as <code>UPDATE.ROK</code> in the <code>firmware</code> folder inside this app's own folder. If that file is missing, the Roku is simply told there is no update. The file offered right now is shown under the buttons.</p>
+        <div class="linerow"><button type="button" class="btn btn-primary" id="fw-toggle">Switch the update on</button> <button type="button" class="btn" id="fw-ref">Refresh</button> <span class="rc-msg" id="fw-msg"></span></div>
         <div class="np" id="fw-info" style="margin:8px 0 0"></div>
         <pre id="fw-log" style="margin:8px 0 0;max-height:220px;overflow:auto;white-space:pre-wrap;font-size:12px;color:var(--muted)"></pre>
-        <p class="rc-msg" style="margin:8px 0 0">To use it: (1) either make the name <b id="fw-host">soundbridgeupgrade.rokulabs.com</b> point to <b id="fw-ip">this PC's address</b> in your router, <b>or</b> switch the trial on and give the Roku this PC's address as its first DNS server (and your router as its second): the trial also runs a small DNS server on port 53 that answers only that name and passes every other lookup on to <b id="fw-up">the router</b>; (2) switch the trial on here (it listens on port 80, and 53 for DNS, and switches itself off after 30 minutes. If the Roku is still pointed at this PC then, it falls back to its second DNS server); (3) on the Roku press Menu &gt; Change library or configuration &gt; System configuration &gt; Software version and update, and choose Yes. Watch the log above. The firmware file is <code>firmware/UPDATE.ROK</code> next to this app; with none there, a block of zeros is offered.</p>
       </div></details>
       <details class="npgrp g-main"><summary>Back up this app <small>save and restore your settings</small></summary><div class="npbody">
         <p class="note" style="margin:0 0 8px">One file holding your layouts, screens, playlists, short links, standby playlist, pictures, sprites and icons. Keep it somewhere safe. Restoring puts all of those back and keeps a copy of the current settings first (roku-config.before-restore.json).</p>
@@ -4776,6 +4794,7 @@ async function rsLoad() {
       if (document.activeElement !== $('#rs-boot') && o('GetOption bootMode')) $('#rs-boot').value = o('GetOption bootMode'); }
     $('#rs-rtime').textContent = v('GetTime'); $('#rs-rdate').textContent = v('GetDate');
     const rows = [['Name', v('GetFriendlyName')], ['Software version', v('GetSoftwareVersion')], ['Boot mode', v('GetBootMode')], ['IP address', v('GetIPAddress')], ['MAC address', v('GetMACAddress')], ['Network link', v('GetLinkStatus')], ['Power', v('GetPowerState')], ['Time zone', v('GetTimeZone')], ['Language', v('GetLanguage')]];
+    { const sv = v('GetSoftwareVersion'); $('#rs-swver').textContent = sv ? ' (' + sv + ')' : ''; }
     const t = $('#rs-info'); t.innerHTML = '';
     rows.forEach(([k, val]) => { const tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td'); a.textContent = k; a.style.cssText = 'color:var(--muted);padding:3px 18px 3px 0'; b.textContent = val || '—'; tr.append(a, b); t.appendChild(tr); });
     m.textContent = '';
@@ -4787,22 +4806,23 @@ async function rsLoad() {
 $('#rs-refresh').addEventListener('click', rsLoad);
 /* Software update trial: a dry run of the Roku's update check against this PC */
 let fwTimer = null;
-function fwBadge(j) { const b = $('#fwbadge'); if (!b) return; b.style.display = j && j.on ? '' : 'none'; if (j && j.on) b.lastChild.textContent = 'Update trial running · ' + Math.max(1, Math.ceil(j.left / 60)) + ' min left'; }
+function fwBadge(j) { const b = $('#fwbadge'); if (!b) return; b.style.display = j && j.on ? '' : 'none'; if (j && j.on) b.lastChild.textContent = 'Update server running · ' + Math.max(1, Math.ceil(j.left / 60)) + ' min left'; }
 $('#fwbadge').addEventListener('click', () => { const m = document.querySelector('#modes button[data-mode="rokuset"]'); if (m) m.click(); });
 const fwPoll = async () => { try { fwBadge(await (await fetch('/api/fwtrial')).json()); } catch (e) { } };
 fwPoll(); setInterval(() => { if (!document.hidden) fwPoll(); }, 10000);
 async function fwLoad(set) {
   try {
     const r = await fetch('/api/fwtrial', set === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on: set }) }), j = await r.json();
+    if (j.blocked) uiAlert(j.blocked);
     fwBadge(j);
-    $('#fw-toggle').textContent = j.on ? 'Switch the trial off' : 'Switch the trial on'; $('#fw-host').textContent = j.host; $('#fw-ip').textContent = j.ip || "this PC's address"; $('#fw-up').textContent = j.upstream || 'the router';
+    $('#fw-toggle').textContent = j.on ? 'Switch the update off' : 'Switch the update on'; $('#fw-host').textContent = $('#fw-host2').textContent = j.host; $('#fw-ip').textContent = $('#fw-ip2').textContent = j.ip || "this PC's address"; $('#fw-up').textContent = j.upstream || 'the router';
     const m = $('#fw-msg'); m.style.color = j.error ? 'var(--bad)' : 'var(--muted)'; m.textContent = j.error || (j.on ? 'On: listening on port ' + j.port + (j.dns ? ' and DNS on port 53' : '') + ' (switches off in ' + Math.ceil(j.left / 60) + ' min)' : 'Off');
     $('#fw-info').textContent = 'Firmware file offered: ' + j.file;
     $('#fw-log').textContent = j.log.length ? j.log.map(l => l.at + '  ' + l.ip + '  ' + l.what).join('\n') : 'Nothing yet.';
     clearInterval(fwTimer); fwTimer = j.on ? setInterval(() => { if (mode === 'rokuset') fwLoad(); else { clearInterval(fwTimer); fwTimer = null; } }, 2500) : null;
   } catch (e) { $('#fw-msg').textContent = String(e.message || e); }
 }
-$('#fw-toggle').addEventListener('click', async () => { const on = $('#fw-toggle').textContent.includes('on'); if (on && !await uiConfirm('Switch on the update trial?\n\nIt is a dry run: it cannot install anything on the Roku. It listens on port 80 (update) and port 53 (DNS) of this PC for up to 30 minutes.')) return; fwLoad(on); });
+$('#fw-toggle').addEventListener('click', async () => { const on = $('#fw-toggle').textContent.includes('on'); if (on && !await uiConfirm('Switch on the software update?\n\nThis is a REAL update: a Roku that asks this PC for its update will download the firmware file, erase its flash and write it. If power fails or the file is wrong, the unit may not start. The app first reads the unit\'s own flash size and refuses if the file does not fit. It listens on port 80 (update) and port 53 (DNS) of this PC for up to 30 minutes.')) return; fwLoad(on); });
 $('#fw-ref').addEventListener('click', () => fwLoad());
 
 /* Network and Wi-Fi (RCP: GetIfConfig, the WiFi commands) */
