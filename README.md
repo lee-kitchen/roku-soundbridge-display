@@ -170,6 +170,7 @@ Set `ROKU_DATA` to keep the settings, secrets and the data folders in another pl
 | `Firmware_Image_Format.md` | what is inside the 3.0.44 software image: file layout, checksums, load address, sizes, and what is still unknown |
 | `Firmware_Fonts.md`, `Firmware_Graphics.md`, `Firmware_Strings.md` | the image's fonts (decoded and drawn), its black-and-white bitmaps, and its message text in 11 languages. The pictures these show are kept on this computer only |
 | `Firmware_Servers_and_Presets.md` | the servers and services the firmware names (update, time, Roku Radio), what it reports, and where radio presets are stored |
+| `Firmware_Map.html` | an interactive storage map of the firmware image, with every resource shown by type (open it in a browser; icon and font pictures need the local `firmware/x` and `images/` files) |
 | `Roku-RCP-commands.md`, `.html`, `rcp-commands.json` | the 149 commands the Roku lists, which the app uses and which work. Rebuilt by `bin/py/rcp_report.py` each time the app starts (`--probe` retests the read-only commands first) |
 | `all_v2.1.pdf`, `m1001-userguide-v2.5.pdf`, `roku m1000-2000-v2.0.pdf` | the Roku user guides |
 

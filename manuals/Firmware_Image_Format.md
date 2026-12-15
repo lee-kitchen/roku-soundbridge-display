@@ -113,6 +113,7 @@ The three biggest resource groups are described in separate documents:
 - **[Firmware_Graphics.md](Firmware_Graphics.md):** the 105 black-and-white bitmaps: their format, the groups, and all 104 decoded pictures drawn.
 - **[Firmware_Strings.md](Firmware_Strings.md):** the 764 messages in 11 languages, with the format, the key groups and the authors' own comments.
 - **[Firmware_Servers_and_Presets.md](Firmware_Servers_and_Presets.md):** the servers and services named in the main program, what the unit reports, the embedded web pages, and where radio presets are stored.
+- **[Firmware_Map.html](Firmware_Map.html):** an interactive storage map of the whole image (open in a browser). Hover or click a block for what it holds, open the main program or the 137 resources, and see how the file compares with the flash.
 
 All 137 resources, the loader and the main program are also saved as files on this computer in `firmware/x/` (`resources/`, `bitmaps/`, `loader.bin`, `main.bin`; see `firmware/x/resources/_index.tsv`). That folder is not in the GitHub repository.
 
