@@ -1,0 +1,228 @@
+﻿#############################
+# SoundBridge demo mode script
+
+#############################
+# begin and end pairs:
+#
+# use the begin and end keywords with a product designator to target portions
+# of the demo script to a particular product: 
+#   begin M500
+#   begin M1000
+#   begin M1001
+#   begin M1000-A
+#   begin M2000
+#   begin R1000
+
+#############################
+# settings:
+#
+# you may specify a fixed default volume for the demo, or a volume
+# min, and max, to allow the demo volume to be set on each unit
+# independently
+#   demoVolume=30
+#   maxDemoVolume=50
+#   minDemoVolume=5
+# 
+# this timeout is the number of seconds before the automated demo restarts
+# after the last time someone pressed a button -- note that this value
+# must be 15 seconds at a minimum
+#   interactiveTimeoutSeconds=120
+# 
+# set to zero or one to allow use of internet radio presets in demo mode
+# if there is a network connection
+#   allowInternetRadio=1
+# 
+# set to zero or one to allow use of AM/FM radio in demo mode
+#   allowAMFMRadio=1
+# 
+# set to zero or one to add a menu item to return to the automated demo,
+# useful with very large values of interactiveTimeoutSeconds.
+#   returnToDemoMenuItem=0
+
+#############################
+# commands for demo script:
+#
+# text "text" - display text (must fit on screen!  please test!)
+# center "text" - display text centered on screen
+# attract - slice a bunch of Roku logos
+# bootSplash - run the boot splash, with the sliding logo and "Let the Music Play"
+# nowPlaying - show the now playing screen momentarily
+# viz "name" - display a full-screen visualizer, where <name> is one of:
+#              Clock, Frequency Analyzer, Horizontal VU-Meter, Oscilloscope, 
+#              Vertical VU-Meter, Voice Print
+# partialViz <name> - select a partial-screen visualizer for the now playing screen
+
+
+#############################
+# demo script for M500 and M2000:
+
+begin M500 M2000
+
+demoVolume=90
+interactiveTimeoutSeconds=120
+allowInternetRadio=0
+returnToDemoMenuItem=0
+
+attract
+bootSplash
+text "Roku SoundBridge Network Music Player"
+text "Play 1000's of Internet radio stations"
+text "Access your PC or Mac music in any room"
+nowPlaying
+text "Stream music over Wi-Fi or Ethernet"
+text "Connect to stereo or powered speakers"
+text "Works with iTunes & Windows Media"
+nowPlaying
+text "Play all popular digital music formats"
+text "Play Rhapsody, Napster & more"
+text "Microsoft PlaysForSure Verified"
+viz "Oscilloscope"
+viz "Voice Print"
+viz "Horizontal VU-Meter"
+viz "Frequency Analyzer"
+center "www.rokulabs.com"
+text "A great gift for iPod lovers"
+text "Grab the remote & give SoundBridge a try!"
+
+end M500 M2000
+
+#############################
+# demo script for M1000, M1001:
+
+begin M1000 M1001 M1001-A
+
+demoVolume=90
+interactiveTimeoutSeconds=120
+allowInternetRadio=0
+returnToDemoMenuItem=0
+
+begin lang eng
+attract
+bootSplash
+text "SoundBridge Network Music Player"
+text "1000's of Internet radio stations"
+text "Play your PC/Mac music in any room"
+nowPlaying
+text "Stream music over Wi-Fi or Ethernet"
+text "Connect stereo or powered speakers"
+text "Works with iTunes & Windows Media"
+nowPlaying
+text "All popular digital music formats"
+text "Play Rhapsody, Napster & more"
+text "Microsoft PlaysForSure Verified"
+viz "Oscilloscope"
+viz "Voice Print"
+viz "Horizontal VU-Meter"
+viz "Frequency Analyzer"
+center "www.rokulabs.com"
+text "A great gift for iPod lovers"
+text "Grab the remote & give it a try!"
+end lang eng
+
+begin lang que
+attract
+bootSplash
+text "Lecteur de musique en réseau SoundBridge"
+text "Plus de 1000 stations de radio Internet"
+text "Écoutez vos fichiers audio PC ou Mac"
+nowPlaying
+text "Le streaming Wi-Fi ou Ethernet"
+text "Se branche à votre système stéréo"
+text "Compatible avec iTunes et Windows Media"
+nowPlaying
+text "Les principaux formats audio numériques"
+text "Compatible avec Rhapsody et Napster"
+text "Compatible avec Microsoft PlaysForSure"
+viz "Oscilloscope"
+viz "Voice Print"
+viz "Horizontal VU-Meter"
+viz "Frequency Analyzer"
+center "www.rokulabs.com"
+text "Un cadeau idéal pour les amateurs d'iPod"
+text "Saisissez la télécommande et essayez-le!"
+end lang que
+
+begin lang jpn
+attract
+bootSplash
+text "ネットワーク　ミュージック　プレイヤー Roku SoundBridge"
+text "1000局を超えるインターネットラジオを再生"
+text "どこの部屋からでもPC/Mac上の音楽を再生"
+nowPlaying
+text "Wi-Fi / Ethernet経由でストリーム再生"
+text "ステレオかアンプ付きスピーカーに接続するだけ"
+text "iTunesとWindows Media対応"
+nowPlaying
+text "ほとんどのデジタルフォーマットに対応"
+text "RhapsodyやNapster対応"
+text "MicrosoftのPlaysForSure認定"
+viz "Oscilloscope"
+viz "Voice Print"
+viz "Horizontal VU-Meter"
+viz "Frequency Analyzer"
+center "www.rokulabs.com"
+text "iPodユーザーに最適"
+text "リモコンを手にとりSoundBridgeを操作してみて下さい！"
+end lang jpn
+
+end M1000 M1001 M1001-A
+
+#############################
+# demo script for R1000:
+
+begin R1000
+
+demoVolume=30
+interactiveTimeoutSeconds=120
+allowInternetRadio=0
+allowAMFMRadio=0
+returnToDemoMenuItem=0
+
+begin lang eng
+attract
+bootSplash
+text "SoundBridge Radio  Wi-Fi Music System"
+text "1000's of free Internet radio stations"
+text "Play your PC or Mac music in any room"
+nowPlaying
+text "AM/FM radio and dual alarm clock"
+text "Premium stereo speakers and subwoofer"
+text "Stream music over your Wi-Fi network"
+nowPlaying
+text "Works with iTunes & Windows Media"
+text "Plays Rhapsody, Napster & more"
+text "Microsoft PlaysForSure Verified"
+viz "Oscilloscope"
+viz "Voice Print"
+viz "Horizontal VU-Meter"
+viz "Frequency Analyzer"
+center "www.rokulabs.com"
+text "A great gift for iPod lovers"
+text "Grab the remote & give it a try!"
+end lang eng
+
+begin lang fre
+attract
+bootSplash
+text "SoundBridge Radio - Système radiophonique Wi-Fi"
+text "Plus de 1000 stations de radio Internet"
+text "Écoutez vos fichiers audio PC ou Mac"
+nowPlaying
+text "Radio numérique AM/FM et réveil double alarme"
+text "Système stéréo de première qualité"
+text "Diffuse la musique via votre réseau sans fil"
+nowPlaying
+text "Les principaux formats audio numériques"
+text "Compatible avec Rhapsody et Napster"
+text "Compatible avec Microsoft PlaysForSure"
+viz "Oscilloscope"
+viz "Voice Print"
+viz "Horizontal VU-Meter"
+viz "Frequency Analyzer"
+center "www.rokulabs.com"
+text "Un cadeau idéal pour les amateurs d'iPod"
+text "Saisissez la télécommande et essayez-le!"
+end lang fre
+
+end R1000
+

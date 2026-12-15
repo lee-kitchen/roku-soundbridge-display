@@ -1,7 +1,5 @@
 # your own settings and secrets (Home Assistant token, MQTT password, addresses)
 app_config/
-# Roku firmware file (can contain certificates; Roku's file)
-firmware/
 # old backup copies
 archive/
 # downloaded icon cache (made again when needed)
