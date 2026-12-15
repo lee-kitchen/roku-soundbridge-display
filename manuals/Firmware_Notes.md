@@ -1,6 +1,8 @@
 # SoundBridge firmware and software upgrade notes
 
 Unit tested: SoundBridge M2000, software 3.0.44 Release, Blackfin revision 3, 12 December 2026.
+For what is inside the firmware image itself (chunks, checksums, resources, fonts, load address), see [Firmware_Image_Format.md](Firmware_Image_Format.md). This file is about the update process.
+
 Sources: the unit's own shell (port 4444, read-only commands only) and strings read from `firmware/x/main.bin` and `firmware/update.rok`. Nothing was flashed.
 
 ## What the unit reports
@@ -25,7 +27,7 @@ Sources: the unit's own shell (port 4444, read-only commands only) and strings r
 - Errors in the firmware: DNS failed, HTTP result, timeout, out of memory, upgrade too large, newer upgrade available, MD5 verification failed, flash erase / burn / verify failed, can't run with a server connected, upgrade in progress, awaiting post-upgrade reboot.
 - The same code is behind the RCP commands `CheckSoftwareUpgrade` and `ExecuteSoftwareUpgrade` (port 5555).
 - No signature or key check was found. The only integrity check is the MD5 the server supplies. (The "header crc mismatch" message is the loader checking the file format.)
-- `local` / `checklocal` look on local storage (CF card). The file name is probably `UPDATE.ROK`, but that is a guess from the strings. There is also a separate card route using `sd:/Roku Update Authorization.txt`, which writes the internal NAND.
+- `local` / `checklocal` look on local storage (CF card). The file name is probably `UPDATE.ROK`, but that is a guess from the strings. There is also a separate card route using `sd:/Roku Update Authorization.txt`, which writes the internal NAND. (Corrected 15 December: that route is for a retail demo unit's NAND, not the main firmware. See "The CF card route, what the firmware says" below.)
 
 ## The files in the firmware folder
 
@@ -70,12 +72,11 @@ All 2,393,476 bytes are accounted for. Chunks start with the bytes `UKOR` (ROKU 
 - **The trailer MD5 (`d9c9d422ea215745528de598c4c56121`) is the MD5 of everything before the trailer, and it matches.** So the file is complete and undamaged. The MD5 of the whole file is `1d6c6bb1bdc055b2026bb72a834c6960`. Which of the two the unit compares with the server's `Md5sum` header is unknown.
 - No signature was found anywhere: only these checksums.
 - The resources include `ID_WMDRM_DEVICE_CERT`, `ID_APPLE_ITUNES_CERT` and `ID_APPLE_FAIRPLAY_CERT`. Keep the file private.
-- The header field 0x2ce014 (2,940,948) is not understood. It may be the size the unit checks.
+- The header field 0x2ce014 (2,940,948) is in the main program's chunk header. It is 129,238 bytes more than the inflated size, so it is most likely the program's memory footprint (code plus zeroed data), not a flash size. See "Format of update.rok, fully decoded" below.
 
 ## What is still unknown
 
-- Which size the unit compares in `ErrorUpgradeTooLarge`, and the limit. It may be the advertised `Bytesize`, the file, the inflated size, or the field above.
-- Where update.rok came from, and whether the unit would take it at all.
+- Why other people could flash an M1001 with this file (see "Why the file is over the limit" below). Whether the M1001's limit is higher than the M2000's has not been tested.
 - Whether the unit compares the header MD5 with the whole file or with the trailer value.
 
 ## Getting the firmware out of the unit
@@ -103,3 +104,79 @@ So `update.rok` (2,393,476 bytes) is about 493 KB too big. The loader plus the m
 ## Unit set back to normal (13 December 2026)
 
 `ipset` with A (automatic), then a reboot. The unit again has a DHCP address (192.168.1.149) with the router as its only DNS server. The update trial on the PC is switched off, so nothing depends on the PC any more.
+
+## Format of update.rok, fully decoded (15 December 2026)
+
+Moved to its own document: [Firmware_Image_Format.md](Firmware_Image_Format.md). It covers the chunk layout, every checksum, the resource index and the rebuild rules. The short version: the resources header checksum (`0x342b02b5`) is a plain CRC32 of the resource payload, and a file rebuilt from its parts is byte-identical to the original.
+
+## Why the file is over the limit (inference, 15 December 2026)
+
+The limit found on the M2000 is 1,900,544 bytes (29 sectors of 64 KB). Sizes of `update.rok` with parts taken out, built in memory only and not saved:
+
+| Variant | Size | Against the limit |
+|---|---|---|
+| As shipped | 2,393,476 | 492,932 over |
+| Without the three CJK fonts (`ID_FONT_CJK_16`, `ID_FONT_CHT_14`, `ID_FONT_CHS_14`) | 1,812,336 | 88,208 under |
+| Also without `ID_BGW200_MICROCODE`, `ID_AGERE_MICROCODE_3`, `ID_AGERE_MICROCODE_4` | 1,719,340 | 181,204 under |
+
+The three CJK fonts alone are 580,908 bytes, which is more than the 492,932 the file is over by. So this looks like the full international image, including the Japanese and Chinese fonts. The likely explanations for other people flashing an M1001 with it are either that the M1001 has more room than the M2000, or that they flashed a build without those fonts. The first would only be proved by testing an M1001's limit; the second by seeing their file. **Neither has been confirmed.**
+
+Cautions:
+
+- A file with resources removed has **not** been tried on any unit. The firmware may fail or crash if it looks up a font or microcode that is missing (the Wi-Fi microcode is chosen by the radio chip, so removing the wrong one could break Wi-Fi). Do not flash a trimmed file to a unit that cannot be recovered. Safe Mode is the only way back (see Recovery).
+- The size check happens before any download, using the advertised `Bytesize`, so a trimmed file can be tested against the limit with the existing no-write trial first. That still writes nothing.
+- The file contains the WMDRM device certificate and the Apple iTunes and FairPlay certificates. Keep it, and anything rebuilt from it, private.
+
+## The CF card route, what the firmware says (15 December 2026)
+
+Offline only: strings in `firmware/x/main.bin` and the model notes in `manuals/Model_Differences.md`. No unit was touched and no card was tried.
+
+**Does the unit have a card slot?**
+
+- **M1000 and M2000:** a CompactFlash slot on the left side. Its documented use is the 802.11b Wi-Fi card.
+- **M1001:** no card slot (the v2.5 guide), because Wi-Fi is built in.
+- **So the card route cannot be used on an M1001.** Anyone who flashed an M1001 must have used the network route (the shell's `softwareupgrade net`, or the RCP `ExecuteSoftwareUpgrade`), most likely with their own server in place of the dead Roku one. That is the route this project already uses, so the size limit applies to it and to the M1001's own limit, which has not been measured.
+
+**What the firmware contains for the local route**
+
+- The file name `UPDATE.ROK` is a literal at 0x23197e, in the same data as the network check's fields (`mymac`, `myver`, `Url`, `Versionnumber`, `Md5sum`, `Bytesize`, `PromptUrl`). This supports the guess that `softwareupgrade local` and `checklocal` look for that file name. The folder or drive it looks in is not shown by the strings, so it is still unknown.
+- Three storage prefixes exist in the firmware: `sd:/`, `cf:/` and `nand:/`. `cf://` is also used when browsing songs, so the unit does read files from a CF card.
+- The messages for the local route are the same ones as for the network route (`CheckingUpgradeAvailability`, `CopyingUpgrade`, `ErrorUpgradeTooLarge` and so on), so it probably shares the same size check. Not confirmed.
+
+**The `Roku Update Authorization.txt` route is not the main firmware**
+
+The strings around it (`sd:/demojuicer.bin`, `cf:/rokudemo.lib`, `sd:/rokudemo.lib`, `nand:/rokudemo.lib`, "Beginning Internal Nand Flash Update...", "Updating internal demo nand...", "internal nand not detected", "juicer file too small", "juicer file too large", "Remove Card and Re-Power.") describe loading demo content into the internal NAND of a retail demo unit. It is not a way to flash the main software, and it should be left alone.
+
+**Shell commands that mention the NAND** (strings only; availability on this unit not checked): `idnand` ("read the chip ID back from the NAND FLASH"), `nandimage` and `nandverify` ("Copy an image from a URL to the NAND", "Verify an image from a URL to the NAND"). The earlier check found the other hidden commands answered "command not found", so these probably do too.
+
+**Still unknown**
+
+- Which drive and folder `checklocal` and `local` read, and whether they apply the 29-sector size check.
+- Whether the M2000 mounts an ordinary CF storage card (a Wi-Fi card is a CF I/O card). The firmware reads `cf://` music, which suggests it can.
+- What the card must hold: probably FAT, with `UPDATE.ROK` at the top level.
+- Whether any of this works on the M1001: it has no slot, so the card route does not exist for it.
+
+**Next, if a card is available:** put a harmless file named `UPDATE.ROK` (not the real firmware) on a FAT-formatted CF card and run the read-only `checklocal` from the shell, to see whether the unit finds a file and what it says about it. `checklocal` only checks; it does not write.
+
+## Reading the update code in main.bin: where it stands (15 December 2026)
+
+Goal: find out whether the unit keeps a downloaded update in RAM or writes it somewhere before applying it, and what `checklocal` reads from a card. Not finished. Parked until a Blackfin disassembler is available.
+
+**What is known**
+
+- `firmware/x/main.bin` is Blackfin code, little-endian, **loaded at address `0x114d0`** (file offset + 0x114d0 = memory address). Found by matching the 32-bit address loads (`Rn.L` / `Rn.H` pairs) in the code to the positions of strings; 754 of them line up.
+- The update code, as file offsets (add 0x114d0 for the address):
+  - `0x57fcc` to `0x59cf8`: the checker and downloader. It uses the strings `mymac`, `myver`, `Url`, `Versionnumber`, `Md5sum`, `Bytesize` and `PromptUrl`, and names `UPDATE.ROK` (reference at `0x585f8`).
+  - `0x5f7f6` to `0x60040`: the update steps and error names (`CheckingUpgradeAvailability`, `DownloadingUpgrade`, `CopyingUpgrade`, `ErrorUpgradeTooLarge`, `EraseFailed`, `BurnFailed`, `VerifyFailed` and others). This block of references repeats several times, probably one copy for the shell, one for RCP and so on.
+- The shell help text for `softwareupgrade` is referenced from about `0x5f790`.
+
+**What is not known**
+
+- Whether the download is held whole in RAM, and what `CopyingUpgrade` copies from and to. The step order (download, copy, MD5 check, erase, burn, verify) and the memory figures suggest RAM, but that is not confirmed.
+- Which drive and folder `checklocal` and `local` read.
+
+**To continue**
+
+- **Disassembler:** needs a Blackfin one. The standard is `bfin-elf-objdump` from GNU binutils (the old Analog Devices Blackfin toolchain had Windows installers). IDA Pro also supports Blackfin. This PC has no C compiler, so building binutils here is not practical. Command: `bfin-elf-objdump -D -b binary -m bfin --adjust-vma=0x114d0 main.bin`.
+- **Alternative with no code reading:** run the no-write update trial with an advertised size under the limit (about 1.5 MB) and a download that never completes, and read the shell's `memstat` during the download to see whether used memory grows by about the file size. This needs the same DNS and `ipset` change as before, which is undone afterwards (see "Unit set back to normal").
+
