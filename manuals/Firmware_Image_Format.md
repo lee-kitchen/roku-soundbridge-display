@@ -82,7 +82,7 @@ The file can be rebuilt from its parts, byte for byte. This was done with a scri
 | Fonts (`ID_FONT_*`) | 18 | 600,900 | 64% |
 | Wi-Fi and decoder microcode (`ID_*_MICROCODE`) | 8 | 216,179 | 23% |
 | Text strings (`IDR_SOUNDBRIDGE_STRINGS`) | 1 | 113,724 | 12% |
-| Bitmaps (`ID_BITMAP_*`, small icons and splash screens) | 105 | 3,361 | under 1% |
+| Bitmaps (`ID_BITMAP_*`, small black-and-white icons and splash screens) | 105 | 3,361 | under 1% |
 | Certificates | 3 | 3,350 | under 1% |
 | Other (`ID_BGW200_PARSER_CODE`, `IDR_DEMO_SCRIPT`) | 2 | 3,856 | under 1% |
 
@@ -105,16 +105,120 @@ The three CJK fonts alone are 580,908 stored bytes, which is 62% of the whole re
 
 **Certificates:** `ID_WMDRM_DEVICE_CERT`, `ID_APPLE_ITUNES_CERT` and `ID_APPLE_FAIRPLAY_CERT`. These are third-party device certificates. Keep the image, and anything rebuilt from it, private.
 
-### Font format (partly decoded)
+### Font character coverage
 
-The fonts are plain bitmaps, not an outline format. Only one has been checked in detail:
+Each font's header holds the first and last character code it covers (Unicode values), and a name. Read from the headers of all 16 character fonts:
 
-- `ID_FONT_FIXED_16` inflates to 3,640 bytes. That is a 56-byte header followed by 224 characters (0x20 to 0xff) of 16 bytes each, which looks like one bit per pixel, 8 pixels wide and 16 rows tall (**inferred** from the arithmetic, the bitmap itself was not rendered).
-- The header starts with a few small values (for `FIXED_16`: `08 10 08 08`), then the first and last character codes (`0x20`, `0xff`), then the font's name as text (`Fixed16`, `ZurichBold`, `ZurichCn` and so on).
-- `ID_FONT_FIXED_8` does not fit the same arithmetic, so the layout is not the same for every font. The CJK fonts have a different header again.
-- `ID_FONT_HANFORD_LCD_BITMAP` and `ID_FONT_EXTENTS_ZURICH_32` do not start with the same kind of header at all and have not been looked at.
+| Resource | Characters covered | Name in header | Used for (**inferred** from the range) |
+|---|---|---|---|
+| `ID_FONT_FIXED_8` | U+0020 to U+00FF | Fixed8 | Western text, 8-pixel fixed font |
+| `ID_FONT_FIXED_16` | U+0020 to U+00FF | Fixed16 | Western text, 16-pixel fixed font |
+| `ID_FONT_FIXED_GEN_PUNC_8` | U+2000 to U+206F | Fixed8 | General punctuation (dashes, quotes, bullets) |
+| `ID_FONT_ZURICH_16` | U+0020 to U+00FF | ZurichBold16 | Western text, the main bold display font |
+| `ID_FONT_ZURICH_LITE_16` | U+0020 to U+00FF | ZurichLite16 | Western text, lighter weight |
+| `ID_FONT_ZURICH_32` | U+0020 to U+00FF | ZurichBold32 | Western text, large |
+| `ID_FONT_ZURICH_GEN_PUNC_16` and `_32` | U+2000 to U+206F | ZurichCnBT120, ZurichCnBT32 | General punctuation for the Zurich fonts |
+| `ID_FONT_MS_SANS_SERIF_16` | U+0020 to U+00FF | SansSerif16 | Western text, sans-serif |
+| `ID_FONT_GREEK_CYRILLIC_16` | U+0370 to U+046F | MicrosoftSansSerif16 | Greek and Cyrillic |
+| `ID_FONT_HIRAKATA_16` | U+3000 to U+30FF | KochiGothic16 | Japanese punctuation, hiragana and katakana |
+| `ID_FONT_HALFWIDTH_FORMS_16` | U+FF60 to U+FF9F | KochiGothic16 | Half-width katakana |
+| `ID_FONT_CJK_16` | U+4E00 to U+9FFF | KochiGothic16 | Han characters (Japanese style) |
+| `ID_FONT_CHS_14` | U+3000 to U+9FFF | Arphic (simplified) | Simplified Chinese |
+| `ID_FONT_CHT_14` | U+3000 to U+9FFF | Arphic (traditional) | Traditional Chinese |
+| `ID_FONT_CJK_COMPAT_16` | U+FE30 to U+FFE5 | Arphic | CJK compatibility and full-width forms |
+
+- **No font covers Korean.** Hangul (U+AC00 to U+D7A3) is outside every range above, so Korean text probably shows as blanks or placeholders (**inferred**, not tried).
+- **No font covers** Arabic, Hebrew, Thai, Hindi and similar scripts either.
+- The Arphic fonts are 13 by 14 pixels; the Kochi Gothic ones are 16.
+- **Layout.** Only `ID_FONT_FIXED_16` has been decoded far enough to check: its 3,640 bytes are a 56-byte header followed by 224 characters of 16 bytes each, which looks like one bit per pixel, 8 pixels wide and 16 rows tall (**inferred** from the arithmetic, not rendered). `ID_FONT_FIXED_8` does not fit the same arithmetic, so the layout differs between fonts. The CJK fonts have a different header again.
+- **Not decoded:** `ID_FONT_HANFORD_LCD_BITMAP` (608 bytes) and `ID_FONT_EXTENTS_ZURICH_32` (119 bytes). Their inflated contents look like random data (high entropy), which suggests they are stored in a second packing or encoding. They have not been identified.
 
 The shell's `font` command only selects a built-in font by number (`font list` lists them). No way to load a font from outside the firmware was found.
+
+### Graphics (bitmap resources)
+
+105 resources named `ID_BITMAP_*` are small black-and-white pictures: playback controls, icons, the splash screens and so on. 104 of them are decoded and were rendered to a picture to check.
+
+**Format (confirmed by rendering):**
+
+- A 4-byte header: width in pixels (16-bit), then the height in bytes (16-bit), so the height in pixels is that number times 8.
+- Then the pixels as **columns**, left to right. Each column is that many bytes, with the top pixel in the highest bit of the first byte and 1 meaning lit.
+- Example: `ID_BITMAP_SMALL_PLAY` is 36 bytes: the header `10 00 02 00` (16 wide, 2 bytes = 16 tall) followed by 16 columns of 2 bytes.
+- 40 of the 104 decoded bitmaps have a few **extra bytes after the columns** (1 to 14 bytes, and 3 on most of the `IT_LCD` ones). What they hold is not known.
+
+**Sizes:** heights are 8, 16 or 32 pixels. Widths run from 4 to 103 pixels. The biggest is `ID_BITMAP_LARGE_ROKUSPLASH` at 103 by 32.
+
+| Name pattern | Count | Size in pixels | What it is |
+|---|---|---|---|
+| `SMALL_*` | 10 | 8 to 90 wide, 16 tall | Transport buttons (fast forward, pause, play, rewind, stop), album, folder and song icons, and the small Roku and "bridge" splash logos |
+| `LARGE_ROKUSPLASH` | 1 | 103 by 32 | The large "Roku" splash logo |
+| `IT_SMALL_*` | 18 | 8 to 16 wide, 8 tall | Small status icons: play, pause, next, previous, stop, repeat, repeat-one, shuffle, speaker, lock, arrow, check, radio, favourite, unsupported format, song |
+| `IT_LARGE_*` | 20 | 4 to 32 wide, 16 tall | The same set at 16 pixels, plus left and right arrows |
+| `IT_HUGE_*` | 11 | 6 to 32 wide, 32 tall | The set at 32 pixels: speaker, lock, cross (unsupported format), music note, check, radio waves, heart, left and right arrows |
+| `IT_2LCC_*` | 5 | 8 by 16 | Four arrows (left, right, up, down) and a text-entry cursor |
+| `IT_LCD_*` | 25 | 5 to 6 wide, 8 tall | Tiny 8-pixel versions of the same icons for the smaller displays |
+| `HORZ_LIST_SELECTION_*` | 4 | 8 to 16 | Selection arrows for one-line and two-line displays |
+| `BELL_*`, `CLOCK_*`, `UP_DOWN_*`, `RECYCLE_*`, `NARROW_ARROW_*` | 10 | 7 to 17 | Alarm bell, clock, up-down arrows, recycle (repeat) symbol, narrow arrows |
+
+"IT" most likely stands for iTunes, because these icons are for browsing and playing an iTunes library (**inferred** from the name and the music-library icons such as the song note and the favourite heart). The "bridge" logo is named `MBRIDGESPLASH`.
+
+`ID_BITMAP_PROGRESS_ANIM` (75 bytes) does not follow this format and has high-entropy contents. It was not decoded.
+
+**The pictures.** Drawn from the firmware by the decoder above (white pixels are lit pixels, each picture shown on a black background with a thin outline). The labels are the resource names with `ID_BITMAP_` removed.
+
+*Transport buttons, folder/album/song icons and splash logos (`SMALL_*`, `LARGE_*`) at 3 times size:*
+
+![Transport buttons, folder/album/song icons and splash logos (`SMALL_*`, `LARGE_*`) at 3 times size](images/firmware-bitmaps-splash-and-transport.png)
+
+*`IT_SMALL_*`, 8 pixels tall, at 4 times size:*
+
+![`IT_SMALL_*`, 8 pixels tall, at 4 times size](images/firmware-bitmaps-it-small.png)
+
+*`IT_LARGE_*`, 16 pixels tall, at 4 times size:*
+
+![`IT_LARGE_*`, 16 pixels tall, at 4 times size](images/firmware-bitmaps-it-large.png)
+
+*`IT_HUGE_*`, 32 pixels tall, at 4 times size:*
+
+![`IT_HUGE_*`, 32 pixels tall, at 4 times size](images/firmware-bitmaps-it-huge.png)
+
+*`IT_2LCC_*` (16 tall) and `IT_LCD_*` (8 tall), at 4 times size:*
+
+![`IT_2LCC_*` (16 tall) and `IT_LCD_*` (8 tall), at 4 times size](images/firmware-bitmaps-it-lcd-and-2lcc.png)
+
+*Selection arrows, bell, clock, up-down, recycle and narrow arrows, at 4 times size:*
+
+![Selection arrows, bell, clock, up-down, recycle and narrow arrows, at 4 times size](images/firmware-bitmaps-other.png)
+
+These pictures are Roku's artwork (the splash logos include the Roku name and logo). The PNG files are in `manuals/images/` on this computer only: the project's `.gitignore` already leaves out `images/` and the `firmware/` folder, as material that belongs to others, so **the pictures are not in the GitHub repository and show as broken links when this file is viewed there**. They can be redrawn at any time from `firmware/update.rok` with the format above.
+
+### Languages and text
+
+`IDR_SOUNDBRIDGE_STRINGS` is a plain-text file (UTF-8, 392,362 bytes inflated). It has **764 message keys**, each named like `SR_WELCOME_MESSAGE`, and each key has **11 translations**:
+
+| Code | Language |
+|---|---|
+| `eng` | English |
+| `ger` | German |
+| `spa` | Spanish |
+| `fre` | French |
+| `que` | French (Quebec; the entry I checked was the same as English) |
+| `ita` | Italian |
+| `dut` | Dutch |
+| `swe` | Swedish |
+| `jpn` | Japanese |
+| `cht` | Traditional Chinese |
+| `chs` | Simplified Chinese |
+
+The text uses 1,275 distinct non-ASCII characters. **This is what the CJK fonts are for:** the Japanese and both Chinese menu languages need them, apart from showing song titles. There is no Korean menu language and no Korean font.
+
+The file starts with a note, "Keep small. See Docs.", which suggests the authors knew this resource was heavy.
+
+### Other resources
+
+- **`IDR_DEMO_SCRIPT`** (6,755 bytes inflated): a UTF-8 text script for demo mode on retail demo units, with sections per model (`begin M500`, `begin M1000`, and so on).
+- **`ID_BGW200_PARSER_CODE`** (4,428 bytes inflated): starts with a repeating `40 f1 9f e5` pattern. That is the ARM instruction `ldr pc, [pc, #0x140]`, repeated like a vector table, so this looks like ARM code for the BGW200 Wi-Fi chip rather than Blackfin code (**inferred**).
+- **Microcode resources** (`ID_*_MICROCODE`): not looked at beyond their sizes.
 
 ## What the main program contains
 
@@ -126,6 +230,8 @@ Found by reading strings and the address loads in `main.bin`. The code itself ha
 - **Shell:** 33 commands, including `softwareupgrade`, `font`, `romcheck` and `memstat`. The firmware also contains commands that are switched off on the M2000 tested (`flashburn`, `flashverify`, `flashprotect`, `httpget`, `md5`, `nandimage`, `nandverify`, `idnand` and others). They answer "command not found".
 - **Other protocols present:** RCP (149 commands, port 5555), UPnP, iTunes-related code (there are Apple certificates in the resources), a web server and a built-in demo-unit updater (`demojuicer.bin`, `rokudemo.lib`).
 - **Storage prefixes:** the code knows `sd:/`, `cf:/` and `nand:/`.
+- **Embedded web-page pictures (not decoded):** 22 GIF headers (`GIF89a` or `GIF87a`) sit together at file offsets 0x1efddc to 0x1ff6aa. They are 13 small images of 41 by 42 or 40 by 42 (10 and 3; all about 1 KB except one of about 6 KB), three banners of 700 by 100 (about 7, 12 and 18 KB in the file) and six icons of 48 by 48. They look like the buttons, banner and icons of the unit's built-in web pages. A normal GIF decoder cannot read them: the headers are fine (a 64-colour palette in the first one), but the image data does not run to a proper end, so they may be stored cut up or in some wrapped form. Not worked out.
+- **Embedded web pages:** there is HTML and CSS text near 0x205523 and 0x20c470 (for example `font-family: verdana,arial,helvetica,sans-serif`), the unit's own web pages.
 - **Hard-coded addresses:** `soundbridgeupgrade.rokulabs.com` (update check and a usage report to `/cgi-bin/debug4`), `time.rokulabs.com`, `services1.radioroku.com` and several `www.rokulabs.com` pages. These services are gone or unreliable.
 
 ## Sizes and where the image sits in flash
@@ -156,6 +262,9 @@ None of these has been tried on a unit. The firmware may fail if a resource it l
 - What the resources chunk is used for at install time, and where it ends up on the unit.
 - What field 1 of the main program header (0x2ce014) really is.
 - The full layout of each font, and whether any of the fonts other than `FIXED_16` follow the same format.
+- What the extra bytes after the pixel columns in 40 of the bitmaps are, and how `ID_BITMAP_PROGRESS_ANIM`, `ID_FONT_HANFORD_LCD_BITMAP` and `ID_FONT_EXTENTS_ZURICH_32` are packed.
+- How the 22 embedded GIFs in the main program are stored, and whether there are other embedded pictures.
+- Whether Korean, or any other script outside the list above, displays at all.
 - What happens if a resource is missing or changed (nothing of the kind has been tried).
 - Whether the M1000 and M1001 accept this same image and what their size limits are.
 - Whether the image on the unit's chips matches this file byte for byte. A hardware read of the flash chips is the only way to check.
