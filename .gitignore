@@ -6,6 +6,7 @@ archive/
 icons/
 # pictures you upload
 images/
+!manuals/images/
 # Roku's copyrighted user guides
 manuals/*.pdf
 # Python / editor leftovers
