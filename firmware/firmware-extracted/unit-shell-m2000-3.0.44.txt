@@ -1,0 +1,50 @@
+## ?
+Valid commands are:
+ ?               - displays this list
+ help            - provides help on a command
+ clear           - clears the terminal window
+ stty            - sets shell tty parameters
+ consoleprint    - sets consoleprint on or off
+ version         - prints out the software version
+ exit            - exits the shell
+ cycles          - displays a count of processor cycles
+ uptime          - reports system uptime
+ reboot          - reboots the system
+ ps              - lists threads
+ ifconfig        - lists network interface configurations
+ ping            - pings an ip address
+ ipset           - sets up a manual config
+ mfg             - performs mfg tests
+ sketch          - draw on the display
+ irman           - capture, monitor or send IR commands
+ memstat         - prints out memory statistics
+ romcheck        - print rom sizes
+ log             - dump the persistent log
+ logclear        - clear the log
+ logadd          - add string to log
+ attract         - attract eyeballs
+ irwait          - wait for a specific IR command
+ displaytype     - print type of currently connected DISplay
+ time            - displays the current time
+ clearsettings   - clears CascadeSettings and reboots
+ softwareupgrade - perform software upgrades from network or local storage
+ srbmod          - modify srb for oem test
+ rcp             - enter the RCP shell
+
+SoundBridge> 
+=====
+## version
+version: software version  3.0.44 Release
+         blackfin revision 3
+
+SoundBridge> 
+=====
+## memstat
+memstat:
+                Total Bytes = 13664255 = 13343k
+                 Bytes Used =  5342616 =  5217k
+                 Bytes Free =  8321639 =  8126k
+             High Watermark = 11010176 = 10752k
+         Largest Free Block =  4230800 =  4131k
+
+SoundBridge> 

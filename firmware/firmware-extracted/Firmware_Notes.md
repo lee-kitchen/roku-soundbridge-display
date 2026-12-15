@@ -240,6 +240,19 @@ Nothing found confirms which file went to which model, or the flash chip of any 
 
 This supports the working assumption: the M1001 (second generation) has more flash than the M2000 (first generation), and the two generations may need different builds. It is a magazine-style summary by a third party, not a Roku specification, so it gives no figures.
 
+## Comparing the M2000 with the image, and what the image supports (15 December 2026)
+
+**On the unit (read-only commands, port 4444):** `version` 3.0.44 Release (Blackfin revision 3); `displaytype` Large VFD; `ifconfig` shows a single Ethernet interface (`ENET`, MAC in the Roku range 00:0D:4B), no Wi-Fi interface; `romcheck` 2 MB and 512 KB; `memstat` about 13.3 MB of RAM. The unit's shell lists 29 commands (saved in `unit-shell-m2000-3.0.44.txt`).
+
+**In the image (strings in `main.bin`)**
+
+- **One image supports many hardware variants, chosen at start-up.** It names the models M400, M500, M1000, M2000, M1001 and R1000 (MR1000 in one place), each with its own web-page icon (`/M2000icon.gif` and so on). It has display drivers for a 16x2 LCD, small VFD, large VFD, small direct VFD and small-and-tall direct VFD, and the `displaytype` command reports which one it found. It has two Ethernet drivers (D-Link DE-220 and Davicom DM9000AE) and several Wi-Fi paths: Agere and Atmel CompactFlash cards, and the Philips BGW200 and BGW211 adapters (with their microcode in the resources). It also names CompactFlash and NAND storage commands.
+- **This is evidence for a union build.** The code looks up what hardware it is on rather than being built per model. So a file with all of it in is plausible for a larger chip, and a build for a 2 MB chip would have had to leave much of it out.
+- **The unit exposes fewer shell commands than the image contains.** The image registers well over 60 (for example `flashburn`, `flashverify`, `flashprotect`, `httpget`, `md5`, `htplay`, `ftpsetup`, `mediadir`, `mediacopy`, `idnand`, `checkcfmemcard`, `netstat`, `allpixelson`, `threadstack`, `setessid`, `setwirelessregion`, `srbset`, `srbdump`, `srbdecode`, and the BGW200 commands `phreset`, `phstats` and others). The M2000 lists 29, and `help` for the others answers "unknown command" (`help mfg` answers "No help for mfg"). Two readings, not yet told apart: (1) the same build hides them at run time (a release setting or an unrun `mfg` mode), or (2) the unit's build was compiled without them, which would make it a different build from this file. `srbmod` is the only `srb` command the unit lists.
+- **The word "Release" is in the image** (`0x246e78`), so the "Release" the unit reports does not by itself separate the two builds.
+
+**Still open:** how the shell registers its commands (a gate that hides some of them would settle reading 1 or 2), and which parts a 2 MB build left out. Do not run `mfg` on the unit to find out: its effect is unknown.
+
 **What would settle it**
 
 1. Compare the MD5 of the 3.0.44 copy on archive.org (pointed to by the Lyrion write-up) with ours, `1d6c6bb1bdc055b2026bb72a834c6960`.
