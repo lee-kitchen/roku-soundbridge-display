@@ -165,12 +165,8 @@ Set `ROKU_DATA` to keep the settings, secrets and the data folders in another pl
 | File | What it is |
 |---|---|
 | `Model_Differences.md` | what separates the M500, M1000, M1001 and M2000, from the manuals; the M1001 guide calls the unit "M1000" |
+| *(firmware)* | the firmware notes, image format, fonts, graphics, strings, servers and the interactive map now live in [`firmware/firmware-extracted/`](firmware/firmware-extracted/README.md) |
 | `Device_Notes_and_Build_Log.txt` | the original device notes and build log from the app's first version: shell and RCP command lists, display findings, early design history (out of date in places) |
-| `Firmware_Notes.md` | what was found about the unit's software update: the shell commands, the update check, the file format, the size limit, and what cannot be done |
-| `Firmware_Image_Format.md` | what is inside the 3.0.44 software image: file layout, checksums, load address, sizes, and what is still unknown |
-| `Firmware_Fonts.md`, `Firmware_Graphics.md`, `Firmware_Strings.md` | the image's fonts (decoded and drawn), its black-and-white bitmaps, and its message text in 11 languages. The pictures these show are kept on this computer only |
-| `Firmware_Servers_and_Presets.md` | the servers and services the firmware names (update, time, Roku Radio), what it reports, and where radio presets are stored |
-| `Firmware_Map.html` | an interactive storage map of the firmware image, with every resource shown by type (open it in a browser; icon and font pictures need the local `firmware/x` and `images/` files) |
 | `Roku-RCP-commands.md`, `.html`, `rcp-commands.json` | the 149 commands the Roku lists, which the app uses and which work. Rebuilt by `bin/py/rcp_report.py` each time the app starts (`--probe` retests the read-only commands first) |
 | `all_v2.1.pdf`, `m1001-userguide-v2.5.pdf`, `roku m1000-2000-v2.0.pdf` | the Roku user guides |
 
@@ -237,7 +233,7 @@ For the Roku to find it, either make the name point to this computer in your rou
 server 2) with the shell's `ipset` command, then restart it. Undo that with `ipset` and `A` (automatic), then restart. `softwareupgrade checknet` on the
 Roku's shell shows whether it works. The size limit found for the Roku (about 1.9 MB) means the `update.rok` in `firmware/` cannot be installed as it is.
 There is a test mode in the API (`POST /api/fwtrial` with `advertise` and `cut`) that claims a size and hangs up part-way. Everything found, and what
-is still unknown, is in `manuals/Firmware_Notes.md`. Ports 80 and 53 must be free (on a Synology NAS, DSM's own web server usually holds 80).
+is still unknown, is in `firmware/firmware-extracted/Firmware_Notes.md`. Ports 80 and 53 must be free (on a Synology NAS, DSM's own web server usually holds 80).
 
 ## Licence
 

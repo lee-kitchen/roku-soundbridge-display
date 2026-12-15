@@ -1,0 +1,115 @@
+# SoundBridge firmware: servers, services and where presets live
+
+What the 3.0.44 firmware says about the outside servers it talks to, the services it offers, and how radio presets are stored. Written 15 December 2026 from the strings in `firmware/firmware-extracted/main.bin` and the web-page region inside it. No unit was involved, and no server was contacted.
+
+Part of the firmware documentation: [Firmware_Image_Format.md](Firmware_Image_Format.md) (file layout), [Firmware_Notes.md](Firmware_Notes.md) (the update process and tests on the M2000), [Firmware_Fonts.md](Firmware_Fonts.md), [Firmware_Graphics.md](Firmware_Graphics.md), [Firmware_Strings.md](Firmware_Strings.md).
+
+**How sure this is.** Everything here is read from text strings, not from the running code (the code has not been disassembled; see Firmware_Image_Format.md). So a statement of what an address is *called* is solid, and a statement of what the unit *does with it* is marked **inferred**.
+
+## 1. Every outside address in the firmware
+
+| Address | Found at | What it is for | Today |
+|---|---|---|---|
+| `soundbridgeupgrade.rokulabs.com/cgi-bin/check-for-upgrades` | 0x231ad2 | The software update check. The answer comes back in HTTP headers (`Url`, `Versionnumber`, `Md5sum`, `Bytesize`, `PromptUrl`). Details in Firmware_Notes.md | Name no longer exists |
+| `soundbridgeupgrade.rokulabs.com/cgi-bin/debug4` | 0x23ef98 | A usage report the unit posts before an update check (section 2) | Name no longer exists |
+| `time.rokulabs.com` | 0x22e390 | The time server (section 3) | Not known (not tested) |
+| `www.radioroku.com/services/presets.php` | 0x249164 | Presets kept on the Roku Radio server (section 4) | Service is gone or unreliable (**inferred**) |
+| `www.radioroku.com/services/favorites.php` | 0x2492c8 | Favourite stations on the Roku Radio server | same |
+| `www.radioroku.com/services/` with `browse.php`, `browse_stations.php`, `get_station.php` | 0x2492a4 and after | Browsing and fetching internet radio stations | same |
+| `services1.radioroku.com/has_update.php` | 0x24911c | Asks the server whether the unit's presets have changed | same |
+| `www.radioroku.com/services/url_playtitle.php` | 0x23ef30 | Reports what is playing (the "play title") | same |
+| `www.radioroku.com/services/url_performance.php` | 0x23f044 | Reports stream performance (section 2) | same |
+| `rokulabs.com/tos` | 0x247100 | The terms of service shown before a software update (`SR_SOFTUP_TITLE_TOS_FORMAT`) | Not known |
+| `www.rokulabs.com/redirects/` with `sbsupport.php`, `sbfaq.php`, `sbmanual.php`, `sbpresethelp.php`, `forums.php` and the `sbr...` versions | 0x27007e and after | Help links on the unit's own web pages (`sbr` is probably the SoundBridge Radio version, **inferred**) | Not known |
+| `www.rokulabs.com/products/soundbridge`, `.../SoundbridgeRadio` | 0x26c854 | Product pages shown in the unit's UPnP device description | Not known |
+| `radioroku.com` | 0x2055a7 | A link in the unit's web pages | Not known |
+
+The "Today" column is my reading: `soundbridgeupgrade.rokulabs.com` is confirmed not to resolve (Firmware_Notes.md, 12 December 2026). The others were not tested.
+
+Also in the text, for completeness: the web standards addresses in page headers (`w3.org`), SOAP and Dublin Core name spaces (`schemas.xmlsoap.org`, `purl.org`), the `real.com/rhapsody` UPnP name space, and two partner names, `zmp.co.jp` and `miuro.com` ("Music Innovation based on Utility Robot technology"), which appear next to the UPnP device description (**inferred**: a partner device that uses the SoundBridge as a UPnP renderer).
+
+## 2. What the unit reports to Roku
+
+Two kinds of report exist in the text. Both appear to be controlled by a setting called `urlLoggingEnable` (**inferred** from the name).
+
+**The `debug4` usage report.** Posted to the update server before an update check (confirmed by the tests in Firmware_Notes.md, 13 December 2026). Field names found near it: `myrev`, `log`, `netControl`, `ncEnable`, `friendlyName`, `auth`, the MAC address (`%02X:%02X:...`), `<ip>`, `<wifiquality>`, `<wifistrength>`, `<serial>` and the product name (`SR_PRODUCT_NAME`). So the unit tells the server its name, address, serial number, software revision and Wi-Fi signal (**inferred** from the field names).
+
+**The stream reports.** `url_playtitle.php` and `url_performance.php` receive play and performance records. The counters named in the text are `DaapConnect`, `DaapPlayTime`, `DaapRebuffers`, `DaapRecvTimeout` and the same four for UPnP (`UpnpConnect`, `UpnpPlayTime`, `UpnpRebuffers`, `UpnpRecvTimeout`). Messages such as "New stream in rebuffer" and "New stream in TrackChange" suggest a record is made at those events (**inferred**).
+
+The update request itself carries `mymac=<MAC>&myver=3.0.44` (confirmed, Firmware_Notes.md).
+
+## 3. Time
+
+The firmware has an SNTP client (`cascade_sntpd`, configured with `server1` and `sntp`) whose default server is `time.rokulabs.com`. The default time zone strings in the text are `EST`, `EDT`, `Eastern` and `US/Eastern`. The unit also keeps a manual setting (the RCP commands `GetTime`, `GetDate`, `GetTimeZone` and related ones, see [Roku-RCP-commands.md](Roku-RCP-commands.md)). Whether the clock works without the Roku time server was not tested.
+
+## 4. Where radio presets are stored
+
+The firmware points to three places. Which one is used depends on how a preset was made.
+
+**On the unit (the normal case for the M1000, M1001 and M2000).**
+
+- There are **18 local presets: 3 banks (A, B and C) of 6**. Evidence: the remote-key names `CK_PRESET_A1` to `CK_PRESET_A6`, `CK_PRESET_B1` to `B6` and `CK_PRESET_C1` to `C6`, the plain keys `CK_PRESET1` to `CK_PRESET6` (with `_IR` versions for the infrared remote), and the alarm text `SR_AL_PRESET_FORMAT`, whose own comment says `%c` is "A", "B" or "C" and `%d` is 1 to 6.
+- The unit's persistent settings are kept in a **second flash chip, called "CascadeSettings"**. The start-up text "CascadeSettings: skipping initialization - no 2nd flash" and a shell command described as "clears CascadeSettings and reboots" confirm that name. That is the most likely place for presets, but **no string says so directly** (**inferred**).
+- The firmware has no command that reads that flash out (Firmware_Notes.md, "Getting the firmware out of the unit"). The way to read presets is the RCP commands the app already uses (`SetPreset` and the preset commands, see Roku-RCP-commands.md).
+- A preset holds a name, a location (a URL or path), a number and a kind. Those are the fields of the unit's own preset web form: `PresetName?n`, `PresetLocation?n`, `PresetNum?n` and `PresetKind?n`.
+
+**On the unit's own web page.** The firmware has its own web server (section 6) with a `Presets.html` page, a `PresetScript.js` and a `PresetStyle.css`. The page lets you edit the presets in a browser and drag them into a new order. A help link on it points at `www.rokulabs.com/redirects/sbpresethelp.php`.
+
+**On the Roku Radio server (a cloud copy).** The firmware has a thread called `RokuRadioThread` and code that talks to `presets.php` with these words: `request`, `client`, `update`, `Update`, `Overwrite`, `Presets`, `Preset`, `loc`, `lang`, `mac`, `radioFaves`, `add`, `delete` and the format name **`Version1EncodedPreset`**. The server is asked whether there is a newer copy (`has_update.php`), and the unit can overwrite or add or delete presets. This looks like a preset sync to a Roku account keyed by the unit's MAC address (**inferred**), and it appears to belong to the Roku Radio service (the SoundBridge Radio and the radio menu), not to the basic preset slots.
+
+**Consequence for this project.** The presets the app manages live on the unit and are reached over RCP. They are not stored on the Roku Radio server unless the unit was set up with a Roku Radio account, and that server is now gone (**inferred**), so nothing here should depend on it.
+
+**Radio station browsing.** `browse.php`, `browse_stations.php` and `get_station.php` take these parameters: `Type`, `Start`, `Count`, `Name`, `Genre`, `Country`, `Language`, `Keyword`, `Top`, `Favorites` and `Mac`. Replies are compressed with gzip (the text has `gzip` and `GZIP`). That is how the unit's "Internet radio" station lists were fetched.
+
+## 5. Other services and formats the firmware speaks
+
+All found as text strings. How each behaves in practice was not tested.
+
+| Area | Evidence in the text |
+|---|---|
+| **UPnP AV** (the unit as a media renderer and a client) | `AvTransport.xml`, `ConnMgr.xml`, `RenderCtl.xml`, `DeviceDescription.xml`, `ConnectionManager`, DIDL-Lite |
+| **iTunes sharing (DAAP)** | `Client-DAAP-Version`, `Client-DAAP-Validation`, `DAAP-Server`, `meta=dmap.itemid,...,daap.song...` queries, the `daap:` path |
+| **Internet radio streams** | `Icy-Metadata`, `icy-metaint`, `icy-name`, `icy-br` (Shoutcast style metadata), `mms://`, `audio/mpeg`, `audio/x-ms-wma`, `audio/x-ms-wax`, `audio/x-realaudio`, `application/x-mms-framed`, `http-get:*:audio/...` lists |
+| **SlimServer** (Squeezebox server mode) | `SlimServer %s`, `SlimDiscoMan`, `playlist shuffle`, `mixer volume`, and the `SR_SLIM_*` messages (limited to 40 characters) |
+| **Service discovery** | `mDNS_Execute` (Bonjour style) |
+| **Shell over telnet** | `TelnetListener` (port 4444 on the M2000, from Firmware_Notes.md) |
+| **Remote control (RCP)** | `CheckSoftwareUpgrade`, `ExecuteSoftwareUpgrade` and the other commands; see Roku-RCP-commands.md |
+| **FTP radio recording** | "FTP Radio recording ON" and "OFF" messages, and the hidden commands `ftpsettings` and `ftpaudiorec` (not available on the M2000 tested) |
+| **Model names** | `M400`, `M500`, `M1000`, `M1001`, `M2000`, `R1000` and `MR100`, each with its own icon file (`/M1000icon.gif` and so on) |
+
+## 6. The unit's built-in web server
+
+The firmware contains a small website for the unit. It is stored as a block of about 105 KB from file offset `0x1f332f` to `0x20cbb9`, inside the main program (the 22 GIF pictures at `0x1efddc` to `0x1ff6aa` overlap its start). The pages are stored in a **tokenised binary form**, not as readable HTML: common tags are single bytes, and addresses are filled in at run time, so they cannot be read directly or opened in a browser as they are.
+
+What can be read:
+
+- **Nine pages**, each beginning with a standard HTML 4.01 header at offsets `0x1f332f`, `0x1f36a3`, `0x1f3a1f`, `0x205229`, `0x205da5`, `0x207095`, `0x207c35`, `0x20b271` and `0x20bb41`. They share the layout of a header, a player block, a sub-menu and a content area. The menu links are `Presets.html`, `Config.html` and `Status.html`, with `NP.html` (now playing) shown in a frame.
+- **Style and script files:** `Style.css`, `PresetStyle.css` and `PresetScript.js`. `PresetScript.js` is the drag-and-drop code for the preset editor. Its plain text is readable in the firmware (the references to `PresetName?`, `PresetLocation?`, `PresetNum?`, `PresetKind?`, `gStationData` and `gDragData`).
+- **A refresh:** one page (the sixth, which has no menu header) refreshes itself every 10 seconds (`Refresh` 10). It is probably the now-playing frame (**inferred**).
+- **Pictures** named in the pages: the transport buttons (`prev.gif`, `play-i.gif`, `play-a.gif`, `pause-i.gif`, `pause-a.gif`, `stop-i.gif`, `stop-a.gif`, `next.gif`, `rpt-off.gif`, `rpt-one.gif`, `rpt-all.gif`, `shuf-off.gif`, `shuf-on.gif`), `header.gif`, `header-oem.gif`, `header-radio.gif` and the model icons. The 22 GIF images have headers that look like real GIFs, but a normal decoder cannot read them; that is still unsolved (Firmware_Image_Format.md).
+- **A second set of page names** for the UPnP device's own presentation: `/SoundBridge.html`, `/SoundBridgeConfig.html`, `/SoundBridgeNP.html`, `/SoundBridgePresets.html`, `/SoundBridgeStatus.html`, `/SoundBridgeStyle.css`, `/SoundBridgePresetStyle.css` and `/SoundBridgePresetScript.js`, plus `Disabled.html`, `DisabledNP.html` and `Error.html`.
+
+The unit serves these on port 80. Whether the web server is enabled depends on a setting; the pages `Disabled.html` and `DisabledNP.html` are the "web access turned off" replies (**inferred** from the names).
+
+## 7. Support, safe mode and reset
+
+- **Factory reset:** `ResetToFactoryDefaults` is an RCP command and a settings group, and the text has `FactoryDefaults` and `InstallationDefaults` groups. The shell command "clears CascadeSettings and reboots" is the matching reset on the settings flash. The `SR_RESETFD_*` messages (10 in the text file) are its on-screen wording.
+- **Safe mode flash:** `flashprotect` writes protection on the M25P40 "safe mode boot rom" (the 512 KB Rom 0). It is not available on the M2000 tested.
+- **Diagnostics:** "SoundBridge RunMode booted, performing system diagnostics...", `debug_assert`, `except assert|panic|alloc|...`, `phdebug` (a debug level for the `bgw200` Wi-Fi chip) and `urlLoggingEnable` are present. Some of these are shell commands and some are internal.
+
+## 8. What is not known
+
+- Whether any of the Roku servers still answer, and what they return. None was contacted.
+- The exact request and reply formats of `presets.php`, `favorites.php` and `has_update.php`. The words are known; the layout is not. `Version1EncodedPreset` is a name only.
+- Where on the settings flash the presets are written, and in what format.
+- The code that builds the `debug4` report and the stream reports (needs a Blackfin disassembler).
+- How to turn the tokenised web pages back into HTML. That needs the page template code, or a run on a real unit (fetch `/Presets.html` from port 80 on the M2000 and compare).
+
+**A direct way to learn more, without a disassembler.** The unit's own web server is probably still reachable on port 80 on your M2000. Fetching its pages would show the rendered HTML, the preset editor form and its field values, which would fill the last gap above. That is a read-only request. It has not been done.
+
+## Extracted files
+
+Extracted by reading the firmware, in `firmware/firmware-extracted/`:
+
+- `webpages/page1.html` to `page9.html`: the nine pages, raw bytes cut from the firmware (tokenised, so not readable in a browser).
+- `webpages/_all_embedded_web_text.txt`: the whole web block in one file.

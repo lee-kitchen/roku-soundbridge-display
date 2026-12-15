@@ -1,0 +1,1202 @@
+[
+  {
+    "index": 0,
+    "name": "ID_WMDRM_DEVICE_CERT",
+    "category": "Certificate-named",
+    "offset": 1451926,
+    "compressed_size": 1984,
+    "uncompressed_size": 7533
+  },
+  {
+    "index": 1,
+    "name": "ID_APPLE_ITUNES_CERT",
+    "category": "Certificate-named",
+    "offset": 1453910,
+    "compressed_size": 602,
+    "uncompressed_size": 745
+  },
+  {
+    "index": 2,
+    "name": "ID_APPLE_FAIRPLAY_CERT",
+    "category": "Certificate-named",
+    "offset": 1454514,
+    "compressed_size": 764,
+    "uncompressed_size": 952
+  },
+  {
+    "index": 3,
+    "name": "ID_BITMAP_SMALL_FF",
+    "category": "Bitmap",
+    "offset": 1455278,
+    "compressed_size": 32,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 4,
+    "name": "ID_BITMAP_SMALL_PAUSE",
+    "category": "Bitmap",
+    "offset": 1455310,
+    "compressed_size": 21,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 5,
+    "name": "ID_BITMAP_SMALL_PLAY",
+    "category": "Bitmap",
+    "offset": 1455334,
+    "compressed_size": 40,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 6,
+    "name": "ID_BITMAP_SMALL_REWIND",
+    "category": "Bitmap",
+    "offset": 1455374,
+    "compressed_size": 30,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 7,
+    "name": "ID_BITMAP_SMALL_STOP",
+    "category": "Bitmap",
+    "offset": 1455406,
+    "compressed_size": 19,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 8,
+    "name": "ID_BITMAP_SMALL_ALBUM",
+    "category": "Bitmap",
+    "offset": 1455426,
+    "compressed_size": 29,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 9,
+    "name": "ID_BITMAP_SMALL_FOLDER",
+    "category": "Bitmap",
+    "offset": 1455458,
+    "compressed_size": 23,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 10,
+    "name": "ID_BITMAP_SMALL_SONG",
+    "category": "Bitmap",
+    "offset": 1455482,
+    "compressed_size": 28,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 11,
+    "name": "ID_BITMAP_SMALL_ROKUSPLASH",
+    "category": "Bitmap",
+    "offset": 1455510,
+    "compressed_size": 87,
+    "uncompressed_size": 116,
+    "preview": true
+  },
+  {
+    "index": 12,
+    "name": "ID_BITMAP_LARGE_ROKUSPLASH",
+    "category": "Bitmap",
+    "offset": 1455598,
+    "compressed_size": 199,
+    "uncompressed_size": 420,
+    "preview": true
+  },
+  {
+    "index": 13,
+    "name": "ID_BITMAP_SMALL_MBRIDGESPLASH",
+    "category": "Bitmap",
+    "offset": 1455798,
+    "compressed_size": 125,
+    "uncompressed_size": 196,
+    "preview": true
+  },
+  {
+    "index": 14,
+    "name": "ID_BITMAP_IT_SMALL_PLAY",
+    "category": "Bitmap",
+    "offset": 1455926,
+    "compressed_size": 21,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 15,
+    "name": "ID_BITMAP_IT_SMALL_PAUSE",
+    "category": "Bitmap",
+    "offset": 1455950,
+    "compressed_size": 17,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 16,
+    "name": "ID_BITMAP_IT_SMALL_NEXT",
+    "category": "Bitmap",
+    "offset": 1455970,
+    "compressed_size": 21,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 17,
+    "name": "ID_BITMAP_IT_SMALL_PREV",
+    "category": "Bitmap",
+    "offset": 1455994,
+    "compressed_size": 21,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 18,
+    "name": "ID_BITMAP_IT_SMALL_STOP",
+    "category": "Bitmap",
+    "offset": 1456018,
+    "compressed_size": 17,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 19,
+    "name": "ID_BITMAP_IT_SMALL_RPT",
+    "category": "Bitmap",
+    "offset": 1456038,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 20,
+    "name": "ID_BITMAP_IT_SMALL_RPT1",
+    "category": "Bitmap",
+    "offset": 1456058,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 21,
+    "name": "ID_BITMAP_IT_SMALL_SHUF",
+    "category": "Bitmap",
+    "offset": 1456078,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 22,
+    "name": "ID_BITMAP_IT_SMALL_EMPTY",
+    "category": "Bitmap",
+    "offset": 1456098,
+    "compressed_size": 13,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 23,
+    "name": "ID_BITMAP_IT_SMALL_CUR_TRACK",
+    "category": "Bitmap",
+    "offset": 1456114,
+    "compressed_size": 18,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 24,
+    "name": "ID_BITMAP_IT_SMALL_NOW_PLAYING",
+    "category": "Bitmap",
+    "offset": 1456134,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 25,
+    "name": "ID_BITMAP_IT_SMALL_LOCK",
+    "category": "Bitmap",
+    "offset": 1456154,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 26,
+    "name": "ID_BITMAP_IT_SMALL_ARROW",
+    "category": "Bitmap",
+    "offset": 1456174,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 27,
+    "name": "ID_BITMAP_IT_SMALL_UNSUPPORTED_FMT",
+    "category": "Bitmap",
+    "offset": 1456194,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 28,
+    "name": "ID_BITMAP_IT_SMALL_SONG",
+    "category": "Bitmap",
+    "offset": 1456214,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 29,
+    "name": "ID_BITMAP_IT_SMALL_CHECK",
+    "category": "Bitmap",
+    "offset": 1456234,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 30,
+    "name": "ID_BITMAP_IT_SMALL_RADIO",
+    "category": "Bitmap",
+    "offset": 1456254,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 31,
+    "name": "ID_BITMAP_IT_SMALL_FAVE",
+    "category": "Bitmap",
+    "offset": 1456274,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 32,
+    "name": "ID_BITMAP_IT_LARGE_PLAY",
+    "category": "Bitmap",
+    "offset": 1456294,
+    "compressed_size": 43,
+    "uncompressed_size": 68,
+    "preview": true
+  },
+  {
+    "index": 33,
+    "name": "ID_BITMAP_IT_LARGE_PAUSE",
+    "category": "Bitmap",
+    "offset": 1456338,
+    "compressed_size": 19,
+    "uncompressed_size": 68,
+    "preview": true
+  },
+  {
+    "index": 34,
+    "name": "ID_BITMAP_IT_LARGE_NEXT",
+    "category": "Bitmap",
+    "offset": 1456358,
+    "compressed_size": 43,
+    "uncompressed_size": 68,
+    "preview": true
+  },
+  {
+    "index": 35,
+    "name": "ID_BITMAP_IT_LARGE_PREV",
+    "category": "Bitmap",
+    "offset": 1456402,
+    "compressed_size": 43,
+    "uncompressed_size": 68,
+    "preview": true
+  },
+  {
+    "index": 36,
+    "name": "ID_BITMAP_IT_LARGE_STOP",
+    "category": "Bitmap",
+    "offset": 1456446,
+    "compressed_size": 19,
+    "uncompressed_size": 68,
+    "preview": true
+  },
+  {
+    "index": 37,
+    "name": "ID_BITMAP_IT_LARGE_RPT",
+    "category": "Bitmap",
+    "offset": 1456466,
+    "compressed_size": 45,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 38,
+    "name": "ID_BITMAP_IT_LARGE_RPT1",
+    "category": "Bitmap",
+    "offset": 1456514,
+    "compressed_size": 45,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 39,
+    "name": "ID_BITMAP_IT_LARGE_SHUF",
+    "category": "Bitmap",
+    "offset": 1456562,
+    "compressed_size": 44,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 40,
+    "name": "ID_BITMAP_IT_LARGE_EMPTY",
+    "category": "Bitmap",
+    "offset": 1456606,
+    "compressed_size": 13,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 41,
+    "name": "ID_BITMAP_IT_LARGE_CUR_TRACK",
+    "category": "Bitmap",
+    "offset": 1456622,
+    "compressed_size": 29,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 42,
+    "name": "ID_BITMAP_IT_LARGE_NOW_PLAYING",
+    "category": "Bitmap",
+    "offset": 1456654,
+    "compressed_size": 40,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 43,
+    "name": "ID_BITMAP_IT_LARGE_LOCK",
+    "category": "Bitmap",
+    "offset": 1456694,
+    "compressed_size": 34,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 44,
+    "name": "ID_BITMAP_IT_LARGE_ARROW",
+    "category": "Bitmap",
+    "offset": 1456730,
+    "compressed_size": 29,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 45,
+    "name": "ID_BITMAP_IT_LARGE_UNSUPPORTED_FMT",
+    "category": "Bitmap",
+    "offset": 1456762,
+    "compressed_size": 39,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 46,
+    "name": "ID_BITMAP_IT_LARGE_SONG",
+    "category": "Bitmap",
+    "offset": 1456802,
+    "compressed_size": 34,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 47,
+    "name": "ID_BITMAP_IT_LARGE_NAV_LEFT",
+    "category": "Bitmap",
+    "offset": 1456838,
+    "compressed_size": 20,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 48,
+    "name": "ID_BITMAP_IT_LARGE_NAV_RIGHT",
+    "category": "Bitmap",
+    "offset": 1456858,
+    "compressed_size": 22,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 49,
+    "name": "ID_BITMAP_IT_LARGE_CHECK",
+    "category": "Bitmap",
+    "offset": 1456882,
+    "compressed_size": 37,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 50,
+    "name": "ID_BITMAP_IT_LARGE_RADIO",
+    "category": "Bitmap",
+    "offset": 1456922,
+    "compressed_size": 35,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 51,
+    "name": "ID_BITMAP_IT_LARGE_FAVE",
+    "category": "Bitmap",
+    "offset": 1456958,
+    "compressed_size": 44,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 52,
+    "name": "ID_BITMAP_PROGRESS_ANIM",
+    "category": "Bitmap",
+    "offset": 1457002,
+    "compressed_size": 86,
+    "uncompressed_size": 75
+  },
+  {
+    "index": 53,
+    "name": "ID_BITMAP_IT_2LCC_NAV_LEFT",
+    "category": "Bitmap",
+    "offset": 1457090,
+    "compressed_size": 27,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 54,
+    "name": "ID_BITMAP_IT_2LCC_NAV_RIGHT",
+    "category": "Bitmap",
+    "offset": 1457118,
+    "compressed_size": 24,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 55,
+    "name": "ID_BITMAP_IT_2LCC_NAV_UP",
+    "category": "Bitmap",
+    "offset": 1457142,
+    "compressed_size": 25,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 56,
+    "name": "ID_BITMAP_IT_2LCC_NAV_DOWN",
+    "category": "Bitmap",
+    "offset": 1457170,
+    "compressed_size": 25,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 57,
+    "name": "ID_BITMAP_IT_2LCC_TEXT_ENTRY",
+    "category": "Bitmap",
+    "offset": 1457198,
+    "compressed_size": 23,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 58,
+    "name": "ID_BITMAP_IT_HUGE_EMPTY",
+    "category": "Bitmap",
+    "offset": 1457222,
+    "compressed_size": 14,
+    "uncompressed_size": 132,
+    "preview": true
+  },
+  {
+    "index": 59,
+    "name": "ID_BITMAP_IT_HUGE_CUR_TRACK",
+    "category": "Bitmap",
+    "offset": 1457238,
+    "compressed_size": 56,
+    "uncompressed_size": 132,
+    "preview": true
+  },
+  {
+    "index": 60,
+    "name": "ID_BITMAP_IT_HUGE_NOW_PLAYING",
+    "category": "Bitmap",
+    "offset": 1457294,
+    "compressed_size": 91,
+    "uncompressed_size": 132,
+    "preview": true
+  },
+  {
+    "index": 61,
+    "name": "ID_BITMAP_IT_HUGE_LOCK",
+    "category": "Bitmap",
+    "offset": 1457386,
+    "compressed_size": 61,
+    "uncompressed_size": 132,
+    "preview": true
+  },
+  {
+    "index": 62,
+    "name": "ID_BITMAP_IT_HUGE_UNSUPPORTED_FMT",
+    "category": "Bitmap",
+    "offset": 1457450,
+    "compressed_size": 71,
+    "uncompressed_size": 132,
+    "preview": true
+  },
+  {
+    "index": 63,
+    "name": "ID_BITMAP_IT_HUGE_SONG",
+    "category": "Bitmap",
+    "offset": 1457522,
+    "compressed_size": 67,
+    "uncompressed_size": 132,
+    "preview": true
+  },
+  {
+    "index": 64,
+    "name": "ID_BITMAP_IT_HUGE_NAV_LEFT",
+    "category": "Bitmap",
+    "offset": 1457590,
+    "compressed_size": 30,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 65,
+    "name": "ID_BITMAP_IT_HUGE_NAV_RIGHT",
+    "category": "Bitmap",
+    "offset": 1457622,
+    "compressed_size": 28,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 66,
+    "name": "ID_BITMAP_IT_HUGE_CHECK",
+    "category": "Bitmap",
+    "offset": 1457650,
+    "compressed_size": 70,
+    "uncompressed_size": 132,
+    "preview": true
+  },
+  {
+    "index": 67,
+    "name": "ID_BITMAP_IT_HUGE_RADIO",
+    "category": "Bitmap",
+    "offset": 1457722,
+    "compressed_size": 68,
+    "uncompressed_size": 132,
+    "preview": true
+  },
+  {
+    "index": 68,
+    "name": "ID_BITMAP_IT_HUGE_FAVE",
+    "category": "Bitmap",
+    "offset": 1457790,
+    "compressed_size": 84,
+    "uncompressed_size": 132,
+    "preview": true
+  },
+  {
+    "index": 69,
+    "name": "ID_BITMAP_IT_LCD_SONG",
+    "category": "Bitmap",
+    "offset": 1457874,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 70,
+    "name": "ID_BITMAP_IT_LCD_ARROW",
+    "category": "Bitmap",
+    "offset": 1457894,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 71,
+    "name": "ID_BITMAP_IT_LCD_LOCK",
+    "category": "Bitmap",
+    "offset": 1457914,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 72,
+    "name": "ID_BITMAP_IT_LCD_UNSUPPORTED_FMT",
+    "category": "Bitmap",
+    "offset": 1457934,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 73,
+    "name": "ID_BITMAP_IT_LCD_CHECK",
+    "category": "Bitmap",
+    "offset": 1457954,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 74,
+    "name": "ID_BITMAP_IT_LCD_NAV_LEFT",
+    "category": "Bitmap",
+    "offset": 1457974,
+    "compressed_size": 18,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 75,
+    "name": "ID_BITMAP_IT_LCD_NAV_RIGHT",
+    "category": "Bitmap",
+    "offset": 1457994,
+    "compressed_size": 18,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 76,
+    "name": "ID_BITMAP_IT_LCD_NAV_UP",
+    "category": "Bitmap",
+    "offset": 1458014,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 77,
+    "name": "ID_BITMAP_IT_LCD_NAV_DOWN",
+    "category": "Bitmap",
+    "offset": 1458034,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 78,
+    "name": "ID_BITMAP_IT_LCD_NAV_LEFT_RIGHT",
+    "category": "Bitmap",
+    "offset": 1458054,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 79,
+    "name": "ID_BITMAP_IT_LCD_CUR_TRACK",
+    "category": "Bitmap",
+    "offset": 1458074,
+    "compressed_size": 17,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 80,
+    "name": "ID_BITMAP_IT_LCD_NOW_PLAYING",
+    "category": "Bitmap",
+    "offset": 1458094,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 81,
+    "name": "ID_BITMAP_IT_LCD_PLAY",
+    "category": "Bitmap",
+    "offset": 1458114,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 82,
+    "name": "ID_BITMAP_IT_LCD_PAUSE",
+    "category": "Bitmap",
+    "offset": 1458134,
+    "compressed_size": 17,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 83,
+    "name": "ID_BITMAP_IT_LCD_NEXT",
+    "category": "Bitmap",
+    "offset": 1458154,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 84,
+    "name": "ID_BITMAP_IT_LCD_NEXT2",
+    "category": "Bitmap",
+    "offset": 1458174,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 85,
+    "name": "ID_BITMAP_IT_LCD_PREV",
+    "category": "Bitmap",
+    "offset": 1458194,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 86,
+    "name": "ID_BITMAP_IT_LCD_PREV2",
+    "category": "Bitmap",
+    "offset": 1458214,
+    "compressed_size": 18,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 87,
+    "name": "ID_BITMAP_IT_LCD_STOP",
+    "category": "Bitmap",
+    "offset": 1458234,
+    "compressed_size": 17,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 88,
+    "name": "ID_BITMAP_IT_LCD_RPT",
+    "category": "Bitmap",
+    "offset": 1458254,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 89,
+    "name": "ID_BITMAP_IT_LCD_RPT1",
+    "category": "Bitmap",
+    "offset": 1458274,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 90,
+    "name": "ID_BITMAP_IT_LCD_SHUF",
+    "category": "Bitmap",
+    "offset": 1458294,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 91,
+    "name": "ID_BITMAP_IT_LCD_TEXT_ENTRY",
+    "category": "Bitmap",
+    "offset": 1458314,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 92,
+    "name": "ID_BITMAP_IT_LCD_RADIO",
+    "category": "Bitmap",
+    "offset": 1458334,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 93,
+    "name": "ID_BITMAP_IT_LCD_FAVE",
+    "category": "Bitmap",
+    "offset": 1458354,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 94,
+    "name": "ID_BITMAP_HORZ_LIST_SELECTION_ONE_LINE_LEFT",
+    "category": "Bitmap",
+    "offset": 1458374,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 95,
+    "name": "ID_BITMAP_HORZ_LIST_SELECTION_ONE_LINE_RIGHT",
+    "category": "Bitmap",
+    "offset": 1458394,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 96,
+    "name": "ID_BITMAP_HORZ_LIST_SELECTION_TWO_LINE_LEFT",
+    "category": "Bitmap",
+    "offset": 1458414,
+    "compressed_size": 29,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 97,
+    "name": "ID_BITMAP_HORZ_LIST_SELECTION_TWO_LINE_RIGHT",
+    "category": "Bitmap",
+    "offset": 1458446,
+    "compressed_size": 29,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 98,
+    "name": "ID_BITMAP_BELL_ONE_LINE",
+    "category": "Bitmap",
+    "offset": 1458478,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 99,
+    "name": "ID_BITMAP_BELL_TWO_LINE",
+    "category": "Bitmap",
+    "offset": 1458498,
+    "compressed_size": 32,
+    "uncompressed_size": 52,
+    "preview": true
+  },
+  {
+    "index": 100,
+    "name": "ID_BITMAP_UP_DOWN_ONE_LINE",
+    "category": "Bitmap",
+    "offset": 1458530,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 101,
+    "name": "ID_BITMAP_UP_DOWN_TWO_LINE",
+    "category": "Bitmap",
+    "offset": 1458550,
+    "compressed_size": 30,
+    "uncompressed_size": 52,
+    "preview": true
+  },
+  {
+    "index": 102,
+    "name": "ID_BITMAP_RECYCLE_ONE_LINE",
+    "category": "Bitmap",
+    "offset": 1458582,
+    "compressed_size": 25,
+    "uncompressed_size": 20,
+    "preview": true
+  },
+  {
+    "index": 103,
+    "name": "ID_BITMAP_RECYCLE_TWO_LINE",
+    "category": "Bitmap",
+    "offset": 1458610,
+    "compressed_size": 45,
+    "uncompressed_size": 52,
+    "preview": true
+  },
+  {
+    "index": 104,
+    "name": "ID_BITMAP_NARROW_ARROW_LEFT_TWO_LINE",
+    "category": "Bitmap",
+    "offset": 1458658,
+    "compressed_size": 30,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 105,
+    "name": "ID_BITMAP_NARROW_ARROW_RIGHT_TWO_LINE",
+    "category": "Bitmap",
+    "offset": 1458690,
+    "compressed_size": 30,
+    "uncompressed_size": 36,
+    "preview": true
+  },
+  {
+    "index": 106,
+    "name": "ID_BITMAP_CLOCK_ONE_LINE",
+    "category": "Bitmap",
+    "offset": 1458722,
+    "compressed_size": 20,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 107,
+    "name": "ID_BITMAP_UP_DOWN_LCD",
+    "category": "Bitmap",
+    "offset": 1458742,
+    "compressed_size": 18,
+    "uncompressed_size": 12,
+    "preview": true
+  },
+  {
+    "index": 108,
+    "name": "ID_DECODER_MICROCODE",
+    "category": "Hardware data",
+    "offset": 1458762,
+    "compressed_size": 1771,
+    "uncompressed_size": 1760
+  },
+  {
+    "index": 109,
+    "name": "ID_BGW200_MICROCODE",
+    "category": "Hardware data",
+    "offset": 1460534,
+    "compressed_size": 63708,
+    "uncompressed_size": 112456
+  },
+  {
+    "index": 110,
+    "name": "ID_BGW200_PARSER_CODE",
+    "category": "Hardware data",
+    "offset": 1524242,
+    "compressed_size": 1775,
+    "uncompressed_size": 4428
+  },
+  {
+    "index": 111,
+    "name": "ID_BGW211_MICROCODE",
+    "category": "Hardware data",
+    "offset": 1526018,
+    "compressed_size": 119192,
+    "uncompressed_size": 235044
+  },
+  {
+    "index": 112,
+    "name": "ID_AGERE_MICROCODE_1",
+    "category": "Hardware data",
+    "offset": 1645210,
+    "compressed_size": 139,
+    "uncompressed_size": 406
+  },
+  {
+    "index": 113,
+    "name": "ID_AGERE_MICROCODE_2",
+    "category": "Hardware data",
+    "offset": 1645350,
+    "compressed_size": 1811,
+    "uncompressed_size": 8944
+  },
+  {
+    "index": 114,
+    "name": "ID_AGERE_MICROCODE_3",
+    "category": "Hardware data",
+    "offset": 1647162,
+    "compressed_size": 3619,
+    "uncompressed_size": 5496
+  },
+  {
+    "index": 115,
+    "name": "ID_AGERE_MICROCODE_4",
+    "category": "Hardware data",
+    "offset": 1650782,
+    "compressed_size": 25440,
+    "uncompressed_size": 47364
+  },
+  {
+    "index": 116,
+    "name": "ID_BROADCOM_MICROCODE",
+    "category": "Hardware data",
+    "offset": 1676222,
+    "compressed_size": 499,
+    "uncompressed_size": 488
+  },
+  {
+    "index": 117,
+    "name": "ID_FONT_ZURICH_16",
+    "category": "Font",
+    "offset": 1676722,
+    "compressed_size": 1967,
+    "uncompressed_size": 3606
+  },
+  {
+    "index": 118,
+    "name": "ID_FONT_ZURICH_32",
+    "category": "Font",
+    "offset": 1678690,
+    "compressed_size": 3903,
+    "uncompressed_size": 13980
+  },
+  {
+    "index": 119,
+    "name": "ID_FONT_EXTENTS_ZURICH_32",
+    "category": "Font",
+    "offset": 1682594,
+    "compressed_size": 130,
+    "uncompressed_size": 119
+  },
+  {
+    "index": 120,
+    "name": "ID_FONT_HIRAKATA_16",
+    "category": "Font",
+    "offset": 1682726,
+    "compressed_size": 2660,
+    "uncompressed_size": 6936
+  },
+  {
+    "index": 121,
+    "name": "ID_FONT_CJK_16",
+    "category": "Font",
+    "offset": 1685386,
+    "compressed_size": 265076,
+    "uncompressed_size": 431064
+  },
+  {
+    "index": 122,
+    "name": "ID_FONT_CHT_14",
+    "category": "Font",
+    "offset": 1950462,
+    "compressed_size": 209281,
+    "uncompressed_size": 399248
+  },
+  {
+    "index": 123,
+    "name": "ID_FONT_CHS_14",
+    "category": "Font",
+    "offset": 2159746,
+    "compressed_size": 106551,
+    "uncompressed_size": 239348
+  },
+  {
+    "index": 124,
+    "name": "ID_FONT_CJK_COMPAT_16",
+    "category": "Font",
+    "offset": 2266298,
+    "compressed_size": 1658,
+    "uncompressed_size": 4832
+  },
+  {
+    "index": 125,
+    "name": "ID_FONT_HALFWIDTH_FORMS_16",
+    "category": "Font",
+    "offset": 2267958,
+    "compressed_size": 604,
+    "uncompressed_size": 1192
+  },
+  {
+    "index": 126,
+    "name": "ID_FONT_GREEK_CYRILLIC_16",
+    "category": "Font",
+    "offset": 2268562,
+    "compressed_size": 1955,
+    "uncompressed_size": 4290
+  },
+  {
+    "index": 127,
+    "name": "ID_FONT_FIXED_8",
+    "category": "Font",
+    "offset": 2270518,
+    "compressed_size": 752,
+    "uncompressed_size": 1400
+  },
+  {
+    "index": 128,
+    "name": "ID_FONT_FIXED_GEN_PUNC_8",
+    "category": "Font",
+    "offset": 2271270,
+    "compressed_size": 331,
+    "uncompressed_size": 646
+  },
+  {
+    "index": 129,
+    "name": "ID_FONT_FIXED_16",
+    "category": "Font",
+    "offset": 2271602,
+    "compressed_size": 1210,
+    "uncompressed_size": 3640
+  },
+  {
+    "index": 130,
+    "name": "ID_FONT_ZURICH_GEN_PUNC_16",
+    "category": "Font",
+    "offset": 2272814,
+    "compressed_size": 403,
+    "uncompressed_size": 1086
+  },
+  {
+    "index": 131,
+    "name": "ID_FONT_ZURICH_GEN_PUNC_32",
+    "category": "Font",
+    "offset": 2273218,
+    "compressed_size": 565,
+    "uncompressed_size": 3156
+  },
+  {
+    "index": 132,
+    "name": "ID_FONT_HANFORD_LCD_BITMAP",
+    "category": "Font",
+    "offset": 2273786,
+    "compressed_size": 619,
+    "uncompressed_size": 608
+  },
+  {
+    "index": 133,
+    "name": "IDR_SOUNDBRIDGE_STRINGS",
+    "category": "Text",
+    "offset": 2274406,
+    "compressed_size": 113724,
+    "uncompressed_size": 392362
+  },
+  {
+    "index": 134,
+    "name": "IDR_DEMO_SCRIPT",
+    "category": "Text",
+    "offset": 2388130,
+    "compressed_size": 2081,
+    "uncompressed_size": 6755
+  },
+  {
+    "index": 135,
+    "name": "ID_FONT_ZURICH_LITE_16",
+    "category": "Font",
+    "offset": 2390214,
+    "compressed_size": 1628,
+    "uncompressed_size": 3278
+  },
+  {
+    "index": 136,
+    "name": "ID_FONT_MS_SANS_SERIF_16",
+    "category": "Font",
+    "offset": 2391842,
+    "compressed_size": 1607,
+    "uncompressed_size": 3226
+  }
+]

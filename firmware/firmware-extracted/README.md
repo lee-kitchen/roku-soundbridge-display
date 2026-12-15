@@ -1,0 +1,121 @@
+# Roku SoundBridge firmware extraction findings
+
+## Files
+
+- `loader.bin` — the historical 32,790-byte loader slice beginning at
+  `0x18`. Its first two bytes also belong to a preceding header field;
+  candidate loader records begin at `0x1A`.
+- `main.bin` — the main decoded firmware payload, 2,811,710 bytes. It is the
+  output of a zlib stream in `update.rok`.
+- `rom-map/index.html` — an interactive local update-file map with
+  section-by-section explanations, a colour-coded resource map and a resource
+  browser. Its page-wide search covers displayed findings, resource names,
+  interface messages and demo lines, but not raw binary contents. Its topics
+  are collapsible; map links open the relevant section
+  automatically. It also includes searchable views of all interface messages and
+  the full demo script, plus inferred glyph samples from 16 bitmap fonts.
+  Findings documents, an updater workflow diagram and disassembly listings are
+  included in collapsible sections; binary downloads and image previews remain
+  separate files. The
+  `rom-map/resources/` directory contains all 137 decoded resources, and
+  `rom-map/images/` contains 104 inferred SVG bitmap previews. The map is not
+  a verified physical flash-memory layout.
+- `extract_rom.py` — the script used to extract the resources and create the
+  map. It requires the exact original `update.rok` and the findings and listing
+  files in this folder, and refuses to overwrite an existing `rom-map` directory.
+- `lossless/` — all original update bytes split into 144 ordered segments,
+  including original compressed streams, padding and footer. Its
+  `verified-roundtrip.bin` was reconstructed byte-for-byte from those pieces.
+- `lossless_rom.py` — extraction and **unchanged** reconstruction tool. It
+  validates the original, every segment and the reconstructed image; it does
+  not rebuild modified resources.
+- `inspect_update.py` — read-only integrity and structure checks for files
+  resembling this run-mode update. It does not require the original hash or
+  prove that an image is authentic, compatible or safe to flash.
+- `LANGUAGES-AND-FONTS.md` — inventory of the 11 language codes, text
+  resources and 18 font-related resources.
+- `UPDATE-HEADER.md` — byte-level header analysis and unresolved record-length
+  questions.
+- `LOADER-IMAGE.md` — loader diagnostics and its candidate nine-record layout.
+- `RESET-MEMORY-FINDINGS.md` — processor-manual evidence and limitations for
+  resets and SDRAM retention; no board-specific retention is established.
+- `PF10-MANUAL-FINDINGS.md` — processor-manual GPIO and pin-multiplexing
+  evidence; the device's PF10 wiring remains unknown.
+- `loader-disassembly.txt` — exploratory Blackfin disassembly of three
+  candidate loader payloads, using unverified candidate base addresses.
+- `MAIN-IMAGE.md` — the candidate 49-record layout of the decompressed main
+  image and a newly observed header-field relationship.
+- `UPDATER-FINDINGS.md` — updater workflow, inferred HTTP headers, local and
+  network digest paths, flash-record scanning and model compatibility limits.
+- `updater-disassembly.txt` — selected exploratory Blackfin instruction ranges;
+  addresses depend on the unverified candidate record layout.
+- `loader-strings.txt` — an automatic listing of printable sequences in the
+  loader, with loader and original-file offsets; many short matches are noise.
+- `NETWORK-AND-WIFI.md` — wireless, WPA and network findings with evidence and
+  compatibility limitations.
+
+The resource directory includes three certificate-named files that may contain
+sensitive data. Keep the generated folder private and review it before sharing.
+
+## Offline inspection
+
+From the project directory, inspect this file or substitute the path to another
+candidate update:
+
+```sh
+python3 firmware-extracted/inspect_update.py update.rok
+```
+
+The inspector reads only; it creates no output files. It checks the observed
+initial, main, resource and footer layout; section lengths; main compressed
+and decoded CRC-32 values; resource-section CRC-32; resource zlib streams
+and decoded lengths; and the footer's MD5 of the file prefix. It also reports
+the full-file MD5 and SHA-256. It stops at the first failed check with a
+nonzero exit status. It accepts structurally similar files without requiring
+the supplied file's hash, but other formats or versions may be rejected as
+unsupported even if valid for a device.
+
+To bound resource use, the inspector limits input and individual decoded
+streams to 64 MiB each, and total decoded resources to 256 MiB. These are
+**tool limits**, not firmware or hardware limits. It does not validate
+loader instructions, every record field, device-specific checks or model
+compatibility. CRC-32 and MD5 are not authentication: even a file that passes
+all checks may be altered, incompatible or unsafe to flash.
+
+## Findings
+
+- `update.rok` is 2,393,476 bytes and begins with the four-byte `UKOR` marker.
+- The main zlib stream begins at offset `0x8054`. It consumes 1,408,624 bytes
+  and ends at offset `0x15FEC4`; decompression succeeds and reaches the zlib
+  end-of-stream marker.
+- The stream leaves 952,000 bytes of the original update after it. These bytes
+  contain additional structured firmware data and compressed streams, so this
+  folder is a partial extraction, not a complete unpacking of the update.
+- The loader contains strings identifying it as a Roku BlackFin `-Mode Loader`
+  version `3.0.44` (copyright 2005).
+- The decoded payload is binary firmware data, not source code. Its internal
+  sections and the remaining update data have not been fully parsed.
+- The remaining data has a resource directory with 137 entries; each entry's
+  zlib stream was successfully decompressed and checked against its declared
+  uncompressed size. See [DETAILED-FINDINGS.md](DETAILED-FINDINGS.md).
+
+## SHA-256
+
+| File | SHA-256 |
+| --- | --- |
+| `update.rok` | `f6eefe6515a07751390785eb4b4e2725558af78d751da4e18a93d8715a03ab51` |
+| `loader.bin` | `35f9bc04b0c781d34e383f327c677120afa076e074eee518e8b0873803000c39` |
+| `main.bin` | `fe9a0f41b664c21387a02281037155fb030314eebefcb38c6419541e29f5813d` |
+
+The original `update.rok` was left unchanged.
+
+## Companion documents and the storage map
+
+A second, independent analysis of the same file sits alongside the findings above. It decodes the fonts, bitmaps, message text and embedded services, and ends in an interactive map:
+
+- `Firmware_Map.html` — an interactive storage map of the update file: hover or click each block, open the main program and the 137 resources, see every resource by type with its picture, and compare the file with the flash limit. Open it in a browser (it uses `images/` and `bitmaps/` in this folder).
+- `Firmware_Notes.md` — the update process: shell commands, the update check, the size limit that rejects this file on the M2000.
+- `Firmware_Image_Format.md` — file layout, checksums, load address, sizes.
+- `Firmware_Fonts.md`, `Firmware_Graphics.md`, `Firmware_Strings.md` — the 18 fonts (decoded and drawn), the 105 bitmaps and the 764 messages in 11 languages.
+- `Firmware_Servers_and_Presets.md` — the servers the firmware names and where radio presets are stored.
+- `images/`, `bitmaps/`, `webpages/`, `IDR_SOUNDBRIDGE_STRINGS_table.tsv` — pictures and extracts used by those documents.

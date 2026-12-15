@@ -309,6 +309,17 @@ class Handler(BaseHTTPRequestHandler):
                         self._send(f.read(), ct, 200, {'Cache-Control': 'no-cache'})
                 else:
                     self._send('Not found', 'text/plain', 404)
+            elif p == '/firmware-docs' or p.startswith('/firmware-docs/'):       # the firmware write-ups and the interactive ROM map (firmware/firmware-extracted), read-only
+                base = os.path.realpath(os.path.join(DATA, 'firmware', 'firmware-extracted'))
+                rel = urllib.parse.unquote(p[len('/firmware-docs/'):]) or 'Firmware_Map.html'
+                fp = os.path.realpath(os.path.join(base, rel))
+                ext = fp.rsplit('.', 1)[-1].lower()
+                ct = {'html': 'text/html; charset=utf-8', 'md': 'text/plain; charset=utf-8', 'txt': 'text/plain; charset=utf-8', 'png': 'image/png', 'svg': 'image/svg+xml', 'tsv': 'text/plain; charset=utf-8'}.get(ext, '')
+                if ct and fp.startswith(base + os.sep) and os.path.isfile(fp):
+                    with open(fp, 'rb') as f:
+                        self._send(f.read(), ct, 200, {'Cache-Control': 'no-cache'})
+                else:
+                    self._send('Not found', 'text/plain', 404)
             elif p.startswith('/menuicons/'):                    # the menu and panel icons: plain SVGs the user can replace
                 fn = os.path.basename(urllib.parse.unquote(p))
                 fp = os.path.join(APP, 'menuicons', fn)

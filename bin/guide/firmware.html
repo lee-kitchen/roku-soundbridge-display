@@ -52,11 +52,22 @@
 <ul><li><b>Untested.</b> It has not been tried. Run on its own today, <code>checklocal</code> only reports "upgrade not available", because there is no card to find.</li>
 <li><b>The file name is a guess.</b> From strings in the firmware it is probably <code>UPDATE.ROK</code>, but that is not confirmed.</li>
 <li><b>You need a card and a reader.</b> The M2000 slot is for a CompactFlash card; whether a given card is accepted is not known.</li>
-<li><b>The size limit may still apply.</b> The network route refuses a file over about 1.9 MB, and it is not known whether the card route has the same limit.</li>
+<li><b>The size limit may still apply.</b> The network route refuses a file over about 1.9 MB. The update code appears to make the same size comparison on the card route, so the file would be too big there too.</li>
 <li>The firmware also mentions a separate card route that uses a file called <code>Roku Update Authorization.txt</code> on an <code>sd:</code> card. How it works is not known.</li></ul>
 <div class="warn">This writes to the unit's flash memory if it works. Do not try it unless you accept the risk of leaving the unit unusable, and keep the Safe Mode recovery steps below in mind.</div>
 <h2>Recovery</h2>
 <p>The manuals say Safe Mode starts if the software is corrupted, or by powering on while holding any remote button. Its menu offers software update, network setup and factory defaults.</p>
-<h2>Full details</h2>
-<p>Everything found is in <code>manuals/Firmware_Notes.md</code>: the shell commands, the update check, the <code>update.rok</code> file format, the size limit, and what is still unknown.</p>
+<h2>What is inside the firmware file (the ROM)</h2>
+<p>The 3.0.44 update file has been taken apart and documented. These pages are served by the app from the <code>firmware/firmware-extracted</code> folder:</p>
+<ul>
+<li><a href="/firmware-docs/Firmware_Map.html"><b>Interactive ROM map</b></a>: the whole file drawn as one line of coloured blocks. Hover or click a block to see what it holds, open the main program and the 137 resources, and compare the file with the unit's flash.</li>
+<li><a href="/firmware-docs/Firmware_Image_Format.md">Image format</a>: the layout, checksums and where the program loads.</li>
+<li><a href="/firmware-docs/Firmware_Notes.md">Update process</a>: the shell commands, the update check, the size limit and what is still unknown.</li>
+<li>Fonts, pictures and text: <a href="/firmware-docs/Firmware_Fonts.md">fonts</a>, <a href="/firmware-docs/Firmware_Graphics.md">graphics</a>, <a href="/firmware-docs/Firmware_Strings.md">message text in 11 languages</a>.</li>
+<li><a href="/firmware-docs/Firmware_Servers_and_Presets.md">Servers and presets</a>: the update, time and radio servers the unit names, and where radio presets are kept.</li>
+<li><a href="/firmware-docs/README.md">Updater trace and other findings</a>: a separate static analysis of the update code, including how the size limit is worked out.</li>
+</ul>
+<p class="note">These pages need the <code>firmware</code> folder next to the app. The same files are in the project's GitHub repository.</p>
+<h2>Why the file is too big</h2>
+<p>The unit's firmware flash chip is 2 MB, and the update code refuses any file larger than that minus three 64 KB sectors: 2,097,152 &minus; 3 &times; 65,536 = <b>1,900,544 bytes</b>. The update file is 2,393,476 bytes. Three large Japanese and Chinese fonts make up 580,908 bytes of it. Without them the file would be 1,812,336 bytes and would fit, but nothing like that has been built for a real unit or tried. The ROM map shows this on its last section.</p>
 </main><script src="guide.js"></script></body></html>

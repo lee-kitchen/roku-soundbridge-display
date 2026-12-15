@@ -1,0 +1,870 @@
+{
+  "size": 2393476,
+  "sha256": "f6eefe6515a07751390785eb4b4e2725558af78d751da4e18a93d8715a03ab51",
+  "segments": [
+    {
+      "path": "sections/01-update-header.bin",
+      "start": 0,
+      "end": 24,
+      "sha256": "139c40559a732c6377ddebbfee12017f9a69319dbd13a13305520b8f78ba7922"
+    },
+    {
+      "path": "sections/02-loader.bin",
+      "start": 24,
+      "end": 32814,
+      "sha256": "35f9bc04b0c781d34e383f327c677120afa076e074eee518e8b0873803000c39"
+    },
+    {
+      "path": "sections/03-main-header.bin",
+      "start": 32814,
+      "end": 32852,
+      "sha256": "fc0b6e38178aa761156aa4dd27f1dff1cf1ab2e9053c1d1666bbbd4e4493c4a6"
+    },
+    {
+      "path": "sections/04-main-compressed.zlib",
+      "start": 32852,
+      "end": 1441476,
+      "sha256": "963001937956fc2176f4786da284e1236019903a81743f042b1d63c738fae068"
+    },
+    {
+      "path": "sections/05-resource-header.bin",
+      "start": 1441476,
+      "end": 1441514,
+      "sha256": "e6b189a7f70b97d9a022fa93e61db5fcc31d62d63285271990156de299bd4dbd"
+    },
+    {
+      "path": "sections/06-resource-directory.bin",
+      "start": 1441514,
+      "end": 1451926,
+      "sha256": "d413d6d28a4d8f9eb43282a8db82d21f7c807c4fa6d8a4b9ce68300bc2871bf5"
+    },
+    {
+      "path": "compressed-resources/000-ID_WMDRM_DEVICE_CERT.bin",
+      "start": 1451926,
+      "end": 1453910,
+      "sha256": "bc6167498ef1a3010aa4a3be14ac15f06f87f93e703f741b6d320dd5f3fd3320"
+    },
+    {
+      "path": "compressed-resources/001-ID_APPLE_ITUNES_CERT.bin",
+      "start": 1453910,
+      "end": 1454514,
+      "sha256": "d960c4ead9e8fd0e550499ab4824192a212551890a05102c87b9b0bcd61ec8ef"
+    },
+    {
+      "path": "compressed-resources/002-ID_APPLE_FAIRPLAY_CERT.bin",
+      "start": 1454514,
+      "end": 1455278,
+      "sha256": "00bbc44d679e963c8854778c6b5df72fb773b0882c7d3a7fcd9f38f4cc691665"
+    },
+    {
+      "path": "compressed-resources/003-ID_BITMAP_SMALL_FF.bin",
+      "start": 1455278,
+      "end": 1455310,
+      "sha256": "a4003f9ace3a262f5e7a6ea651ac57f1cec2c44ebaad6a018bce7196745da33b"
+    },
+    {
+      "path": "compressed-resources/004-ID_BITMAP_SMALL_PAUSE.bin",
+      "start": 1455310,
+      "end": 1455334,
+      "sha256": "de7d03375539758c4e31742e4de8e579718181da38e2889a0b214d98938495ea"
+    },
+    {
+      "path": "compressed-resources/005-ID_BITMAP_SMALL_PLAY.bin",
+      "start": 1455334,
+      "end": 1455374,
+      "sha256": "44fcef8ff0ec3adffca8397701a2c1a72a3134d222e4002b45f50a1593f95bd7"
+    },
+    {
+      "path": "compressed-resources/006-ID_BITMAP_SMALL_REWIND.bin",
+      "start": 1455374,
+      "end": 1455406,
+      "sha256": "2811886550eda533c481c3d43d7c1e2d5f39bde4f52064d37847f71428bbf2ae"
+    },
+    {
+      "path": "compressed-resources/007-ID_BITMAP_SMALL_STOP.bin",
+      "start": 1455406,
+      "end": 1455426,
+      "sha256": "594bbc8ff2460550825b841f9a6ec73937973b5392bb2684106c7646690f2c2b"
+    },
+    {
+      "path": "compressed-resources/008-ID_BITMAP_SMALL_ALBUM.bin",
+      "start": 1455426,
+      "end": 1455458,
+      "sha256": "00376592b32375641ae657b030808c205c90a71a0ea5a8f29bd3c8149582c757"
+    },
+    {
+      "path": "compressed-resources/009-ID_BITMAP_SMALL_FOLDER.bin",
+      "start": 1455458,
+      "end": 1455482,
+      "sha256": "1bfc6ddd39571b7e8c5e110c34cf3763f4711afade025b4f465bb98e3a93a556"
+    },
+    {
+      "path": "compressed-resources/010-ID_BITMAP_SMALL_SONG.bin",
+      "start": 1455482,
+      "end": 1455510,
+      "sha256": "296df9551603d0b9a5264e90e28492c2eec19f107c80bb7744697e2f1c0ab945"
+    },
+    {
+      "path": "compressed-resources/011-ID_BITMAP_SMALL_ROKUSPLASH.bin",
+      "start": 1455510,
+      "end": 1455598,
+      "sha256": "9e17ee00802f19a40c36ba21a692a9e790a0063b36a0ca083b4ac86d20ddf79b"
+    },
+    {
+      "path": "compressed-resources/012-ID_BITMAP_LARGE_ROKUSPLASH.bin",
+      "start": 1455598,
+      "end": 1455798,
+      "sha256": "6ce403210176cb46174ff1c58830a4e12239dcff0d7d76f9a1acf347412656f3"
+    },
+    {
+      "path": "compressed-resources/013-ID_BITMAP_SMALL_MBRIDGESPLASH.bin",
+      "start": 1455798,
+      "end": 1455926,
+      "sha256": "3116cf53dcb31c17435dca15a82853040094b57ee52339e095cbeca7851a0be9"
+    },
+    {
+      "path": "compressed-resources/014-ID_BITMAP_IT_SMALL_PLAY.bin",
+      "start": 1455926,
+      "end": 1455950,
+      "sha256": "93f838b9b34775205c86c47e2507328a92d8ff99caa22a5a2b8c3dad8d93deff"
+    },
+    {
+      "path": "compressed-resources/015-ID_BITMAP_IT_SMALL_PAUSE.bin",
+      "start": 1455950,
+      "end": 1455970,
+      "sha256": "98ab7c632054ff5df04f9272665ddeb44d78d1d14ff032f421ef0be9b63d415f"
+    },
+    {
+      "path": "compressed-resources/016-ID_BITMAP_IT_SMALL_NEXT.bin",
+      "start": 1455970,
+      "end": 1455994,
+      "sha256": "390b9367fddf160f5c365e274af19406fbf9412e7342d648cf38838660b629b3"
+    },
+    {
+      "path": "compressed-resources/017-ID_BITMAP_IT_SMALL_PREV.bin",
+      "start": 1455994,
+      "end": 1456018,
+      "sha256": "6adbabc47e2e1340e78f151ef04c39cb772ea8ac2d3766ce231c4a5462457061"
+    },
+    {
+      "path": "compressed-resources/018-ID_BITMAP_IT_SMALL_STOP.bin",
+      "start": 1456018,
+      "end": 1456038,
+      "sha256": "94c3cb2c8f01b59144fabe153e7ee1f639987b8666683a0411725d22ed198932"
+    },
+    {
+      "path": "compressed-resources/019-ID_BITMAP_IT_SMALL_RPT.bin",
+      "start": 1456038,
+      "end": 1456058,
+      "sha256": "d6f1a007f2933aab2a37159148073988a00c1bbf4e31e6d6a59cdb112068ad48"
+    },
+    {
+      "path": "compressed-resources/020-ID_BITMAP_IT_SMALL_RPT1.bin",
+      "start": 1456058,
+      "end": 1456078,
+      "sha256": "01794519f5937149e2665f61fe43d586338e8c36745be32871870d2dd984dc53"
+    },
+    {
+      "path": "compressed-resources/021-ID_BITMAP_IT_SMALL_SHUF.bin",
+      "start": 1456078,
+      "end": 1456098,
+      "sha256": "a82fb7d105d55dc80ad6aa3796340fdacabecb6bc751f03559252a265e785b56"
+    },
+    {
+      "path": "compressed-resources/022-ID_BITMAP_IT_SMALL_EMPTY.bin",
+      "start": 1456098,
+      "end": 1456114,
+      "sha256": "1d07c461bcfb26c89ced26802983c74e313732f5c39529e98ec4f846edd863c4"
+    },
+    {
+      "path": "compressed-resources/023-ID_BITMAP_IT_SMALL_CUR_TRACK.bin",
+      "start": 1456114,
+      "end": 1456134,
+      "sha256": "6be997dab63cf0c39afa96e437eace4ca0c7b8856a209e74b9510d73b9397225"
+    },
+    {
+      "path": "compressed-resources/024-ID_BITMAP_IT_SMALL_NOW_PLAYING.bin",
+      "start": 1456134,
+      "end": 1456154,
+      "sha256": "50f14980825f6e73599b466f825593b348924ca23c1d18ac4ea49be7015202bf"
+    },
+    {
+      "path": "compressed-resources/025-ID_BITMAP_IT_SMALL_LOCK.bin",
+      "start": 1456154,
+      "end": 1456174,
+      "sha256": "6443519d55e4e3a731be746ba11bba93d12ce9a2b635b53dfd2cb97f75cecfc6"
+    },
+    {
+      "path": "compressed-resources/026-ID_BITMAP_IT_SMALL_ARROW.bin",
+      "start": 1456174,
+      "end": 1456194,
+      "sha256": "2483004fb55c5d9fb034f9ba53f563c77b32c726355fe6eb9faff44aaaa72fb5"
+    },
+    {
+      "path": "compressed-resources/027-ID_BITMAP_IT_SMALL_UNSUPPORTED_FMT.bin",
+      "start": 1456194,
+      "end": 1456214,
+      "sha256": "fbdcf9beb326934ded6eebbe80d7e5d6d5f9863c52171be3f6bee72cf6b99910"
+    },
+    {
+      "path": "compressed-resources/028-ID_BITMAP_IT_SMALL_SONG.bin",
+      "start": 1456214,
+      "end": 1456234,
+      "sha256": "1b6b0a2a7a001d7d3551270bf1b916803df953198e4b1d5d2105c28ffa047b9a"
+    },
+    {
+      "path": "compressed-resources/029-ID_BITMAP_IT_SMALL_CHECK.bin",
+      "start": 1456234,
+      "end": 1456254,
+      "sha256": "bae54d7e3f6d30954ade720d8a1b282f1a266af31b28c7326b1065e627d22a2c"
+    },
+    {
+      "path": "compressed-resources/030-ID_BITMAP_IT_SMALL_RADIO.bin",
+      "start": 1456254,
+      "end": 1456274,
+      "sha256": "6f7e6b6d7c355f3f27d8f08f6729e147b607108d803670dc1882fa127783c79d"
+    },
+    {
+      "path": "compressed-resources/031-ID_BITMAP_IT_SMALL_FAVE.bin",
+      "start": 1456274,
+      "end": 1456294,
+      "sha256": "e150077d008305129eba0e6341403de836b1659ff84bc6acbecd370b701e8567"
+    },
+    {
+      "path": "compressed-resources/032-ID_BITMAP_IT_LARGE_PLAY.bin",
+      "start": 1456294,
+      "end": 1456338,
+      "sha256": "d8c342e208e94c53c2522e6057d2cfa478e828c6c684190da8e682fc1571f33f"
+    },
+    {
+      "path": "compressed-resources/033-ID_BITMAP_IT_LARGE_PAUSE.bin",
+      "start": 1456338,
+      "end": 1456358,
+      "sha256": "0ee298c1b42a5b55c4b77981ab20f1875213c6c4eee874d23244d592ada7220a"
+    },
+    {
+      "path": "compressed-resources/034-ID_BITMAP_IT_LARGE_NEXT.bin",
+      "start": 1456358,
+      "end": 1456402,
+      "sha256": "500eb40627b3ecae8002a8335780d572cec3ff80342a1875331b8e93af84ca88"
+    },
+    {
+      "path": "compressed-resources/035-ID_BITMAP_IT_LARGE_PREV.bin",
+      "start": 1456402,
+      "end": 1456446,
+      "sha256": "05b7feeac3d2529a7f035fe6e2f558f2257cf1fd59a20165fa51852463552870"
+    },
+    {
+      "path": "compressed-resources/036-ID_BITMAP_IT_LARGE_STOP.bin",
+      "start": 1456446,
+      "end": 1456466,
+      "sha256": "649060d887cb6ab4c4a36f2e33cafc0af52b04c441022ea8054d05873234ce0f"
+    },
+    {
+      "path": "compressed-resources/037-ID_BITMAP_IT_LARGE_RPT.bin",
+      "start": 1456466,
+      "end": 1456514,
+      "sha256": "5b227b8144d428043116560892b8bddcadd457256d737778f01f6c60ed69d2f1"
+    },
+    {
+      "path": "compressed-resources/038-ID_BITMAP_IT_LARGE_RPT1.bin",
+      "start": 1456514,
+      "end": 1456562,
+      "sha256": "b12ae5671058616230f24fdeecfcd4cc97058e26486d8a5835a22fb0fb9ca115"
+    },
+    {
+      "path": "compressed-resources/039-ID_BITMAP_IT_LARGE_SHUF.bin",
+      "start": 1456562,
+      "end": 1456606,
+      "sha256": "02a122b14e1350f4c8c501903d2f5c2c0dedc61e597093c83727b0550e46c50e"
+    },
+    {
+      "path": "compressed-resources/040-ID_BITMAP_IT_LARGE_EMPTY.bin",
+      "start": 1456606,
+      "end": 1456622,
+      "sha256": "a6e6bb81ca3e9ae42ed3e90fea2d5ecd03c1a2329d0bb997172512d30d020811"
+    },
+    {
+      "path": "compressed-resources/041-ID_BITMAP_IT_LARGE_CUR_TRACK.bin",
+      "start": 1456622,
+      "end": 1456654,
+      "sha256": "6cd6729d2d7b81b7b99dc19a488872f16bd13c2ee958ba8ced03868d90271ff9"
+    },
+    {
+      "path": "compressed-resources/042-ID_BITMAP_IT_LARGE_NOW_PLAYING.bin",
+      "start": 1456654,
+      "end": 1456694,
+      "sha256": "c4dacd6af44228ec409a0461a5d98f0ced80da8475aa16b3f31e34d6c70fdd7e"
+    },
+    {
+      "path": "compressed-resources/043-ID_BITMAP_IT_LARGE_LOCK.bin",
+      "start": 1456694,
+      "end": 1456730,
+      "sha256": "b713eed3a8762a2c8a7e48906bb7593a970bf747338fe74f7876f54a73b55d72"
+    },
+    {
+      "path": "compressed-resources/044-ID_BITMAP_IT_LARGE_ARROW.bin",
+      "start": 1456730,
+      "end": 1456762,
+      "sha256": "b66e3889993fb5be1193c7072838e6848bd7cf682a6e11d0cf0bf2e3fec4819f"
+    },
+    {
+      "path": "compressed-resources/045-ID_BITMAP_IT_LARGE_UNSUPPORTED_FMT.bin",
+      "start": 1456762,
+      "end": 1456802,
+      "sha256": "356346901a9b3631b20fbf96b0d5c957bd47ff5ec5b1c4a24feb3b789c7b7e83"
+    },
+    {
+      "path": "compressed-resources/046-ID_BITMAP_IT_LARGE_SONG.bin",
+      "start": 1456802,
+      "end": 1456838,
+      "sha256": "181dc2fe3d17bdd5a289a8832efad012fa71ac1549d9b5e4e501d234a0b14d2d"
+    },
+    {
+      "path": "compressed-resources/047-ID_BITMAP_IT_LARGE_NAV_LEFT.bin",
+      "start": 1456838,
+      "end": 1456858,
+      "sha256": "cc20a1b60a72f6229c81342a677be5198ab670048102020f3869c5d1110845be"
+    },
+    {
+      "path": "compressed-resources/048-ID_BITMAP_IT_LARGE_NAV_RIGHT.bin",
+      "start": 1456858,
+      "end": 1456882,
+      "sha256": "1183c8917a77c4222f2d3d3241f7ba46e59272a00d6a98dc9d6342f582a304db"
+    },
+    {
+      "path": "compressed-resources/049-ID_BITMAP_IT_LARGE_CHECK.bin",
+      "start": 1456882,
+      "end": 1456922,
+      "sha256": "d91f40ea75d3a49a6c905f70eecca82d6a9a49bd0fa44b8eb260fd97b3bbef64"
+    },
+    {
+      "path": "compressed-resources/050-ID_BITMAP_IT_LARGE_RADIO.bin",
+      "start": 1456922,
+      "end": 1456958,
+      "sha256": "98fc6ad24846a92dc37247d5542323ccaa848de2eeae2d4c115814831dff7b6c"
+    },
+    {
+      "path": "compressed-resources/051-ID_BITMAP_IT_LARGE_FAVE.bin",
+      "start": 1456958,
+      "end": 1457002,
+      "sha256": "079df3d57b13650649af5e600ca941dccaa6d93e4291d99f245e789e718bf62c"
+    },
+    {
+      "path": "compressed-resources/052-ID_BITMAP_PROGRESS_ANIM.bin",
+      "start": 1457002,
+      "end": 1457090,
+      "sha256": "70795b4002157e681201700e1bae9d46544d66ccc0803bd1afe9e0c460d902d0"
+    },
+    {
+      "path": "compressed-resources/053-ID_BITMAP_IT_2LCC_NAV_LEFT.bin",
+      "start": 1457090,
+      "end": 1457118,
+      "sha256": "ff37c694777c850d13069b1d3f64bfe9b78347a5a2b9791ae84279794f2ff219"
+    },
+    {
+      "path": "compressed-resources/054-ID_BITMAP_IT_2LCC_NAV_RIGHT.bin",
+      "start": 1457118,
+      "end": 1457142,
+      "sha256": "a433443f86ece8c1e20b10aa89dbe3b84ae8ea8216086253c9e19c639f7124b1"
+    },
+    {
+      "path": "compressed-resources/055-ID_BITMAP_IT_2LCC_NAV_UP.bin",
+      "start": 1457142,
+      "end": 1457170,
+      "sha256": "49a1997cc442eb4c9efa294f5eb3c73c8765a09556229bee10f9ae8e698df0e2"
+    },
+    {
+      "path": "compressed-resources/056-ID_BITMAP_IT_2LCC_NAV_DOWN.bin",
+      "start": 1457170,
+      "end": 1457198,
+      "sha256": "dfd702ab7c740075bac36843a955862eeb2ce46d629acc033dda785374dc4da2"
+    },
+    {
+      "path": "compressed-resources/057-ID_BITMAP_IT_2LCC_TEXT_ENTRY.bin",
+      "start": 1457198,
+      "end": 1457222,
+      "sha256": "028749cf5883d1078a0a4c6e3d84373bf08255a044ba824820b0dcba877a6134"
+    },
+    {
+      "path": "compressed-resources/058-ID_BITMAP_IT_HUGE_EMPTY.bin",
+      "start": 1457222,
+      "end": 1457238,
+      "sha256": "d0d60918c75e7c4d5a83ad4eefa6e97b0a20bf5838ee7691e90d67f8293095d3"
+    },
+    {
+      "path": "compressed-resources/059-ID_BITMAP_IT_HUGE_CUR_TRACK.bin",
+      "start": 1457238,
+      "end": 1457294,
+      "sha256": "7e525f6858a0ad39ca7af2cd5f6e371098672d406e0d7cac257705916b903f4e"
+    },
+    {
+      "path": "compressed-resources/060-ID_BITMAP_IT_HUGE_NOW_PLAYING.bin",
+      "start": 1457294,
+      "end": 1457386,
+      "sha256": "be6ce4db64022e3fdf8ab347efddcb44aa0933ddeb5f6cf5e64005c19f4f9a77"
+    },
+    {
+      "path": "compressed-resources/061-ID_BITMAP_IT_HUGE_LOCK.bin",
+      "start": 1457386,
+      "end": 1457450,
+      "sha256": "eda2f3f6b12931c9d65457dc8a7e450fbb0255d486ad4c0b91ace100c3d86f66"
+    },
+    {
+      "path": "compressed-resources/062-ID_BITMAP_IT_HUGE_UNSUPPORTED_FMT.bin",
+      "start": 1457450,
+      "end": 1457522,
+      "sha256": "e233f6c02b211234c6d095598922bb6eb8484dce0d9fedac233f2a4a3c99b7e1"
+    },
+    {
+      "path": "compressed-resources/063-ID_BITMAP_IT_HUGE_SONG.bin",
+      "start": 1457522,
+      "end": 1457590,
+      "sha256": "58348512778b9fde556b3c5448507b71dbf74d00eaf245017890dfd036f18143"
+    },
+    {
+      "path": "compressed-resources/064-ID_BITMAP_IT_HUGE_NAV_LEFT.bin",
+      "start": 1457590,
+      "end": 1457622,
+      "sha256": "aee4fcedaa37309b4c70d7fca6da383a62547b658d8ab598cb2229140801c968"
+    },
+    {
+      "path": "compressed-resources/065-ID_BITMAP_IT_HUGE_NAV_RIGHT.bin",
+      "start": 1457622,
+      "end": 1457650,
+      "sha256": "81caf0f5a96ad05034d8a027d702dd9703dff1a35441a8df5f2874b3e5917a24"
+    },
+    {
+      "path": "compressed-resources/066-ID_BITMAP_IT_HUGE_CHECK.bin",
+      "start": 1457650,
+      "end": 1457722,
+      "sha256": "bc667323905d5cb52de7919e6735d638f7abaa5f53355b3846bcc5b71472b572"
+    },
+    {
+      "path": "compressed-resources/067-ID_BITMAP_IT_HUGE_RADIO.bin",
+      "start": 1457722,
+      "end": 1457790,
+      "sha256": "abec467bef7b04df5bb010400bdc1b297126c354350fdc31cf48f2953633048e"
+    },
+    {
+      "path": "compressed-resources/068-ID_BITMAP_IT_HUGE_FAVE.bin",
+      "start": 1457790,
+      "end": 1457874,
+      "sha256": "d3ae73a1bbb87b3ec592c351534ce979771d5af2aa5685fc2ddbca99409a2882"
+    },
+    {
+      "path": "compressed-resources/069-ID_BITMAP_IT_LCD_SONG.bin",
+      "start": 1457874,
+      "end": 1457894,
+      "sha256": "ffe7113837f430ec92494beec6158526c137517e5fb93aa1446b585d43f62570"
+    },
+    {
+      "path": "compressed-resources/070-ID_BITMAP_IT_LCD_ARROW.bin",
+      "start": 1457894,
+      "end": 1457914,
+      "sha256": "6721e40787f086146598742d3e2609ad56ab2836f9c78080191b17262ff75e7c"
+    },
+    {
+      "path": "compressed-resources/071-ID_BITMAP_IT_LCD_LOCK.bin",
+      "start": 1457914,
+      "end": 1457934,
+      "sha256": "58f49a883c5410b6f5f1a7d88be52f7a5c8011cc2041bfc8b4ee8b94b0616188"
+    },
+    {
+      "path": "compressed-resources/072-ID_BITMAP_IT_LCD_UNSUPPORTED_FMT.bin",
+      "start": 1457934,
+      "end": 1457954,
+      "sha256": "a2dc77b08899bc21ded30698298529193c3d12049ac6ef31bb4cf802cb499d2d"
+    },
+    {
+      "path": "compressed-resources/073-ID_BITMAP_IT_LCD_CHECK.bin",
+      "start": 1457954,
+      "end": 1457974,
+      "sha256": "443fc7035666b85f9818ee0898c6f777672893576d8fb01f0ec62dea12c4436c"
+    },
+    {
+      "path": "compressed-resources/074-ID_BITMAP_IT_LCD_NAV_LEFT.bin",
+      "start": 1457974,
+      "end": 1457994,
+      "sha256": "dcd3c4d75112160b847b26d236169a72148dc344fb2638682565934d60c0769b"
+    },
+    {
+      "path": "compressed-resources/075-ID_BITMAP_IT_LCD_NAV_RIGHT.bin",
+      "start": 1457994,
+      "end": 1458014,
+      "sha256": "020c4c6cbf2240af95ac503d9fd7aa6465c4abc10a36b1e888c412b6da443ab3"
+    },
+    {
+      "path": "compressed-resources/076-ID_BITMAP_IT_LCD_NAV_UP.bin",
+      "start": 1458014,
+      "end": 1458034,
+      "sha256": "03a2147932820a668b67a9b35049a9f173c1f903eea1613741975377697beafc"
+    },
+    {
+      "path": "compressed-resources/077-ID_BITMAP_IT_LCD_NAV_DOWN.bin",
+      "start": 1458034,
+      "end": 1458054,
+      "sha256": "3939b49f49edf8f06f2ff819bc2c88bd9581b6b16da8c848adb4eaedf5fc8c7c"
+    },
+    {
+      "path": "compressed-resources/078-ID_BITMAP_IT_LCD_NAV_LEFT_RIGHT.bin",
+      "start": 1458054,
+      "end": 1458074,
+      "sha256": "c1230086108e73a6d710690f80bf522c886dca5ec2029744b6adc62aab55cd3f"
+    },
+    {
+      "path": "compressed-resources/079-ID_BITMAP_IT_LCD_CUR_TRACK.bin",
+      "start": 1458074,
+      "end": 1458094,
+      "sha256": "b97c5f6f9f781b2ba9b9e4bcce31b7373bd3bc8a051625ad715af9766eaeb481"
+    },
+    {
+      "path": "compressed-resources/080-ID_BITMAP_IT_LCD_NOW_PLAYING.bin",
+      "start": 1458094,
+      "end": 1458114,
+      "sha256": "845206a4e3eba3709ca970330cb3bc645c3abc63b089c55ea2ede70619538d2b"
+    },
+    {
+      "path": "compressed-resources/081-ID_BITMAP_IT_LCD_PLAY.bin",
+      "start": 1458114,
+      "end": 1458134,
+      "sha256": "ed3443f031bac8086626c2cffd4890bc74529a9f7da0c4480f1eddff49c73338"
+    },
+    {
+      "path": "compressed-resources/082-ID_BITMAP_IT_LCD_PAUSE.bin",
+      "start": 1458134,
+      "end": 1458154,
+      "sha256": "72c47d2ad5c64765efbdb3779079411ac1ca22c49a4b70cd4acacaa260720132"
+    },
+    {
+      "path": "compressed-resources/083-ID_BITMAP_IT_LCD_NEXT.bin",
+      "start": 1458154,
+      "end": 1458174,
+      "sha256": "ed3443f031bac8086626c2cffd4890bc74529a9f7da0c4480f1eddff49c73338"
+    },
+    {
+      "path": "compressed-resources/084-ID_BITMAP_IT_LCD_NEXT2.bin",
+      "start": 1458174,
+      "end": 1458194,
+      "sha256": "cf60c3f7b46e81d084a61eb0f9741eda0d80097facd91afcd0e579ace6a0e15b"
+    },
+    {
+      "path": "compressed-resources/085-ID_BITMAP_IT_LCD_PREV.bin",
+      "start": 1458194,
+      "end": 1458214,
+      "sha256": "0dd31f8b248eabc51a2052ec5fd236ab8931653ea11bfdb0b215c58a9d55deab"
+    },
+    {
+      "path": "compressed-resources/086-ID_BITMAP_IT_LCD_PREV2.bin",
+      "start": 1458214,
+      "end": 1458234,
+      "sha256": "181dcb8ba541afc31a90e76f4f769980cfda5eff577709cedfef83d78856128a"
+    },
+    {
+      "path": "compressed-resources/087-ID_BITMAP_IT_LCD_STOP.bin",
+      "start": 1458234,
+      "end": 1458254,
+      "sha256": "fbbdc8da6e670e6c2d106aa4297bbeda10e8864f77e147260b8e61fffc149aba"
+    },
+    {
+      "path": "compressed-resources/088-ID_BITMAP_IT_LCD_RPT.bin",
+      "start": 1458254,
+      "end": 1458274,
+      "sha256": "07fa7825123f5c620d586f1422ea7c918e0347dd2a77105ef0b592abe86890bd"
+    },
+    {
+      "path": "compressed-resources/089-ID_BITMAP_IT_LCD_RPT1.bin",
+      "start": 1458274,
+      "end": 1458294,
+      "sha256": "9dbf26df16bd8f3e7464f00fc35b81de073d5f58a9d232d9b15593c6a2ca5a43"
+    },
+    {
+      "path": "compressed-resources/090-ID_BITMAP_IT_LCD_SHUF.bin",
+      "start": 1458294,
+      "end": 1458314,
+      "sha256": "873a5b64ab99973554c05086aa71992d9b1e71d62be0406fefd62d7062566acb"
+    },
+    {
+      "path": "compressed-resources/091-ID_BITMAP_IT_LCD_TEXT_ENTRY.bin",
+      "start": 1458314,
+      "end": 1458334,
+      "sha256": "143a3614329fa928a1dd4d43f5b358cb3c62730ca0fe10e80a79f7863fafe13b"
+    },
+    {
+      "path": "compressed-resources/092-ID_BITMAP_IT_LCD_RADIO.bin",
+      "start": 1458334,
+      "end": 1458354,
+      "sha256": "27f559ee6cdcc4f0a28dceae66d820089aa09c1ae1f7847bd53ea3d17a4715cb"
+    },
+    {
+      "path": "compressed-resources/093-ID_BITMAP_IT_LCD_FAVE.bin",
+      "start": 1458354,
+      "end": 1458374,
+      "sha256": "5f778d749bea95aeac6c40815e87476cf82091e35413f7c1770ae4330efd5e74"
+    },
+    {
+      "path": "compressed-resources/094-ID_BITMAP_HORZ_LIST_SELECTION_ONE_LINE_LEFT.bin",
+      "start": 1458374,
+      "end": 1458394,
+      "sha256": "211079850aa25d655530f3081d89b2ac5e4ace46c6fe1a20692923f812406601"
+    },
+    {
+      "path": "compressed-resources/095-ID_BITMAP_HORZ_LIST_SELECTION_ONE_LINE_RIGHT.bin",
+      "start": 1458394,
+      "end": 1458414,
+      "sha256": "1fc9df66699dfb8029956c953f434a48b1645cc73f6f86a52944736d4fd42869"
+    },
+    {
+      "path": "compressed-resources/096-ID_BITMAP_HORZ_LIST_SELECTION_TWO_LINE_LEFT.bin",
+      "start": 1458414,
+      "end": 1458446,
+      "sha256": "92a3eb0d895eb5934c03ed50422ae33d4179074cedaed33ea9a3cc6adc2d7d09"
+    },
+    {
+      "path": "compressed-resources/097-ID_BITMAP_HORZ_LIST_SELECTION_TWO_LINE_RIGHT.bin",
+      "start": 1458446,
+      "end": 1458478,
+      "sha256": "80d7a46b6ebd8bd47dc5f00f2e5dc97a679c201c8cfa9f09bbf0701b7a17c256"
+    },
+    {
+      "path": "compressed-resources/098-ID_BITMAP_BELL_ONE_LINE.bin",
+      "start": 1458478,
+      "end": 1458498,
+      "sha256": "a1643d79f9bb793a61c9872e960f0cae830614c17baae3a35dd84d1d1fce2f2f"
+    },
+    {
+      "path": "compressed-resources/099-ID_BITMAP_BELL_TWO_LINE.bin",
+      "start": 1458498,
+      "end": 1458530,
+      "sha256": "4f67c3147d45f85172655c0369d706f7d1e335f057cc168e61abbab3ea50b5cf"
+    },
+    {
+      "path": "compressed-resources/100-ID_BITMAP_UP_DOWN_ONE_LINE.bin",
+      "start": 1458530,
+      "end": 1458550,
+      "sha256": "ec09882be23095bc274329afd685166db63908c8ceb586fe0e6ef27a713462e1"
+    },
+    {
+      "path": "compressed-resources/101-ID_BITMAP_UP_DOWN_TWO_LINE.bin",
+      "start": 1458550,
+      "end": 1458582,
+      "sha256": "54d95a0213c30cec08adebea3c4700c0927a14d86dd69a9e1cf559cdadec1481"
+    },
+    {
+      "path": "compressed-resources/102-ID_BITMAP_RECYCLE_ONE_LINE.bin",
+      "start": 1458582,
+      "end": 1458610,
+      "sha256": "0b5441d009be72b54e7be252446642c3a5a0dd38d3abcaa1e34fe23907d73fd4"
+    },
+    {
+      "path": "compressed-resources/103-ID_BITMAP_RECYCLE_TWO_LINE.bin",
+      "start": 1458610,
+      "end": 1458658,
+      "sha256": "94d2d127a6a4eebae47eb779e7f02bf72ff2199427baed88985a089830e27991"
+    },
+    {
+      "path": "compressed-resources/104-ID_BITMAP_NARROW_ARROW_LEFT_TWO_LINE.bin",
+      "start": 1458658,
+      "end": 1458690,
+      "sha256": "dbcc991ca39b12dee3b4eb68d52688606d3a78789022288e40c8eadb4aa139f6"
+    },
+    {
+      "path": "compressed-resources/105-ID_BITMAP_NARROW_ARROW_RIGHT_TWO_LINE.bin",
+      "start": 1458690,
+      "end": 1458722,
+      "sha256": "3c8c960f5f653e78cae3bea7c8d3e7cc50a3ed272afd4252b7398a5dedc85460"
+    },
+    {
+      "path": "compressed-resources/106-ID_BITMAP_CLOCK_ONE_LINE.bin",
+      "start": 1458722,
+      "end": 1458742,
+      "sha256": "5151f9f6deaa8e2f99bf8411b655762e80df060d0c6bf67b5aad1abf44b5b2a7"
+    },
+    {
+      "path": "compressed-resources/107-ID_BITMAP_UP_DOWN_LCD.bin",
+      "start": 1458742,
+      "end": 1458762,
+      "sha256": "48cfef00b3054e84b093a33322a500f38485b5431678b39c2959face1f0afaf5"
+    },
+    {
+      "path": "compressed-resources/108-ID_DECODER_MICROCODE.bin",
+      "start": 1458762,
+      "end": 1460534,
+      "sha256": "2396ee663d4eb12b96cfcce5e40ce16ef09d13c96672fd84a44139cd6b75c660"
+    },
+    {
+      "path": "compressed-resources/109-ID_BGW200_MICROCODE.bin",
+      "start": 1460534,
+      "end": 1524242,
+      "sha256": "b43a77b055bd4a475a49b94a1cf20495f140c5d686dd5897d4f5912c004c50c9"
+    },
+    {
+      "path": "compressed-resources/110-ID_BGW200_PARSER_CODE.bin",
+      "start": 1524242,
+      "end": 1526018,
+      "sha256": "bc9d2d84eaca3c314bef15dd3c398ef3b9aa5f4effa35c4c23f6deee539cba2d"
+    },
+    {
+      "path": "compressed-resources/111-ID_BGW211_MICROCODE.bin",
+      "start": 1526018,
+      "end": 1645210,
+      "sha256": "8697bcac5c4aa9bc19f5a00cede96838e50f27bac9dc956a38364871432d9b7b"
+    },
+    {
+      "path": "compressed-resources/112-ID_AGERE_MICROCODE_1.bin",
+      "start": 1645210,
+      "end": 1645350,
+      "sha256": "635a8f5743c8a893fed97f61b28dc6a3b8f3047edd3124615ff9847542512432"
+    },
+    {
+      "path": "compressed-resources/113-ID_AGERE_MICROCODE_2.bin",
+      "start": 1645350,
+      "end": 1647162,
+      "sha256": "12ed7370bb40710ada3ea3090820f8f9ebbecd068e289cd0dea1eddb940a2c7d"
+    },
+    {
+      "path": "compressed-resources/114-ID_AGERE_MICROCODE_3.bin",
+      "start": 1647162,
+      "end": 1650782,
+      "sha256": "383425b943d9c2b5d85ae409f790177ef2edc6eadf5d80fcd5e1555da05994ed"
+    },
+    {
+      "path": "compressed-resources/115-ID_AGERE_MICROCODE_4.bin",
+      "start": 1650782,
+      "end": 1676222,
+      "sha256": "ebdad387daad6afc2d6b1b9874dc9ea1421f499e53c7c25ed6aa4c7a43695c1e"
+    },
+    {
+      "path": "compressed-resources/116-ID_BROADCOM_MICROCODE.bin",
+      "start": 1676222,
+      "end": 1676722,
+      "sha256": "0041643070c109ae9b5e6782af97566f0523baad46c8774bd70a81a8233abea5"
+    },
+    {
+      "path": "compressed-resources/117-ID_FONT_ZURICH_16.bin",
+      "start": 1676722,
+      "end": 1678690,
+      "sha256": "5ba2ebe4b4bda4d6caa8ff17df00585a18324a9729d215ebe0a4b9974ddf885f"
+    },
+    {
+      "path": "compressed-resources/118-ID_FONT_ZURICH_32.bin",
+      "start": 1678690,
+      "end": 1682594,
+      "sha256": "6c8bd01384dd38d1a6a736e0f2f74584b85159df2bb2204855456990189cd65a"
+    },
+    {
+      "path": "compressed-resources/119-ID_FONT_EXTENTS_ZURICH_32.bin",
+      "start": 1682594,
+      "end": 1682726,
+      "sha256": "b5b9bdbb40fb5264ee7ab761cdc5b7528055adf3978b3f0a5062c48e2e983034"
+    },
+    {
+      "path": "compressed-resources/120-ID_FONT_HIRAKATA_16.bin",
+      "start": 1682726,
+      "end": 1685386,
+      "sha256": "63dd2dd0b3bd2b22c2ad2ad676675b12a310412c8409798c03cb7221bdd2f328"
+    },
+    {
+      "path": "compressed-resources/121-ID_FONT_CJK_16.bin",
+      "start": 1685386,
+      "end": 1950462,
+      "sha256": "7d7b61f7aeaf70d524d96da70dee454c4871d99c415a07893aeba103ba1485ae"
+    },
+    {
+      "path": "compressed-resources/122-ID_FONT_CHT_14.bin",
+      "start": 1950462,
+      "end": 2159746,
+      "sha256": "ae369da6d878a13a7c9b239c88092c590b8be7e1625db1d678e864530f3fd413"
+    },
+    {
+      "path": "compressed-resources/123-ID_FONT_CHS_14.bin",
+      "start": 2159746,
+      "end": 2266298,
+      "sha256": "61f248ec4fb6a1e3097e107d52216b87637e9323fb70fdb252d216d2f81de8c7"
+    },
+    {
+      "path": "compressed-resources/124-ID_FONT_CJK_COMPAT_16.bin",
+      "start": 2266298,
+      "end": 2267958,
+      "sha256": "1921cf99b98be2b2ee862b8f7c54947b6eee33dc80316f13736da5348fe5496e"
+    },
+    {
+      "path": "compressed-resources/125-ID_FONT_HALFWIDTH_FORMS_16.bin",
+      "start": 2267958,
+      "end": 2268562,
+      "sha256": "55fb427f4b7370f36199704e9db6e1d7c313c9c2816f13106c57e64c9d31597f"
+    },
+    {
+      "path": "compressed-resources/126-ID_FONT_GREEK_CYRILLIC_16.bin",
+      "start": 2268562,
+      "end": 2270518,
+      "sha256": "2c33a05a47d8a65960383cdf57039449b59ce3bb736c11afda04a070ec267969"
+    },
+    {
+      "path": "compressed-resources/127-ID_FONT_FIXED_8.bin",
+      "start": 2270518,
+      "end": 2271270,
+      "sha256": "7b55a054c4f5c1df613a5e3fe04a65f82c9fb23cec8e8402a7b52b9e1a558c2d"
+    },
+    {
+      "path": "compressed-resources/128-ID_FONT_FIXED_GEN_PUNC_8.bin",
+      "start": 2271270,
+      "end": 2271602,
+      "sha256": "d831ea83e61625b3f542d281c6d0805c34b0de88347a94168991bbf9ef5d1ea3"
+    },
+    {
+      "path": "compressed-resources/129-ID_FONT_FIXED_16.bin",
+      "start": 2271602,
+      "end": 2272814,
+      "sha256": "104251d695e122a93721aba389e36f653453a58908832675add1eda04fe8660c"
+    },
+    {
+      "path": "compressed-resources/130-ID_FONT_ZURICH_GEN_PUNC_16.bin",
+      "start": 2272814,
+      "end": 2273218,
+      "sha256": "9074caed8e1fe63600525d8a810baa82effb45b0fd88126ec45a525bcb6c7d72"
+    },
+    {
+      "path": "compressed-resources/131-ID_FONT_ZURICH_GEN_PUNC_32.bin",
+      "start": 2273218,
+      "end": 2273786,
+      "sha256": "2f4585c91d627327153776f0b4cc8384d8a5c58296f9fbfefbf3fbca28e93bd0"
+    },
+    {
+      "path": "compressed-resources/132-ID_FONT_HANFORD_LCD_BITMAP.bin",
+      "start": 2273786,
+      "end": 2274406,
+      "sha256": "65ca24ed8fb732f6700fd5a27e1c4aa276d9687097c19a114de71d9950093b1d"
+    },
+    {
+      "path": "compressed-resources/133-IDR_SOUNDBRIDGE_STRINGS.bin",
+      "start": 2274406,
+      "end": 2388130,
+      "sha256": "6c3155f24cf4e56f653e2a6a2ec75ff35adaa1b4f68870e4bfeffe77d20cfd1e"
+    },
+    {
+      "path": "compressed-resources/134-IDR_DEMO_SCRIPT.bin",
+      "start": 2388130,
+      "end": 2390214,
+      "sha256": "de2822b834cc8f7432b2d1ce36943deff11c3eb1873e9fb5240de7bfbadd44ac"
+    },
+    {
+      "path": "compressed-resources/135-ID_FONT_ZURICH_LITE_16.bin",
+      "start": 2390214,
+      "end": 2391842,
+      "sha256": "405ddfa041c6d84ab79d23695c02ba99a39615f5429997d9eb1c7f95630042b9"
+    },
+    {
+      "path": "compressed-resources/136-ID_FONT_MS_SANS_SERIF_16.bin",
+      "start": 2391842,
+      "end": 2393450,
+      "sha256": "05961131cae91a590a5b68d44cf89523aa91f3fcdfcdbfdbb6761ba8f3800169"
+    },
+    {
+      "path": "sections/07-footer.bin",
+      "start": 2393450,
+      "end": 2393476,
+      "sha256": "83e85b42e9d58ffee4a896de2e38aa9e6d0dfd3edafc21a1f24388376fec2cb4"
+    }
+  ]
+}

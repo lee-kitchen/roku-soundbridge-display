@@ -24,3 +24,4 @@ bin/guide/soundbridge-m1001-rear.png
 bin/guide/roku-own-web-page.png
 # car-maker logos (trademarks of their owners)
 sprites/Cars/
+.DS_Store
