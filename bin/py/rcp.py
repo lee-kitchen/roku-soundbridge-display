@@ -146,7 +146,7 @@ RC_B = RcpChannel()      # browsing (stateful: remembers the current container),
 RC_S = RcpChannel()      # status polling and quick controls
 RC_N = RcpChannel()      # the Now playing screen's own channel
 
-REMOTE_KEYS = ('CK_POWER', 'CK_BRIGHTNESS', 'CK_MENU', 'CK_SEARCH', 'CK_EXIT', 'CK_NORTH', 'CK_SOUTH', 'CK_WEST', 'CK_EAST', 'CK_SELECT', 'CK_PREVIOUS', 'CK_PLAY',
+REMOTE_KEYS = ('CK_POWER', 'CK_BRIGHTNESS', 'CK_MENU', 'CK_SEARCH', 'CK_EXIT', 'CK_NORTH', 'CK_SOUTH', 'CK_WEST', 'CK_EAST', 'CK_SELECT', 'CK_PREVIOUS', 'CK_PLAY', 'CK_STOP',
                'CK_NEXT', 'CK_PAUSE', 'CK_SHUFFLE', 'CK_REPEAT', 'CK_ADD', 'CK_VOLUME_UP', 'CK_VOLUME_DOWN',
                'CK_SOURCE', 'CK_INTERNET_RADIO', 'CK_LAST_MUSIC_SERVER', 'CK_PLAYLISTS')
 RC_ALLOWED = {'Play', 'Pause', 'PlayPause', 'Stop', 'Next', 'Previous', 'Shuffle', 'Repeat', 'SetVolume', 'GetVolume', 'GetTransportState', 'GetPowerState',

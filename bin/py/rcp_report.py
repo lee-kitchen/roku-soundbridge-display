@@ -1,4 +1,4 @@
-"""The Roku command report (manuals/Roku-RCP-commands.md and .html), rebuilt from manuals/rcp-commands.json.
+"""The Roku command report (documentation/manuals/Roku-RCP-commands.md and .html), rebuilt from documentation/manuals/rcp-commands.json.
 
     py -3 py/rcp_report.py            rebuild the report (the app also does this each time it starts)
     py -3 py/rcp_report.py --probe    first re-test the read-only commands on the Roku, update their ticks, then rebuild
@@ -21,9 +21,9 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)
 ROOT = os.path.dirname(APP)
-DATA_FILE = os.path.join(ROOT, 'manuals', 'rcp-commands.json')
-OUT_MD = os.path.join(ROOT, 'manuals', 'Roku-RCP-commands.md')
-OUT_HTML = os.path.join(ROOT, 'manuals', 'Roku-RCP-commands.html')
+DATA_FILE = os.path.join(ROOT, 'documentation', 'manuals', 'rcp-commands.json')
+OUT_MD = os.path.join(ROOT, 'documentation', 'manuals', 'Roku-RCP-commands.md')
+OUT_HTML = os.path.join(ROOT, 'documentation', 'manuals', 'Roku-RCP-commands.html')
 TICK, CROSS = '✓', '✗'
 
 
@@ -96,7 +96,7 @@ def build(data=None):
     md = io.StringIO()
     w = md.write
     w('# Roku SoundBridge commands: what the app uses and what works\n\nReport date: %s. Unit: %s.\n\n' % (when, data['unit']))
-    w('The list of %d commands comes from the Roku itself (the `help` command on the control port, 5555). This page is rebuilt by `py/rcp_report.py` from `manuals/rcp-commands.json`.\n\n' % len(cmds))
+    w('The list of %d commands comes from the Roku itself (the `help` command on the control port, 5555). This page is rebuilt by `py/rcp_report.py` from `documentation/manuals/rcp-commands.json`.\n\n' % len(cmds))
     w('| Column | Meaning |\n|---|---|\n| **In the app** | ✓ = the app sends this command somewhere (worked out from the source). Blank = not used. |\n| **Works** | ✓ = works: tried on this unit, or (note says "in daily use, assumed good") used every day and changes something, so taken as working. ✗ = tried and does not work on this unit (the note says why). Blank = not tried. |\n\n')
     w('**Totals:** %d commands. The app uses %d. Working: %d (%d checked, %d assumed good from daily use). Not working: %d.\n\n' % (len(cmds), len(used), n_ok + n_as, n_ok, n_as, n_bad))
     for cat in data['categories']:

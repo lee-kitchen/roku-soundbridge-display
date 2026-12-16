@@ -39,6 +39,7 @@ SAYINGS = [('Roku remote:', 'Asking the unit about its settings.'), ('Roku shell
            ('Screenshot of', 'Taking screenshots of the web pages.'), ('Capturing what the display', 'Capturing the display.'),
            ('Pinging', 'Checking the network.'), ('Volume: set to its own value', 'Starting the advanced checks. The volume will move a little.'),
            ('Comparing with the last', 'Nearly done.'), ('Writing the report', 'Writing the report.')]
+SPOKEN = [t for _, t in SAYINGS] + ['Performing diagnostic checks.', 'Diagnostics complete. The report is saved.', 'Diagnostics did not finish.']      # every sentence that can be said
 _SPK = {'on': False, 'ip': '', 'port': 0, 'said': set(), 'pending': None, 'played': False, 'lock': threading.Lock(), 'busy': False, 'last': 0.0}
 
 
@@ -67,7 +68,7 @@ def _spk_play(text):
     except OSError:
         return 0
     _SPK['played'] = True
-    return max(0.5, len(raw) / 16000.0 - speech.PAD)        # how long the words last (the silence after them is not counted)
+    return max(0.5, len(raw) / speech.BYTES_PER_SEC - speech.PAD)        # how long the words last (the silence after them is not counted)
 
 
 def _spk_stop():
@@ -135,8 +136,8 @@ def _spk_finish(ok):
 def _spk_begin(ip, port):
     """Start speaking, but only if the Roku is idle (never talk over something that is playing). Returns a note."""
     import speech
-    if not speech.available():
-        return 'Spoken progress was asked for but this PC cannot make speech (it needs Windows and ffmpeg).'
+    if not (speech.can_make() or all(speech.cached(t) for t in SPOKEN)):
+        return 'Spoken progress was asked for but some of the spoken clips are missing from bin/speech, and this computer cannot make them (that needs Windows and ffmpeg).'
     try:
         s = socket.create_connection((ip, 5555), timeout=4)
         s.settimeout(0.5)
@@ -782,7 +783,7 @@ def _fw_language_note(winv):
     """Whether the unit's language file is the very same file as the one inside the supplied update.rok (compared by checksum)."""
     import hashlib
     from util import ROOT
-    fp = os.path.join(ROOT, 'firmware', 'firmware-extracted', 'rom-map', 'resources', 'IDR_SOUNDBRIDGE_STRINGS.txt')
+    fp = os.path.join(ROOT, 'documentation', 'firmware', 'rom-map', 'resources', 'IDR_SOUNDBRIDGE_STRINGS.txt')
     try:
         with open(fp, 'rb') as f:
             local = f.read()
