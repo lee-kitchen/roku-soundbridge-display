@@ -8,10 +8,10 @@ diagnostics/
 icons/
 # pictures you upload
 images/
-!manuals/images/
-!firmware/firmware-extracted/images/
+!documentation/manuals/images/
+!documentation/firmware/images/
 # Roku's copyrighted user guides
-manuals/*.pdf
+documentation/manuals/*.pdf
 # Python / editor leftovers
 __pycache__/
 *.pyc

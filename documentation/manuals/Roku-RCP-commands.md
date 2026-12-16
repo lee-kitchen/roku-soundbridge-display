@@ -2,14 +2,14 @@
 
 Report date: 16 December 2026. Unit: SoundBridge M2000, firmware 3.0.44, wired, music server DS923.
 
-The list of 149 commands comes from the Roku itself (the `help` command on the control port, 5555). This page is rebuilt by `py/rcp_report.py` from `manuals/rcp-commands.json`.
+The list of 149 commands comes from the Roku itself (the `help` command on the control port, 5555). This page is rebuilt by `py/rcp_report.py` from `documentation/manuals/rcp-commands.json`.
 
 | Column | Meaning |
 |---|---|
 | **In the app** | ✓ = the app sends this command somewhere (worked out from the source). Blank = not used. |
 | **Works** | ✓ = works: tried on this unit, or (note says "in daily use, assumed good") used every day and changes something, so taken as working. ✗ = tried and does not work on this unit (the note says why). Blank = not tried. |
 
-**Totals:** 149 commands. The app uses 73. Working: 82 (52 checked, 30 assumed good from daily use). Not working: 17.
+**Totals:** 149 commands. The app uses 83. Working: 82 (52 checked, 30 assumed good from daily use). Not working: 17.
 
 ## Playback and queue
 
@@ -63,7 +63,7 @@ The list of 149 commands comes from the Roku itself (the `help` command on the c
 | `ServerDisconnect` | Disconnect from the server | ✓ | ✓ | in daily use, assumed good |
 | `GetConnectedServer` | Which server is connected | ✓ | ✓ |  |
 | `GetActiveServerInfo` | Type and name of the server in use | ✓ | ✓ |  |
-| `ServerGetCapabilities` | What the server can do (browse, search, playlists) |  | ✓ | DS923: browse only, no query support, no playlists |
+| `ServerGetCapabilities` | What the server can do (browse, search, playlists) | ✓ | ✓ | DS923: browse only, no query support, no playlists |
 | `ServerLaunchUI` | Open the server's own menu on the Roku display |  |  |  |
 | `SetServerFilter` | Limit which servers are shown |  |  |  |
 | `SetServerConnectPassword` | Password for a protected server |  |  |  |
@@ -102,12 +102,12 @@ The list of 149 commands comes from the Roku itself (the `help` command on the c
 | Command | What it does | In the app | Works | Notes |
 |---|---|:-:|:-:|---|
 | `GetDisplayData` | The picture the display is showing right now (512 x 32) | ✓ | ✓ | Drives the Real VFD view |
-| `GetDisplayUpdateID` | A counter that changes when the display changes |  | ✓ | Counts about 30 a second, so not useful for change detection |
+| `GetDisplayUpdateID` | A counter that changes when the display changes | ✓ | ✓ | Counts about 30 a second, so not useful for change detection |
 | `DisplayUpdateEventSubscribe` | Be told when the display changes |  | ✓ | Gave one event on subscribing, none after |
 | `DisplayUpdateEventUnsubscribe` | Stop the display change events |  |  |  |
 | `GetVisualizer` | Which view the Roku is on (Clock, VU meters...) | ✓ | ✓ |  |
 | `SetVisualizer` | Choose the view | ✓ | ✓ | Set to its current value: OK |
-| `ListVisualizers` | The views the Roku has |  | ✓ | The same 6 the app lists |
+| `ListVisualizers` | The views the Roku has | ✓ | ✓ | The same 6 the app lists |
 | `GetVisualizerMode` | Full or partial screen view | ✓ | ✓ |  |
 | `SetVisualizerMode` | Choose full or partial | ✓ | ✓ | Set to its current value: OK |
 | `VisualizerMode` | Alias of the mode commands |  |  |  |
@@ -166,12 +166,12 @@ The list of 149 commands comes from the Roku itself (the `help` command on the c
 | `GetLanguage` | Menu language in use | ✓ | ✓ |  |
 | `SetLanguage` | Choose the menu language (by position) | ✓ | ✓ | No reply line when set to its current value; language unchanged |
 | `Reboot` | Restart the Roku | ✓ | ✓ | Restart button in Roku settings (asks first); in daily use, assumed good |
-| `GetUniqueId` | The Roku's unique id |  | ✓ | Same as its MAC address |
+| `GetUniqueId` | The Roku's unique id | ✓ | ✓ | Same as its MAC address |
 | `SetUniqueId` | Change that id |  |  | Not wanted |
-| `GetInitialSetupComplete` | Has first-time setup been done |  | ✓ | Complete |
+| `GetInitialSetupComplete` | Has first-time setup been done | ✓ | ✓ | Complete |
 | `SetInitialSetupComplete` | Mark setup done |  |  |  |
-| `GetRequiredSetupSteps` | Setup steps still to do |  | ✓ | Language |
-| `GetTermsOfServiceUrl` | Terms of service address |  | ✓ | A dead address |
+| `GetRequiredSetupSteps` | Setup steps still to do | ✓ | ✓ | Language |
+| `GetTermsOfServiceUrl` | Terms of service address | ✓ | ✓ | A dead address |
 | `AcceptTermsOfService` | Accept the terms |  |  |  |
 
 ## Firmware and reset
@@ -189,12 +189,12 @@ The list of 149 commands comes from the Roku itself (the `help` command on the c
 | `help` | List all the commands |  | ✓ | Where this list comes from |
 | `exit` | Close the connection |  |  |  |
 | `CancelTransaction` | Cancel a running list command |  |  |  |
-| `GetListResultType` | How lists are returned |  | ✓ | full |
+| `GetListResultType` | How lists are returned | ✓ | ✓ | full |
 | `SetListResultType` | Change how lists are returned |  |  |  |
 | `GetListResult` | Fetch part of a list |  |  |  |
-| `GetDataResultType` | How data is returned |  |  |  |
+| `GetDataResultType` | How data is returned | ✓ |  |  |
 | `SetDataResultType` | Change how data is returned |  |  |  |
-| `GetProgressMode` | Progress messages on or off |  | ✓ | off |
+| `GetProgressMode` | Progress messages on or off | ✓ | ✓ | off |
 | `SetProgressMode` | Switch progress messages |  |  |  |
 | `DeleteList` | Free a stored list |  |  |  |
 

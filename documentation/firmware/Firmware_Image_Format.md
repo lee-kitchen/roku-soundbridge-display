@@ -1,6 +1,6 @@
 # SoundBridge firmware image: what is known about its contents
 
-Subject: the SoundBridge 3.0.44 software image, as `firmware/update.rok` (2,393,476 bytes) and its unpacked main program `firmware/firmware-extracted/main.bin` (2,811,710 bytes).
+Subject: the SoundBridge 3.0.44 software image, as `firmware/update.rok` (2,393,476 bytes) and its unpacked main program `documentation/firmware/main.bin` (2,811,710 bytes).
 Written 15 December 2026. Everything here comes from reading the two files. No unit was involved in any of it, and nothing was flashed.
 
 This document describes the image itself: the file layout, checksums, load address, sizes and what is still unknown. The fonts, graphics and text have their own documents: [Firmware_Fonts.md](Firmware_Fonts.md), [Firmware_Graphics.md](Firmware_Graphics.md) and [Firmware_Strings.md](Firmware_Strings.md). For how a unit installs an update, the size limit and what was tried on the M2000, see [Firmware_Notes.md](Firmware_Notes.md).
@@ -49,7 +49,7 @@ After the tag come five 32-bit fields, then the zlib stream:
 | 4 | 0x2ae73e = 2,811,710 | Inflated size |
 | 5 | 0x10ab0e01 | CRC32 of the inflated image (**confirmed**) |
 
-The inflated image is exactly `firmware/firmware-extracted/main.bin`.
+The inflated image is exactly `documentation/firmware/main.bin`.
 
 ### Resources chunk (0x15fec4)
 
@@ -115,7 +115,7 @@ The three biggest resource groups are described in separate documents:
 - **[Firmware_Servers_and_Presets.md](Firmware_Servers_and_Presets.md):** the servers and services named in the main program, what the unit reports, the embedded web pages, and where radio presets are stored.
 - **[Firmware_Map.html](Firmware_Map.html):** an interactive storage map of the whole image (open in a browser). Hover or click a block for what it holds, open the main program or the 137 resources, and see how the file compares with the flash.
 
-All 137 resources, the loader and the main program are also saved as files in `firmware/firmware-extracted/` (`rom-map/resources/`, `bitmaps/`, `webpages/`, `loader.bin`, `main.bin`; see `rom-map/resources/_index.tsv`).
+All 137 resources, the loader and the main program are also saved as files in `documentation/firmware/` (`rom-map/resources/`, `bitmaps/`, `webpages/`, `loader.bin`, `main.bin`; see `rom-map/resources/_index.tsv`).
 
 ### Other resources
 

@@ -109,13 +109,13 @@ sources do not establish whether the exact processor parts differ by model:
 
 The same family name and clock speed do not prove the same chip or revision.
 
-The supplied [processor hardware reference](../firmware-extracted/bf533_hwr_Rev3.4.pdf)
+The supplied [processor hardware reference](../firmware/bf533_hwr_Rev3.4.pdf)
 describes Analog Devices ADSP-BF531, BF532 and BF533 processors. Its
 **revision 3.4 is the manual revision**, not a device's processor revision.
 Its coverage does not prove which processor is fitted to any SoundBridge.
 
 The decoded firmware image contains a diagnostic naming a BF531; an
-[exploratory code trace](../firmware-extracted/LOADER-IMAGE.md#processor-clue)
+[exploratory code trace](../firmware/LOADER-IMAGE.md#processor-clue)
 connects it to a hardware-register read, but the name is a fixed string and
 the trace does not verify the chip on a specific unit. The tested M2000's
 [`version` output](Firmware_Notes.md#what-the-unit-reports) reported
@@ -140,7 +140,7 @@ The checked Roku comparison pages do not specify flash capacity.
 list 16 MB of DRAM; that is working memory, not ROM capacity.
 
 There is a useful firmware clue: the decoded 3.0.44 image contains labels
-`M25P16 (2 Mb)` and `M25P32 (4 Mb)`. An [exploratory disassembly](../firmware-extracted/updater-disassembly.txt)
+`M25P16 (2 Mb)` and `M25P32 (4 Mb)`. An [exploratory disassembly](../firmware/updater-disassembly.txt)
 of the initialization code associates detected identifier `0x14` with
 `0x200000` bytes and identifier `0x15` with `0x400000` bytes, both with
 `0x10000`-byte sector-like values. The firmware's `Mb` text is ambiguous:
@@ -150,7 +150,7 @@ SoundBridge model or prove that a given device contains that chip.
 
 On the tested M2000, an update advertised as 1,900,390 bytes passed the
 size check and began downloading; 1,901,366 bytes was rejected. The exact
-boundary was not measured. An independent [static updater trace](../firmware-extracted/UPDATER-FINDINGS.md#update-size-limit)
+boundary was not measured. An independent [static updater trace](../firmware/UPDATER-FINDINGS.md#update-size-limit)
 predicts 1,900,544 bytes if the 2 MiB entry is selected and no other constraint
 intervenes. That is a **conditional update-package limit**, not total flash
 capacity or a proven limit for all M2000 units. The supplied 2,393,476-byte
@@ -197,7 +197,7 @@ support user-supplied translations.
 
 **Korean:** neither comparison table lists Korean as a category, so it
 cannot establish Korean support or its absence on a particular model.
-In the supplied 3.0.44 image, the [interface strings](../firmware-extracted/LANGUAGES-AND-FONTS.md#user-interface-text)
+In the supplied 3.0.44 image, the [interface strings](../firmware/LANGUAGES-AND-FONTS.md#user-interface-text)
 have 11 language codes: English, German, Spanish, French, Canadian French,
 Italian, Dutch, Swedish, Japanese, Traditional Chinese and Simplified
 Chinese; none is Korean. The candidate Unicode ranges of the 16 decoded
@@ -205,7 +205,7 @@ character fonts do not include precomposed Hangul syllables
 (`U+AC00`–`U+D7A3`). Two other font-related resources remain unidentified,
 and display behavior has not been tested; this is evidence of a limitation,
 not proof that no Korean text can ever be rendered. See
-[font findings](../firmware-extracted/LANGUAGES-AND-FONTS.md#font-resources).
+[font findings](../firmware/LANGUAGES-AND-FONTS.md#font-resources).
 
 The Japanese and Chinese resources in this shared image are not proof that
 all models expose them, or that an earlier device's installed image contains
@@ -266,12 +266,12 @@ this update.
 
 | Firmware evidence | Observation | Limit |
 |---|---|---|
-| [Model-name strings](../firmware-extracted/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt) | `M500`, `M1000`, `M1001`, `M2000`, `R1000`, `M400` and `MR100`; the `S100` key maps to `R1000`, `TINY` to `M400`, and `MIURO` to `MR100` | Internal keys are not necessarily retail model numbers. `M400PX` is not present as a model-name value, so the exact M400/M400PX relationship remains unverified. |
-| [Demo script](../firmware-extracted/rom-map/resources/IDR_DEMO_SCRIPT.txt) | Active sections group `M500`/`M2000`, `M1000`/`M1001`/`M1001-A`, and `R1000`; a comment lists `M1000-A` | `M1000-A` in the comment and `M1001-A` in the section differ. Their meaning, whether either is a shipping revision, and whether the discrepancy is a typo are unknown. |
-| [Product-name strings](../firmware-extracted/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt) | Names include SoundBridge, SoundBridge Radio, `miuro`, `M-bridge`, and `Wi-Fi Media Module`; an Evesham byline mentions Roku | These are product or OEM clues, not proof that MR100, M-bridge or WMM is a marketed SoundBridge model or a hardware equivalent. |
-| [Candidate model-selection trace](../firmware-extracted/MAIN-IMAGE.md#candidate-model-selection) | An exploratory trace associates hardware profiles with `M400`, `M500`, `M1000`, `M1001`, `M2000` and `R1000` labels | The trace relies on inferred addresses and is not hardware-verified; it does not establish update acceptance or compatibility. |
-| [Network findings](../firmware-extracted/NETWORK-AND-WIFI.md) | Wi-Fi hardware-family names and WPA/WPA2-related strings are present | No model-to-chip mapping or working WPA/WPA2 support on a particular model follows from the strings alone. |
-| [Languages and fonts](../firmware-extracted/LANGUAGES-AND-FONTS.md) | Eleven language codes and multiple fonts are embedded | A shared resource does not mean every model exposes every language. Roku's [2009 comparison](https://web.archive.org/web/20090127044553/http://roku.com/products_compare.php) lists Japanese and Chinese UI support for R1000, not M1001. |
+| [Model-name strings](../firmware/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt) | `M500`, `M1000`, `M1001`, `M2000`, `R1000`, `M400` and `MR100`; the `S100` key maps to `R1000`, `TINY` to `M400`, and `MIURO` to `MR100` | Internal keys are not necessarily retail model numbers. `M400PX` is not present as a model-name value, so the exact M400/M400PX relationship remains unverified. |
+| [Demo script](../firmware/rom-map/resources/IDR_DEMO_SCRIPT.txt) | Active sections group `M500`/`M2000`, `M1000`/`M1001`/`M1001-A`, and `R1000`; a comment lists `M1000-A` | `M1000-A` in the comment and `M1001-A` in the section differ. Their meaning, whether either is a shipping revision, and whether the discrepancy is a typo are unknown. |
+| [Product-name strings](../firmware/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt) | Names include SoundBridge, SoundBridge Radio, `miuro`, `M-bridge`, and `Wi-Fi Media Module`; an Evesham byline mentions Roku | These are product or OEM clues, not proof that MR100, M-bridge or WMM is a marketed SoundBridge model or a hardware equivalent. |
+| [Candidate model-selection trace](../firmware/MAIN-IMAGE.md#candidate-model-selection) | An exploratory trace associates hardware profiles with `M400`, `M500`, `M1000`, `M1001`, `M2000` and `R1000` labels | The trace relies on inferred addresses and is not hardware-verified; it does not establish update acceptance or compatibility. |
+| [Network findings](../firmware/NETWORK-AND-WIFI.md) | Wi-Fi hardware-family names and WPA/WPA2-related strings are present | No model-to-chip mapping or working WPA/WPA2 support on a particular model follows from the strings alone. |
+| [Languages and fonts](../firmware/LANGUAGES-AND-FONTS.md) | Eleven language codes and multiple fonts are embedded | A shared resource does not mean every model exposes every language. Roku's [2009 comparison](https://web.archive.org/web/20090127044553/http://roku.com/products_compare.php) lists Japanese and Chinese UI support for R1000, not M1001. |
 
 Roku's 2009 comparison lists WPA for M1001 and R1000, whereas the
 [v2.5 guide](m1001-userguide-v2.5.pdf#page=29) says that version did not
@@ -283,7 +283,7 @@ for specific Pinnacle units have not been independently verified here.
 
 The checks on this update are structural, not an authenticity or safety
 guarantee. **Do not flash an image merely because it contains a model name.**
-See [firmware extraction findings](../firmware-extracted/README.md) for
+See [firmware extraction findings](../firmware/README.md) for
 the image identity, inspection limits and links to further analysis.
 
 ## Detailed comparison: original Roku players
@@ -397,12 +397,12 @@ None of the guides name a typeface, or give a font height in pixels, or say what
 
 - [M2000 firmware and upgrade notes](Firmware_Notes.md#what-the-unit-reports) — device-reported ROM sizes and recorded update tests.
 - [What a connected M2000 reports](#what-a-connected-m2000-reports) — readings from this app's Diagnostics page, one unit, 16 December 2026.
-- [Firmware extraction overview](../firmware-extracted/README.md) — supplied image identity and inspection limitations.
-- [Decoded interface strings](../firmware-extracted/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt) and [demo script](../firmware-extracted/rom-map/resources/IDR_DEMO_SCRIPT.txt) — embedded names, languages and demo selectors.
-- [Main-image findings](../firmware-extracted/MAIN-IMAGE.md#candidate-model-selection) — exploratory model-selection trace.
-- [Analog Devices BF531/BF532/BF533 hardware reference, revision 3.4](../firmware-extracted/bf533_hwr_Rev3.4.pdf) — processor-family documentation, not a model-to-chip identification.
-- [Loader findings: processor clue](../firmware-extracted/LOADER-IMAGE.md#processor-clue) — BF531 diagnostic and its static-trace limitations.
-- [Updater findings](../firmware-extracted/UPDATER-FINDINGS.md#update-size-limit) and [updater disassembly](../firmware-extracted/updater-disassembly.txt) — conditional size calculation and flash-geometry clues.
-- [Network and Wi-Fi findings](../firmware-extracted/NETWORK-AND-WIFI.md) — wireless-related strings and their limitations.
-- [Languages and fonts](../firmware-extracted/LANGUAGES-AND-FONTS.md) — extracted language and font resources.
+- [Firmware extraction overview](../firmware/README.md) — supplied image identity and inspection limitations.
+- [Decoded interface strings](../firmware/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt) and [demo script](../firmware/rom-map/resources/IDR_DEMO_SCRIPT.txt) — embedded names, languages and demo selectors.
+- [Main-image findings](../firmware/MAIN-IMAGE.md#candidate-model-selection) — exploratory model-selection trace.
+- [Analog Devices BF531/BF532/BF533 hardware reference, revision 3.4](../firmware/bf533_hwr_Rev3.4.pdf) — processor-family documentation, not a model-to-chip identification.
+- [Loader findings: processor clue](../firmware/LOADER-IMAGE.md#processor-clue) — BF531 diagnostic and its static-trace limitations.
+- [Updater findings](../firmware/UPDATER-FINDINGS.md#update-size-limit) and [updater disassembly](../firmware/updater-disassembly.txt) — conditional size calculation and flash-geometry clues.
+- [Network and Wi-Fi findings](../firmware/NETWORK-AND-WIFI.md) — wireless-related strings and their limitations.
+- [Languages and fonts](../firmware/LANGUAGES-AND-FONTS.md) — extracted language and font resources.
 - [Roku Control Protocol commands](Roku-RCP-commands.md#device-language-and-settings) — recorded `ListLanguages` command.

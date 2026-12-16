@@ -3,7 +3,7 @@
 Unit tested: SoundBridge M2000, software 3.0.44 Release, Blackfin revision 3, 12 December 2026.
 For what is inside the firmware image itself see [Firmware_Image_Format.md](Firmware_Image_Format.md), with the fonts, graphics and text in [Firmware_Fonts.md](Firmware_Fonts.md), [Firmware_Graphics.md](Firmware_Graphics.md) and [Firmware_Strings.md](Firmware_Strings.md). For the servers the firmware names and where presets are stored, see [Firmware_Servers_and_Presets.md](Firmware_Servers_and_Presets.md). This file is about the update process.
 
-Sources: the unit's own shell (port 4444, read-only commands only) and strings read from `firmware/firmware-extracted/main.bin` and `firmware/update.rok`. Nothing was flashed.
+Sources: the unit's own shell (port 4444, read-only commands only) and strings read from `documentation/firmware/main.bin` and `firmware/update.rok`. Nothing was flashed.
 
 ## Summary: does one update.rok fit every model? (15 December 2026)
 
@@ -145,7 +145,7 @@ Cautions:
 
 ## The CF card route, what the firmware says (15 December 2026)
 
-Offline only: strings in `firmware/firmware-extracted/main.bin` and the model notes in `manuals/Model_Differences.md`. No unit was touched and no card was tried.
+Offline only: strings in `documentation/firmware/main.bin` and the model notes in `documentation/manuals/Models_Comparison.md`. No unit was touched and no card was tried.
 
 **Does the unit have a card slot?**
 
@@ -180,7 +180,7 @@ Goal: find out whether the unit keeps a downloaded update in RAM or writes it so
 
 **What is known**
 
-- `firmware/firmware-extracted/main.bin` is Blackfin code, little-endian, **loaded at address `0x114d0`** (file offset + 0x114d0 = memory address). Found by matching the 32-bit address loads (`Rn.L` / `Rn.H` pairs) in the code to the positions of strings; 754 of them line up.
+- `documentation/firmware/main.bin` is Blackfin code, little-endian, **loaded at address `0x114d0`** (file offset + 0x114d0 = memory address). Found by matching the 32-bit address loads (`Rn.L` / `Rn.H` pairs) in the code to the positions of strings; 754 of them line up.
 - The update code, as file offsets (add 0x114d0 for the address):
   - `0x57fcc` to `0x59cf8`: the checker and downloader. It uses the strings `mymac`, `myver`, `Url`, `Versionnumber`, `Md5sum`, `Bytesize` and `PromptUrl`, and names `UPDATE.ROK` (reference at `0x585f8`).
   - `0x5f7f6` to `0x60040`: the update steps and error names (`CheckingUpgradeAvailability`, `DownloadingUpgrade`, `CopyingUpgrade`, `ErrorUpgradeTooLarge`, `EraseFailed`, `BurnFailed`, `VerifyFailed` and others). This block of references repeats several times, probably one copy for the shell, one for RCP and so on.
@@ -305,4 +305,4 @@ The app's Diagnostics page read this unit (3.0.44, wired, no Wi-Fi card fitted) 
 - **Model icons.** The web server serves `M2000icon.gif` (1,135 bytes), `R1000icon.gif` (2,247) and one 1,312-byte file for the M1000, M1001, M500 and M400 names. It does not serve `MR1000icon.gif`. The icons do not identify the model.
 - **Presets.** 16 of the 18 stored presets point at this PC's relay (the app), so they only play while the app runs.
 
-See `manuals/Model_Differences.md` ("What a connected M2000 reports") for how this fits the model comparison.
+See `documentation/manuals/Models_Comparison.md` ("What a connected M2000 reports") for how this fits the model comparison.

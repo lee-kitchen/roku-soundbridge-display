@@ -52,12 +52,12 @@
 <p>Roku's own sharing method for the SoundBridge was <b>RSP</b>, the Roku Server Protocol. Open-source projects picked it up and kept the unit useful after Roku moved on:</p>
 <ul><li><b>Firefly Media Server</b> (originally <code>mt-daapd</code>) is a free music server that speaks both iTunes sharing (DAAP) and RSP. Roku itself contributed code to it. It is the server most often paired with the SoundBridge, and Pinnacle recommended it for its own models. Firefly is no longer actively developed.</li>
 <li><b>forked-daapd</b>, now called <b>OwnTone</b>, is a rewrite that continues the work on Linux and FreeBSD. It serves your music files to the SoundBridge over RSP (and to iTunes over DAAP).</li>
-<li><b>Roku RCP.</b> The remote-control protocol this app uses (see the RCP command report in <code>manuals</code>) is also documented in places such as a CPAN module, <code>Roku::RCP</code>.</li>
+<li><b>Roku RCP.</b> The remote-control protocol this app uses (see the RCP command report in <code>documentation/manuals</code>) is also documented in places such as a CPAN module, <code>Roku::RCP</code>.</li>
 <li><b>Fixes by owners.</b> Owners have shared ways to keep the unit useful. One example is a small proxy (an nginx set-up) that turns the unit's plain http requests into https so it can play https radio streams. This app's <a href="radio-presets.html">stream relay</a> does that job without needing nginx.</li></ul>
 <p>The app's own music server (see <a href="music-server.html">Music server</a>) speaks UPnP, not RSP. RSP is only for the SoundBridge, so it is not used by Roku's modern streaming players.</p>
 <p>Owners share information on forums, listed at the end of this page. Treat all of it as unofficial.</p>
 <h2>Where this comes from</h2>
-<ul><li>The Roku user guides in the project's <code>manuals</code> folder (software v2.0, v2.1 and v2.5), summarised in <code>manuals/Model_Differences.md</code>.</li>
+<ul><li>The Roku user guides in the project's <code>documentation/manuals</code> folder (software v2.0, v2.1 and v2.5), summarised in <code>documentation/manuals/Models_Comparison.md</code>.</li>
 <li>The Wikipedia article on the <a href="https://en.wikipedia.org/wiki/SoundBridge">SoundBridge</a> for the model list, the Pinnacle versions, the discontinuation dates and the Wi-Fi security notes.</li>
 <li>The Wikipedia articles on <a href="https://en.wikipedia.org/wiki/Firefly_Media_Server">Firefly Media Server</a> and <a href="https://github.com/owntone/owntone-server">OwnTone</a> (a GitHub project page) for RSP and its open-source servers.</li>
 <li>Owner posts, found in Roku's old community forum (its "Roku legacy products" board) and elsewhere, for firmware versions, power supplies and reports about iTunes. Those Roku community pages now redirect to Roku's support site when opened, so they are not linked here. These posts are not official Roku statements and may be out of date.</li></ul>

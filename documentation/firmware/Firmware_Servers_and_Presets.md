@@ -1,6 +1,6 @@
 # SoundBridge firmware: servers, services and where presets live
 
-What the 3.0.44 firmware says about the outside servers it talks to, the services it offers, and how radio presets are stored. Written 15 December 2026 from the strings in `firmware/firmware-extracted/main.bin` and the web-page region inside it. No unit was involved, and no server was contacted.
+What the 3.0.44 firmware says about the outside servers it talks to, the services it offers, and how radio presets are stored. Written 15 December 2026 from the strings in `documentation/firmware/main.bin` and the web-page region inside it. No unit was involved, and no server was contacted.
 
 Part of the firmware documentation: [Firmware_Image_Format.md](Firmware_Image_Format.md) (file layout), [Firmware_Notes.md](Firmware_Notes.md) (the update process and tests on the M2000), [Firmware_Fonts.md](Firmware_Fonts.md), [Firmware_Graphics.md](Firmware_Graphics.md), [Firmware_Strings.md](Firmware_Strings.md).
 
@@ -109,7 +109,7 @@ The unit serves these on port 80. Whether the web server is enabled depends on a
 
 ## Extracted files
 
-Extracted by reading the firmware, in `firmware/firmware-extracted/`:
+Extracted by reading the firmware, in `documentation/firmware/`:
 
 - `webpages/page1.html` to `page9.html`: the nine pages, raw bytes cut from the firmware (tokenised, so not readable in a browser).
 - `webpages/_all_embedded_web_text.txt`: the whole web block in one file.

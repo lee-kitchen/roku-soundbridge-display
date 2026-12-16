@@ -63,6 +63,6 @@ These pictures are Roku's artwork (the splash logos include the Roku name and lo
 
 ## Extracted files
 
-Each decoded bitmap is saved as its own PNG in `firmware/firmware-extracted/bitmaps/` (104 files, at actual size), and the inflated data of every resource is in `firmware/firmware-extracted/rom-map/resources/ID_BITMAP_*.bin`.
+Each decoded bitmap is saved as its own PNG in `documentation/firmware/bitmaps/` (104 files, at actual size), and the inflated data of every resource is in `documentation/firmware/rom-map/resources/ID_BITMAP_*.bin`.
 
 There are also 22 GIF images inside the main program (the unit's web pages), which are **not** decoded. They are described in [Firmware_Image_Format.md](Firmware_Image_Format.md) under "What the main program contains".

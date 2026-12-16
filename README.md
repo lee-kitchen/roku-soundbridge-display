@@ -6,9 +6,9 @@ display, a remote control and an internet-radio manager. It draws on the SoundBr
 Windows PC, a Linux or macOS machine, a NAS or a Raspberry Pi.
 
 The M500 has a text-only display, so the drawing features (screens, icons, bars, images, sprites) cannot work on it; the remote
-control and radio features can. See `manuals/Model_Differences.md`.
+control and radio features can. See `documentation/manuals/Models_Comparison.md`.
 
-> `manuals/Device_Notes_and_Build_Log.txt` is the original device notes and build log. It was written early on and
+> `documentation/manuals/Device_Notes_and_Build_Log.txt` is the original device notes and build log. It was written early on and
 > stops around 2026-11-27, so parts of it are out of date (the default port is now 8090, and most of
 > the features below did not exist then). This file describes the app as it is now.
 
@@ -62,6 +62,8 @@ first choice (Layout, Template, Feed...) in a collapsed panel, and all panels st
 | **Roku settings** | the Roku's network (cable and Wi-Fi), power and standby, menu language, clock, about (model and software), restart, the software update trial (see below) and **Back up this app** (one file of your layouts, screens, playlists, short links, pictures, sprites and icons; the Home Assistant token and the program itself are not included) |
 | **Radio presets** | the 18 presets and named preset banks (see below) |
 | **Mini Remote** | a compact remote on its own page. The pop-up **Remote** in the header also has a sleep timer (15, 30, 60 or 90 minutes) that fades the volume out and pauses |
+| **Diagnostics** | reads everything the connected Roku will tell us, runs advanced checks while a spoken commentary plays through the Roku, and saves a detailed device report |
+| **Demo** | a two-and-a-half-minute showcase with narration and music that the Roku plays itself. There is one for each kind of display: 512 x 32, 280 x 32, 280 x 16 and text-only. It changes nothing that is saved |
 
 **Application Configuration**
 
@@ -90,6 +92,10 @@ There is no separate page for MQTT or for "Auto". An MQTT value is a widget you 
 The ready-made screen *Auto: now playing, otherwise the clock* does what the old Auto mode did, and the playlists choose what shows while something plays or not.
 
 The app can also be installed on a phone's home screen as a web app (`bin/pwa/` holds its icons).
+
+### Display models
+
+**Roku settings > SoundBridge model** is *Auto-detect* by default. You can also choose a device by hand (M2000, M1000, M1001, M500, R1000, M1001HR, M400PX, P-M1001, P-RADIO); the list matches `documentation/manuals/Models_Comparison.md`. The model sets the display size the layouts are built for: 512 x 32, 280 x 32, 280 x 16 or a text-only character display. Screens that need more room are swapped for ones that fit, text is trimmed and centred to the chosen width, and on a text-only model only the text screens, the remote and the radio features are offered. Only the M2000 has been tried on real hardware; the other sizes are checked in the preview.
 
 ### Remote control, countdown, library and radio presets
 
@@ -151,10 +157,12 @@ The guide's *Folders and files* page (`bin/guide/folders.html`) says which of th
 | `sprites/`, `fonts/`, `icons/` | the sprite library (car and station logos, characters, countdown icons), your own `.ttf`/`.otf` fonts, the icon cache (Material Design icons, fetched on demand) |
 | `images/` | optional: pictures you upload for the Custom layouts' Image widget. It is made on the first upload and is not there until then |
 | `Start-RokuUI-Python.cmd` | double-click launcher for Windows (Linux, macOS and Raspberry Pi use `bin/py/start-roku-ui.sh`) |
+| `bin/speech/` | the 14 short spoken clips (MP3) that Diagnostics plays through the Roku. They come with the app, so speech works on any computer; Windows and ffmpeg are only needed to make a new clip (`bin/py/speech.py`) |
 | `bin/fontmetrics.json`, `bin/fontglyphs.json` | measured sizes and pixels of the Roku's built-in fonts, used for layout and previews |
-| `manuals/` | the SoundBridge manuals, and notes on models, firmware and commands (see below) |
+| `documentation/` | write-ups and notes, in three folders: `manuals/`, `blog/` and `firmware/` |
+| `documentation/manuals/` | the SoundBridge manuals, and notes on models, firmware and commands (see below) |
 | `firmware/` | `update.rok` and its unpacked `x/main.bin`, used for the firmware notes. They contain certificates: keep them private |
-| `blog/` (`press-release.html`, `blog-post.html`, `images/`) | a one-page press release and a blog-style write-up of the app (each is a single file with its screenshots built in); `blog/images/` holds the screenshots on their own |
+| `documentation/blog/` (`press-release.html`, `blog-post.html`, `images/`) | a one-page press release and a blog-style write-up of the app (each is a single file with its screenshots built in); `documentation/blog/images/` holds the screenshots on their own |
 | `bin/py/requirements.txt` | the Python packages |
 | `archive/` | old copies kept for rolling back (`ui.html`, config and earlier `.py` backups) and the app's first version (not used now). Nothing in it is needed to run the app |
 
@@ -164,8 +172,8 @@ Set `ROKU_DATA` to keep the settings, secrets and the data folders in another pl
 
 | File | What it is |
 |---|---|
-| `Model_Differences.md` | what separates the M500, M1000, M1001 and M2000, from the manuals; the M1001 guide calls the unit "M1000" |
-| *(firmware)* | the firmware notes, image format, fonts, graphics, strings, servers and the interactive map now live in [`firmware/firmware-extracted/`](firmware/firmware-extracted/README.md) |
+| `Models_Comparison.md` | what separates the M500, M1000, M1001 and M2000, from the manuals; the M1001 guide calls the unit "M1000" |
+| *(firmware)* | the firmware notes, image format, fonts, graphics, strings, servers and the interactive map now live in [`documentation/firmware/`](documentation/firmware/README.md) |
 | `Device_Notes_and_Build_Log.txt` | the original device notes and build log from the app's first version: shell and RCP command lists, display findings, early design history (out of date in places) |
 | `Roku-RCP-commands.md`, `.html`, `rcp-commands.json` | the 149 commands the Roku lists, which the app uses and which work. Rebuilt by `bin/py/rcp_report.py` each time the app starts (`--probe` retests the read-only commands first) |
 | `all_v2.1.pdf`, `m1001-userguide-v2.5.pdf`, `roku m1000-2000-v2.0.pdf` | the Roku user guides |
@@ -183,7 +191,7 @@ Set `ROKU_DATA` to keep the settings, secrets and the data folders in another pl
 | `proxy.py`, `shortlinks.py`, `radiosearch.py`, `presetbanks.py`, `sleeptimer.py` | stream relay, short links, station search and logos, preset banks, sleep timer |
 | `upnp.py`, `musicsearch.py` | the UPnP playlists server, and search of the music folder |
 | `fwserver.py`, `fwdns.py` | the software update trial (see below) |
-| `rcp_report.py` | rebuilds the command report in `manuals/` |
+| `rcp_report.py` | rebuilds the command report in `documentation/manuals/` |
 | `splib.py`, `images.py`, `icons.py`, `backup.py` | sprite library, images, icons, back up and restore |
 | `config.py`, `settings.py`, `util.py`, `net.py`, `feeds.py`, `ha.py`, `mqtt.py` | settings, secrets, helpers, data sources |
 
@@ -233,7 +241,7 @@ For the Roku to find it, either make the name point to this computer in your rou
 server 2) with the shell's `ipset` command, then restart it. Undo that with `ipset` and `A` (automatic), then restart. `softwareupgrade checknet` on the
 Roku's shell shows whether it works. The size limit found for the Roku (about 1.9 MB) means the `update.rok` in `firmware/` cannot be installed as it is.
 There is a test mode in the API (`POST /api/fwtrial` with `advertise` and `cut`) that claims a size and hangs up part-way. Everything found, and what
-is still unknown, is in `firmware/firmware-extracted/Firmware_Notes.md`. Ports 80 and 53 must be free (on a Synology NAS, DSM's own web server usually holds 80).
+is still unknown, is in `documentation/firmware/Firmware_Notes.md`. Ports 80 and 53 must be free (on a Synology NAS, DSM's own web server usually holds 80).
 
 ## Licence
 

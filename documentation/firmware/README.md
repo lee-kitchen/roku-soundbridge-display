@@ -63,7 +63,7 @@ From the project directory, inspect this file or substitute the path to another
 candidate update:
 
 ```sh
-python3 firmware-extracted/inspect_update.py update.rok
+python3 firmware/inspect_update.py update.rok
 ```
 
 The inspector reads only; it creates no output files. It checks the observed

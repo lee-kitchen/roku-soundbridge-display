@@ -106,4 +106,4 @@ The decoder is a short Python script kept outside the project (`fontdec.py` in t
 
 ## Extracted files
 
-Every font resource is saved, inflated, as `firmware/firmware-extracted/rom-map/resources/ID_FONT_*.bin`. `firmware/firmware-extracted/rom-map/resources/_index.tsv` lists all 137 resources with sizes and MD5s.
+Every font resource is saved, inflated, as `documentation/firmware/rom-map/resources/ID_FONT_*.bin`. `documentation/firmware/rom-map/resources/_index.tsv` lists all 137 resources with sizes and MD5s.

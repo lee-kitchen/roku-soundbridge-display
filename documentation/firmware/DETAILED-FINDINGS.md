@@ -96,7 +96,7 @@ fully explains the firmware's internal code or data structures.
 From the project directory, another unchanged reconstruction can be made with:
 
 ```sh
-python3 firmware-extracted/lossless_rom.py rebuild firmware-extracted/lossless/another-roundtrip.bin
+python3 firmware/lossless_rom.py rebuild firmware/lossless/another-roundtrip.bin
 ```
 
 The output must not already exist. Reconstruction checks the individual
@@ -152,7 +152,7 @@ and resource CRCs, resource zlib streams and footer MD5 without requiring the
 original image's hash. From the project directory:
 
 ```sh
-python3 firmware-extracted/inspect_update.py update.rok
+python3 firmware/inspect_update.py update.rok
 ```
 
 It reports the full-file MD5 separately from the footer's prefix MD5 and

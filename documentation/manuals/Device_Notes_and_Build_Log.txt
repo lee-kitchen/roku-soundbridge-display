@@ -2,7 +2,7 @@
 stops around 2026-11-27: the program is bin/py/roku_ui.py, the default port is 8090, and
 many features since then (relay, radio presets, remote, sprite library, station icons, first-run scan...) are not
 described below. For how the app works now, read README.md in the roku folder.
-For what was found about the unit's firmware, shell and update process (2026-12-13/14), read manuals/Firmware_Notes.md.
+For what was found about the unit's firmware, shell and update process (2026-12-13/14), read documentation/manuals/Firmware_Notes.md.
 
 I have a legacy Roku M2000 media streamer.
 Its not much use these days, but the display is really good and its possible to display text or graphics on the screen using special commands.
@@ -589,3 +589,21 @@ Two new modes (own tabs, also available as Playlist steps). Code: bin/py/feeds.p
    Row layout: time, destination, 'Plat n', status (On time / Exp hh:mm / Delayed / Cancelled). Not tested against live data (no token yet).
 
 Headlines options: style 'wrap' (one headline, as many lines as fit, measured widths) or 'scroll' (all headlines as one ticker); typeface/size/bold or built-in Roku font (1,2,11,12,14,3), alignment, scroll direction and speed. Drawn through Invoke-CustomPass like the Message screen.
+
+DIAGNOSTICS, DEMO, DISPLAY MODELS (2026-12-14 to 2026-12-16)
+------------------------------------------------------------
+Diagnostics (bin/py/diag.py, rcp_report.py, speech.py): reads everything the unit will report over RCP (and read-only shell commands), runs advanced checks and
+ saves a detailed device report. 14 short spoken clips (bin/speech/*.mp3) play through the Roku as progress commentary; they ship with the app, so speech needs no
+ Windows or ffmpeg unless a clip is remade. Shell commands that change the unit (mfg, ipset, reboot, clearsettings, logclear, exit, rcp, clear) are never sent.
+Software update: real flashing is enabled, with a flash-size block from the unit's own 'romcheck' (M2000: 2 MB chip, limit 1,900,544 bytes).
+Demo (bin/py/demo.py, demo_audio.py): a 25-scene tour (about 2.5 min) with a narration and music soundtrack served to the Roku as a radio station
+ (/demo/<stem>.pls|.mp3, whitelisted stems). Four kinds chosen by display: full 512x32 (demo.mp3), wide 280x32 (demo-wide.mp3), small 280x16 (demo-small.mp3) and
+ text-only (9 scenes, demo-text.mp3). Start-up latency 1.6 s; the thread stops at start + length - 0.4 s and retries Stop until the transport says stopped (the
+ unit loops a finished clip). Soundtracks are made offline with 'python bin/py/demo_audio.py [kinds]' (Windows TTS + ffmpeg). The chomper 'eat' animation was
+ dropped for a walking robot sprite (its code is still in sprites.py, unused). Only the M2000 demo has been seen on real hardware.
+Display models (display.PROFILES): M2000 512x32; M1000, M1001, P-M1001 280x16; R1000, M1001HR, P-RADIO 280x32; M500 and M400PX 280x16 text-only (the unit gets only
+ font/text/clear commands). /api/preview takes a 'model'. Layout code keys on display.width()/height(); 16 px layouts use 8 px text, a 16x16 cover and a 16x16 countdown icon.
+ LESSON: the preview clips at the chosen width but a real 512 panel draws every command, so layouts with fixed 512-pixel positions show past the edge when a
+ smaller model is chosen on an M2000. Fixed: weather forecast/rain columns, icon/compact/hilo parts, Now Playing classic/wide/countdown, and 'text c' (the unit
+ centres on its own panel), which link.send_batch now turns into an explicit x for any width under 512. Other screens may still hold fixed positions.
+Remote: a Stop button; Screens and Scroll are greyed when the playlist has fewer than two screens/steps. Models_Comparison.md (was Model_Differences.md) lists every model.

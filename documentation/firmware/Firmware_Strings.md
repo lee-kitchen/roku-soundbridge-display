@@ -71,7 +71,7 @@ The text uses 1,275 distinct non-ASCII characters. **This is what the CJK fonts 
 | `SR_DS_LCD_INST_1` | SELECT accepts | SELECT übernimmt | SELECTで決定 | 按SELECT 同意 |
 | `SR_SOFTUP_TITLE_TOS_FORMAT` | Please review the terms of service before proceeding: %s | Bitte lesen Sie die Servicebedingungen noch einmal, bevor Sie fortfahren: %s | 続行する前にサービスの条件を確認してください。 %s | 在继续之前，请先查看服务条款：%s |
 
-**Why the full text is not in this document.** All 764 messages in 11 languages come to about 390 KB, which is far too long for a reference page, and the text is Roku's own. The complete extraction is in the `firmware/firmware-extracted/` folder:
+**Why the full text is not in this document.** All 764 messages in 11 languages come to about 390 KB, which is far too long for a reference page, and the text is Roku's own. The complete extraction is in the `documentation/firmware/` folder:
 
-- `firmware/firmware-extracted/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt`: the file exactly as it is in the image.
-- `firmware/firmware-extracted/IDR_SOUNDBRIDGE_STRINGS_table.tsv`: the same text as a table, one row per key, with a column for each of the 11 languages (open it in a spreadsheet).
+- `documentation/firmware/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt`: the file exactly as it is in the image.
+- `documentation/firmware/IDR_SOUNDBRIDGE_STRINGS_table.tsv`: the same text as a table, one row per key, with a column for each of the 11 languages (open it in a spreadsheet).
