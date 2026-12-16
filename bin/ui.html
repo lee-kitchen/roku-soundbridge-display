@@ -153,6 +153,7 @@
   #setup .su-dev{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:#17181b;color:var(--text)} #setup .su-dev b{display:block} #setup .su-dev small{color:var(--muted)}
   #setup.busy .su-main{opacity:.6;pointer-events:none}
   #prwait{display:none;position:fixed;inset:0;z-index:3100;background:rgba(0,0,0,.78);align-items:center;justify-content:center} #prwait.on{display:flex} #prwait .pw-box{display:flex;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:22px 28px;box-shadow:0 20px 60px rgba(0,0,0,.7);font-size:15px} #prwait small{color:var(--muted);font-size:13px} .pw-spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:pwspin .8s linear infinite} @keyframes pwspin{to{transform:rotate(360deg)}}
+  .dg-btns .btn{box-sizing:border-box;height:40px;margin:0;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1;white-space:nowrap} .dg-btns .btn[style*="display:none"],.dg-btns .btn[style*="display: none"]{display:none}
   #rc-pform .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:40px;margin:0;line-height:1;vertical-align:middle} #rc-pform .pri{font-size:15px}
   #pb-msg:empty{display:none} #rnpop .rn-foot .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:42px;margin:0;padding:0 18px;font-size:14px;line-height:1;white-space:nowrap} #rnpop .rn-foot .pri{font-size:16px} #pb-bar .ibtn{width:38px;font-size:18px} #pb-bar #pb-load{width:auto;background:#1f8f4e;border-color:#2fbf6b;color:#fff;font-weight:600} #pb-bar #pb-load:hover{background:#27a85d;border-color:#47d985;color:#fff}
   #rc-pdet-box .ibtn{width:32px;height:32px;font-size:15px} #rc-pdet-box .ibtn.pe:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
@@ -781,6 +782,7 @@
     <div class="modes" id="modes">
       <div class="mhead">Device settings</div>
       <button data-mode="rokuset" title="The Roku's own settings: its name, clock and details">Roku settings</button>
+      <button data-mode="diag" id="diag-btn" title="Read everything the connected Roku will tell us and save it as a report (needs a connected Roku)">Diagnostics</button>
       <button data-mode="presets" title="The Roku's internet radio presets">Radio presets</button>
       <button data-mode="remotectl" title="Now playing, play and pause, volume and the Roku's own views">Mini Remote</button>
       <div class="mhead" data-grp="app">Application Configuration</div>
@@ -1490,6 +1492,17 @@
       <div class="note" id="sc-msg" style="margin:8px 0 0"></div>
       <label class="check" style="margin-top:12px"><input type="checkbox" id="sc-pvon" checked> Show a preview of each screen</label>
       <div class="sclist" id="sc-list"></div>
+    </div>
+    <div class="panel" id="p-diag">
+      <p class="note">Asks the connected Roku everything it will tell us and writes it up as one detailed Markdown report: name, model, MAC and IP address, software version, flash (ROM) size, memory, network, running threads, settings, the commands it supports and what that says about its features. Only read-only questions are asked: nothing is changed and the unit is not restarted.</p>
+      <div class="pxrow dg-btns" style="gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn btn-primary" id="dg-run"><span data-ico="update"></span>Run diagnostics</button><button type="button" class="btn" id="dg-last" title="Show the report that was saved most recently, without running anything"><span data-ico="folder"></span>View last saved report</button><button type="button" class="btn" id="dg-dl" style="display:none"><span data-ico="backup"></span>Download the report</button><button type="button" class="btn" id="dg-copy" style="display:none"><span data-ico="copy"></span>Copy</button><span class="np" id="dg-msg" style="margin:0"></span></div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="dg-hide"> Make a copy that is safe to share: hide addresses, the network name, music servers and presets</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="dg-adv"> Advanced checks: briefly change a few settings (volume, view, scrolling, options), check each took effect and put it back</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="dg-spk"> Speak progress through the Roku (it says each stage out loud; only when nothing is playing, and playback is stopped at the end)</label>
+      <div id="dg-bar" style="display:none;margin-top:12px;height:8px;border-radius:4px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--accent);transition:width .3s"></i></div>
+      <div id="dg-steps" style="display:none;margin-top:8px;max-height:220px;overflow:auto;font:12px/1.6 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px 12px"></div>
+      <div class="np" id="dg-saved" style="margin-top:8px"></div>
+      
     </div>
     <div class="panel" id="p-rokuset">
       <p class="note">The Roku's own settings, read from the SoundBridge itself. Changes here are sent straight to it.</p>
@@ -2914,7 +2927,7 @@ async function rcSync() {          // the remote is part of the Now playing sect
   if (rcOpen) { rcStatus(); if (rcFirst) { rcFirst = false; rcPresets(); await rcServers(); rcLoad(['ListContainerContents', 'GetCurrentContainerPath']); } }
 }setInterval(rcStatus, 2500);
 /* ---------- Help links: each page opens its own page of the user guide ---------- */
-{ const HELP = { message: 'message', clock: 'clock', nowplaying: 'now-playing', weather: 'weather', headlines: 'headlines', trains: 'trains', flights: 'flights', countdown: 'countdown', sprites: 'sprites', playlist: 'playlists', music: 'music-server', presets: 'radio-presets', remotectl: 'remote-control', library: 'remote-control.html#library', rokuset: 'roku-settings', screens: 'custom-screens', custom: 'custom-screens', edit: 'custom-screens', npdesign: 'now-playing' };
+{ const HELP = { message: 'message', clock: 'clock', nowplaying: 'now-playing', weather: 'weather', headlines: 'headlines', trains: 'trains', flights: 'flights', countdown: 'countdown', sprites: 'sprites', playlist: 'playlists', music: 'music-server', presets: 'radio-presets', remotectl: 'remote-control', library: 'remote-control.html#library', rokuset: 'roku-settings', diag: 'roku-settings', screens: 'custom-screens', custom: 'custom-screens', edit: 'custom-screens', npdesign: 'now-playing' };
   const mk = pg => { const a = document.createElement('a'); a.className = 'helplink'; a.href = '/guide/' + (pg.includes('.') ? pg : pg + '.html'); a.target = '_blank'; a.rel = 'noopener'; a.textContent = '? Help'; a.title = 'Open this page in the user guide'; return a; };
   document.querySelectorAll('.panel').forEach(p => { const k = p.id.replace(/^p-/, ''); if (HELP[k]) p.insertBefore(mk(HELP[k]), p.firstChild); });
   const st = document.querySelector('#settings > .pgtitle'); if (st) st.insertBefore(mk('connections'), st.querySelector('#st-back')); }   // Help first, then the close button, both pushed to the right
@@ -3642,7 +3655,7 @@ function setStatus(kind, text){
 }
 let uiStamp = null;
 let dispW = 512, dispH = 32; let textOnly = false;
-function textGuard() { if (textOnly && loaded && !['rokuset', 'presets', 'remotectl', 'music'].includes(mode)) setMode('rokuset'); }       // text-only Rokus (M500) have no screens or app displays: the app-side pages are hidden
+function textGuard() { if (textOnly && loaded && !['rokuset', 'diag', 'presets', 'remotectl', 'music'].includes(mode)) setMode('rokuset'); }       // text-only Rokus (M500) have no screens or app displays: the app-side pages are hidden
 function limitFaces() {
   document.querySelectorAll('.facesel').forEach(s => {
     if (!textOnly) return;
@@ -3688,6 +3701,7 @@ function rcrNpFit() {                                     // scroll the now-play
 function apply(s, first){
   remSyncView(!!s.released || !s.connected);
   { const po = s.presetsOff || { n: 0 }, bar = $('#pr-warn-bar'); if (bar) { bar.style.display = po.n ? '' : 'none'; if (po.n) $('#pr-warn-t').textContent = po.n + ' radio preset' + (po.n > 1 ? 's go' : ' goes') + ' through a different machine than this one (' + (po.names || []).slice(0, 4).join(', ') + (po.n > 4 ? '…' : '') + '), so ' + (po.n > 1 ? 'they' : 'it') + ' will not play if that machine is off.'; } }
+  { const db = $('#diag-btn'), ok = !!s.connected; if (db) { db.disabled = !ok; db.title = ok ? 'Read everything the connected Roku will tell us and save it as a report' : 'Needs a connected Roku'; } const dr = $('#dg-run'); if (dr) dr.disabled = !ok; if (!ok && mode === 'diag') $('#dg-msg').textContent = 'No Roku is connected.'; }
   if (s.setup && s.setup.needed && !setupShown) suOpen(false);
   window.lastCfg = s.config; remAutoUI();
   { const pw = document.querySelector('#rcremote .rk.pw'); remStandby = !!s.standby; if (pw) { pw.classList.toggle('off', !!s.standby); pw.title = s.standby ? 'In standby: press to switch on' : 'Standby'; } }
@@ -3738,7 +3752,7 @@ async function poll(){
 document.querySelectorAll('#modes button[data-mode]').forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode); queueSave(); }));
 /* menu and panel icons are plain SVG files in the menuicons folder (replace any of them with your own); only the shape is used, painted in the theme's text colour */
 const ICO = slug => { const e = document.createElement('span'); e.className = 'ico'; e.setAttribute('aria-hidden', 'true'); e.style.setProperty('--ico', 'url(/menuicons/' + slug + '.svg)'); return e; };
-const MODE_ICONS = { playlist: 'playlists', message: 'message', clock: 'clock', nowplaying: 'music-note', weather: 'weather', headlines: 'feed', trains: 'train', flights: 'plane', mqtt: 'mqtt', countdown: 'calendar-days', custom: 'custom', auto: 'auto', sprites: 'sprites', music: 'music-note', rokuset: 'settings', presets: 'radio', library: 'library', remotectl: 'remote', screens: 'screens', off: 'power' };
+const MODE_ICONS = { playlist: 'playlists', message: 'message', clock: 'clock', nowplaying: 'music-note', weather: 'weather', headlines: 'feed', trains: 'train', flights: 'plane', mqtt: 'mqtt', countdown: 'calendar-days', custom: 'custom', auto: 'auto', sprites: 'sprites', music: 'music-note', rokuset: 'settings', diag: 'settings', presets: 'radio', library: 'library', remotectl: 'remote', screens: 'screens', off: 'power' };
 document.querySelectorAll('#modes button[data-mode]').forEach(b => { const i = document.createElement('span'); i.className = 'mi'; i.appendChild(ICO(MODE_ICONS[b.dataset.mode] || 'extra')); b.prepend(i); });
 { const b = $('#apiset'), i = document.createElement('span'); i.className = 'mi'; i.appendChild(ICO('connection')); b.prepend(i); }
 document.querySelectorAll('#modes button[data-mode]').forEach(b => {                    // a heading at the top of each page: the icon, then the name
@@ -4830,6 +4844,82 @@ async function fwLoad(set) {
 }
 $('#fw-toggle').addEventListener('click', async () => { const on = $('#fw-toggle').textContent.includes('on'); if (on && !await uiConfirm('Switch on the software update?\n\nThis is a REAL update: a Roku that asks this PC for its update will download the firmware file, erase its flash and write it. If power fails or the file is wrong, the unit may not start. The app first reads the unit\'s own flash size and refuses if the file does not fit. It listens on port 80 (update) and port 53 (DNS) of this PC for up to 30 minutes.')) return; fwLoad(on); });
 $('#fw-ref').addEventListener('click', () => fwLoad());
+
+/* Diagnostics: a read-only report of everything the connected Roku will tell us */
+let dgText = '', dgName = 'roku-diagnostics.md';
+let dgPoll = null;
+function dgShow(j) {
+  const m = $('#dg-msg'), box = $('#dg-steps'), tot = j.total || 1, pc = Math.min(100, Math.round(100 * j.n / tot));
+  $('#dg-bar').style.display = ''; $('#dg-bar i').style.width = (j.running ? pc : 100) + '%';
+  box.style.display = ''; box.innerHTML = '';
+  j.steps.forEach(st => { const d = document.createElement('div'); d.style.color = st.ok === false ? 'var(--bad)' : st.ok ? 'var(--text)' : 'var(--muted)';
+    d.textContent = (st.ok === null ? '… ' : st.ok ? '✔ ' : '✘ ') + st.label + (st.detail ? '  (' + st.detail + ')' : ''); box.appendChild(d); });
+  box.scrollTop = box.scrollHeight;
+  if (j.running) { m.style.color = 'var(--muted)'; m.textContent = 'Step ' + j.n + ' of ' + j.total + ' (also shown on the Roku\'s display)'; }
+}
+async function dgTick() {
+  try {
+    const j = await (await fetch('/api/diag')).json(); dgShow(j);
+    if (j.running) return;
+    clearInterval(dgPoll); dgPoll = null; $('#dg-run').disabled = false;
+    const r = j.result, m = $('#dg-msg');
+    if (!r || !r.ok) { m.style.color = 'var(--bad)'; m.textContent = (r && r.error) || 'The report could not be made.'; return; }
+    dgText = r.markdown; dgName = r.file; m.style.color = 'var(--muted)'; m.textContent = 'Done: ' + j.n + ' steps. Press View last saved report to read it.';
+    $('#dg-dl').style.display = $('#dg-copy').style.display = '';
+    $('#dg-saved').textContent = r.path ? 'Saved as ' + r.path : (r.error || '');
+  } catch (e) { $('#dg-msg').textContent = 'Lost contact with the app: ' + (e.message || e); }
+}
+$('#dg-run').addEventListener('click', async () => {
+  const adv = $('#dg-adv').checked;
+  if (adv && !await uiConfirm('Advanced checks are ON.\n\nUnlike the normal run, these WRITE to the Roku, briefly:\n\u2022 the volume is changed by 2 steps and put back (if music is playing you will hear it move)\n\u2022 the view mode is flipped and put back\n\u2022 the options scrollLongInfo and skipUnchecked are flipped and put back\n\u2022 the volume, view and options standbyMode, bootMode, wmaThreshold and dataUpload are set to the value they already have\n\nEach change is read back to prove it worked, and every value is restored even if a check fails. Nothing is restarted and no update, flash or network-setting command is used.\n\nThe run takes about two minutes. Continue?')) return;
+  if ($('#dg-spk').checked && !await uiConfirm('Speak progress is ON.\n\nThe Roku will start playing short spoken messages from this PC ("Performing diagnostic checks", and so on) and stop when the run ends. It only starts if nothing is playing now. The volume stays as it is, so check it is a level you are happy with.\n\nContinue?')) return;
+  if (!await uiConfirm('Run the diagnostics?\n\nThis only READS information from the connected Roku. It asks about 105 read-only questions (its name, version, MAC and IP address, flash size, memory, network, usage log, settings, the commands it supports and what each one is for), reads its own web pages and takes screenshots of them (nothing is submitted) and tries a plain connection on a few network ports and then writes the answers to a report file on this PC.\n\nNothing is changed: no settings are written, the Roku is not restarted, and no update, flash or manufacturing command is used.\n\nIt takes about a minute and a half, and the Roku\'s display shows each step while it runs.')) return;
+  const b = $('#dg-run'), m = $('#dg-msg'); b.disabled = true; m.style.color = 'var(--muted)'; m.textContent = 'Starting…';
+  $('#dg-saved').textContent = ''; $('#dg-dl').style.display = $('#dg-copy').style.display = 'none';
+  try {
+    const j = await (await fetch('/api/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hide: $('#dg-hide').checked, advanced: adv, speak: $('#dg-spk').checked }) })).json();
+    if (!j.ok) { m.style.color = 'var(--bad)'; m.textContent = j.error || 'It could not start.'; b.disabled = false; return; }
+    clearInterval(dgPoll); dgPoll = setInterval(dgTick, 500); dgTick();
+  } catch (e) { m.style.color = 'var(--bad)'; m.textContent = 'Could not run the diagnostics: ' + (e.message || e); b.disabled = false; }
+});
+$('#dg-last').addEventListener('click', async () => {
+  const m = $('#dg-msg'); m.style.color = 'var(--muted)';
+  const w = window.open('', '_blank');                          // opened straight away, while the click still counts, so the browser allows it
+  if (!w) { m.textContent = 'The browser blocked the new window: allow pop-ups for this page.'; return; }
+  try {
+    const r = await (await fetch('/api/diag/last')).json();
+    if (!r.ok) { w.close(); m.textContent = r.error || 'Nothing saved yet.'; return; }
+    dgText = r.markdown; dgName = r.file; dgOpen(w);
+    m.textContent = 'Opened the saved report from ' + r.when + ' in a new window.'; $('#dg-saved').textContent = 'Saved as ' + r.path;
+  } catch (e) { w.close(); m.textContent = 'Could not read it: ' + (e.message || e); }
+});
+/* the report in a window of its own, formatted: a small Markdown reader (headings, tables, lists, code blocks, bold, inline code) */
+function dgHtml(md) {
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), inl = t => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  const L = md.replace(/\r/g, '').split('\n'), o = [], toc = []; let i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    if (l.startsWith('```')) { const b = []; i++; while (i < L.length && !L[i].startsWith('```')) b.push(L[i++]); i++; o.push('<pre>' + esc(b.join('\n')) + '</pre>'); continue; }
+    const h = /^(#{1,3}) (.*)$/.exec(l); if (h) { const lv = h[1].length, id = 's' + o.length; if (lv === 2) toc.push([id, h[2]]); o.push('<h' + lv + (lv === 2 ? ' id="' + id + '"' : '') + '>' + inl(h[2]) + '</h' + lv + '>'); i++; continue; }
+    if (l.startsWith('|')) { const rows = []; while (i < L.length && L[i].startsWith('|')) rows.push(L[i++]); const cells = r => r.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => inl(c.trim().replace(/\\\|/g, '|')));
+      const head = cells(rows[0]), body = rows.slice(2).map(cells); o.push('<table><thead><tr>' + head.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + body.map(r => '<tr>' + r.map((c, k) => k ? '<td>' + c + '</td>' : '<th scope="row">' + c + '</th>').join('') + '</tr>').join('') + '</tbody></table>'); continue; }
+    const im = /^!\[([^\]]*)\]\((data:image\/png;base64,[A-Za-z0-9+\/=]+)\)$/.exec(l); if (im) { o.push('<p><img alt="' + esc(im[1]) + '" src="' + im[2] + '" style="max-width:100%;border:1px solid #888' + (im[1] === 'The display' ? ';image-rendering:pixelated' : '') + '"></p>'); i++; continue; }
+    if (/^- /.test(l)) { const b = []; while (i < L.length && /^- /.test(L[i])) b.push('<li>' + inl(L[i++].slice(2)) + '</li>'); o.push('<ul>' + b.join('') + '</ul>'); continue; }
+    if (l.trim()) o.push('<p>' + inl(l) + '</p>'); i++;
+  }
+  if (toc.length && o.length) { const k = o.findIndex(x => x.startsWith('<h1')); o.splice(k + 1, 0, '<nav class="toc"><b>Contents</b><ol>' + toc.map(t => '<li><a href="#' + t[0] + '">' + inl(t[1]) + '</a></li>').join('') + '</ol></nav>'); }
+  return o.join('\n');
+}
+function dgOpen(win) {
+  if (!dgText) { if (win) win.close(); return; }
+  const w = win || window.open('', '_blank'); if (!w) { $('#dg-msg').textContent = 'The browser blocked the new window: allow pop-ups for this page.'; return; }
+  const css = 'body{font:15px/1.55 system-ui,Segoe UI,sans-serif;max-width:980px;margin:32px auto;padding:0 20px;color:#1d1f23;background:#fff;color-scheme:light dark}h1{font-size:28px;border-bottom:3px solid #1d1f23;padding-bottom:8px}h2{font-size:20px;margin-top:34px;border-bottom:1px solid #d0d3d8;padding-bottom:4px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #d0d3d8;padding:6px 10px;text-align:left;vertical-align:top}thead th{background:#eef0f3}tbody th{width:32%;background:#f6f7f9;font-weight:600}pre{background:#f3f4f6;border:1px solid #d9dce1;border-radius:6px;padding:12px;overflow:auto;font:12.5px/1.45 ui-monospace,Consolas,monospace}code{background:#f0f1f4;padding:1px 5px;border-radius:4px;font:13px ui-monospace,Consolas,monospace}pre code{background:none;padding:0}ul{columns:2;column-gap:32px}html{scroll-behavior:smooth}.toc{background:#f6f7f9;border:1px solid #d0d3d8;border-radius:8px;padding:10px 18px;margin:16px 0}.toc ol{columns:2;column-gap:32px;margin:6px 0 0;padding-left:20px}.toc a{color:inherit}.pbtn{position:fixed;top:12px;right:16px;font:14px system-ui;padding:6px 14px;border-radius:8px;border:1px solid #888;background:#fff;color:#111;cursor:pointer}'
+    + '@media(prefers-color-scheme:dark){body{color:#e6e7ea;background:#17181b}h1{border-bottom-color:#e6e7ea}h2{border-bottom-color:#3a3d44}th,td{border-color:#3a3d44}thead th{background:#26282d}tbody th{background:#1f2125}pre{background:#202226;border-color:#34373d}code{background:#2a2c31}.toc{background:#1f2125;border-color:#3a3d44}.pbtn{background:#2a2c31;color:#e6e7ea}}'
+    + '@media print{body{margin:0;color:#1d1f23;background:#fff}pre{white-space:pre-wrap;background:#f3f4f6}th,td{border-color:#d0d3d8}thead th{background:#eef0f3}tbody th{background:#f6f7f9}code{background:#f0f1f4}.pbtn{display:none}.toc{display:none}}';
+  w.document.open(); w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + dgName.replace(/[<&]/g, '') + '</title><style>' + css + '</style></head><body><button class="pbtn" onclick="window.print()">Print</button>' + dgHtml(dgText) + '</body></html>'); w.document.close();
+}
+$('#dg-dl').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dgText], { type: 'text/markdown' })); a.download = dgName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+$('#dg-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(dgText); $('#dg-msg').textContent = 'Copied.'; } catch (e) { $('#dg-msg').textContent = 'Could not copy.'; } });
 
 /* Network and Wi-Fi (RCP: GetIfConfig, the WiFi commands) */
 async function netLoad() {

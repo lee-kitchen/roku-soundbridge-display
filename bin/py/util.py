@@ -83,6 +83,7 @@ class State:
     radio_headers = {}
     own_prev = False                       # the Roku's own now-playing screen was being shown on the last pass
     blank = False                          # the display is switched off from the remote's power button
+    diag = None                            # while the diagnostics run: {'n', 'total', 'label', 'done', 'until'}, drawn on the display by screens.add_diag_scene
     wait_text = ''                         # what the "selecting" message says ('' = the track message)
     wait_until = 0.0                       # while now < this, the display says it is selecting a track (set when the skip buttons are pressed)
     wait_ref = ('', 0, 0.0)                # the track (title, elapsed seconds) and the time when it was pressed: the message ends when the track changes

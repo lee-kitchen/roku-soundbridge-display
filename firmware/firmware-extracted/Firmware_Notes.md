@@ -291,3 +291,18 @@ Two more read-only checks on the M2000, both from its documented, working comman
 2. Ask an M1001 owner for the output of `romcheck` (the Rom 1 size shows the chip).
 3. Run the app's update trial against an old-software unit of another model and keep the request log (the query string, including whether `srb` is sent). Redact the MAC address, serial number and `srb` value before sharing.
 4. Ask anyone who updated an M2000 from Roku's server what file size and version they saw.
+
+## Read-only diagnostics of the M2000: what it adds (16 December 2026)
+
+The app's Diagnostics page read this unit (3.0.44, wired, no Wi-Fi card fitted) with read-only questions only. Everything below is one unit.
+
+- **The unit's installed language file contains Chinese.** `/FS/archive/SoundBridgeStrings.txt` (392,362 bytes, 764 menu texts) holds 11 language codes: English, German, Spanish, French, Canadian French, Italian, Dutch, Swedish, Japanese, Traditional Chinese and Simplified Chinese. Traditional (724 texts differ from English) and Simplified (721) are properly translated, yet `ListLanguages` offers only 9 languages and no Chinese. This bears on the earlier reading of "no Chinese in the menu": the Chinese **texts** are installed, so the menu is not short of them. It is not evidence either way about the Chinese **fonts**, which are a different resource. If the build was trimmed to fit 2 MB, the language texts were not what was cut. There is still no Korean.
+- **The unit's language file is byte-for-byte the one in the supplied `update.rok`.** The unit serves it at 392,362 bytes with MD5 `b46eb433...` (first 8 characters); the decoded `IDR_SOUNDBRIDGE_STRINGS.txt` from the image is the same size and checksum, with all 764 keys and every text identical. So this M2000 carries the same text resource as the supplied 3.0.44 image. That makes it likely they are the same release, and it means the 2 MB-sized build did not drop text resources. Whatever lets the installed firmware fit in 2 MB, it is not the language texts. (The web pages cannot be compared the same way: the image stores them compressed.)
+- **Clock and memory.** The `cycles` counter ran at 400.0 MHz over 60 seconds. `memstat` gave 13,664,255 bytes in total, 37% in use, 72% at its highest.
+- **Ports.** Only 80 (web), 4444 (shell), 5555 (RCP) and 8080 (the same web server) answered in the range 1 to 10000. Ping TTL is 255. Bonjour questions got no reply.
+- **More settings.** `GetOption` also answers `scrollLongInfo` (1), `skipUnchecked` (0), `wmaThreshold` (400) and `dataUpload` (0). The web Configuration page shows the network time server and the WMA Lossless threshold.
+- **Remote keys.** `irman list` names 74 keys, including AM and FM radio, alarm, snooze, scan and a rotary dial, which belong to other models in the shared firmware.
+- **Model icons.** The web server serves `M2000icon.gif` (1,135 bytes), `R1000icon.gif` (2,247) and one 1,312-byte file for the M1000, M1001, M500 and M400 names. It does not serve `MR1000icon.gif`. The icons do not identify the model.
+- **Presets.** 16 of the 18 stored presets point at this PC's relay (the app), so they only play while the app runs.
+
+See `manuals/Model_Differences.md` ("What a connected M2000 reports") for how this fits the model comparison.

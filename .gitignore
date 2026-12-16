@@ -2,6 +2,8 @@
 app_config/
 # old backup copies
 archive/
+# diagnostics reports (they hold your Roku's MAC address, IP address and presets)
+diagnostics/
 # downloaded icon cache (made again when needed)
 icons/
 # pictures you upload

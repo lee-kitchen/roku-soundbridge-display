@@ -571,6 +571,47 @@ def add_wait_scene(s):
     s.append(new_elem('wait', 0, 0, display.width(), display.height(), ['font 2', f'text c {(display.height() - 16) // 2} "{_wait_line()}"']))
 
 
+def diag_active():
+    d = S.diag
+    return bool(d) and time.time() < d['until']
+
+
+def add_diag_scene(s):
+    """The diagnostics' progress, laid out for the connected display, built from small pieces so that an update draws only what changed.
+    The title and the bar's frame are drawn once. The bar is a row of little blocks, one element each, so a step adds one block and nothing
+    else moves. The count is one element per character, so only the digit that changed is redrawn. Only the step line is redrawn as a
+    whole. M2000 (512 x 32): title, bar and count on line one, the step on line two. M1000 / M1001 (280 x 16): two lines of the small
+    font. A text-only M500 has room for one line."""
+    d = S.diag
+    n, tot = int(d['n']), max(1, int(d['total']))
+    lab = str(d['label']).replace(chr(34), "'").replace('Roku remote: ', 'remote ').replace('Roku shell: ', 'shell ').replace('Roku list: ', 'list ').replace('Roku help: ', 'help ')
+    W, H = display.width(), display.height()
+    S.group = 'diag'
+    if display.profile()['text']:                                     # M500: one line of text only
+        S.wait_text = 'Diagnostics done' if d['done'] else f'Diagnostics {n}/{tot}'
+        add_wait_scene(s)
+        S.group = 'diag'
+        return
+    count = 'done' if d['done'] else f'{n}/{tot}'
+    if H >= 32:                                                       # M2000
+        bx, bw, cw = 118, W - 118 - 74, 7
+        cells = (bw - 4) // cw
+        lit = cells if d['done'] else min(cells, cells * n // tot)
+        s.append(new_elem('dg-t', 4, 0, 112, 16, ['font 2', 'text 4 0 "Diagnostics"']))
+        s.append(new_elem('dg-f', bx, 3, bw, 11, [f'framerect {bx} 3 {bw} 11']))
+        for k in range(lit):                                          # one block per step of progress: a new one is drawn, the others are left alone
+            s.append(new_elem(f'dg-c{k}', bx + 2 + k * cw, 5, cw - 1, 7, [f'rect {bx + 2 + k * cw} 5 {cw - 1} 7']))
+        nx = bx + bw + 6
+        for k, ch in enumerate(count.ljust(6)):                       # the count, a character at a time, so only a changed digit is redrawn
+            s.append(new_elem(f'dg-n{k}', nx + k * 9, 0, 9, 16, ['font 2', f'text {nx + k * 9} 0 "{ch}"']))
+        s.append(new_elem('dg-l', 4, 17, W - 8, 15, ['font 2', f'text 4 17 "{lab[:62]}"']))
+        return
+    s.append(new_elem('dg-t', 0, 0, 66, 8, ['font 1', 'text 0 0 "Diagnostics"']))                    # M1000 / M1001
+    for k, ch in enumerate(count.ljust(6)):
+        s.append(new_elem(f'dg-n{k}', 72 + k * 6, 0, 6, 8, ['font 1', f'text {72 + k * 6} 0 "{ch}"']))
+    s.append(new_elem('dg-l', 0, 8, W, 8, ['font 1', f'text 0 8 "{lab[:44]}"']))
+
+
 def add_volume_scene(s, v):
     """A volume bar, shown for a moment after the volume is changed from the page."""
     W = display.width()
@@ -800,6 +841,8 @@ def build_scene():
         add_standby_scene(s)
     elif time.time() < S.vol_until:
         add_volume_scene(s, S.vol_val)
+    elif diag_active():
+        add_diag_scene(s)
     elif wait_active():
         add_wait_scene(s)
     else:

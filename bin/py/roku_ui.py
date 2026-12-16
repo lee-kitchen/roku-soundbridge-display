@@ -31,8 +31,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import backup                                    # noqa: E402
 import config                                    # noqa: E402
 import discover                                 # noqa: E402
+import diag                                     # noqa: E402
 import display                                  # noqa: E402
 import proxy                                    # noqa: E402
+import speech                                   # noqa: E402
 import radiosearch                              # noqa: E402
 import shortlinks                               # noqa: E402
 import fonts                                     # noqa: E402
@@ -255,6 +257,16 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(json.dumps({'b64': mirror.grab()}))
             elif p == '/radio':
                 self._radio(urllib.parse.parse_qs(u.query))
+            elif p.startswith('/speech/') and p.endswith('.pls'):        # the same clip as a one-entry playlist (what the Roku's "play this address" expects)
+                nm = p[8:-4] + '.mp3'
+                if speech.read(nm) is None:
+                    self._send(b'', 'text/plain', 404)
+                else:
+                    host = (self.headers.get('Host') or '').strip() or socket.gethostname()
+                    self._send('[playlist]\r\nNumberOfEntries=1\r\nFile1=http://' + host + '/speech/' + nm + '\r\nTitle1=Roku UI\r\nLength1=-1\r\nVersion=2\r\n', 'audio/x-scpls')
+            elif p.startswith('/speech/'):                    # a spoken diagnostics clip, played by the Roku itself
+                b = speech.read(p[8:])
+                self._send(b if b is not None else b'', 'audio/mpeg', 200 if b is not None else 404)
             elif p == '/api/backup':                          # everything of yours, as one file to keep
                 self._send(json.dumps(backup.make()), 'application/json', 200, {'Content-Disposition': 'attachment; filename="roku-ui-backup-' + time.strftime('%Y%m%d-%H%M') + '.json"'})
             elif p == '/api/music/search':                 # find songs, albums and artists in the music folder (the remote's search)
@@ -277,6 +289,10 @@ class Handler(BaseHTTPRequestHandler):
                     if it[i][0] == 'Artist' and v.get('album'):             # as the display does: the album follows the artist's name
                         shown += ' - ' + str(v['album'])
                 self._send(json.dumps({'items': [{'label': a, 'text': b} for a, b in it], 'index': i, 'shown': shown, 'music': (v.get('tot', 0) > 0 or bool(v.get('parsed'))) and bool(v.get('active')), 'layout': str(S.cfg['np'].get('layout')), 'on': bool(S.cfg['np'].get('infoOn')), 'seconds': trackinfo.seconds()}))
+            elif p == '/api/diag/last':                     # the newest saved diagnostics report
+                self._send(json.dumps(diag.last_saved()))
+            elif p == '/api/diag':                          # progress of the diagnostics run (and the finished report)
+                self._send(json.dumps(diag.status()))
             elif p == '/api/fwtrial':                       # the update-check trial: its state and what the Roku has asked
                 self._send(json.dumps(fwserver.status()))
             elif p == '/api/fontglyphs':                        # the real pixels of the Roku's built-in fonts (made by /api/fontcapture)
@@ -599,6 +615,14 @@ class Handler(BaseHTTPRequestHandler):
                 S.next_try = 0.0
                 _wake.set()
                 self._send(json.dumps({'items': [{'label': a, 'text': b} for a, b in it], 'index': i, 'layout': str(S.cfg['np'].get('layout')), 'on': bool(S.cfg['np'].get('infoOn'))}))
+            elif p == '/api/diag':                            # a read-only report of everything the connected Roku will tell us
+                av = app_version()
+                try:
+                    body = json.loads(raw.decode('utf-8-sig') or '{}')
+                    hide, adv, spk = bool(body.get('hide')), bool(body.get('advanced')), bool(body.get('speak'))
+                except ValueError:
+                    hide = adv = spk = False
+                self._send(json.dumps(diag.start((av or {}).get('version') if isinstance(av, dict) else None, wake=lambda: (setattr(S, 'next_try', 0.0), _wake.set()), hide=hide, advanced=adv, speak_port=(self.server.server_address[1] if spk else 0))))
             elif p == '/api/fwtrial':
                 d = json.loads(raw.decode('utf-8-sig'))
                 blocked = None
