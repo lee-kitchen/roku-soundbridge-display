@@ -425,6 +425,31 @@ def _tables(md):
     return out
 
 
+def _scrub(text, secrets):
+    """Replace every personal name that appears anywhere in the text (the player's name, Wi-Fi network, music servers, preset names, this PC's name and
+    the Windows user) with (hidden), whatever table or raw output it turns up in."""
+    import getpass, socket
+    extra = []
+    for f in (socket.gethostname, getpass.getuser):
+        try:
+            n_ = f()
+            if len(n_) >= 5:                                  # a short name (info, pc) is also an ordinary word
+                extra.append(n_)
+        except Exception:
+            pass
+    seen = set()
+    for s in sorted([str(x).strip() for x in list(secrets) + extra if x], key=len, reverse=True):
+        if len(s) < 3 or s.lower() in seen or s.lower() in ('soundbridge', 'internet radio', 'none', 'unknown', 'unavailable', 'ok'):
+            continue
+        seen.add(s.lower())
+        text = re.sub(r'(?<![A-Za-z0-9])' + re.escape(s) + r'(?![A-Za-z0-9])', '(hidden)', text, flags=re.I)
+    try:
+        text = re.sub(r'(?i)(Users[\\/])[^\\/\s]+', r'\1(hidden)', text)
+    except re.error:
+        pass
+    return text
+
+
 def _mask(text):
     """Hide addresses for a report that will be shared: MAC addresses keep their last byte, IPv4 addresses keep their first two numbers."""
     text = re.sub(r'\b(?:[0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})\b', lambda m: 'XX:XX:XX:XX:XX:' + m.group(1), text)
@@ -1363,8 +1388,15 @@ def report(app_ver=None, hide=False, advanced=False, speak_note=''):
     text = '\n'.join(md).replace('\n\n\n', '\n\n') + '\n'
     if hide:
         text = _mask(text)
+        sec = [name, v('GetWiFiNetworkSelection'), v('GetConnectedWiFiNetwork'), v('GetConnectedServer'), v('GetActiveServerInfo')]
+        for c_ in ('ListServers', 'ListPresets'):
+            for l_ in rc.get(c_, []):
+                if l_.startswith(c_ + ':'):
+                    sec.append(re.sub(r'\s*\b\d{1,3}(\.\d{1,3}){3}\b.*', '', l_[len(c_) + 1:]).strip())
+        sec += [p_[1] for p_ in prs if len(p_) > 1]
+        text = _scrub(text, sec)
     macs = re.sub(r'[^0-9A-Fa-f]+', '-', mac or '').strip('-').upper()               # the file is named after the MAC address (colons are not allowed in Windows file names)
-    safe = re.sub(r'[^A-Za-z0-9._-]+', '-', (name or 'roku')).strip('-') or 'roku'
+    safe = 'roku' if hide else (re.sub(r'[^A-Za-z0-9._-]+', '-', (name or 'roku')).strip('-') or 'roku')
     fname = (f'shareable-{safe}-{time.strftime("%Y%m%d-%H%M%S")}' if hide else (macs or f'{safe}-{time.strftime("%Y%m%d-%H%M%S")}')) + '.md'
     try:
         os.makedirs(OUT_DIR, exist_ok=True)

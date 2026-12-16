@@ -1510,6 +1510,13 @@
       <div id="dg-bar" style="display:none;margin-top:12px;height:8px;border-radius:4px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--accent);transition:width .3s"></i></div>
       <div id="dg-steps" style="display:none;margin-top:8px;max-height:220px;overflow:auto;font:12px/1.6 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px 12px"></div>
       <div class="np" id="dg-saved" style="margin-top:8px"></div>
+      <details class="npgrp g-main" id="dg-share" style="margin-top:14px"><summary>Help improve this app <small>share a report</small></summary><div class="npbody">
+        <p class="note" style="margin-top:0">A diagnostic report from your unit is the best way to help this app support more SoundBridge models and software versions. It shows what your unit really offers, so features can be built and tested for it.</p>
+        <p class="note"><b>Only share the safe copy.</b> It keeps the facts about the device (model, software, display, memory, features, supported commands) and hides what is personal: the MAC and IP addresses (only the start of an address is kept), the name you gave the player, your Wi-Fi network, music servers, radio presets, this computer's name and the screenshots of the unit's pages. The full report (<i>not</i> ticked below) keeps all of those, so keep it to yourself.</p>
+        <div class="dg-btns" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn btn-primary" id="dg-share-run"><span data-ico="update"></span>Make a copy to share</button><span class="np" id="dg-share-msg"></span></div>
+        <p class="note" style="margin-top:10px"><b>Before you send it:</b> open the file and read it (use <b>Copy</b> or <b>Download</b> above once it is made). Search it for your own name, street, town, e-mail address or the names of your devices, and delete anything you would not want strangers to see. Nothing leaves this computer until you send it yourself.</p>
+        <p class="note"><b>How to send it:</b> the safest way is to attach the file to a new <a href="https://github.com/lee-kitchen/roku-soundbridge-display/issues/new" target="_blank" rel="noopener">issue on the project page</a> (title it &ldquo;Diagnostic report: your model&rdquo;). Issues there are public, so only the safe copy belongs in one; never paste passwords, tokens or the full report. For a private route, send the file to the author in a message instead of posting it.</p>
+      </div></details>
       
     </div>
     <div class="panel" id="p-rokuset">
@@ -4966,6 +4973,7 @@ function dgOpen(win) {
   w.document.open(); w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + dgName.replace(/[<&]/g, '') + '</title><style>' + css + '</style></head><body><button class="pbtn" onclick="window.print()">Print</button>' + dgHtml(dgText) + '</body></html>'); w.document.close();
 }
 $('#dg-dl').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dgText], { type: 'text/markdown' })); a.download = dgName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+$('#dg-share-run').addEventListener('click', () => { if ($('#dg-run').disabled) { $('#dg-share-msg').textContent = 'Needs a connected Roku (or a run that has already finished).'; return; } $('#dg-hide').checked = true; $('#dg-share-msg').textContent = 'Running the diagnostics with the personal details hidden…'; $('#dg-run').click(); });
 $('#dg-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(dgText); $('#dg-msg').textContent = 'Copied.'; } catch (e) { $('#dg-msg').textContent = 'Could not copy.'; } });
 
 /* Network and Wi-Fi (RCP: GetIfConfig, the WiFi commands) */
