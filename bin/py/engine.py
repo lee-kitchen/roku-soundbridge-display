@@ -322,12 +322,12 @@ def add_custom_widget(s, w):
         if t == 'np-artist':
             import trackinfo
             ow = lambda: trackinfo.note_wrap(string)
-        if not custom and w.get('scroll') and fonts.add_native_scroll(s, wid, x, y, bw, h, f, string, int(w.get('speed') or 30), str(w.get('dir') or 'left'), ow):
+        if not custom and w.get('scroll') and fonts.add_native_scroll(s, wid, x, y, bw, h, f, string, int(w.get('speed') or 30), str(w.get('dir') or 'left'), ow, bool(w.get('once'))):
             return
         if custom and w.get('scroll'):
             rr = fonts.font_text(face, pxs, bold, string, max_h)
             if rr and rr['w'] > bw:
-                fonts.add_scroll_text(s, wid, x, y, bw, rr, int(w.get('speed') or 30), str(w.get('dir') or 'left'), ow)
+                fonts.add_scroll_text(s, wid, x, y, bw, rr, int(w.get('speed') or 30), str(w.get('dir') or 'left'), ow, bool(w.get('once')))
                 return
         if custom:
             r = ftext(string)

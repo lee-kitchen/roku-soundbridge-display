@@ -941,7 +941,7 @@ def _sample_mqtt(cfg):
 _PV = {}                                        # id -> (key, time, picture): a screen's picture is only drawn again when it or the settings behind it change
 
 
-def preview_scenes(items, model=None, sample=None):
+def preview_scenes(items, model=None, sample=None, animate=False):
     """items = [(id, patch)]: a small picture of each screen, drawn with a sample track. Returns {id: {scene, w, h}} (None where a screen can't be drawn on its own)."""
     import hashlib
 
@@ -949,9 +949,11 @@ def preview_scenes(items, model=None, sample=None):
         out = {}
         base = {k: v for k, v in S.cfg.items() if k not in ('mode', 'screen')}
         display.FORCE['model'] = model if model in display.PROFILES else None
+        fonts.PV['on'] = bool(animate)                                                  # an animated preview keeps its own scroll positions and is never taken from the cache
         try:
             return _job(out, base)
         finally:
+            fonts.PV['on'] = False
             display.FORCE['model'] = None
             S.sample_fact = ''
             S.pv_device = False
@@ -964,7 +966,7 @@ def preview_scenes(items, model=None, sample=None):
                     dev = bool((sample or {}).get('source') == 'device')              # the editor's "mirror the device" choice: draw what is playing on the Roku now, not a sample track
                     live_np = [S.np.get('state'), S.np.get('title'), S.np.get('el'), S.np.get('shuffle'), S.np.get('repeat')] if dev else None
                     key = hashlib.sha1(json.dumps([patch, base, model, sample, live_np], sort_keys=True, default=str).encode()).hexdigest()
-                    hit = _PV.get(pk)
+                    hit = None if animate else _PV.get(pk)
                     if hit and hit[0] == key and time.time() - hit[1] < 300:
                         out[sid] = hit[2]
                         continue
@@ -981,7 +983,8 @@ def preview_scenes(items, model=None, sample=None):
                             m['np']['simRadio'] = True                                   # preview it as a radio stream
                     _sample_mqtt(m['mqtt'])
                     out[sid] = {'scene': _scene_for(m), 'w': display.width(), 'h': display.height()}
-                    _PV[pk] = (key, time.time(), out[sid])
+                    if not animate:
+                        _PV[pk] = (key, time.time(), out[sid])
                 except Exception:
                     out[sid] = None
         return out

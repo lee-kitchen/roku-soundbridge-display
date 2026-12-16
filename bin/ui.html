@@ -1341,6 +1341,7 @@
           <div id="cu-pxw"><label for="cu-px">Size (pixels)</label><div class="pxrow"><input type="number" id="cu-px" min="8" max="30"><span id="cu-boldw"><label class="check"><input type="checkbox" id="cu-bold"> Bold</label></span></div></div>
           <div id="cu-scrollw"><label class="check" id="cu-scrollchk"><input type="checkbox" id="cu-scroll"> <span id="cu-scrolltxt">Scroll if too long</span></label>
             <label for="cu-speed" style="margin-top:6px">Scroll speed (px/sec)</label><input type="number" id="cu-speed" min="5" max="100">
+            <label class="check" id="cu-oncew" style="margin-top:6px"><input type="checkbox" id="cu-once"> Stop after one complete scroll</label>
             <label for="cu-dir" style="margin-top:6px">Scroll direction</label><select id="cu-dir"><option value="left">Left (text moves left)</option><option value="right">Right (text moves right)</option></select></div>
           <div id="cu-alignw"><label for="cu-align">Align in its width</label>
             <select id="cu-align"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></div>
@@ -3384,7 +3385,7 @@ function renderProps() {
   $('#cu-px').value = w.px || 16; $('#cu-bold').checked = !!w.bold;
   $('#cu-scrollw').style.display = has('scroll') || has('speed') ? '' : 'none'; $('#cu-scrollchk').style.display = has('scroll') ? '' : 'none';
   $('#cu-scrolltxt').textContent = w.type === 'sprite' ? 'Static: stand still instead of walking (position set by "Align in its width"; direction sets which way it faces)' : 'Scroll if too long';
-  $('#cu-fmtl').textContent = w.type === 'sprite' ? 'Character' : w.type === 'np-eq' ? 'Style' : 'Format'; $('#cu-scroll').checked = !!w.scroll; $('#cu-speed').value = w.speed || 30; $('#cu-dir').value = w.dir === 'right' ? 'right' : 'left';
+  $('#cu-fmtl').textContent = w.type === 'sprite' ? 'Character' : w.type === 'np-eq' ? 'Style' : 'Format'; $('#cu-scroll').checked = !!w.scroll; $('#cu-once').checked = !!w.once; $('#cu-oncew').style.display = has('scroll') && w.type !== 'sprite' ? '' : 'none'; $('#cu-speed').value = w.speed || 30; $('#cu-dir').value = w.dir === 'right' ? 'right' : 'left';
   $('#cu-fontw').style.display = has('font') && !w.face ? '' : 'none'; $('#cu-font').value = w.font;
   $('#cu-alignw').style.display = has('align') ? '' : 'none'; $('#cu-align').value = w.align;
   $('#cu-textw').style.display = has('text') ? '' : 'none'; $('#cu-text').value = w.text;
@@ -3419,7 +3420,7 @@ function editWidget() {
   if (hasP('cname')) w.cname = $('#cu-cname').value.trim();
   { const nf = $('#cu-face').value; const had = !!w.face; w.face = nf; w.px = Math.max(8, Math.min(Math.min(30, dispH), parseInt($('#cu-px').value, 10) || 16)); w.bold = $('#cu-bold').checked;
     if (had !== !!nf) { renderProps(); } }
-  w.scroll = $('#cu-scroll').checked; w.speed = Math.max(5, Math.min(100, parseInt($('#cu-speed').value, 10) || 30)); w.dir = $('#cu-dir').value;
+  w.scroll = $('#cu-scroll').checked; w.once = $('#cu-once').checked; w.speed = Math.max(5, Math.min(100, parseInt($('#cu-speed').value, 10) || 30)); w.dir = $('#cu-dir').value;
   w.attach = $('#cu-attach').checked; w.enabled = $('#cu-enabled').checked; w.icon = $('#cu-icon').value.trim().toLowerCase().replace(/^mdi:/, ''); w.size = +$('#cu-size').value || 16;
   if (w.type === 'ha-icon') { w.w = w.size; w.h = w.size; }
   syncProps();
@@ -3428,7 +3429,7 @@ function editWidget() {
 $('#cu-icon').addEventListener('change', editWidget);
 $('#cu-xr').addEventListener('input', () => { $('#cu-x').value = $('#cu-xr').value; editWidget(); });
 $('#cu-yr').addEventListener('input', () => { $('#cu-y').value = $('#cu-yr').value; editWidget(); });
-['#cu-scroll', '#cu-speed', '#cu-dir', '#cu-face', '#cu-px', '#cu-bold', '#cu-size', '#cu-attach', '#cu-enabled', '#cu-x', '#cu-y', '#cu-w', '#cu-h', '#cu-font', '#cu-align', '#cu-text', '#cu-fmt', '#cu-cdate', '#cu-ctime', '#cu-cname', '#cu-iconpos', '#cu-iconon'].forEach(q => $(q).addEventListener('input', editWidget));
+['#cu-scroll', '#cu-once', '#cu-speed', '#cu-dir', '#cu-face', '#cu-px', '#cu-bold', '#cu-size', '#cu-attach', '#cu-enabled', '#cu-x', '#cu-y', '#cu-w', '#cu-h', '#cu-font', '#cu-align', '#cu-text', '#cu-fmt', '#cu-cdate', '#cu-ctime', '#cu-cname', '#cu-iconpos', '#cu-iconon'].forEach(q => $(q).addEventListener('input', editWidget));
 $('#cu-iconon').addEventListener('change', () => renderProps());
 $('#cu-autofit').addEventListener('change', () => { const l = curLayout(); if (!l) return; l.autofit = $('#cu-autofit').checked; renderCustom(); queueSave(); });
 $('#cu-layout').addEventListener('change', () => { DS.active = $('#cu-layout').value; sel = null; renderCustom(); if (CTX === 'np') queueSave(); });
@@ -4060,14 +4061,18 @@ function veLive(clear) {                                                    // w
 }
 { const sr = $('#vs-s-src'); if (sr) { const ap = () => { const d = sr.value === 'device'; const bx = $('#ve-sample'); if (bx) bx.style.display = d ? 'none' : ''; if (bx) bx.querySelectorAll(':scope > label').forEach(l => { l.style.opacity = d ? '.45' : ''; const i = l.querySelector('input'); if (i) i.disabled = d; }); veSampleVis(); }; sr.value = localStorage.getItem('veS-src') || ''; ap(); sr.addEventListener('change', () => { localStorage.setItem('veS-src', sr.value); ap(); vePopClose(); veBoxes(); veStrip(); veDrawSoon(); }); } }
 { const k = $('#vs-s-kind'); if (k) { k.value = localStorage.getItem('veS-kind') || ''; k.addEventListener('change', () => { localStorage.setItem('veS-kind', k.value); vePopClose(); veBoxes(); veStrip(); veDrawSoon(); }); } }
-async function veDraw() {                                                   // the VFD shows the layout drawn by the server with sample data (a track, the weather...), so it looks right even when nothing is playing
+let veAnim = null;
+async function veDraw(anim) {                                                   // the VFD shows the layout drawn by the server with sample data (a track, the weather...), so it looks right even when nothing is playing
+  clearTimeout(veAnim); veAnim = null;
   const l = veLayout(); if (!l) return; const me = ++veSeq, doc = JSON.parse(JSON.stringify(l));
   const patch = CTX === 'np' ? { mode: 'nowplaying', np: { layout: 'design:' + l.name, designs: [doc] } } : { mode: 'custom', custom: { active: l.name, layouts: [doc] } };
-  veLivePatch = patch; veLive();
+  const moving = (l.widgets || []).some(w => w.scroll && w.enabled !== false && veShown(w));
+  if (!anim) { veLivePatch = patch; veLive(); }
   try {
-    const j = await (await fetch('/api/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ patch, sample: veSample() }) })).json();
+    const j = await (await fetch('/api/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ patch, sample: veSample(), animate: moving }) })).json();
     if (me !== veSeq || j.error) return; paintScene($('#ve-cv').getContext('2d'), j.scene || [], 0, j.w || 512, j.h || 32);
   } catch (e) { }
+  if (me === veSeq && moving) veAnim = setTimeout(() => { if (!document.hidden && $('#ve-cv').offsetParent) veDraw(true); else veAnim = setTimeout(() => veDraw(true), 1000); }, 300);   // the preview scrolls as the display does
 }
 const veKind = () => (($('#vs-s-kind') || {}).value === 'radio' ? 'radio' : 'track');
 const veShown = w => { const wh = w.when || 'any'; return wh === 'any' || wh === veKind(); };          // is this part drawn in the way the preview is set to (a track or a radio stream)?
@@ -4264,8 +4269,9 @@ async function vePop(w, cx, cy) {
     const wrap = document.createElement('div'), cb = document.createElement('label'); cb.className = 'check'; cb.style.margin = '0'; const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!w.scroll; cb.append(ck, document.createTextNode(' Scroll if too long'));
     const more = document.createElement('div'); more.style.cssText = 'display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px'; const sp = document.createElement('input'); sp.type = 'range'; sp.min = 10; sp.max = 120; sp.value = w.speed || 30; sp.title = 'Speed';
     const dr = document.createElement('select'); [['left', 'Leftwards'], ['right', 'Rightwards']].forEach(([v, tx]) => { const o = document.createElement('option'); o.value = v; o.textContent = tx; dr.appendChild(o); }); dr.value = w.dir === 'right' ? 'right' : 'left';
-    more.append(sp, dr); more.style.display = w.scroll ? '' : 'none'; wrap.append(cb, more);
-    ck.addEventListener('change', () => { w.scroll = ck.checked; more.style.display = ck.checked ? '' : 'none'; veChanged(); }); sp.addEventListener('input', () => { w.speed = +sp.value; veChanged(); }); dr.addEventListener('change', () => { w.dir = dr.value; veChanged(); });
+    const ob = document.createElement('label'); ob.className = 'check'; ob.style.cssText = 'margin:6px 0 0;grid-column:1/-1'; const oc = document.createElement('input'); oc.type = 'checkbox'; oc.checked = !!w.once; ob.append(oc, document.createTextNode(' Stop after one complete scroll')); oc.addEventListener('change', () => { w.once = oc.checked; veChanged(); });
+    more.append(sp, dr, ob); wrap.append(cb, more);
+    ck.addEventListener('change', () => { w.scroll = ck.checked; veChanged(); }); sp.addEventListener('input', () => { w.speed = +sp.value; veChanged(); }); dr.addEventListener('change', () => { w.dir = dr.value; veChanged(); });
     row('Scrolling', wrap);
   }
   if (!(veLayout() || {}).autofit) {

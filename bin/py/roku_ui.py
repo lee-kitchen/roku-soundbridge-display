@@ -491,7 +491,7 @@ class Handler(BaseHTTPRequestHandler):
             elif p == '/api/preview':                         # the picture of a layout being edited, drawn with sample data
                 try:
                     d = json.loads(raw.decode('utf-8-sig'))
-                    r = screens.preview_scenes([('ve', d.get('patch') if isinstance(d.get('patch'), dict) else {})], None, d.get('sample') if isinstance(d.get('sample'), dict) else None)
+                    r = screens.preview_scenes([('ve', d.get('patch') if isinstance(d.get('patch'), dict) else {})], None, d.get('sample') if isinstance(d.get('sample'), dict) else None, bool(d.get('animate')))
                     self._send(json.dumps(r.get('ve') or {'scene': [], 'w': 512, 'h': 32}))
                 except (ValueError, TypeError) as e:
                     self._send(json.dumps({'error': str(e)}), 'application/json', 503)

@@ -313,6 +313,8 @@ def format_fit_px(s, font, max_w):
 
 # ------------------------------------------------------------ scrolling text with custom fonts
 _scr = {}
+_scr_pv, _nat_pv = {}, {}                                  # the scroll positions of the editor's preview, kept apart so it never moves the real display's scrolling
+PV = {'on': False}
 
 
 def _scroll_cmds(rects, period, off, x, y, a, b):
@@ -329,27 +331,34 @@ def _scroll_cmds(rects, period, off, x, y, a, b):
     return out
 
 
-def add_scroll_text(s, eid, x, y, w, r, speed, direction='left', on_wrap=None):
+def add_scroll_text(s, eid, x, y, w, r, speed, direction='left', on_wrap=None, once=False):
     if speed < 5:
         speed = 30
     right = direction == 'right'
     period = r['w'] + max(32, int(w / 4))
     sig = f"{r['w']}|{r['h']}|{len(r['rects'])}|{w}|{direction}"
-    st = _scr.get(eid)
-    if not st or st['sig'] != sig:
-        st = {'off': 0, 'at': time.time(), 'key': None, 'sig': sig}
-        _scr[eid] = st
+    book = _scr_pv if PV['on'] else _scr
+    st = book.get(eid)
+    if not st or st['sig'] != sig or (once and time.time() - st.get('seen', 0) > 5):   # a screen shown again after a while scrolls afresh
+        st = {'off': 0, 'at': time.time(), 'key': None, 'sig': sig, 'done': False, 'dist': 0}
+        book[eid] = st
+    if st['done'] and not once:
+        st['done'], st['dist'], st['at'] = False, 0, time.time()                        # "stop after one scroll" was switched off: scroll again
+    st['seen'] = time.time()
     step1 = max(1, min(12, int(math.ceil(speed * 0.25))))
     interval = step1 / float(speed)
     prev_key = st['key']
     moved = False
     step = step1
-    if time.time() - st['at'] >= interval:
+    if time.time() - st['at'] >= interval and not st['done']:
         if not right:                                          # a slow pass moves on by several steps, so the scroll keeps to its speed
             step = step1 * max(1, min(4, int((time.time() - st['at']) / interval)))
         o2 = (st['off'] - step + period) % period if right else (st['off'] + step) % period
         if on_wrap and ((o2 > st['off']) if right else (o2 < st['off'])):
             on_wrap()                                          # one whole turn of the scroll is done
+        st['dist'] += step
+        if once and st['dist'] >= period:
+            o2, st['done'] = 0, True                           # stop after one whole turn, with the start of the text showing
         st['off'] = o2
         st['at'] = time.time()
         moved = True
@@ -389,7 +398,7 @@ def _native_window(L, adv, k, w):
     return {'str': ''.join(chars), 'count': cnt, 'w': tot}
 
 
-def add_native_scroll(s, eid, x, y, w, h, font, text, speed, direction='left', on_wrap=None):
+def add_native_scroll(s, eid, x, y, w, h, font, text, speed, direction='left', on_wrap=None, once=False):
     """Returns True if it drew the (scrolling) text, False if it fits / can't be measured (the caller draws it normally)."""
     m = font_metrics(font)
     if not m:
@@ -411,10 +420,14 @@ def add_native_scroll(s, eid, x, y, w, h, font, text, speed, direction='left', o
         speed = 30
     right = direction == 'right'
     sig = f'{font}|{clean}|{w}|{direction}'
-    st = _nat.get(eid)
-    if not st or st['sig'] != sig:
-        st = {'k': 0, 'at': time.time(), 'key': None, 'sig': sig}
-        _nat[eid] = st
+    book = _nat_pv if PV['on'] else _nat
+    st = book.get(eid)
+    if not st or st['sig'] != sig or (once and time.time() - st.get('seen', 0) > 5):   # a screen shown again after a while scrolls afresh
+        st = {'k': 0, 'at': time.time(), 'key': None, 'sig': sig, 'done': False, 'dist': 0}
+        book[eid] = st
+    if st['done'] and not once:
+        st['done'], st['dist'], st['at'] = False, 0, time.time()                        # "stop after one scroll" was switched off: scroll again
+    st['seen'] = time.time()
     old = st['k']
     old_win = _native_window(L, adv, old, w)
     moved = False
@@ -422,7 +435,7 @@ def add_native_scroll(s, eid, x, y, w, h, font, text, speed, direction='left', o
     dx = adv[new_k] if right else adv[old]
     nowt = time.time()
     steps = 1
-    if time.time() - st['at'] >= max(1, dx) / float(speed):
+    if time.time() - st['at'] >= max(1, dx) / float(speed) and not st['done']:
         if not right:                                          # a slow pass (the Roku takes a while to draw) moves on by several characters, so the scroll keeps to its speed
             budget, dd, steps = (nowt - st['at']) * speed, 0, 0
             while steps < 4 and dd + max(1, adv[(old + steps) % n]) <= budget:
@@ -436,6 +449,9 @@ def add_native_scroll(s, eid, x, y, w, h, font, text, speed, direction='left', o
             wrapped = new_k > old
         if on_wrap and wrapped:
             on_wrap()                                          # one whole turn of the scroll is done
+        st['dist'] += steps
+        if once and st['dist'] >= n:
+            new_k, st['done'] = 0, True                        # stop after one whole turn, with the start of the text showing
         st['k'] = new_k
         st['at'] = nowt
         moved = True
