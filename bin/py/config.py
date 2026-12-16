@@ -37,9 +37,9 @@ WIDGET_TYPES = [
     dict(type='np-remaining', label='Time remaining', section='Now playing', w=52, font=2, props=['font', 'align', 'face', 'px', 'bold']),
     dict(type='np-titleartist', label='Title with artist / album underneath (grouped)', section='Now playing', w=300, h=32, font=2, props=['h', 'font', 'align', 'face', 'px', 'bold', 'scroll', 'fmt'],
          fmts=['Artist', 'Album', 'Artist - Album', 'Album - Artist']),
-    dict(type='np-timebar', label='Time with progress bar underneath (grouped)', section='Now playing', w=200, h=32, font=2, align='center', valign='middle', sepsp=True, props=['h', 'font', 'align', 'face', 'px', 'bold', 'fmt', 'sep', 'round'],
+    dict(type='np-timebar', label='Time with progress bar underneath (grouped)', section='Now playing', w=200, h=32, font=2, align='center', valign='middle', sepsp=True, props=['h', 'font', 'align', 'face', 'px', 'bold', 'fmt', 'sep', 'round', 'barstyle'],
          fmts=['Elapsed / total', 'Elapsed / remaining', 'Elapsed only', 'Remaining only']),
-    dict(type='np-bar', label='Progress bar', section='Now playing', w=100, h=10, font=2, props=['h', 'round']),
+    dict(type='np-bar', label='Progress bar', section='Now playing', w=100, h=10, font=2, props=['h', 'round', 'barstyle']),
     dict(type='np-pause', label='Pause marker', section='Now playing', w=24, font=2, props=['font']),
     dict(type='np-playstate', label='Play / pause icon', section='Now playing', w=18, h=18, size=24, font=2, props=['fmt', 'size', 'align'], fmts=['Solid', 'Outline', 'Text']),
     dict(type='np-shuffle', label='Shuffle icon (when shuffle is on)', section='Now playing', w=22, h=18, size=24, font=2, props=['fmt', 'size', 'align'], fmts=['Arrows', 'Text']),
@@ -242,7 +242,7 @@ def custom_config(o):
                        'key': _s(_g(w, 'key')) if re.match(r'^[A-Za-z0-9_.\- ]{1,60}$', _s(_g(w, 'key'))) else '',
                        'face': _s(_g(w, 'face')) if FACE_RE.match(_s(_g(w, 'face'))) else '',
                        'px': px if 8 <= px <= 30 else 16, 'bold': to_bool(_g(w, 'bold')), 'scroll': to_bool(_g(w, 'scroll')), 'once': to_bool(_g(w, 'once')),
-                       'sepsp': to_bool(_g(w, 'sepsp')), 'noborder': to_bool(_g(w, 'noborder')), 'round': to_bool(_g(w, 'round')),
+                       'sepsp': to_bool(_g(w, 'sepsp')), 'noborder': to_bool(_g(w, 'noborder')), 'round': to_bool(_g(w, 'round')), 'barstyle': _s(_g(w, 'barstyle')) if _s(_g(w, 'barstyle')) in ('blocks', 'marker', 'dotted', 'ticks', 'double') else '',
                        'iconpos': _s(_g(w, 'iconpos')) if _s(_g(w, 'iconpos')) in ('left', 'right') else '',
                        'cdate': _s(_g(w, 'cdate')) if _valid_date(_s(_g(w, 'cdate'))) else '',
                        'ctime': _s(_g(w, 'ctime')) if re.match(r'^([01]\d|2[0-3]):[0-5]\d$', _s(_g(w, 'ctime'))) else '',
@@ -301,7 +301,7 @@ def normalise(o, ip=''):
         return d
     if re.match(r'^\d{1,3}(\.\d{1,3}){3}$', _s(o.get('ip'))):
         d['ip'] = _s(o['ip'])
-    if o.get('model') in ('auto', 'M2000', 'M1000', 'M1001', 'M500'):
+    if o.get('model') == 'auto' or o.get('model') in __import__('display').PROFILES:
         d['model'] = o['model']
     if o.get('mode') in ('message', 'clock', 'nowplaying', 'auto', 'sprites', 'weather', 'headlines', 'trains', 'flights', 'mqtt', 'countdown', 'custom', 'playlist', 'off'):
         d['mode'] = o['mode']
@@ -470,7 +470,7 @@ def normalise(o, ip=''):
         _clean_typeface(fl, d['flights'])
     sp = o.get('sprites')
     if isinstance(sp, dict):
-        if sp.get('character') in ('random', 'xmas', 'chase') or re.match(r'^[\w .\-()]{1,40}$', _s(sp.get('character'))):
+        if sp.get('character') in ('random', 'xmas', 'chase', 'eat') or re.match(r'^[\w .\-()]{1,40}$', _s(sp.get('character'))):
             d['sprites']['character'] = _s(sp['character'])
         sv = to_int(sp.get('speed'))
         if 1 <= sv <= 5 and not sp.get('step'):

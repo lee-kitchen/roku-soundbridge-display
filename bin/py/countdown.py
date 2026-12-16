@@ -204,7 +204,8 @@ def add_countdown_scene(s, c):
         return
     n = (tdt.date() - today).days
     lay = cd.get('layout') or 'icon'
-    if H < 32 and lay in ('icon', 'dhm', 'both', 'dtico'):
+    with_icon = H < 32 and lay in ('icon', 'dhm', 'both', 'dtico')       # a 16 pixel display shows these as one line, with the picture small at the left
+    if with_icon:
         lay = 'line'
     if n == 0:
         big, sm = 'TODAY!', ''
@@ -227,7 +228,17 @@ def add_countdown_scene(s, c):
 
     if lay == 'line':
         txt = f'TODAY is {name}!' if n == 0 else f'{big} {sm.replace(" until", " to")} {name}'
-        s.append(new_elem('cd-line', 0, 0, W, H, row('main', txt, 0, H)))
+        ic16, iw16 = [], 0
+        if with_icon and (cd.get('iconL', True) or cd.get('iconR', True)):
+            got = images.icon_cmds(img(cd.get('iconLN') or ev.get('icon')), 16, 16)
+            if got:
+                oy = max(0, (H - got[2]) // 2)
+                iw16 = got[1] + 6
+                for cmd in got[0]:
+                    m = re.match(r'^rect (\d+) (\d+) (\d+) (\d+)$', cmd)
+                    if m:
+                        ic16.append(f'rect {2 + int(m.group(1))} {oy + int(m.group(2))} {m.group(3)} {m.group(4)}')
+        s.append(new_elem('cd-line', 0, 0, W, H, ic16 + row('main', txt, 0, H, iw16, W - iw16)))
         return
     if lay == 'two':
         bot = 'is TODAY!' if n == 0 else f'{big} {sm.replace(" until", " to go")}'

@@ -79,6 +79,24 @@ def send_batch(cmds):
         cmds = [c for c in cmds if c.split(' ', 1)[0] in ('font', 'text', 'clear')]
         if not cmds:
             return
+    if display.width() < 512:                           # the unit centres 'text c' on its own panel: on a narrower display (chosen, or a smaller model) work the x out here
+        import fonts
+        W, fnt, out = display.width(), 2, []
+        for c in cmds:
+            if c.startswith('font '):
+                try:
+                    fnt = int(c[5:].split()[0])
+                except ValueError:
+                    pass
+            elif c.startswith('text c '):
+                try:
+                    y, rest = c[7:].split(' ', 1)
+                    txt = rest[1:rest.rindex('"')]
+                    c = f'text {max(0, (W - fonts.text_w(txt, fnt)) // 2)} {y} {rest}'
+                except (ValueError, IndexError):
+                    pass
+            out.append(c)
+        cmds = out
     # long drawings (custom fonts can be hundreds of rectangles) go in chunks so each wait stays within its timeout
     for i in range(0, len(cmds), 60):
         chunk = cmds[i:i + 60]

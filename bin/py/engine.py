@@ -428,7 +428,7 @@ def add_custom_widget(s, w):
             txt(f'{art} - {ttl}' if art and ttl else art + ttl)
         elif t == 'np-art':                                              # the cover of the song (or the station's logo), 32 high
             import nowplaying
-            pic = nowplaying._np_cover(v)
+            pic = nowplaying._np_cover16(v) if display.height() < 32 else nowplaying._np_cover(v)       # a 16 pixel display: the small cover (16 x 16) or station logo (30 x 16)
             if pic:
                 oy = max(0, (bh - pic[2]) // 2)
                 s.append(new_elem(wid, x, y, pic[1], min(bh, 32), [f'rect {x + int(c.split()[1])} {y + oy + int(c.split()[2])} {c.split()[3]} {c.split()[4]}' for c in pic[0]]))
@@ -510,8 +510,7 @@ def add_custom_widget(s, w):
                 by = y + th + 1
                 bhh = max(3, min(bh - th - 1, 8))
                 if by + bhh <= 32:
-                    _b = bar_args(x, by, bw, bhh, w.get('round'))
-                    npview.add_np_bar(s, x, by, bw, bhh, _b[0], _b[1], _b[2], _b[3], _b[4], min(1.0, float(el) / tot), wid + 'b')
+                    npview.np_bar(s, x, by, bw, bhh, min(1.0, float(el) / tot), wid + 'b', w.get('round'), w.get('barstyle'))
         elif t == 'np-remaining':
             if v['tot'] > 0:
                 cells('-' + npview.format_mmss(max(0, v['tot'] - v['el'])))
@@ -559,8 +558,7 @@ def add_custom_widget(s, w):
             txt(dotnet_fmt(nw, 'ddd d MMM yyyy'))
         elif t == 'np-bar':
             frac = min(1.0, float(v['el']) / v['tot']) if v['tot'] > 0 else 0.0
-            _b = bar_args(x, y, bw, bh, w.get('round'))
-            npview.add_np_bar(s, x, y, bw, bh, _b[0], _b[1], _b[2], _b[3], _b[4], frac, wid + 'b')
+            npview.np_bar(s, x, y, bw, bh, frac, wid + 'b', w.get('round'), w.get('barstyle'))
     elif t == 'ha-icon':
         size = int(w.get('size') or 16)
         if size not in (16, 24, 32):

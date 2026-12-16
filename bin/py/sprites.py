@@ -240,6 +240,10 @@ _sp = {'name': 'explorer', 'x': 0, 'dir': 1, 'frame': 'A', 'at': 0.0, 'prevKey':
 _last_sprite_key = [None]
 _ch = {'x': 0, 'dir': 1, 'pac': 0, 'walkP': 0, 'ghost': 'A', 'walkG': 6, 'at': 0.0, 'prevKey': None, 'prevX': 0, 'prevDir': 0, 'prevPac': 0, 'prevGhost': 'A'}
 _last_chase_key = [None]
+_eat = {'x': 60, 'pac': 1, 'walkP': 0, 'at': 0.0, 'hold': 0.0, 'prevKey': None, 'prevX': 0, 'prevPac': 0}
+_last_eat_key = [None]                  # the "eat" scene: the chomper runs across, the ghosts stand still and vanish as it reaches them
+EAT_GHOSTS = 3
+EAT_GAP = 56                            # ghost to ghost, left edge to left edge (a ghost is 32 wide)
 
 
 def reset_sprite():
@@ -248,6 +252,7 @@ def reset_sprite():
     _last_sprite_key[0] = None
     _ch.update(x=0, dir=1, pac=0, walkP=0, ghost='A', walkG=6, at=0.0, prevKey=None, prevX=0, prevDir=0, prevPac=0, prevGhost='A')
     _last_chase_key[0] = None
+    _eat.update(x=60, pac=1, walkP=0, at=0.0, hold=0.0, t0=0, prevKey=None); _last_eat_key[0] = None; _last_eat_g.clear()
     _wst.clear()
 CHASE_W = 164
 
@@ -312,6 +317,103 @@ def _step_chase():
         ch['x'] = mx; ch['dir'] = -1
     elif ch['x'] <= 0:
         ch['x'] = 0; ch['dir'] = 1
+
+
+def _eat_ghost_x(i):
+    """Where the i-th ghost stands (left edge): evenly along the display, still."""
+    return (_VW[0] - (EAT_GHOSTS * EAT_GAP - (EAT_GAP - 32))) // 2 + EAT_GAP * i                   # a tight bunch in the middle of the display
+
+
+GHOST_RATIO = 0.15                      # the ghosts drift away at this fraction of the chomper's speed, so he catches them up
+EAT_START = 60
+
+
+def _eat_goff(x):
+    return int((x - EAT_START) * GHOST_RATIO)
+
+
+def _wipe_cmds(rects, x, dx):
+    """The pixels a sprite loses when it moves dx to the right: a sliver at the left end of each of its rectangles."""
+    return [f'rect {x + q[1] * 2} {q[2] * 2} {min(dx, q[3] * 2)} {q[4] * 2}' for q in rects if x + q[1] * 2 >= 0]
+
+
+def _step_eat():
+    """Positions follow the clock (the chomper runs speed px a second, the ghosts GHOST_RATIO of that), so the pace is right however fast the unit takes updates."""
+    cfg = S.cfg['sprites']
+    e = _eat
+    now = time.time()
+    if now - e.get('seen', 0) > 2.0:                                # the scene has just (re)appeared: a fresh run
+        e['hold'] = 0.0
+        e['t0'] = 0
+    e['seen'] = now
+    if e['hold'] and now < e['hold']:
+        return
+    if e['hold'] or not e.get('t0'):                               # a new run (or the first): start from the left with all the ghosts back
+        e.update(hold=0.0, x=EAT_START, pac=1, walkP=0, prevKey=None, prevX=EAT_START, t0=now)
+        _last_eat_g.clear()
+        _last_eat_key[0] = None
+    nx = EAT_START + int(max(1.0, float(cfg['speed'])) * (now - e['t0']))
+    if nx == e['x']:
+        return
+    e['prevX'], e['prevPac'], e['prevKey'] = e['x'], e['pac'], _last_eat_key[0]
+    e['x'] = nx
+    if nx >= _VW[0]:
+        e['hold'] = now + 1e9                                      # one run only: when he is off the edge it stays over
+        e['t0'] = 0
+
+
+_last_eat_g = {}
+
+
+def _add_eat(s):
+    """The original chomper runs left to right, faster than the three ghosts (one fixed picture each, not animated) that drift ahead of him; he catches and eats them one by one, once.
+    The ghosts that are still whole move together, so they are one element (one copy command moves them all): the fewer commands per step, the smoother it runs on the unit."""
+    _step_eat()
+    S.group = 'eat'
+    e = _eat
+    px = int(e['x'])
+    goff = _eat_goff(px)
+    gr = sprite_rects('scared', 'A', 1)
+    whole = []
+    for i in range(EAT_GHOSTS):
+        gx = _eat_ghost_x(i) + goff
+        if e['hold'] or px + 32 >= gx + 30:                          # eaten right up, or the run is over
+            continue
+        bite = max(0, (px + 32 - gx + 1) // 2)                        # sprite columns of this ghost his mouth has already passed
+        if bite:                                                     # he is in it: draw only what is left, so it is eaten away from the left
+            gr2 = sprite_rects('scared', 'A', 1, False, bite, 15)
+            s.append(new_elem(f'eat-g{i}', gx + 2 * bite, 0, 32 - 2 * bite, 32, rect_cmds(gr2, gx)))
+        else:
+            whole.append((i, gx))
+    if whole:
+        x0 = whole[0][1]
+        x1 = whole[-1][1] + 32
+        cmds = []
+        for i, gx in whole:
+            cmds += rect_cmds(gr, gx)
+        el = new_elem('eat-gs', x0, 0, x1 - x0, 32, cmds)
+        ids = tuple(i for i, _ in whole)
+        last = _last_eat_g.get('b')                                  # (key, x, which ghosts) as last drawn
+        if last and last[0] != el['key'] and last[2] == ids and 0 < x0 - last[1] < 32:
+            dg = x0 - last[1]
+            el['inc'] = [f'blit {x0} 0 {last[1]} 0 {x1 - x0} 32', 'color 0', f'rect {last[1]} 0 {dg} 32', 'color 1']
+            el['incFrom'] = last[0]
+        _last_eat_g['b'] = (el['key'], x0, ids)
+        s.append(el)
+    else:
+        _last_eat_g.pop('b', None)
+    if not e['hold'] and -32 < px < _VW[0]:
+        pr = sprite_rects('chomper', 'B', 1)
+        x0 = max(0, px)
+        cmds = rect_cmds(pr, px)
+        el = new_elem('eat-p', x0, 0, min(_VW[0] - x0, 32 + (px - x0)), 32, cmds)
+        last = _last_eat_key[0]
+        if last and last[0] != el['key'] and 0 < px - last[1] < 32 and last[1] >= 0 and px + 32 <= _VW[0]:
+            dx = px - last[1]
+            el['inc'] = [f'blit {px} 0 {last[1]} 0 32 32', 'color 0', f'rect {last[1]} 0 {dx} 32', 'color 1']
+            el['incFrom'] = last[0]
+        _last_eat_key[0] = (el['key'], px)
+        s.append(el)
 
 
 def _add_chase(s):
@@ -492,6 +594,9 @@ def add_sprite_scene(s):
 def _add_sprite_scene(s):
     if S.cfg['sprites']['character'] == 'chase':
         _add_chase(s)
+        return
+    if S.cfg['sprites']['character'] == 'eat':
+        _add_eat(s)
         return
     _step_sprite()
     S.group = 'sprites'

@@ -4,7 +4,7 @@
     ['Start', [['index', 'Guide home'], ['getting-started', 'Getting started'], ['folders', 'Folders and files'], ['main-menu', 'The main menu']]],
     ['Screens', [['message', 'Message'], ['clock', 'Clock'], ['now-playing', 'Now playing'], ['weather', 'Weather'], ['headlines', 'Headlines'], ['trains', 'Trains'], ['flights', 'Flights'], ['countdown', 'Countdown'], ['sprites', 'Sprites'], ['custom-screens', 'Custom screens'], ['playlists', 'Screen playlists']]],
     ['Control', [['remote-control', 'Remote control'], ['radio-presets', 'Radio presets'], ['music-server', 'Music server']]],
-    ['Set up', [['connections', 'Connections'], ['roku-settings', 'Roku settings and backup']]],
+    ['Set up', [['connections', 'Connections'], ['roku-settings', 'Roku settings and backup'], ['demo', 'Demo']]],
     ['The unit', [['soundbridge-models', 'The SoundBridge models'], ['firmware', 'Firmware'], ['compared-with-original', 'Compared with the original'], ['troubleshooting', 'Troubleshooting']]]
   ];
   var flat = []; PAGES.forEach(function (g) { g[1].forEach(function (p) { flat.push(p); }); });

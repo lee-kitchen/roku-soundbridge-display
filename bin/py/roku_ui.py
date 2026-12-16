@@ -35,6 +35,7 @@ import diag                                     # noqa: E402
 import display                                  # noqa: E402
 import proxy                                    # noqa: E402
 import speech                                   # noqa: E402
+import demo                                     # noqa: E402
 import radiosearch                              # noqa: E402
 import shortlinks                               # noqa: E402
 import fonts                                     # noqa: E402
@@ -257,6 +258,19 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(json.dumps({'b64': mirror.grab()}))
             elif p == '/radio':
                 self._radio(urllib.parse.parse_qs(u.query))
+            elif p.startswith('/demo/') and p.rsplit('.', 1)[-1] in ('mp3', 'pls') and any(p[6:].rsplit('.', 1)[0] == demo.files(k)[0][:-4] for k in demo.KINDS):      # the Demo's soundtracks (played by the Roku like a radio station)
+                stem = p[6:].rsplit('.', 1)[0]
+                if p.endswith('.pls'):
+                    host = (self.headers.get('Host') or '').strip() or socket.gethostname()
+                    self._send('[playlist]\r\nNumberOfEntries=1\r\nFile1=http://' + host + '/demo/' + stem + '.mp3\r\nTitle1=Roku UI Demo\r\nLength1=-1\r\nVersion=2\r\n', 'audio/x-scpls')
+                else:
+                    try:
+                        with open(os.path.join(demo.DIR, stem + '.mp3'), 'rb') as f:
+                            self._send(f.read(), 'audio/mpeg')
+                    except OSError:
+                        self._send(b'', 'text/plain', 404)
+            elif p == '/api/demo':
+                self._send(json.dumps(demo.status()))
             elif p.startswith('/speech/') and p.endswith('.pls'):        # the same clip as a one-entry playlist (what the Roku's "play this address" expects)
                 nm = p[8:-4] + '.mp3'
                 if speech.read(nm) is None:
@@ -325,8 +339,8 @@ class Handler(BaseHTTPRequestHandler):
                         self._send(f.read(), ct, 200, {'Cache-Control': 'no-cache'})
                 else:
                     self._send('Not found', 'text/plain', 404)
-            elif p == '/firmware-docs' or p.startswith('/firmware-docs/'):       # the firmware write-ups and the interactive ROM map (firmware/firmware-extracted), read-only
-                base = os.path.realpath(os.path.join(DATA, 'firmware', 'firmware-extracted'))
+            elif p == '/firmware-docs' or p.startswith('/firmware-docs/'):       # the firmware write-ups and the interactive ROM map (documentation/firmware), read-only
+                base = os.path.realpath(os.path.join(DATA, 'documentation', 'firmware'))
                 rel = urllib.parse.unquote(p[len('/firmware-docs/'):]) or 'Firmware_Map.html'
                 fp = os.path.realpath(os.path.join(base, rel))
                 ext = fp.rsplit('.', 1)[-1].lower()
@@ -507,7 +521,7 @@ class Handler(BaseHTTPRequestHandler):
             elif p == '/api/preview':                         # the picture of a layout being edited, drawn with sample data
                 try:
                     d = json.loads(raw.decode('utf-8-sig'))
-                    r = screens.preview_scenes([('ve', d.get('patch') if isinstance(d.get('patch'), dict) else {})], None, d.get('sample') if isinstance(d.get('sample'), dict) else None, bool(d.get('animate')))
+                    r = screens.preview_scenes([('ve', d.get('patch') if isinstance(d.get('patch'), dict) else {})], d.get('model') if isinstance(d.get('model'), str) else None, d.get('sample') if isinstance(d.get('sample'), dict) else None, bool(d.get('animate')))
                     self._send(json.dumps(r.get('ve') or {'scene': [], 'w': 512, 'h': 32}))
                 except (ValueError, TypeError) as e:
                     self._send(json.dumps({'error': str(e)}), 'application/json', 503)
@@ -623,6 +637,15 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     hide = adv = spk = False
                 self._send(json.dumps(diag.start((av or {}).get('version') if isinstance(av, dict) else None, wake=lambda: (setattr(S, 'next_try', 0.0), _wake.set()), hide=hide, advanced=adv, speak_port=(self.server.server_address[1] if spk else 0))))
+            elif p == '/api/demo':                            # start or stop the Demo (a showcase on the Roku's display, with sound)
+                try:
+                    act = str(json.loads(raw.decode('utf-8-sig') or '{}').get('action') or '')
+                except ValueError:
+                    act = ''
+                if act == 'stop':
+                    self._send(json.dumps(demo.stop()))
+                else:
+                    self._send(json.dumps(demo.start(str(S.cfg.get('ip') or '') if S.shell is not None else '', self.server.server_address[1], wake=lambda: (setattr(S, 'next_try', 0.0), _wake.set()))))
             elif p == '/api/fwtrial':
                 d = json.loads(raw.decode('utf-8-sig'))
                 blocked = None
@@ -928,7 +951,7 @@ def main():
         for ad in lan_addresses():
             print(f'  From your phone (same Wi-Fi): http://{ad}:{a.port}/')
 
-    def _report():                                                # keep manuals/Roku-RCP-commands.* in step with what the app uses
+    def _report():                                                # keep documentation/manuals/Roku-RCP-commands.* in step with what the app uses
         try:
             import rcp_report
             rcp_report.build()

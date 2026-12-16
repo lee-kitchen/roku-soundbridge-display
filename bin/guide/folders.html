@@ -25,8 +25,10 @@
   icons/                a cache of downloaded icons (made for you)
   images/               pictures you upload (made when you upload one)
   firmware/             a firmware file for the update trial (optional)
-  manuals/              the manuals and notes (optional)
-  blog/                 the press release and blog post (optional)
+  documentation/        write-ups and notes (optional)
+    manuals/              the manuals and notes on models and commands
+    blog/                 the press release and blog post
+    firmware/   the taken-apart 3.0.44 firmware and its notes
   archive/              old copies (not needed)
   ffmpeg/               ffmpeg.exe for AAC streams (optional)
   Start-RokuUI-Python.cmd   Windows launcher (convenience)
@@ -52,12 +54,14 @@
 <table>
 <tr><th>Path</th><th>What it is</th><th>If it is missing</th></tr>
 <tr><td><code>bin/guide/</code></td><td>this user guide</td><td>the Help links give "not found"</td></tr>
+<tr><td><code>bin/speech/</code></td><td>the spoken clips (MP3) that Diagnostics plays through the Roku when <b>Speak progress</b> is ticked. They come with the app and work on any computer</td><td>the Roku stays silent during Diagnostics; nothing else is affected</td></tr>
 <tr><td><code>bin/pwa/</code></td><td>the icons, launch screens and manifest that let a phone install the page as an app</td><td>the page cannot be installed on a phone's home screen; everything else works</td></tr>
 <tr><td><code>fonts/</code></td><td>your own <code>.ttf</code> or <code>.otf</code> typefaces for text on the display</td><td>only the built-in fonts and the system fonts are offered</td></tr>
 <tr><td><code>firmware/</code></td><td>an <code>UPDATE.ROK</code> file, offered (still with a deliberately wrong checksum) by the software update trial. It can hold certificates: keep it private.</td><td>the trial offers a block of zeros instead</td></tr>
 <tr><td><code>ffmpeg/</code></td><td><code>ffmpeg.exe</code> next to <code>bin/</code>. Not needed if ffmpeg is installed and on the PATH.</td><td>AAC radio streams cannot be relayed</td></tr>
-<tr><td><code>manuals/</code></td><td>the SoundBridge manuals, the model, firmware and command notes, and the command report that the app rebuilds when it starts</td><td>nothing; the report is simply not refreshed</td></tr>
-<tr><td><code>blog/</code></td><td>the press release, the blog post and their screenshots</td><td>nothing</td></tr>
+<tr><td><code>documentation/firmware/</code></td><td>the notes on the taken-apart 3.0.44 firmware, the interactive ROM map, and the decoded language file that Diagnostics compares a unit's own file with. The app serves the notes as pages from its <b>firmware</b> guide page</td><td>nothing; the firmware pages are not available and Diagnostics skips the language comparison</td></tr>
+<tr><td><code>documentation/manuals/</code></td><td>the SoundBridge manuals, the model, firmware and command notes, and the command report that the app rebuilds when it starts</td><td>nothing; the report is simply not refreshed</td></tr>
+<tr><td><code>documentation/blog/</code></td><td>the press release, the blog post and their screenshots</td><td>nothing</td></tr>
 <tr><td><code>archive/</code></td><td>old copies of files kept for rolling back</td><td>nothing; safe to delete</td></tr>
 <tr><td><code>Start-RokuUI-Python.cmd</code>, <code>README.md</code></td><td>the Windows launcher and the overview</td><td>start the program from a command line instead</td></tr>
 </table>
@@ -87,5 +91,5 @@
 <ol><li>The <code>bin</code> folder (and <code>Start-RokuUI-Python.cmd</code> on Windows).</li>
 <li>Your data: <code>app_config</code>, <code>screens</code>, <code>sprites</code>, <code>fonts</code> and <code>images</code>. (<code>icons</code> will rebuild itself.)</li>
 <li>Install the packages from <code>bin/py/requirements.txt</code>, then start it.</li></ol>
-<p>That is everything: the manuals, the blog folder and the archive are not needed.</p>
+<p>That is everything: the documentation folder (manuals, blog and firmware notes) and the archive are not needed.</p>
 </main><script src="guide.js"></script></body></html>

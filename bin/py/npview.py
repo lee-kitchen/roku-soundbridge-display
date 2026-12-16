@@ -175,6 +175,100 @@ def add_np_bar(s, x, y, w, h, base, fx, fy, fmax, fh, frac, eid='bar'):
     s.append(e)
 
 
+def _edges(x, y, w, h):
+    """The four sides of a frame with its four corner pixels left out, as 1 pixel rectangles (the unit's own `line` command is not used: its end point is not reliable)."""
+    return [f'rect {x + 1} {y} {w - 2} 1', f'rect {x + 1} {y + h - 1} {w - 2} 1', f'rect {x} {y + 1} 1 {h - 2}', f'rect {x + w - 1} {y + 1} 1 {h - 2}']
+
+
+BAR_STYLES = ('', 'blocks', 'marker', 'dotted', 'ticks', 'double')       # '' = solid
+
+
+def np_bar(s, x, y, w, h, frac, eid='bar', rnd=False, style=''):
+    """A progress bar for the Custom screens, in one of several styles (BAR_STYLES). Every style except the marker only ever adds pixels as the
+    song goes on, so growth is sent as just the new slice. Solid: a filled frame (rounded: the four corner pixels left out). Blocks: separate
+    blocks in a frame, like the Diagnostics bar. Marker: a thin line with a small block at the position. Dotted: a row of dots that turn into
+    a solid line. Ticks: a ruler with a mark every 10%. Double: two thin lines that fill in."""
+    frac = max(0.0, min(1.0, frac))
+    rnd = bool(rnd) and w >= 6 and h >= 3
+    ym = y + h // 2
+    inc_ok = True
+    if style == 'blocks' and h >= 5 and w >= 12:
+        base = [*_edges(x, y, w, h)] if rnd else [f'framerect {x} {y} {w} {h}']
+        cw = 7 if w >= 60 else (5 if w >= 30 else 3)               # block pitch: a block is cw-1 wide with a gap of 1
+        n = max(1, (w - 4) // cw)
+        total, fill = n, min(n, int(math.floor(n * frac + 1e-9)))
+
+        def cmds_for(a, b):
+            return [f'rect {x + 2 + k * cw} {y + 2} {cw - 1} {h - 4}' for k in range(a, b)]
+    elif style == 'marker' and w >= 8:
+        mw = 3
+        total = w - mw
+        fill = int(round(total * frac))
+        base = [f'rect {x} {ym} {w} 1']
+        inc_ok = False
+
+        def cmds_for(a, b):                                          # the marker sits at b; nothing is added to it
+            return [f'rect {x + b} {y} {mw} {h}']
+    elif style == 'dotted' and w >= 8:
+        hd = 2 if h >= 4 else 1
+        yd = y + (h - hd) // 2
+        total, fill = w, int(math.floor(w * frac))
+        base = [f'rect {x + k} {yd} 2 {hd}' for k in range(0, w - 1, 4)]
+
+        def cmds_for(a, b):
+            return [f'rect {x + a} {yd} {b - a} {hd}'] if b > a else []
+    elif style == 'ticks' and w >= 22 and h >= 4:
+        th = max(3, min(h, 3))                                       # the filled part is a 3 pixel line along the middle
+        yt = y + (h - th) // 2
+        total, fill = w, int(math.floor(w * frac))
+        base = []
+        for i in range(11):
+            tx = x + int(round((w - 1) * i / 10.0))
+            tl = h if i in (0, 5, 10) else max(2, h // 2)
+            base.append(f'rect {tx} {y + (h - tl) // 2} 1 {tl}')
+
+        def cmds_for(a, b):
+            return [f'rect {x + a} {yt} {b - a} {th}'] if b > a else []
+    elif style == 'double' and w >= 6 and h >= 3:
+        ya = y + (h - 3) // 2
+        total, fill = w, int(math.floor(w * frac))
+        base = [f'rect {x} {ya} {w} 1', f'rect {x} {ya + 2} {w} 1']
+
+        def cmds_for(a, b):
+            return [f'rect {x + a} {ya} {b - a} 3'] if b > a else []
+    else:
+        style = ''                                                   # solid (also the fallback when a bar is too small for the chosen style)
+        if rnd:
+            base = [*_edges(x, y, w, h)]
+        else:
+            base = [f'framerect {x} {y} {w} {h}']
+        total, fill = w, int(math.floor(w * frac))
+
+        def cmds_for(a, b):                                          # the columns a up to b; a rounded bar leaves out its corner pixels
+            if b <= a:
+                return []
+            if not rnd:
+                return [f'rect {x + a} {y} {b - a} {h}']
+            out = []
+            lo, hi = max(a, 1), min(b, w - 1)
+            if hi > lo:
+                out.append(f'rect {x + lo} {y} {hi - lo} {h}')
+            if a == 0 and b > 0:
+                out.append(f'rect {x} {y + 1} 1 {h - 2}')
+            if b == w and a < w:
+                out.append(f'rect {x + w - 1} {y + 1} 1 {h - 2}')
+            return out
+    first = fill > 0 or style == 'marker'
+    e = new_elem(eid, x, y, w, h, base + (cmds_for(0, fill) if style != 'marker' else cmds_for(fill, fill)) if first else base)
+    geom = f"{';'.join(base[:3])}|{len(base)}|{x},{y},{w},{h}|{style}|{int(rnd)}|{total}"
+    b = _np_bars.setdefault(eid, {'geom': '', 'fill': 0, 'key': None})
+    if inc_ok and b['geom'] == geom and b['key'] and fill > b['fill']:
+        e['inc'] = cmds_for(b['fill'], fill)
+        e['incFrom'] = b['key']
+    b.update(geom=geom, fill=fill, key=e['key'])
+    s.append(e)
+
+
 def update_now_playing(needed):
     """Ask the Roku through a background worker (never blocks the display loop): one request in flight, the answer is picked up on a later pass."""
     c = S.cfg

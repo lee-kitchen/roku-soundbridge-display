@@ -112,6 +112,7 @@
   #rcremote .vol{box-shadow:0 3px 0 #0a0b0d,0 5px 7px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2);background:linear-gradient(#41454c,#292b30)}
   #rcremote .vol .rk{box-shadow:none;background:transparent;transform:none} #rcremote .vol .rk:hover{background:rgba(255,255,255,.05)} #rcremote .vol .rk:active{background:rgba(0,0,0,.4);box-shadow:inset 0 2px 5px rgba(0,0,0,.55);color:#9ff7ea;transform:none}
   #rcremote #rcr-x{box-shadow:0 2px 0 #0a0b0d} #rcremote #rcr-x:active{transform:translateY(2px);box-shadow:none}
+  #rcremote .rcr-row3.rcr-tr{grid-template-columns:repeat(4,1fr)}
   #rcremote .rcr-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 10px} #rcremote .rk.sm,#rcremote .rk.pw{height:34px}
   #rcremote .rk.pw{width:42px;font-size:18px;color:#62f2e0} #rcremote .rk.pw.off{color:#f27d62;background:#3a1a16} #rcremote .rcr-row3>.rk.sm:last-child{}
   #rcremote .rcr-pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,48px);gap:4px;margin:8px 0 12px;padding:6px;background:#17181b;border-radius:70px}
@@ -203,7 +204,7 @@
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:20px}
   .modes button[data-mode="music"]{position:relative} .modes .mstate{position:absolute;top:5px;right:16px;width:8px;height:8px;border-radius:50%;background:#6b6e73;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none} .modes .mstate[data-s="run"]{background:#3ddc84;box-shadow:0 0 5px rgba(61,220,132,.8)} .modes .mstate[data-s="down"]{background:#f2b862;box-shadow:0 0 5px rgba(242,184,98,.7)}
   #mu-start,#mu-stop{font-weight:600} #mu-start{background:#1f6b3a;border-color:#3ddc84;color:#fff} #mu-start:hover:not(:disabled){background:#27854a} #mu-stop{background:#7a2323;border-color:#ff6b6b;color:#fff} #mu-stop:hover:not(:disabled){background:#9a2d2d} #mu-start:disabled,#mu-stop:disabled{opacity:.4;cursor:default}
-  html.textonly [data-grp="app"],html.textonly #modes .more,html.textonly #modes-more,html.textonly #rcr-view{display:none!important}
+  html.textonly [data-grp="app"]:not(#demo-btn),html.textonly #modes .more,html.textonly #modes-more,html.textonly #rcr-view{display:none!important}
   .modes .mhead{flex-basis:100%;width:100%;grid-column:1/-1;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 0;padding:0 2px}
   .modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
   .modes button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:8px 16px;border-radius:8px;font:inherit;cursor:pointer}
@@ -756,7 +757,7 @@
         <button type="button" class="rk lf" data-k="CK_WEST" title="&#9664;">&#9664;</button><button type="button" class="rk sel" data-k="CK_SELECT" title="select">select</button><button type="button" class="rk rt" data-k="CK_EAST" title="&#9654;">&#9654;</button>
         <span></span><button type="button" class="rk dn" data-k="CK_SOUTH" title="&#9660;">&#9660;</button><span></span>
       </div>
-      <div class="rcr-row3"><button type="button" class="rk sm" data-k="CK_PREVIOUS" title="Previous track" aria-label="Previous track"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><rect x="4" y="5" width="3" height="14" rx="1"/><path d="M20 5v14L9 12z"/></svg></button><button type="button" class="rk sm" id="rcr-pp" data-k="CK_PAUSE" title="Play / pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><path d="M2 5l9 7-9 7z"/><rect x="14" y="5" width="3.5" height="14" rx="1"/><rect x="19.5" y="5" width="3.5" height="14" rx="1"/></svg></button><button type="button" class="rk sm" data-k="CK_NEXT" title="Next track" aria-label="Next track"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><rect x="17" y="5" width="3" height="14" rx="1"/><path d="M4 5v14l11-7z"/></svg></button></div>
+      <div class="rcr-row3 rcr-tr"><button type="button" class="rk sm" data-k="CK_PREVIOUS" title="Previous track" aria-label="Previous track"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><rect x="4" y="5" width="3" height="14" rx="1"/><path d="M20 5v14L9 12z"/></svg></button><button type="button" class="rk sm" id="rcr-pp" data-k="CK_PAUSE" title="Play / pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><path d="M2 5l9 7-9 7z"/><rect x="14" y="5" width="3.5" height="14" rx="1"/><rect x="19.5" y="5" width="3.5" height="14" rx="1"/></svg></button><button type="button" class="rk sm" data-k="CK_STOP" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button type="button" class="rk sm" data-k="CK_NEXT" title="Next track" aria-label="Next track"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><rect x="17" y="5" width="3" height="14" rx="1"/><path d="M4 5v14l11-7z"/></svg></button></div>
       <div class="rcr-row3"><button type="button" class="rk sm" data-k="CK_SOURCE" title="Source: switch between the radio, music servers and other inputs"><i class="ic">&#8644;</i>source</button><button type="button" class="rk sm" id="rcr-find" title="Find music: search your music folder"><i class="ic">&#8981;</i>find</button><button type="button" class="rk sm" data-k="CK_PLAYLISTS" title="Playlists"><i class="ic">&#9776;</i>lists</button></div>
       <div class="rcr-row3 rcr-low">
         <div class="lcol"><button type="button" class="rk sm" id="rcr-sleep" title="Sleep timer: press to step through 15, 30, 60 and 90 minutes, then off. The music fades out and pauses when it ends"><i class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="display:block"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></i><span class="sl-t">sleep</span></button><button type="button" class="rk sm" id="rcr-radio" title="Internet radio presets"><i class="ic">&#9835;</i>radio</button><button type="button" class="rk sm" id="rcr-queue" title="Show what is queued to play, jump to a track or remove one"><i class="ic">&#9776;</i>queue</button><button type="button" class="rk sm" id="rcr-info" title="Info: show the next fact about the song"><i class="ic">&#9432;</i>info</button></div>
@@ -789,6 +790,7 @@
       <button data-grp="app" data-mode="playlist" title="Cycle through a list of screens, each shown for its own number of seconds">Screen Playlists</button>
       <button data-grp="app" data-mode="music" data-title="Music Server" title="Your own playlists, shown to the SoundBridge as a media server">Music Server<i class="mstate" id="mu-menustate"></i></button>
       <button data-grp="app" type="button" id="apiset" title="Connections and secrets: weather, Home Assistant, MQTT, train tokens">Connections</button>
+      <button data-grp="app" data-mode="demo" id="demo-btn" title="A short showcase of what the app can do on the connected Roku, with a spoken narration and music (needs a connected Roku that is not playing)">Demo</button>
       <div class="mhead" data-grp="app">Screen Displays</div>
       <button type="button" id="modes-more" class="modes-more" title="The templates and tools that screens are made from">More &#9662;</button>
       <button class="more" data-mode="message" title="Show your own text on one to four lines">Message</button>
@@ -1493,12 +1495,18 @@
       <label class="check" style="margin-top:12px"><input type="checkbox" id="sc-pvon" checked> Show a preview of each screen</label>
       <div class="sclist" id="sc-list"></div>
     </div>
+    <div class="panel" id="p-demo">
+      <p class="note" id="demo-about">A short showcase of what this app can put on your Roku's display, with a spoken narration over music that the Roku plays itself.</p>
+      <div class="dg-btns" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn btn-primary" id="demo-run"><span data-ico="show"></span>Start the demo</button><button type="button" class="btn" id="demo-stop" disabled><span data-ico="restart"></span>Stop</button><span class="np" id="demo-msg" style="margin:0"></span></div>
+      <div id="demo-bar" style="display:none;margin-top:12px;height:8px;border-radius:4px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--accent);transition:width .3s"></i></div>
+      <p class="note" style="margin-top:12px">The Roku must be on and not playing anything. The demo takes over the display and plays its sound through the Roku at the volume it is set to now; press <b>Stop</b> at any time to put everything back.</p>
+    </div>
     <div class="panel" id="p-diag">
       <p class="note">Asks the connected Roku everything it will tell us and writes it up as one detailed Markdown report: name, model, MAC and IP address, software version, flash (ROM) size, memory, network, running threads, settings, the commands it supports and what that says about its features. Only read-only questions are asked: nothing is changed and the unit is not restarted.</p>
-      <div class="pxrow dg-btns" style="gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn btn-primary" id="dg-run"><span data-ico="update"></span>Run diagnostics</button><button type="button" class="btn" id="dg-last" title="Show the report that was saved most recently, without running anything"><span data-ico="folder"></span>View last saved report</button><button type="button" class="btn" id="dg-dl" style="display:none"><span data-ico="backup"></span>Download the report</button><button type="button" class="btn" id="dg-copy" style="display:none"><span data-ico="copy"></span>Copy</button><span class="np" id="dg-msg" style="margin:0"></span></div>
-      <label class="check" style="margin-top:10px"><input type="checkbox" id="dg-hide"> Make a copy that is safe to share: hide addresses, the network name, music servers and presets</label>
-      <label class="check" style="margin-top:6px"><input type="checkbox" id="dg-adv"> Advanced checks: briefly change a few settings (volume, view, scrolling, options), check each took effect and put it back</label>
-      <label class="check" style="margin-top:6px"><input type="checkbox" id="dg-spk"> Speak progress through the Roku (it says each stage out loud; only when nothing is playing, and playback is stopped at the end)</label>
+      <div class="dg-btns" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn btn-primary" id="dg-run"><span data-ico="update"></span>Run diagnostics</button><button type="button" class="btn" id="dg-last" title="Show the report that was saved most recently, without running anything"><span data-ico="folder"></span>View last saved report</button><button type="button" class="btn" id="dg-dl" style="display:none"><span data-ico="backup"></span>Download the report</button><button type="button" class="btn" id="dg-copy" style="display:none"><span data-ico="copy"></span>Copy</button><span class="np" id="dg-msg" style="margin:0"></span></div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="dg-hide" checked> Make a copy that is safe to share: hide addresses, the network name, music servers and presets</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="dg-adv" checked> Advanced checks: briefly change a few settings (volume, view, scrolling, options), check each took effect and put it back</label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="dg-spk" checked> Speak progress through the Roku (the Roku says each stage out loud. It only starts if nothing is playing, and stops playback at the end)</label>
       <div id="dg-bar" style="display:none;margin-top:12px;height:8px;border-radius:4px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--accent);transition:width .3s"></i></div>
       <div id="dg-steps" style="display:none;margin-top:8px;max-height:220px;overflow:auto;font:12px/1.6 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px 12px"></div>
       <div class="np" id="dg-saved" style="margin-top:8px"></div>
@@ -1508,10 +1516,10 @@
       <p class="note">The Roku's own settings, read from the SoundBridge itself. Changes here are sent straight to it.</p>
       <details class="npgrp g-main"><summary>Connection <small id="rs-conn-sum">address and model</small></summary><div class="npbody">
         <div class="grid">
-          <div><label for="ip">Roku IP address</label><div class="pxrow" style="gap:8px"><input type="text" id="ip" maxlength="15" placeholder="192.168.1.50" style="flex:1;min-width:0"><button type="button" class="btn" id="st-find" title="Look for a SoundBridge on your network">Find&hellip;</button></div></div>
-          <div><label for="model">SoundBridge model</label><div class="pxrow" style="gap:8px"><select id="model" style="flex:1;min-width:0"><option value="auto">Auto-detect</option><option value="M2000">M2000 (512 x 32)</option><option value="M1000">M1000 (280 x 16, 2 lines)</option><option value="M1001">M1001 (280 x 16, 2 lines)</option><option value="M500">M500 (text only, 40 x 2)</option></select><button type="button" class="btn st-test" data-what="detect">Detect now</button></div>
+          <div><label for="ip">Roku IP address</label><div style="display:flex;align-items:center;gap:8px"><input type="text" id="ip" maxlength="15" placeholder="192.168.1.50" style="flex:1;min-width:0"><button type="button" class="btn" id="st-find" title="Look for a SoundBridge on your network">Find&hellip;</button></div></div>
+          <div><label for="model">SoundBridge model</label><div style="display:flex;align-items:center;gap:8px"><select id="model" style="flex:1;min-width:0"><option value="auto">Auto-detect</option><option value="M2000">M2000 (512 x 32)</option><option value="M1000">M1000 (280 x 16, 2 lines)</option><option value="M1001">M1001 (280 x 16, 2 lines)</option><option value="M500">M500 (text only, 40 x 2)</option><option value="R1000">R1000 SoundBridge Radio (280 x 32)</option><option value="M1001HR">Pinnacle M1001HR (280 x 32, reported)</option><option value="M400PX">Pinnacle M400PX (text only, 2 x 16, reported)</option><option value="P-M1001">Pinnacle SoundBridge, M1001-like (280 x 16)</option><option value="P-RADIO">Pinnacle SoundBridge Radio (280 x 32)</option></select><button type="button" class="btn st-test" data-what="detect">Detect now</button></div>
             <div class="np" id="model-note" style="margin-top:6px"></div></div>
-          <div><label>Connection</label><div class="pxrow" style="gap:8px"><div class="np" id="st-roku" style="margin-top:0;flex:1;min-width:0"></div><button type="button" class="btn st-test" data-what="roku">Test</button></div></div>
+          <div><label>Connection</label><div style="display:flex;align-items:center;gap:8px"><div class="np" id="st-roku" style="margin-top:0;flex:1;min-width:0"></div><button type="button" class="btn st-test" data-what="roku">Test</button></div></div>
         </div>
       </div></details>
       <details class="npgrp g-main"><summary>Device <small id="rs-dev-sum">name and type</small></summary><div class="npbody">
@@ -2175,15 +2183,17 @@ async function remAuto() {
     else { setMode('clock'); queueSave(); }
     msg('Scroll off'); return;
   }
-  if (!playlist.steps.some(z => z.enabled !== false)) { msg('There is no Screen playlist yet'); return; }
+  if (playlist.steps.filter(z => z.enabled !== false).length < 2) { msg(playlist.steps.some(z => z.enabled !== false) ? 'There is only one screen in the Screen playlist, so there is nothing to scroll' : 'There is no Screen playlist yet'); return; }
   localStorage.setItem('autoPrev', JSON.stringify({ mode: cfg.mode || dispMode, screen: cfg.screen || '' }));
   setMode('playlist'); queueSave(); msg('Scroll on: the Screen playlist is running');
 }
 $('#rcr-auto').addEventListener('click', remAuto);
-function remAutoUI() {                                                         // green: the playlist is running; red: there is one but it is off; grey: there is no playlist
-  const b = $('#rcr-auto'), on = !!(window.lastCfg && window.lastCfg.mode === 'playlist'), has = playlist.steps.some(z => z.enabled !== false);
+function remAutoUI() {                                                         // green: the playlist is running; red: there are screens to run but it is off; grey: fewer than two screens, so there is nothing to scroll through
+  const b = $('#rcr-auto'), on = !!(window.lastCfg && window.lastCfg.mode === 'playlist'), n = playlist.steps.filter(z => z.enabled !== false).length, has = n >= 2;
   b.classList.toggle('auto-on', on); b.classList.toggle('auto-off', !on && has); b.classList.toggle('auto-none', !on && !has); b.disabled = remPaused || (!on && !has); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  if (remPaused) return; b.title = on ? 'Scroll is on: the Screen playlist is running. Press to stop it' : has ? 'Scroll is off. Press to run the Screen playlist' : 'There is no Screen playlist yet: make one on the Screen playlist page';
+  const ly = $('#rcr-layout'), few = !remPaused && !lyS && lyList().length < 2;                 // the Screens button flicks through the screens: with one there is nothing to flick to
+  if (ly && !remPaused) { ly.disabled = few; ly.classList.toggle('auto-none', few); ly.title = few ? 'Screens: there is only one screen, so there is nothing to flick through' : 'Screens: flick through your favourite screens'; }
+  if (remPaused) return; b.title = on ? 'Scroll is on: the Screen playlist is running. Press to stop it' : has ? 'Scroll is off. Press to run the Screen playlist' : n === 1 ? 'Scroll needs at least two screens in the Screen playlist (there is only one)' : 'There is no Screen playlist yet: make one on the Screen playlist page';
 }
 $('#rcr-radio').addEventListener('click', remRadio);
 const fmLoad = () => { try { return JSON.parse(localStorage.getItem('findRecent') || '[]'); } catch (e) { return []; } };
@@ -2488,6 +2498,7 @@ document.querySelectorAll('#rcremote .rk[data-k]').forEach(b => b.addEventListen
     catch (e) { m.style.color = 'var(--bad)'; m.textContent = String(e.message || e); }
     b.title = on ? 'In standby: press to switch on' : 'Standby'; return;
   }
+  if (key === 'CK_STOP') { await rcDo(['Stop']); return; }                                 // stop what is playing (the same Stop command as the Mini Remote)
   if (key === 'CK_VOLUME_UP' || key === 'CK_VOLUME_DOWN') return;                       // volume has its own press-and-hold handling below
   if (key === 'CK_BRIGHTNESS') { lyStop(); if (brS) brStop(false); else brStart(); return; }
   if (lyS && key !== 'CK_POWER') {                                                       // layout mode: left / right flick through the layouts
@@ -2927,7 +2938,7 @@ async function rcSync() {          // the remote is part of the Now playing sect
   if (rcOpen) { rcStatus(); if (rcFirst) { rcFirst = false; rcPresets(); await rcServers(); rcLoad(['ListContainerContents', 'GetCurrentContainerPath']); } }
 }setInterval(rcStatus, 2500);
 /* ---------- Help links: each page opens its own page of the user guide ---------- */
-{ const HELP = { message: 'message', clock: 'clock', nowplaying: 'now-playing', weather: 'weather', headlines: 'headlines', trains: 'trains', flights: 'flights', countdown: 'countdown', sprites: 'sprites', playlist: 'playlists', music: 'music-server', presets: 'radio-presets', remotectl: 'remote-control', library: 'remote-control.html#library', rokuset: 'roku-settings', diag: 'roku-settings', screens: 'custom-screens', custom: 'custom-screens', edit: 'custom-screens', npdesign: 'now-playing' };
+{ const HELP = { message: 'message', clock: 'clock', nowplaying: 'now-playing', weather: 'weather', headlines: 'headlines', trains: 'trains', flights: 'flights', countdown: 'countdown', sprites: 'sprites', playlist: 'playlists', music: 'music-server', presets: 'radio-presets', remotectl: 'remote-control', library: 'remote-control.html#library', rokuset: 'roku-settings', diag: 'roku-settings.html#diagnostics', demo: 'demo', screens: 'custom-screens', custom: 'custom-screens', edit: 'custom-screens', npdesign: 'now-playing' };
   const mk = pg => { const a = document.createElement('a'); a.className = 'helplink'; a.href = '/guide/' + (pg.includes('.') ? pg : pg + '.html'); a.target = '_blank'; a.rel = 'noopener'; a.textContent = '? Help'; a.title = 'Open this page in the user guide'; return a; };
   document.querySelectorAll('.panel').forEach(p => { const k = p.id.replace(/^p-/, ''); if (HELP[k]) p.insertBefore(mk(HELP[k]), p.firstChild); });
   const st = document.querySelector('#settings > .pgtitle'); if (st) st.insertBefore(mk('connections'), st.querySelector('#st-back')); }   // Help first, then the close button, both pushed to the right
@@ -3153,8 +3164,8 @@ function renderPlaylist() {
     if (st.screen === 'nowplaying' || (st.screen === 'screen' && (SC.list.find(z => z.id === st.sid) || {}).template === 'nowplaying')) { const c2 = document.createElement('input'); c2.type = 'checkbox'; c2.checked = st.skipIdle !== false; c2.addEventListener('change', () => { st.skipIdle = c2.checked; queueSave(); }); sk.appendChild(c2); sk.appendChild(document.createTextNode('skip when idle')); }
     const mv = (d, txt) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'x'; b.textContent = txt; const to = i + d; b.disabled = to < 0 || to >= PLX().steps.length;
       b.addEventListener('click', () => { const a = PLX().steps; [a[i], a[to]] = [a[to], a[i]]; renderPlaylist(); queueSave(); }); return b; };
-    const del = document.createElement('button'); del.type = 'button'; del.className = 'x'; del.textContent = '×'; del.title = 'Remove step';
-    del.addEventListener('click', () => { PLX().steps.splice(i, 1); renderPlaylist(); queueSave(); });
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'x'; del.textContent = '×'; const only = PLX().steps.length <= 1; del.disabled = only; del.title = only ? 'A playlist keeps at least one step, so this one cannot be removed. Add another step first.' : 'Remove step';
+    del.addEventListener('click', () => { if (PLX().steps.length <= 1) return; PLX().steps.splice(i, 1); renderPlaylist(); queueSave(); });
     r.append(cb, sc); if (st.screen === 'custom') r.append(ly); r.append(sec, tr, sk, mv(-1, '▲'), mv(1, '▼'), del); host.appendChild(r);
   });
   updatePlInfo(); if (typeof remAutoUI === 'function') remAutoUI();
@@ -3655,7 +3666,7 @@ function setStatus(kind, text){
 }
 let uiStamp = null;
 let dispW = 512, dispH = 32; let textOnly = false;
-function textGuard() { if (textOnly && loaded && !['rokuset', 'diag', 'presets', 'remotectl', 'music'].includes(mode)) setMode('rokuset'); }       // text-only Rokus (M500) have no screens or app displays: the app-side pages are hidden
+function textGuard() { if (textOnly && loaded && !['rokuset', 'diag', 'presets', 'remotectl', 'music', 'demo'].includes(mode)) setMode('rokuset'); }       // text-only Rokus (M500) have no screens or app displays: the app-side pages are hidden
 function limitFaces() {
   document.querySelectorAll('.facesel').forEach(s => {
     if (!textOnly) return;
@@ -3667,7 +3678,7 @@ function limitFaces() {
 let lastDisp = "";
 function showDisplay(d) {
   const key = JSON.stringify(d) + $("#model").value; if (key === lastDisp) return; lastDisp = key;
-  dispW = d.w; dispH = d.h; const was = textOnly; textOnly = !!d.text; document.documentElement.classList.toggle('textonly', textOnly); textGuard(); if (was !== textOnly) { if (textOnly) limitFaces(); else loadFonts(true); }
+  dispW = d.w; dispH = d.h; const was = textOnly; textOnly = !!d.text; document.documentElement.classList.toggle('textonly', textOnly); if (typeof demoAbout === 'function') demoAbout(); textGuard(); if (was !== textOnly) { if (textOnly) limitFaces(); else loadFonts(true); }
   document.querySelectorAll('.pxrow, [id$="-pxw"]').forEach(e => { e.style.display = textOnly ? 'none' : ''; });
   const full = d.h >= 32;
   ['mg2', 'mg3'].forEach(i => { const e = $('#' + i); if (e) e.style.display = full ? '' : 'none'; });
@@ -3701,6 +3712,7 @@ function rcrNpFit() {                                     // scroll the now-play
 function apply(s, first){
   remSyncView(!!s.released || !s.connected);
   { const po = s.presetsOff || { n: 0 }, bar = $('#pr-warn-bar'); if (bar) { bar.style.display = po.n ? '' : 'none'; if (po.n) $('#pr-warn-t').textContent = po.n + ' radio preset' + (po.n > 1 ? 's go' : ' goes') + ' through a different machine than this one (' + (po.names || []).slice(0, 4).join(', ') + (po.n > 4 ? '…' : '') + '), so ' + (po.n > 1 ? 'they' : 'it') + ' will not play if that machine is off.'; } }
+  { const dm = $('#demo-btn'), dk = !!s.connected; if (dm) { dm.disabled = !dk; dm.title = dk ? 'A short showcase of what the app can do on the connected Roku, with a spoken narration and music' : 'Needs a connected Roku'; } if ($('#demo-run') && !demoPoll) $('#demo-run').disabled = !dk; }
   { const db = $('#diag-btn'), ok = !!s.connected; if (db) { db.disabled = !ok; db.title = ok ? 'Read everything the connected Roku will tell us and save it as a report' : 'Needs a connected Roku'; } const dr = $('#dg-run'); if (dr) dr.disabled = !ok; if (!ok && mode === 'diag') $('#dg-msg').textContent = 'No Roku is connected.'; }
   if (s.setup && s.setup.needed && !setupShown) suOpen(false);
   window.lastCfg = s.config; remAutoUI();
@@ -3752,7 +3764,7 @@ async function poll(){
 document.querySelectorAll('#modes button[data-mode]').forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode); queueSave(); }));
 /* menu and panel icons are plain SVG files in the menuicons folder (replace any of them with your own); only the shape is used, painted in the theme's text colour */
 const ICO = slug => { const e = document.createElement('span'); e.className = 'ico'; e.setAttribute('aria-hidden', 'true'); e.style.setProperty('--ico', 'url(/menuicons/' + slug + '.svg)'); return e; };
-const MODE_ICONS = { playlist: 'playlists', message: 'message', clock: 'clock', nowplaying: 'music-note', weather: 'weather', headlines: 'feed', trains: 'train', flights: 'plane', mqtt: 'mqtt', countdown: 'calendar-days', custom: 'custom', auto: 'auto', sprites: 'sprites', music: 'music-note', rokuset: 'settings', diag: 'settings', presets: 'radio', library: 'library', remotectl: 'remote', screens: 'screens', off: 'power' };
+const MODE_ICONS = { playlist: 'playlists', message: 'message', clock: 'clock', nowplaying: 'music-note', weather: 'weather', headlines: 'feed', trains: 'train', flights: 'plane', mqtt: 'mqtt', countdown: 'calendar-days', custom: 'custom', auto: 'auto', sprites: 'sprites', music: 'music-note', rokuset: 'settings', diag: 'diagnostics', demo: 'demo', presets: 'radio', library: 'library', remotectl: 'remote', screens: 'screens', off: 'power' };
 document.querySelectorAll('#modes button[data-mode]').forEach(b => { const i = document.createElement('span'); i.className = 'mi'; i.appendChild(ICO(MODE_ICONS[b.dataset.mode] || 'extra')); b.prepend(i); });
 { const b = $('#apiset'), i = document.createElement('span'); i.className = 'mi'; i.appendChild(ICO('connection')); b.prepend(i); }
 document.querySelectorAll('#modes button[data-mode]').forEach(b => {                    // a heading at the top of each page: the icon, then the name
@@ -4260,7 +4272,8 @@ async function vePop(w, cx, cy) {
   if (has('cname')) { const i = document.createElement('input'); i.type = 'text'; i.maxLength = 30; i.value = w.cname || ''; i.placeholder = 'the chosen countdown\'s name'; i.addEventListener('input', () => { w.cname = i.value.trim(); veChanged(); }); row('Name', i); }
   if (has('fmt') && (t.fmts || []).length > 1) { const s = document.createElement('select'); (t.fmts || []).forEach(f => { const o = document.createElement('option'); o.value = o.textContent = f; s.appendChild(o); }); s.value = w.fmt; s.addEventListener('change', () => { w.fmt = s.value; veChanged(); }); row(w.type === 'sprite' ? 'Character' : (w.type === 'np-eq' || /^np-(playstate|shuffle|repeat)$/.test(w.type)) ? 'Style' : 'Format', s); }
   if (/^np-(playstate|shuffle|repeat)$/.test(w.type)) row('Size', seg([[16, 'Small'], [24, 'Medium'], [32, 'Large']], [16, 24, 32].includes(+w.size) ? +w.size : 16, v => { w.size = v; }));
-  if (has('round')) { const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!w.round; c.addEventListener('change', () => { w.round = c.checked; veChanged(); }); const lb = document.createElement('label'); lb.className = 'check'; lb.append(c, document.createTextNode(' Rounded corners (progress bar)')); row('', lb); }
+  if (has('round')) { const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!w.round; c.addEventListener('change', () => { w.round = c.checked; veChanged(); }); const lb = document.createElement('label'); lb.className = 'check'; lb.append(c, document.createTextNode(' Rounded corners (leaves out the four corner pixels)')); row('', lb); }
+  if (has('barstyle')) { const s = document.createElement('select'); [['', 'Solid'], ['blocks', 'Blocks (like Diagnostics)'], ['marker', 'Line with a marker'], ['dotted', 'Dotted'], ['ticks', 'Ticks (every 10%)'], ['double', 'Double line']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o); }); s.value = w.barstyle || ''; s.addEventListener('change', () => { w.barstyle = s.value; veChanged(); }); row('Bar style', s); }
   if (has('noborder')) { const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!w.noborder; c.addEventListener('change', () => { w.noborder = c.checked; veChanged(); }); const lb = document.createElement('label'); lb.className = 'check'; lb.append(c, document.createTextNode(' Hide border (vertical)')); row('', lb); }
   if (has('sep')) { const s = document.createElement('select'); [['/', '/  slash'], ['-', '-  dash'], ['|', '|  bar'], [' ', 'Space'], ['', 'None']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o); }); s.value = w.sep === undefined || w.sep === null ? '/' : w.sep; s.title = 'The divider between the two times'; s.addEventListener('change', () => { w.sep = s.value; veChanged(); }); row('Divider', s); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!w.sepsp; c.addEventListener('change', () => { w.sepsp = c.checked; veChanged(); }); const lb = document.createElement('label'); lb.className = 'check'; lb.append(c, document.createTextNode(' Space either side')); lb.title = 'Put a space before and after the divider'; row('', lb); }
   if (has('face')) {
@@ -4845,6 +4858,40 @@ async function fwLoad(set) {
 $('#fw-toggle').addEventListener('click', async () => { const on = $('#fw-toggle').textContent.includes('on'); if (on && !await uiConfirm('Switch on the software update?\n\nThis is a REAL update: a Roku that asks this PC for its update will download the firmware file, erase its flash and write it. If power fails or the file is wrong, the unit may not start. The app first reads the unit\'s own flash size and refuses if the file does not fit. It listens on port 80 (update) and port 53 (DNS) of this PC for up to 30 minutes.')) return; fwLoad(on); });
 $('#fw-ref').addEventListener('click', () => fwLoad());
 
+/* Demo: a showcase on the Roku's display with sound (see demo.py) */
+let demoPoll = null;
+function demoShow(j) {
+  const run = !!(j && j.running), m = $('#demo-msg'), bar = $('#demo-bar');
+  $('#demo-run').disabled = run || !loadedConnected(); $('#demo-stop').disabled = !run;
+  bar.style.display = run ? '' : 'none';
+  if (run) { bar.firstElementChild.style.width = Math.min(100, 100 * (j.elapsed || 0) / Math.max(1, j.total || 1)) + '%'; m.style.color = 'var(--muted)'; m.textContent = j.playing ? 'Playing the demo…' : 'Showing the demo (no sound)…'; }
+}
+const DEMO_ABOUT = {
+  full: 'sprites, one, two and four line text with scrolling, several clocks, weather, Now Playing with moving level meters, progress bars in six styles, a custom music screen with the album cover, and a countdown',
+  wide: 'sprites, one to four lines of text with scrolling, several clocks, weather and Now Playing in layouts that fit this width, progress bars in six styles, a custom music screen with the album cover, and a countdown',
+  small: 'sprites, one or two lines of text with scrolling (this display is 16 pixels high, so no four line text), clocks, weather, Now Playing with moving level meters, progress bars in six styles, a custom music screen with a small cover, and a countdown with its icon',
+  text: 'two lines of text, the clock, the weather and a countdown, then a spoken tour of the remote, the presets, your music and the diagnostics. This display cannot draw, so there are no sprites, custom typefaces, progress bars or custom screens'
+};
+function demoAbout() {
+  const el = $('#demo-about'); if (!el) return;
+  const k = textOnly ? 'text' : dispH < 32 ? 'small' : dispW < 512 ? 'wide' : 'full', sz = textOnly ? 'a text-only display' : dispW + ' x ' + dispH + ' pixels';
+  el.textContent = 'A showcase made for your connected display (' + sz + '). It shows: ' + DEMO_ABOUT[k] + '. A spoken narration plays over arcade-style music that the Roku plays itself. It lasts about ' + (k === 'text' ? 'a minute and a half' : 'two and a half minutes') + '.';
+}
+function loadedConnected() { const b = $('#diag-btn'); return !!b && !b.disabled; }
+async function demoTick() {
+  try { const j = await (await fetch('/api/demo')).json(); demoShow(j); if (!j.running) { clearInterval(demoPoll); demoPoll = null; if ($('#demo-msg').textContent.startsWith('Playing') || $('#demo-msg').textContent.startsWith('Showing')) $('#demo-msg').textContent = 'The demo has finished.'; } }
+  catch (e) { $('#demo-msg').textContent = 'Lost contact with the app.'; }
+}
+$('#demo-run').addEventListener('click', async () => {
+  if (!await uiConfirm('Start the demo?\n\nThe Roku\'s display will show a series of example screens for about two minutes, and the Roku will play a soundtrack with a spoken narration through its own speakers, at the volume it is set to now.\n\nNothing is saved or changed. It only starts if the Roku is not playing anything, and when it ends (or you press Stop) the display goes back to normal.')) return;
+  const m = $('#demo-msg'); m.style.color = 'var(--muted)'; m.textContent = 'Starting…';
+  try {
+    const j = await (await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start' }) })).json();
+    if (!j.ok) { m.style.color = 'var(--bad)'; m.textContent = j.error || 'It could not start.'; return; }
+    clearInterval(demoPoll); demoPoll = setInterval(demoTick, 700); demoTick();
+  } catch (e) { m.style.color = 'var(--bad)'; m.textContent = 'Could not start the demo: ' + (e.message || e); }
+});
+$('#demo-stop').addEventListener('click', async () => { try { await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'stop' }) }); $('#demo-msg').textContent = 'Stopping…'; } catch (e) {} });
 /* Diagnostics: a read-only report of everything the connected Roku will tell us */
 let dgText = '', dgName = 'roku-diagnostics.md';
 let dgPoll = null;

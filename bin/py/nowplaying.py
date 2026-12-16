@@ -378,6 +378,11 @@ def _np_cover(v):
     """(rect commands, w, h) of the picture to show beside the text: the cover of a song from this app's own media server, else the station icon, else None."""
     if getattr(S, 'sample_art', False) or str(S.cfg['np'].get('source')) == 'simulated':      # a picture on the screens page / the editor, or a simulated track: show a station logo (BBC Radio 2) so the layout has something in the picture slot
         import images
+        npc = S.cfg['np']
+        if images.music_file(images.music_name(npc.get('artist'), npc.get('album'), npc.get('title'))):          # a simulated track with a cover picture of its own (the Demo's)
+            art = images.music_cover(npc.get('artist'), npc.get('album'), npc.get('title'), 'sim', lambda: None)[0]
+            if art:
+                return art
         ic = images.icon_cmds('radio - BBC Radio 2.png', 60, 32, 'normal')
         if ic:
             return ic
@@ -521,6 +526,11 @@ def _np_cover16(v):
     """The picture for a 16 px display: (rect commands, w, h) of the song's cover or the station logo, at most 16 x 16 (logos 30 x 16)."""
     import images
     if getattr(S, 'sample_art', False) or str(S.cfg['np'].get('source')) == 'simulated':
+        npc = S.cfg['np']
+        if images.music_file(images.music_name(npc.get('artist'), npc.get('album'), npc.get('title'))):         # a simulated track with a cover picture of its own (the Demo's)
+            art = images.music_cover(npc.get('artist'), npc.get('album'), npc.get('title'), 'sim16', lambda: None, 16, 200)[0]
+            if art:
+                return art
         ic = images.icon_cmds('radio - BBC Radio 2.png', 30, 16, 'normal')
         if ic:
             return ic
@@ -722,7 +732,7 @@ def _add_now_playing_scene(s):
             _add_np_time(s, W - 2 - rw, 0, 2, rt, 'rem')
     elif lay == 'wide':                                        # "Artist - Title" centred, elapsed | long bar | remaining
         line = f'{art} - {ttl}' if art and ttl else art + ttl
-        s.append(new_elem('line', 0, 0, display.width(), 16, [f'font {ov_font("artist") or _nf()}', f'text c 0 "{format_text(format_fit(line, 62))}"']))
+        s.append(new_elem('line', 0, 0, display.width(), 16, [f'font {ov_font("artist") or _nf()}', f'text c 0 "{format_text(format_fit(line, min(62, display.width() // 8 - 1)))}"']))
         ex = _add_np_time(s, 0, 16, 2, _clock_text() if v['tot'] <= 0 else format_mmss(v['el'], True), 'el')
         if v['tot'] <= 0:                                      # a stream: the date in place of the remaining time and the bar
             dstr = _date_text()
@@ -731,29 +741,39 @@ def _add_now_playing_scene(s):
             return
         rt = '-' + format_mmss(rem)
         _add_np_time(s, display.width() - cells_width(rt, FONT_ADV[_tf()], COLON_CELL[_tf()]), 16, 2, rt, 'rem')
-        add_np_bar(s, 48, 19, 408, 10, ['framerect 48 19 408 10'], 48, 19, 408, 10, frac)
+        bw = min(408, display.width() - cells_width(rt, FONT_ADV[_tf()], COLON_CELL[_tf()]) - ex - 16)      # on a narrower display the bar fits between the two times
+        bx = 48 if display.width() >= 512 else ex + 6
+        add_np_bar(s, bx, 19, bw, 10, [f'framerect {bx} 19 {bw} 10'], bx, 19, bw, 10, frac)
     elif lay == 'big':                                         # one big line, thin progress line along the bottom
         line = f'{art} - {ttl}' if art and ttl else art + ttl
-        s.append(new_elem('line', 0, 0, display.width(), 28, ['font 3', f'text c 0 "{format_text(format_fit(line, 35))}"']))
+        s.append(new_elem('line', 0, 0, display.width(), 28, ['font 3', f'text c 0 "{format_text(format_fit(line, min(35, display.width() // 14 - 1)))}"']))
         add_np_bar(s, 0, 29, display.width(), 3, [f'rect 0 31 {display.width()} 1'], 0, 29, display.width(), 3, frac)
     elif lay == 'countdown':                                   # artist/title left, big remaining-time countdown right
-        s.append(new_elem('artist', 0, 0, 410, 16, [f'font {ov_font("artist") or _nf()}', f'text 0 0 "{format_text(format_fit(art, 50))}"']))
-        s.append(new_elem('title', 0, 16, 410, 16, [f'font {ov_font("title") or _nf()}', f'text 0 16 "{format_text(format_fit(ttl, 50))}"']))
         rt = '-' + format_mmss(rem)
-        _add_np_time(s, 506 - cells_width(rt, 14, 8), 0, 3, rt, 'rem')
+        W = display.width()
+        tw = 410 if W >= 512 else max(40, W - cells_width(rt, 14, 8) - 12)
+        s.append(new_elem('artist', 0, 0, tw, 16, [f'font {ov_font("artist") or _nf()}', f'text 0 0 "{format_text(format_fit(art, 50 if W >= 512 else tw // 8))}"']))
+        s.append(new_elem('title', 0, 16, tw, 16, [f'font {ov_font("title") or _nf()}', f'text 0 16 "{format_text(format_fit(ttl, 50 if W >= 512 else tw // 8))}"']))
+        _add_np_time(s, W - 6 - cells_width(rt, 14, 8), 0, 3, rt, 'rem')
     else:                                                      # classic, and the layouts with more track details (the same right-hand block: elapsed / total and the bar)
         l1, l2 = np_two_lines(v, lay, art, ttl)
-        s.append(new_elem('artist', 0, 0, 340, 16, [f'font {ov_font("artist") or _nf()}', f'text 0 0 "{format_text(format_fit(l1, 42))}"']))
-        s.append(new_elem('title', 0, 16, 340, 16, [f'font {ov_font("title") or _nf()}', f'text 0 16 "{format_text(format_fit(l2, 42))}"']))
-        if v['tot'] <= 0:                                      # a stream: the clock with the date centred under it, instead of elapsed / total and the bar
-            _np_clock_date(s, 350, 150)
-            return
         tf = _tf()
         ad = FONT_ADV[tf]
-        x = _add_np_time(s, 350, 0, 2, format_mmss(v['el'], True), 'el')
+        W = display.width()
+        if W >= 512:
+            bx0, tw = 350, 340
+        else:                                                  # a narrower display: the time block sits against the right edge
+            bx0 = W - (cells_width(format_mmss(v['tot'], True), ad, COLON_CELL[tf]) * 2 + 3 * ad) - 4 if v['tot'] > 0 else W - 156
+            tw = max(40, bx0 - 8)
+        s.append(new_elem('artist', 0, 0, tw, 16, [f'font {ov_font("artist") or _nf()}', f'text 0 0 "{format_text(format_fit(l1, 42 if W >= 512 else tw // 8))}"']))
+        s.append(new_elem('title', 0, 16, tw, 16, [f'font {ov_font("title") or _nf()}', f'text 0 16 "{format_text(format_fit(l2, 42 if W >= 512 else tw // 8))}"']))
+        if v['tot'] <= 0:                                      # a stream: the clock with the date centred under it, instead of elapsed / total and the bar
+            _np_clock_date(s, bx0, 150)
+            return
+        x = _add_np_time(s, bx0, 0, 2, format_mmss(v['el'], True), 'el')
         s.append(new_elem('sl', x + ad, 0, ad, 16, [f'font {tf}', f'text {x + ad} 0 "/"']))
         end = _add_np_time(s, x + 3 * ad, 0, 2, format_mmss(v['tot'], True), 'tt')
-        bw = end - 350                                         # the bar is as wide as the whole time block above it
-        add_np_bar(s, 350, 18, bw, 10, [f'framerect 350 18 {bw} 10'], 350, 18, bw, 10, frac)
+        bw = end - bx0                                         # the bar is as wide as the whole time block above it
+        add_np_bar(s, bx0, 18, bw, 10, [f'framerect {bx0} 18 {bw} 10'], bx0, 18, bw, 10, frac)
         if v['paused']:
             s.append(new_elem('pause', end + 10, 0, 24, 16, [f'font {tf}', f'text {end + 10} 0 "||"']))

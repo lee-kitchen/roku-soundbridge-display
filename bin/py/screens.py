@@ -571,6 +571,44 @@ def add_wait_scene(s):
     s.append(new_elem('wait', 0, 0, display.width(), display.height(), ['font 2', f'text c {(display.height() - 16) // 2} "{_wait_line()}"']))
 
 
+def demo_active():
+    return bool(S.demo)
+
+
+_DEMO_M = {}
+
+
+_DEMO_LAST = [None]
+
+
+def add_demo_scene(s):
+    """The scene of the Demo that is on now (demo.py holds the script): drawn by the same code that draws the real screens."""
+    import demo
+    import weather
+    cur = demo.current()
+    if not cur:
+        return
+    _, patch, sid = cur
+    if sid in demo.NEEDS_WEATHER and not weather.WX['ok']:               # no live weather (no place set, or no internet): show a sample so the scene still means something
+        weather.WX.update(ok=True, data=dict(demo.SAMPLE_WEATHER), at=time.time(), error='', demo=True)
+    if sid == 'mycustom':
+        demo.seed_facts()
+    ck = f"{(S.demo or {}).get('kind', 'full')}:{sid}"
+    hit = _DEMO_M.get(ck)
+    if not hit or hit[0] is not S.cfg:
+        hit = (S.cfg, merged_config(patch))
+        _DEMO_M[ck] = hit
+    m = hit[1]
+    if sid != _DEMO_LAST[0]:
+        _DEMO_LAST[0] = sid
+        if sid == 'sprites':                                                 # the chomper starts his run as the scene appears, so the sound effects line up with him
+            import sprites
+            sprites.reset_sprite()
+    with cfg_override(m):
+        _scene_for_mode(s, m)
+    S.group = f'demo:{sid}:{S.group}'
+
+
 def diag_active():
     d = S.diag
     return bool(d) and time.time() < d['until']
@@ -841,6 +879,8 @@ def build_scene():
         add_standby_scene(s)
     elif time.time() < S.vol_until:
         add_volume_scene(s, S.vol_val)
+    elif demo_active():
+        add_demo_scene(s)
     elif diag_active():
         add_diag_scene(s)
     elif wait_active():

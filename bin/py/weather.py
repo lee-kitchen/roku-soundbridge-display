@@ -364,6 +364,7 @@ def _weather_scene(s):
     if display.height() < 32:
         add_weather_compact(s, layout, d, kind, desc, t, u)
         return
+    n0 = len(s)
     if layout == 'compact':                                        # everything on one line
         s.append(new_elem('c-desc', 8, 8, 214, 16, ['font 2', f'text 8 8 "{format_text(format_fit(d["name"] + ": " + desc, 26))}"']))
         tt = wx_text(230, 8, 2, f'{t}{DEG}{u}')
@@ -381,7 +382,7 @@ def _weather_scene(s):
         hi = wx_text(x0, 0, 2, f"High {fmt_temp(day['max'], u)}{DEG}")
         lo = wx_text(hi['end'] + 20, 0, 2, f"Low {fmt_temp(day['min'], u)}{DEG}")
         s.append(new_elem('hilo', x0, 0, display.width() - x0, 16, hi['cmds'] + lo['cmds']))
-        s.append(new_elem('rain', x0, 16, display.width() - x0, 16, ['font 2', f"text {x0} 16 \"{day['pop']}% chance of rain: {format_text(format_fit(desc, 20))}\""]))
+        s.append(new_elem('rain', x0, 16, display.width() - x0, 16, ['font 2', f"text {x0} 16 \"{day['pop']}% chance of rain{(': ' + format_text(format_fit(desc, 20))) if display.width() >= 400 else ''}\""]))
     elif layout == 'wind':                                         # wind speed and direction, humidity, feels like
         n = str(d['wind'])
         x = 16
@@ -399,13 +400,16 @@ def _weather_scene(s):
         s.append(new_elem('h-feel', hx + 22, 16, 110, 16, fl['cmds']))
         add_wx_icon(s, 'icon', 470, kind)
     elif layout == 'rain':                                         # chance of rain, a bar per day
-        for i in range(min(3, len(d['days']))):
+        ncol = 3 if display.width() >= 480 else 2
+        cw = display.width() // ncol
+        for i in range(min(ncol, len(d['days']))):
             day = d['days'][i]
-            x0 = i * 171 + 8
+            x0 = i * cw + 8
             s.append(new_elem(f'r-n{i}', x0, 0, 100, 16, ['font 2', f'text {x0} 0 "{_day_name(day, i)}"']))
             s.append(new_elem(f'r-p{i}', x0 + 100, 0, 60, 16, ['font 2', f"text {x0 + 100} 0 \"{day['pop']}%\""]))
-            n = int(148 * max(0, min(100, day['pop'])) / 100)
-            s.append(new_elem(f'r-b{i}', x0, 19, 152, 11, [f'framerect {x0} 20 152 10'] + ([f'rect {x0 + 2} 22 {n} 6'] if n else [])))
+            bw = min(152, cw - 16)
+            n = int((bw - 4) * max(0, min(100, day['pop'])) / 100)
+            s.append(new_elem(f'r-b{i}', x0, 19, bw, 11, [f'framerect {x0} 20 {bw} 10'] + ([f'rect {x0 + 2} 22 {n} 6'] if n else [])))
     elif layout == 'minimal':                                      # just the temperature and the description, centred
         tw = 14 * len(t) + 8 + (6 + 2) + 14
         dtxt = format_text(format_fit(desc, 22))
@@ -420,9 +424,11 @@ def _weather_scene(s):
         x = tt['end'] + 24
         s.append(new_elem('desc', x, 0, display.width() - x, 32, ['font 3', f'text {x} 0 "{format_text(format_fit(desc, 20))}"']))
     elif layout == 'forecast':
-        for i in range(min(3, len(d['days']))):
+        ncol = 3 if display.width() >= 480 else 2
+        cw = display.width() // ncol
+        for i in range(min(ncol, len(d['days']))):
             day = d['days'][i]
-            x0 = i * 171 + 2
+            x0 = i * cw + 2
             if i == 0:
                 name = 'Today'
             elif i == 1:
@@ -430,20 +436,24 @@ def _weather_scene(s):
             else:
                 name = datetime.strptime(day['time'], '%Y-%m-%d').strftime('%A')
             add_wx_icon(s, f'fi{i}', x0, wx_kind(day['code']))
-            s.append(new_elem(f'fn{i}', x0 + 38, 0, 128, 16, ['font 2', f'text {x0 + 38} 0 "{name}"']))
+            gap = 40 if ncol == 3 else 30                      # a narrower display packs the numbers closer
+            ew = cw - 42
+            s.append(new_elem(f'fn{i}', x0 + 38, 0, ew, 16, ['font 2', f'text {x0 + 38} 0 "{name}"']))
             lo = wx_text(x0 + 38, 16, 2, f"{fmt_temp(day['min'], u)}{DEG}")
-            hi = wx_text(x0 + 78, 16, 2, f"{fmt_temp(day['max'], u)}{DEG}")
-            s.append(new_elem(f'ft{i}', x0 + 38, 16, 128, 16, lo['cmds'] + hi['cmds'] + ['font 2', f"text {x0 + 118} 16 \"{day['pop']}%\""]))
+            hi = wx_text(x0 + 38 + gap, 16, 2, f"{fmt_temp(day['max'], u)}{DEG}")
+            s.append(new_elem(f'ft{i}', x0 + 38, 16, ew, 16, lo['cmds'] + hi['cmds'] + ['font 2', f"text {x0 + 38 + 2 * gap} 16 \"{day['pop']}%\""]))
     else:                                                          # icon: icon, big temperature, description + details
         add_wx_icon(s, 'icon', 8, kind)
         tt = wx_text(52, 0, 3, f'{t}{DEG}{u}')
         s.append(new_elem('temp', 52, 0, tt['end'] - 52 + 4, 32, tt['cmds']))
         x0 = tt['end'] + 28
-        s.append(new_elem('desc', x0, 0, display.width() - x0, 16, ['font 2', f'text {x0} 0 "{format_text(format_fit(d["name"] + ": " + desc, 40))}"']))
+        s.append(new_elem('desc', x0, 0, display.width() - x0, 16, ['font 2', f'text {x0} 0 "{format_text(format_fit(d["name"] + ": " + desc, max(1, (display.width() - x0) // 8)))}"']))
         fl = wx_text(x0, 16, 2, f"{fmt_temp(d['feels'], u)}{DEG}")
         s.append(new_elem('feels', x0, 16, 70, 16, fl['cmds'] + ['font 2', f'text {x0 + 34} 16 "feels"']))
         s.append(new_elem('wind', x0 + 78, 16, 100, 16, ['font 2', f"text {x0 + 78} 16 \"{d['wind']} mph {compass(d['dir'])}\""]))
         s.append(new_elem('hum', x0 + 182, 16, 100, 16, ['font 2', f"text {x0 + 182} 16 \"{d['hum']}% humid\""]))
+    if display.width() < 512:                                      # on a narrower display nothing may be drawn past its edge (a real 512 panel would show it)
+        s[n0:] = [e for e in s[n0:] if e['x'] + 8 <= display.width() and e['x'] + e['w'] <= display.width() + 40]
 
 
 def weather_custom_widgets(c):

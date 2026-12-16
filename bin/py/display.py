@@ -10,6 +10,11 @@ PROFILES = {
     'M1000': {'w': 280, 'h': 16, 'label': 'M1000 (280 x 16 VFD, 2 lines max)'},
     'M1001': {'w': 280, 'h': 16, 'label': 'M1001 (280 x 16 VFD, 2 lines max)'},
     'M500': {'w': 280, 'h': 16, 'text': True, 'label': 'M500 (text only, 40 x 2 characters)'},
+    'R1000': {'w': 280, 'h': 32, 'label': 'R1000 SoundBridge Radio (280 x 32 VFD)'},
+    'M1001HR': {'w': 280, 'h': 32, 'label': 'Pinnacle M1001HR (280 x 32, as reported)'},
+    'M400PX': {'w': 280, 'h': 16, 'text': True, 'label': 'Pinnacle M400PX (text only, 2 x 16 characters, as reported)'},
+    'P-M1001': {'w': 280, 'h': 16, 'label': 'Pinnacle SoundBridge, M1001-like (280 x 16)'},
+    'P-RADIO': {'w': 280, 'h': 32, 'label': 'Pinnacle SoundBridge Radio (280 x 32)'},
 }
 DEFAULT = 'M2000'
 FORCE = {'model': None}                                      # set for a moment while pictures of the screens are drawn for another model
