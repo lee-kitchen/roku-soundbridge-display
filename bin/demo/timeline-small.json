@@ -1,0 +1,131 @@
+{
+ "total": 153.2,
+ "audio": "demo-small.mp3",
+ "scenes": [
+  {
+   "id": "title",
+   "start": 0.0,
+   "len": 7.63
+  },
+  {
+   "id": "ready",
+   "start": 7.63,
+   "len": 4.25
+  },
+  {
+   "id": "sprites",
+   "start": 11.88,
+   "len": 11.0
+  },
+  {
+   "id": "lines2",
+   "start": 22.88,
+   "len": 9.78
+  },
+  {
+   "id": "lines4",
+   "start": 32.66,
+   "len": 4.0
+  },
+  {
+   "id": "clock1",
+   "start": 36.66,
+   "len": 9.04
+  },
+  {
+   "id": "clock2",
+   "start": 45.7,
+   "len": 4.0
+  },
+  {
+   "id": "clock3",
+   "start": 49.7,
+   "len": 4.0
+  },
+  {
+   "id": "clock4",
+   "start": 53.7,
+   "len": 4.0
+  },
+  {
+   "id": "weather1",
+   "start": 57.7,
+   "len": 6.95
+  },
+  {
+   "id": "weather2",
+   "start": 64.66,
+   "len": 4.0
+  },
+  {
+   "id": "weather3",
+   "start": 68.66,
+   "len": 4.0
+  },
+  {
+   "id": "np1",
+   "start": 72.66,
+   "len": 7.29
+  },
+  {
+   "id": "np2",
+   "start": 79.94,
+   "len": 4.34
+  },
+  {
+   "id": "np3",
+   "start": 84.29,
+   "len": 4.0
+  },
+  {
+   "id": "mycustom",
+   "start": 88.29,
+   "len": 13.0
+  },
+  {
+   "id": "bar1",
+   "start": 101.29,
+   "len": 9.54
+  },
+  {
+   "id": "bar2",
+   "start": 110.82,
+   "len": 3.0
+  },
+  {
+   "id": "bar3",
+   "start": 113.82,
+   "len": 3.0
+  },
+  {
+   "id": "bar4",
+   "start": 116.82,
+   "len": 3.0
+  },
+  {
+   "id": "bar5",
+   "start": 119.82,
+   "len": 3.0
+  },
+  {
+   "id": "bar6",
+   "start": 122.82,
+   "len": 3.0
+  },
+  {
+   "id": "count",
+   "start": 125.82,
+   "len": 5.58
+  },
+  {
+   "id": "sample",
+   "start": 131.41,
+   "len": 7.94
+  },
+  {
+   "id": "end",
+   "start": 139.35,
+   "len": 8.86
+  }
+ ]
+}

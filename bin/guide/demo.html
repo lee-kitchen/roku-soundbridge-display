@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Demo</h1>
+<p class="lead">A short showcase of what the app can do on your Roku.</p>
+<p class="where">In the app: Main menu &rarr; Demo (the last item under Application Configuration)</p>
+<h2>What it does</h2>
+<p>The demo takes over the Roku's display for a couple of minutes and shows a series of example screens. <b>What it shows depends on your display</b>, because the models can draw different things (see <i>Good to know</i> below). On an M2000 it is the app's sprites, one, two and four line text with scrolling, several clocks, weather, Now Playing with level meters that move, a custom music screen with the album cover, progress bars in six styles and a countdown. A spoken narration describes each one over arcade-style music, which the Roku plays through its own speakers.</p>
+<p>Everything on screen is made by the same code that draws your own screens, so what you see is what you can build yourself with <a href="custom-screens.html">Custom</a>, <a href="message.html">Message</a>, <a href="clock.html">Clock</a> and the other pages.</p>
+<h2>Running it</h2>
+<ol>
+<li>Make sure the Roku is on and <b>not playing anything</b>. The demo will not start over your music.</li>
+<li>Check the volume. The soundtrack plays at the level the Roku is set to now.</li>
+<li>Press <b>Start the demo</b> and confirm. The button is greyed out until a Roku is connected.</li>
+<li>Press <b>Stop</b> at any time. When the demo ends, or you stop it, the sound stops and your screens come back.</li>
+</ol>
+<h2>Good to know</h2>
+<ul>
+<li>It changes nothing that is saved. Your screens, playlists and settings are not touched.</li>
+<li>If weather is not set up (no place in <a href="connections.html">Connections</a>, or no internet), the weather scenes show a sample town so the demo still makes sense.</li>
+<li>There is a demo for each kind of display, each with its own narration and music. The <b>M2000</b> (512 x 32) gets the full demo. The <b>280 x 32</b> players (R1000 and the Pinnacle equivalents) get the same tour with the layouts that need the full width swapped for ones that fit. The <b>280 x 16</b> players (M1000, M1001) get the same scenes at a size that fits, with a music screen of the song and its time. The <b>text-only</b> players (M500, M400PX) get a shorter demo of two-line messages, the clock, weather and a countdown, plus a spoken tour of the remote, presets, music and diagnostics, because they cannot draw sprites, custom fonts, progress bars or custom screens.</li>
+<li>The soundtracks are MP3s in <code>bin/demo</code> that come with the app (<code>demo.mp3</code>, <code>demo-wide.mp3</code>, <code>demo-small.mp3</code> and <code>demo-text.mp3</code>), played by the Roku like an internet radio station, so they work on any computer. Making new ones (<code>bin/py/demo_audio.py</code>) needs Windows, for its voice, and ffmpeg.</li>
+<li>Only the M2000 demo has been seen on real hardware. The others were checked as pictures of what the app draws for those displays.</li>
+</ul>
+</main><script src="guide.js"></script></body></html>

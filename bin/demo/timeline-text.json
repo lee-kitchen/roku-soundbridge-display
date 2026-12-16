@@ -1,0 +1,51 @@
+{
+ "total": 77.38,
+ "audio": "demo-text.mp3",
+ "scenes": [
+  {
+   "id": "title",
+   "start": 0.0,
+   "len": 10.26
+  },
+  {
+   "id": "lines",
+   "start": 10.26,
+   "len": 9.2
+  },
+  {
+   "id": "clock",
+   "start": 19.45,
+   "len": 4.0
+  },
+  {
+   "id": "tweather",
+   "start": 23.45,
+   "len": 5.0
+  },
+  {
+   "id": "count",
+   "start": 28.45,
+   "len": 5.58
+  },
+  {
+   "id": "remote",
+   "start": 34.04,
+   "len": 15.44
+  },
+  {
+   "id": "diag",
+   "start": 49.48,
+   "len": 6.11
+  },
+  {
+   "id": "sample",
+   "start": 55.59,
+   "len": 7.94
+  },
+  {
+   "id": "end",
+   "start": 63.52,
+   "len": 8.86
+  }
+ ]
+}
