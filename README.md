@@ -116,6 +116,25 @@ The app can also be installed on a phone's home screen as a web app (`bin/pwa/` 
   **Update icons** fills in the icon of every station in the list that has none: first from the `radio - ...` pictures in
   an `images/` folder (if you have one), then from the station's logo in the directory, and with the default radio icon if nothing matches.
 
+### Lyrion Music Server
+
+The SoundBridge cannot be a Lyrion (Logitech Media Server) player: choosing a Lyrion entry on the unit shows "Software Update - press and hold BRIGHTNESS"
+(never do that). The app is a bridge instead. Code: `bin/py/lyrion.py`.
+
+- **Found automatically** with the one-packet UDP broadcast Lyrion's players use (port 3483; the reply gives the name, JSON port and version). A reply from
+  127.0.0.1 (Lyrion on the same PC) is turned into this PC's address, which the SoundBridge can reach. The server is remembered in `app_config/lyrion.json`,
+  looked for again if it stops answering, and can be typed under **Connections > Lyrion Music Server** (clear the box to search again).
+- **Browse and play from the Remote:** the Source key opens a list (Lyrion, Internet radio, Music playlists, Find music, the Roku's own source menu). Lyrion is
+  read through its JSON-RPC interface (`/jsonrpc.js`): artists, albums, playlists, search. Nothing on Lyrion is changed.
+- **Playing:** the Roku treats a playlist address as one station and plays only its first entry, so the app serves each song as `/lyr/<n>.pls` (the media server's
+  port) and `PlayStation`s it; a background watcher starts the next song when the elapsed time reaches the song's length. Next and Previous on the Remote (and the
+  page's own keys) skip in that queue while it is active. The queue is saved in `app_config/lyrion-queue.json` and resumed after a restart.
+- **What the display shows:** the unit calls everything "Internet Radio", so the Now Playing code looks the song up in Lyrion from the address the unit reports
+  (`resource[0] url`, `/music/<id>/download`) and replaces the artist, title, album, track, year, genre and length. The cover comes from Lyrion
+  (`/music/<id>/cover_300x300_o`) through the same cover code as local music; without one a drawn disc is shown. Facts (origin, about) use the usual lookups.
+- **Not done:** the unit's proper music mode (it browsing a Lyrion folder on the app's media server) was tried but the unit refuses to connect to that server while
+  it plays a stream. Only MP3 has been tried. Starting something from the Remote switches the app to Now playing.
+
 ### UK radio station logos
 
 The UK station icons in `images/` (files named `radio - <Station>.png`) were made from the free **RadioDNS UK** logo set:
@@ -155,6 +174,7 @@ The guide's *Folders and files* page (`bin/guide/folders.html`) says which of th
 | `app_config/roku-config.json` | your settings (made and saved by the app) |
 | `bin/roku-config.default.json` | the starting settings for a new install (no addresses or secrets) |
 | `app_config/ha-token.txt`, `mqtt-password.txt`, `rail-token.txt` | secrets, one line each, written from Settings, never sent to the page |
+| `app_config/lyrion.json`, `lyrion-queue.json` | the Lyrion server the app found (or you typed) and the Lyrion queue being played |
 | `app_config/shortlinks.json`, `playlists.json`, `presetbanks.json`, `standby.json`, `devices.json` | short links for long relay addresses, the Music page's playlists, saved preset banks, the standby playlist, your list of SoundBridges (My Devices) |
 | `screens/` | the Screen library: one file for each saved screen design |
 | `sprites/`, `fonts/`, `icons/` | the sprite library (car and station logos, characters, countdown icons), your own `.ttf`/`.otf` fonts, the icon cache (Material Design icons, fetched on demand) |
@@ -193,6 +213,7 @@ Set `ROKU_DATA` to keep the settings, secrets and the data folders in another pl
 | `rcp.py`, `mirror.py`, `display.py`, `discover.py` | remote control, screen read-back, model detection, network scan |
 | `proxy.py`, `shortlinks.py`, `radiosearch.py`, `presetbanks.py`, `sleeptimer.py` | stream relay, short links, station search and logos, preset banks, sleep timer |
 | `upnp.py`, `musicsearch.py` | the UPnP playlists server, and search of the music folder |
+| `lyrion.py` | Lyrion Music Server bridge: discovery, browsing, the queue, covers |
 | `fwserver.py`, `fwdns.py` | the software update trial (see below) |
 | `rcp_report.py` | rebuilds the command report in `documentation/manuals/` |
 | `splib.py`, `images.py`, `icons.py`, `backup.py` | sprite library, images, icons, back up and restore |

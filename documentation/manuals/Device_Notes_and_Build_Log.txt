@@ -622,3 +622,27 @@ Stage 1 of multi-device support (bin/py/devices.py, app_config/devices.json, til
    switching reloads the page. Not tried with a second real unit.
 Diagnostics: "Help improve this app" section and a stronger shareable copy: diag._scrub replaces the player name, Wi-Fi network, music servers, preset names,
  this computer's name and the Windows user (whole words, or the path after Users\) with (hidden); the shareable file name no longer carries the player name.
+
+LYRION MUSIC SERVER BRIDGE (2026-12-17)
+---------------------------------------
+Why: the unit lists "SlimServer <PC>" as a source (ListServers) but choosing it shows "Software Update - Press and hold BRIGHTNESS to begin" (read from
+ /api/display; do not press and hold). No SoundBridge/RSP plugin for Lyrion was found; old forum posts say SoundBridge SlimServer support was dropped, and a Lyrion
+ post says its SB1 emulation covered only the M1000, M1001 and M2000 with transcoding. Lyrion 9.1.1 was found on the same PC (16 songs).
+What was built (bin/py/lyrion.py): discovery by UDP broadcast to 3483 ('eNAME\0JSON\0VERS\0' -> 'E' + tag/length/value), JSON-RPC browse (artists, albums,
+ playlists, search, titles, album/artist/playlist tracks) at /jsonrpc.js, a queue served as /lyr/<n>.pls and /lyr.pls from upnp.py, a watcher thread
+ (thread name 'lyrion-drive') that starts the next song, skip(+1/-1), queue save/resume (app_config/lyrion-queue.json, 6 hours), cover_bytes and a drawn disc logo.
+ Routes: GET /api/lyrion (status, auto, queue, last), /api/lyrion/browse, /api/lyrion/queue; POST /api/lyrion (server), /api/lyrion/play, /api/lyrion/skip.
+ npview.py replaces artist/title/total/album/track/year/genre from Lyrion (lyrion.np_info, background lookup, cached per track id); nowplaying.py uses
+ lyrion.cover_bytes / lyrion.logo for the 32 and 16 px covers. UI: the Source key on the Remote opens a source list; Next/Previous use /api/lyrion/skip while a
+ queue is active (remHints reads the app's queue, because the unit's own queue holds only the song playing); starting anything from the Remote switches to Now playing;
+ Connections has a 'Lyrion Music Server' section with an icon and a status dot. The page for the Lyrion tile was removed.
+LESSONS (found on the real M2000):
+ - The Roku plays ONLY THE FIRST entry of a .pls (the rest are treated as spare addresses for one station): elapsed time froze at the end of song 1. So one song per address.
+ - Proper music mode (browse a Lyrion folder on the app's own media server) was tried first. The unit answered ServerConnect with 'ConnectionFailed/AlreadyConnected'
+   and the listing with 'ErrorDisconnected' while it played a stream; the standby recovery cannot run while it is playing. The media server itself answered correctly.
+   Dropped; kept only as the musicsearch.play_folder code. The old trick of pressing CK_LAST_MUSIC_SERVER then jumped the unit to the unavailable SlimServer.
+ - The page's menu tiles set the DISPLAY mode: a tile whose name is not a display mode (lyrion, devices) saved 'message' (blank). Excluded in setMode.
+ - A partial POST /api/config REPLACES the config with defaults for everything not sent. Always send the whole config (GET /api/state config) with the one change.
+   (Done wrongly once: it reset settings and the station logos; restored from archive/config-backups.)
+ - Lyrion's album ids change after a rescan; the Weather dot only read what had been fetched (now runs a real test: settings.run_test 'wx').
+Remote: scales to fit a short window instead of scrolling (remFit, desktop branch). Not tested: FLAC, Lyrion playlists, a second unit, long runs of many songs.

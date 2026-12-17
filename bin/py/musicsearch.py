@@ -117,12 +117,12 @@ def _names(lines):
     return [l.split(': ', 1)[1] for l in lines if l.startswith('ListContainerContents: ') and not l.endswith(('TransactionInitiated', 'TransactionComplete')) and 'ListResult' not in l.split(': ', 1)[1][:10]]
 
 
-def _play_pls(files):
+def _play_pls(files, path='sr.pls'):
     """The simple way: tell the Roku to play this app's "Search results" playlist file, straight from the address. It needs no media server connection, which the Roku can refuse for a minute at a time."""
     from util import S
     try:
         base = upnp.base_for(str(S.cfg['ip']))
-        r = _run([f'PlayStation {base}/sr.pls'], 40, rcp.RC_S)[0]
+        r = _run([f'PlayStation {base}/{path}'], 40, rcp.RC_S)[0]
         if any('Error' in l for l in r):
             return False
         for _ in range(12):
@@ -137,6 +137,7 @@ def _play_pls(files):
     return False
 
 
+WHY = []                                                            # what happened on the last try to open a folder on the app's media server (for the Lyrion page)
 LAST = {'plain': False}                                             # the last play went by the playlist file (the Roku shows "Internet Radio" and Next does not skip)
 
 
@@ -161,13 +162,16 @@ def _unwedge(idx):
     connection is dropped, so: standby, connect the app's session to the server, wake the Roku. The app's session then keeps the connection."""
     try:
         was = _power()
+        WHY.append('unwedge: power was ' + was)
         if was == 'on':
             _run(['IrDispatchCommand CK_POWER'], 15, rcp.RC_S)
             if not _wait_power('standby', 12):
+                WHY.append('unwedge: did not reach standby')
                 return False
         elif was != 'standby':
             return False
-        _run(['ServerDisconnect', 'ListServers', f'ServerConnect {idx[-1]}'])
+        r = _run(['ServerDisconnect', 'ListServers', f'ServerConnect {idx[-1]}'])
+        WHY.append('unwedge connect: ' + ' / '.join(l.split(': ', 1)[-1] for l in (r[2] or [])[:3]))
         if was == 'on':
             _run(['IrDispatchCommand CK_POWER'], 15, rcp.RC_S)
             _wait_power('on', 25)
@@ -177,13 +181,13 @@ def _unwedge(idx):
         return False
 
 
-def _open_and_play(idx, name, files):
+def _open_and_play(idx, name, files, title=None, jump=True):
     """Connect the app's session to the media server, open "Search results" and play it. Returns the number of tracks, or None if the Roku would not let it."""
     def active():
         l = _run(['GetActiveServerInfo'])[0]
         return {k.strip(): v.strip() for k, v in (x.split(': ', 2)[1:] for x in l if x.count(': ') >= 2 and x.startswith('GetActiveServerInfo: '))}
     try:
-        if active().get('Name') != name:
+        if jump and active().get('Name') != name:     # (not for Lyrion: the Roku's last music server may be one that is unavailable, and the key would take it there)
             # playing a radio station leaves the Roku "connected" to Internet Radio: its own "last music server" key moves it off
             _run(['IrDispatchCommand CK_LAST_MUSIC_SERVER'])
             for _ in range(10):
@@ -194,11 +198,14 @@ def _open_and_play(idx, name, files):
         pass
     for i in idx:                                                   # a stale duplicate entry may be listed too: try each
         r = _run(['ServerDisconnect', 'ListServers', f'ServerConnect {i}'])
+        WHY.append(f'connect {i}: ' + ' / '.join(l.split(': ', 1)[-1] for l in (r[2] or [])[:3]))
         if r[2] and any(l.endswith((': Connected', 'AlreadyConnected')) for l in r[2]):
             r = _run(['ContainerExit'] * 6 + ['ListContainerContents'])     # back to the top of the server (the extra exits just answer an error)
             root = [l.split(': ', 1)[1] for l in r[-1] if l.startswith('ListContainerContents: ') and l.split(': ', 1)[1] not in ('TransactionInitiated', 'TransactionComplete') and not l.split(': ', 1)[1].startswith('ListResult')]
-            if upnp.SEARCH_TITLE in root:
-                k = root.index(upnp.SEARCH_TITLE)
+            title = title or upnp.SEARCH_TITLE
+            WHY.append('folders on the server: ' + ', '.join(root[:8]))
+            if title in root:
+                k = root.index(title)
                 r = _run([f'ContainerEnter {k}', 'ListContainerContents', 'QueueAndPlay 0'])
                 bad = next((l for res in r for l in res if 'Error' in l), '')
                 if bad:
@@ -230,3 +237,20 @@ def play(kind, path='', artist='', album=''):
         LAST['plain'] = True
         return len(files)
     raise ValueError('could not connect to the media server')
+
+def play_folder(title, count):
+    """Have the Roku connect to this app's media server, open the folder with this title and play it. Returns the number of tracks, or None if it would not."""
+    name = upnp.load()['name']
+    ls = _run(['ListServers'])[0]
+    servers = [l.split(': ', 1)[1] for l in ls if l.startswith('ListServers: ') and 'ListResult' not in l]
+    idx = [i for i, n in enumerate(servers) if n == name]
+    del WHY[:]
+    if not idx:
+        WHY.append('the unit does not list a server called ' + name + ': ' + ', '.join(servers))
+        return None
+    n = _open_and_play(idx, name, range(count), title, False)
+    if n is None and _unwedge(idx):
+        n = _open_and_play(idx, name, range(count), title, False)
+    if n is not None:
+        LAST['plain'] = False
+    return n

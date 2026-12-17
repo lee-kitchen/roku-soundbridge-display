@@ -45,6 +45,7 @@ import ha                                        # noqa: E402
 import icons                                     # noqa: E402
 import images                                    # noqa: E402
 import link                                      # noqa: E402
+import lyrion                                    # noqa: E402
 import mqtt                                      # noqa: E402
 import musicsearch                               # noqa: E402
 import presetbanks                               # noqa: E402
@@ -253,6 +254,16 @@ class Handler(BaseHTTPRequestHandler):
                 q = urllib.parse.parse_qs(u.query)
                 try:
                     self._send(json.dumps(upnp.list_dir((q.get('path') or [''])[0])))
+                except ValueError as e:
+                    self._send(json.dumps({'error': str(e)}), 'application/json', 400)
+            elif p == '/api/lyrion':                          # the Lyrion Music Server page: its address and whether it answers
+                self._send(json.dumps(dict(lyrion.status(), last=list(musicsearch.WHY), queue=lyrion.queue_state())))
+            elif p == '/api/lyrion/queue':                    # is a Lyrion queue being played by the app (the Remote's Next / Previous then skip in it)
+                self._send(json.dumps(lyrion.queue_state()))
+            elif p == '/api/lyrion/browse':
+                q = urllib.parse.parse_qs(u.query)
+                try:
+                    self._send(json.dumps({'items': lyrion.browse((q.get('kind') or [''])[0], (q.get('id') or [''])[0], (q.get('q') or [''])[0])}))
                 except ValueError as e:
                     self._send(json.dumps({'error': str(e)}), 'application/json', 400)
             elif p == '/api/display':                         # the Roku's own screen, read back (for the page's LCD preview)
@@ -773,6 +784,34 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(json.dumps({'name': nm, 'images': images.list_images()}))
                 except (ValueError, TypeError) as e:
                     self._send(json.dumps({'error': str(e)}), 'application/json', 400)
+            elif p == '/api/lyrion':                        # change the Lyrion server address
+                d = json.loads(raw.decode('utf-8-sig'))
+                try:
+                    lyrion.save(d.get('server'))
+                    if not str(d.get('server') or '').strip():
+                        lyrion._NEG['until'] = 0.0
+                    self._send(json.dumps(lyrion.status()))
+                except ValueError as e:
+                    self._send(json.dumps({'error': str(e)}), 'application/json', 400)
+            elif p == '/api/lyrion/skip':                   # next / previous song of the Lyrion queue
+                d = json.loads(raw.decode('utf-8-sig'))
+                try:
+                    lyrion.skip(1 if int(d.get('delta') or 1) > 0 else -1)
+                    self._send(json.dumps(dict(ok=True, queue=lyrion.queue_state())))
+                except ValueError as e:
+                    self._send(json.dumps({'error': str(e)}), 'application/json', 400)
+            elif p == '/api/lyrion/play':                   # play a Lyrion album / artist / playlist / song on the Roku (as a playlist file it fetches itself)
+                d = json.loads(raw.decode('utf-8-sig'))
+                try:
+                    n = lyrion.play_items(str(d.get('kind') or ''), str(d.get('id') or ''))
+                    mode = 'stream'                                         # (the Roku will not reliably open this app's media server while it plays a stream, so the songs go as a playlist file; the track details come from Lyrion)
+                    if not lyrion.start():
+                        raise ValueError('the Roku did not start playing: is it on, and can it reach Lyrion?')
+                    musicsearch.LAST['plain'] = True
+                    threading.Thread(target=_retake_display, daemon=True).start()
+                    self._send(json.dumps({'ok': True, 'tracks': n, 'mode': mode, 'why': '; '.join(musicsearch.WHY)}))
+                except ValueError as e:
+                    self._send(json.dumps({'error': str(e)}), 'application/json', 400)
             elif p == '/api/music/play':                    # play a found song / album / artist on the Roku
                 d = json.loads(raw.decode('utf-8-sig'))
                 try:
@@ -806,6 +845,21 @@ class Handler(BaseHTTPRequestHandler):
                 self._send('Server error: ' + str(e), 'text/plain', 500)
             except Exception:
                 pass
+
+
+def _retake_display():
+    """Starting music from the page leaves the Roku's own browse / now playing screen in front of the app's session: let go of the display and take it again."""
+    time.sleep(3.0)
+    if screens.is_released():
+        return
+    S.pause_until = time.time() + 120
+    _wake.set()
+    time.sleep(3.0)
+    if time.time() < S.pause_until:
+        S.pause_until = 0.0
+        S.fresh = True
+        S.next_try = 0.0
+        _wake.set()
 
 
 def _np_key(n):
@@ -998,6 +1052,7 @@ def main():
     threading.Thread(target=_report, daemon=True).start()
     threading.Thread(target=display_loop, daemon=True).start()
     threading.Thread(target=_preset_check_loop, daemon=True).start()
+    lyrion.resume()                                               # carry on with a Lyrion queue that was playing when the app stopped
     musicsearch.start()                                           # index the music folder in the background (for the remote's search)
     if os.environ.get('ROKU_UPNP', '1') != '0':                   # the playlists server the SoundBridge can browse (its own port, local network only)
         upnp.start(int(os.environ.get('ROKU_UPNP_PORT') or 8091))

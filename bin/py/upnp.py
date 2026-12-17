@@ -37,7 +37,18 @@ AUDIO = {'.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.wma':
          '.flac': 'audio/flac', '.ogg': 'audio/ogg', '.oga': 'audio/ogg', '.aif': 'audio/aiff', '.aiff': 'audio/aiff'}
 MAX_LISTS, MAX_ITEMS = 100, 1000
 SEARCH_TITLE = 'Search results'
+LYRION_TITLE = 'Lyrion'
 _SEARCH = {'items': []}                                   # the tracks of the last search the remote asked to play (not saved)
+
+
+def lyrion_items():
+    import lyrion
+    return lyrion.QUEUE['items']
+
+
+def _ly_item(i):
+    x = lyrion_items()[i]
+    return _item(f'ly:{i}', 'ly', x['title'], x['url'], x['mime'], 'object.item.audioItem.musicTrack', None, x['artist'], x['album'], {'length': x['length']})
 
 
 def set_search(rels):
@@ -231,6 +242,9 @@ def _unb64(s):
 
 def cover_bytes(url):
     """The cover picture of a song this server is serving (its address is the url): the picture in the file's tags, else folder.jpg and the like."""
+    import lyrion
+    if lyrion.is_url(url):                                                     # a song from the Lyrion page: Lyrion has the cover
+        return lyrion.cover_bytes(url)
     m = re.search(r'/f/([A-Za-z0-9_\-]+)\.\w+$', str(url).split('?')[0])
     if not m:
         return None
@@ -351,6 +365,10 @@ def _meta(oid, base):
             return None
     if oid == 'sr' and _root():
         return _container('sr', '0', SEARCH_TITLE, len(_SEARCH['items']))
+    if oid == 'ly':
+        return _container('ly', '0', LYRION_TITLE, len(lyrion_items()))
+    if oid.startswith('ly:') and oid[3:].isdigit() and int(oid[3:]) < len(lyrion_items()):
+        return _ly_item(int(oid[3:]))
     if oid.startswith('pl:'):
         parts = oid.split(':')
         pl = _plist(parts[1])
@@ -460,12 +478,16 @@ def _children(oid, base):
     d = load()
     if oid == '0':
         out = [_container('pl', '0', 'Playlists', len(d['playlists']))]
+        if lyrion_items():
+            out.append(_container('ly', '0', LYRION_TITLE, len(lyrion_items())))
         if _root():
             out.append(_container('fs', '0', 'Music folder', _count_dir('')))
             out.append(_container('sr', '0', SEARCH_TITLE, len(_SEARCH['items'])))
         return out
     if oid == 'sr':
         return [_sr_item(i, base) for i in range(len(_SEARCH['items']))]
+    if oid == 'ly':
+        return [_ly_item(i) for i in range(len(lyrion_items()))]
     if oid == 'pl':
         return [_container('pl:' + p['id'], 'pl', p['name'], len(p['items']), 'object.container.playlistContainer') for p in d['playlists']]
     if oid.startswith('pl:') and oid.count(':') == 1:
@@ -695,6 +717,12 @@ class Handler(BaseHTTPRequestHandler):
                 self._file(p[3:], head_only)
             elif p.startswith('/s/'):
                 self._stream(p[3:], head_only)
+            elif p.startswith('/lyr/') and p.endswith('.pls') and p[5:-4].isdigit():       # one Lyrion song as a playlist file
+                import lyrion
+                self._send(lyrion.pls(int(p[5:-4])), 'audio/x-scpls', head_only=head_only)
+            elif p == '/lyr.pls':                                       # the Lyrion tracks chosen on the Lyrion page, as a playlist
+                import lyrion
+                self._send(lyrion.pls(), 'audio/x-scpls', head_only=head_only)
             elif p == '/sr.pls':                                       # the current search results as a playlist
                 self._send(search_pls(self._base()), 'audio/x-scpls', head_only=head_only)
             elif p.startswith('/pl/') and p.endswith('.pls'):           # a playlist as a .pls file: the Roku's "play this address" (PlayStation) plays it straight through

@@ -1708,6 +1708,12 @@
     <div class="np" id="ha-stat" style="margin-top:8px">not checked yet</div>
 </div></details>
 
+    <details class="npgrp api-sec" data-k="Lyrion Music Server"><summary>Lyrion Music Server<span class="cdot" data-dot="ly"></span></summary><div class="npbody">
+      <p class="note">If you run a Lyrion Music Server (formerly Logitech Media Server), the app finds it on your network by itself and offers it in the Remote's <b>Source</b> list. Type its address only if it is not found (for example 192.168.1.50:9000), or leave the box empty to search again.</p>
+      <div class="grid"><div><label for="ly-server">Server address (optional)</label><input type="text" id="ly-server" maxlength="80" placeholder="found automatically"></div></div>
+      <div style="margin-top:8px"><button type="button" class="btn" id="ly-save">Save and check</button> <span id="ly-state" class="np" style="margin-left:8px">not checked yet</span></div>
+    </div></details>
+
     <details class="npgrp api-sec" data-k="MQTT broker"><summary>MQTT broker<span class="cdot" data-dot="mqtt"></span></summary><div class="npbody">
     <div class="grid">
       <div><label for="mq-host">Broker address</label><input type="text" id="mq-host" maxlength="100" placeholder="192.168.1.10"></div>
@@ -1853,7 +1859,7 @@ requestAnimationFrame(draw);
 
 /* ---------- form <-> config ---------- */
 function setMode(m){
-  mode = m; if (m !== 'edit') setDesigner(m === 'npdesign' ? 'np' : 'custom'); if (m !== 'custom' && m !== 'edit' && typeof VE_ON_CUSTOM !== 'undefined' && VE_ON_CUSTOM) { VE_ON_CUSTOM = false; document.body.classList.remove('vemode'); } if (m === 'npdesign') dispMode = 'nowplaying'; else if (m !== 'music' && m !== 'screens' && m !== 'edit' && m !== 'rokuset' && m !== 'presets' && m !== 'library' && m !== 'remotectl') dispMode = m; if (m === 'rokuset' && typeof rsLoad === 'function') rsLoad(); if (m === 'presets' && typeof rcPresets === 'function') rcPresets(); if (m === 'music' && typeof muLoad === 'function') muLoad(); if (m === 'screens' && typeof scLoad === 'function') scLoad(); if (m === 'sprites' && typeof slLoad === 'function') slLoad();          // pick up sprites added to the folder by hand
+  mode = m; if (m !== 'edit') setDesigner(m === 'npdesign' ? 'np' : 'custom'); if (m !== 'custom' && m !== 'edit' && typeof VE_ON_CUSTOM !== 'undefined' && VE_ON_CUSTOM) { VE_ON_CUSTOM = false; document.body.classList.remove('vemode'); } if (m === 'npdesign') dispMode = 'nowplaying'; else if (m !== 'music' && m !== 'screens' && m !== 'edit' && m !== 'rokuset' && m !== 'presets' && m !== 'library' && m !== 'remotectl' && m !== 'devices') dispMode = m; if (m === 'rokuset' && typeof rsLoad === 'function') rsLoad(); if (m === 'presets' && typeof rcPresets === 'function') rcPresets(); if (m === 'music' && typeof muLoad === 'function') muLoad(); if (m === 'screens' && typeof scLoad === 'function') scLoad(); if (m === 'sprites' && typeof slLoad === 'function') slLoad();          // pick up sprites added to the folder by hand
 document.querySelectorAll('#modes button[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + m));
   if (typeof renderBoxes === 'function' && loaded) { renderBoxes(); renderPlaylist(); }
@@ -2033,12 +2039,14 @@ document.querySelectorAll('#rcremote .rk[data-k^="CK_VOLUME"]').forEach(b => {
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
 });
 /* picking a playlist: the display says which one is being selected, and the remote counts down */
+/* starting something from the remote puts the app on Now playing (the menu tile and the display), as if that tile had been chosen */
+function remGoNp() { if (typeof textOnly !== 'undefined' && textOnly) return; if (dispMode === 'nowplaying') return; setMode('nowplaying'); queueSave(); }
 async function remSelectingPl(i, name) {
   if (remSelBusy) return; remSelBusy = true; const SECS = 4, t0 = Date.now(), short = name.length > 30 ? name.slice(0, 29) + '…' : name;
   fetch('/api/trackwait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Selecting Playlist ' + short, seconds: SECS + 2 }) }).catch(() => { });
   const left = () => Math.max(0, Math.ceil(SECS - (Date.now() - t0) / 1000)), tick = () => { const l = left(); remBusy('Selecting playlist: ' + name, l > 0 ? l : '', l === 0); }; tick();
   const tk = setInterval(tick, 250);
-  try { await rcDo(['ContainerEnter ' + i, 'ListContainerContents', 'QueueAndPlay 0'], 'b', name); while (left() > 0) await sleep(200); }
+  try { await rcDo(['ContainerEnter ' + i, 'ListContainerContents', 'QueueAndPlay 0'], 'b', name); remGoNp(); while (left() > 0) await sleep(200); }
   finally { clearInterval(tk); remBusy(null); remSelBusy = false; setTimeout(remNpPoll, 300); }
 }
 /* picking a station: the Roku takes a few seconds, so the display says so and the remote counts down */
@@ -2048,7 +2056,7 @@ async function remSelecting(i, name) {
   fetch('/api/trackwait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Selecting Radio Stream', seconds: SECS }) }).catch(() => { });
   const left = () => Math.max(0, Math.ceil(SECS - (Date.now() - t0) / 1000)), tick = () => { const l = left(); remBusy('Selecting Radio Stream' + (name ? ': ' + name : ''), l > 0 ? l : '', l === 0); }; tick();
   const tk = setInterval(tick, 250);
-  try { await rcDo(['PlayPreset ' + i], 's', name); while (left() > 0) await sleep(200); }
+  try { await rcDo(['PlayPreset ' + i], 's', name); remGoNp(); while (left() > 0) await sleep(200); }
   finally { clearInterval(tk); remBusy(null); remSelBusy = false; setTimeout(remNpPoll, 300); }
 }
 /* internet radio presets on the remote: only the populated ones are listed */
@@ -2233,7 +2241,7 @@ async function remFind() {
     const MIN = 8, t0 = Date.now(), msg = 'Starting “' + label + '”. The Roku can take a few seconds, please wait';     // the panel stays up for at least MIN seconds, counting down, so the Roku has settled when it clears
     const left = () => Math.max(0, Math.ceil(MIN - (Date.now() - t0) / 1000)), tick = () => { const l = left(); remBusy(msg, l > 0 ? l : '', l === 0); }; tick();
     const tk = setInterval(tick, 250);
-    try { const r = await fetch('/api/music/play', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'failed'); fmRemember(label, body); while (left() > 0) await sleep(200);
+    try { const r = await fetch('/api/music/play', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'failed'); fmRemember(label, body); remGoNp(); while (left() > 0) await sleep(200);
       $('#rcr-list').classList.remove('on'); $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'Playing “' + label + '” (' + j.tracks + ' track' + (j.tracks > 1 ? 's' : '') + ')'; if (j.plain) $('#rcr-msg').textContent += '. The Roku is not letting the app open its server, so it shows "Internet Radio" and Next will not skip. Restart the Roku (Roku settings) to get track details back.'; setTimeout(() => { $('#rcr-msg').textContent = ''; }, j.plain ? 20000 : 4000); setTimeout(rcStatus, 1500); }
     catch (e) { note('Could not play it: ' + (e.name === 'TimeoutError' ? 'the Roku did not answer in time' : (e.message || e))); }
     finally { clearInterval(tk); remBusy(null); }
@@ -2266,6 +2274,57 @@ async function remFind() {
   home(); setTimeout(() => inp.focus(), 60);
 }
 $('#rcr-find').addEventListener('click', remFind);
+/* Lyrion on the remote: shown only when the Lyrion server answers; browse and play, and Next / Previous skip within the queue the app is running */
+let rlyOk = false;
+async function rlyPoll() { try { const q = await (await fetch('/api/lyrion/queue')).json(); const was = remLy.active; remLy = { active: !!q.active, names: q.names || [], pos: q.pos || 0 }; if (remLy.active || was) remHints(remQ.idx, remLy.active || was); } catch (e) { } }
+async function rlyCheck() { try { const s = await (await fetch('/api/lyrion')).json(); rlyOk = !!s.ok; } catch (e) { rlyOk = false; } }
+async function rlySkip(d) {                                                   // true if a Lyrion queue took the key
+  try { const q = await (await fetch('/api/lyrion/queue')).json(); if (!q.active) return false; } catch (e) { return false; }
+  fetch('/api/trackwait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => { });
+  try { const r = await fetch('/api/lyrion/skip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delta: d }) }); const j = await r.json(); $('#rcr-msg').textContent = r.ok ? '' : (j.error || ''); setTimeout(remNpPoll, 800); } catch (e) { $('#rcr-msg').textContent = String(e.message || e); }
+  return true;
+}
+async function remLyrion(kind, id, title, q, stack) {
+  stack = stack || [];
+  $('#rcr-lt').textContent = 'Lyrion'; const box = $('#rcr-items'); $('#rcr-list').classList.add('on'); box.innerHTML = '';
+  const add = (small, text, fn, sub) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = small; b.lastChild.textContent = text + (sub ? '  -  ' + sub : ''); b.title = text; b.addEventListener('click', fn); box.appendChild(b); };
+  const note = t => { const d = document.createElement('div'); d.className = 'none'; d.textContent = t; box.appendChild(d); };
+  if (!kind) {
+    const inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = 'Search Lyrion...'; inp.setAttribute('aria-label', 'Search Lyrion'); inp.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px';
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.trim().length > 1) remLyrion('search', '', 'Search: ' + inp.value.trim(), inp.value.trim(), [{}]); });
+    box.appendChild(inp); add('\u266A', 'Artists', () => remLyrion('artists', '', 'Artists', '', [{}])); add('\u25C9', 'Albums', () => remLyrion('albums', '', 'Albums', '', [{}])); add('\u2630', 'Playlists', () => remLyrion('playlists', '', 'Playlists', '', [{}]));
+    return;
+  }
+  add('\u2190', 'Back', () => stack.length > 1 ? remLyrion(stack[stack.length - 2].kind, stack[stack.length - 2].id, stack[stack.length - 2].title, stack[stack.length - 2].q, stack.slice(0, -1)) : remLyrion());
+  const here = { kind, id, title, q }; const st = stack.concat(stack.length && stack[stack.length - 1].kind === kind && stack[stack.length - 1].id === id ? [] : [here]);
+  const hd = document.createElement('div'); hd.className = 'none'; hd.style.cssText = 'text-align:left;margin:6px 0 2px;font-weight:600'; hd.textContent = title; box.appendChild(hd);
+  let j; try { j = await (await fetch('/api/lyrion/browse?kind=' + kind + '&id=' + encodeURIComponent(id || '') + '&q=' + encodeURIComponent(q || ''))).json(); } catch (e) { note('Could not ask Lyrion.'); return; }
+  if (j.error) { note(j.error); return; }
+  if (!j.items.length) { note('Nothing here.'); return; }
+  if (kind === 'album' || kind === 'playlist') add('\u25B6', 'Play all', () => rlyPlay({ kind, id }, title));
+  for (const it of j.items) {
+    if (it.kind === 'track') add('\u266B', it.name, () => rlyPlay({ kind: 'track', id: it.id }, it.name), kind === 'search' ? it.sub : '');
+    else add(it.kind === 'album' ? '\u25C9' : it.kind === 'playlist' ? '\u2630' : '\u266A', it.name || '(no name)', () => remLyrion(it.kind, it.id, it.name || 'Album', '', st), it.sub);
+  }
+}
+async function rlyPlay(body, label) {
+  const box = $('#rcr-items'); box.innerHTML = ''; const d = document.createElement('div'); d.className = 'none'; d.textContent = 'Starting "' + label + '"... the Roku can take a few seconds'; box.appendChild(d);
+  try { const r = await fetch('/api/lyrion/play', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'failed');
+    remGoNp(); $('#rcr-list').classList.remove('on'); $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'Playing "' + label + '" (' + j.tracks + ' track' + (j.tracks > 1 ? 's' : '') + ') from Lyrion'; setTimeout(remNpPoll, 3000);
+  } catch (e) { d.textContent = 'Could not play it: ' + (e.name === 'TimeoutError' ? 'the Roku did not answer in time' : (e.message || e)); }
+}
+/* the Source key opens a list of where to play from (the Roku's own source menu is the last item) */
+let remSrcPass = false;
+function remSources() {
+  $('#rcr-lt').textContent = 'Source'; const box = $('#rcr-items'); $('#rcr-list').classList.add('on'); box.innerHTML = '';
+  const add = (small, text, fn, tip) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = small; b.lastChild.textContent = text; b.title = tip || text; b.addEventListener('click', fn); box.appendChild(b); };
+  if (rlyOk) add('\u25CE', 'Lyrion', () => remLyrion(), 'Browse and play your Lyrion Music Server');
+  add('\u266B', 'Internet radio', remRadio, 'Your radio presets');
+  add('\u2630', 'Music playlists', remMusic, 'Your own playlists from the Music page');
+  if ($('#rcr-find').style.visibility !== 'hidden') add('\u2315', 'Find music', remFind, 'Search your music folder');
+  add('\u21C4', "The Roku's own source menu", () => { $('#rcr-list').classList.remove('on'); remSrcPass = true; document.querySelector('#rcremote [data-k="CK_SOURCE"]').click(); }, "Send the Source key to the Roku, to use its own menu with the arrow keys");
+}
+document.querySelector('#rcremote [data-k="CK_SOURCE"]').addEventListener('click', e => { if (remSrcPass) { remSrcPass = false; return; } if (!remPaused) { e.stopImmediatePropagation(); remSources(); } }, true);
 /* the play queue: what is lined up on the Roku. Tap a track to jump to it, tap the cross to take it out. */
 async function remQueue() {
   $('#rcr-lt').textContent = 'Play queue';
@@ -2421,7 +2480,9 @@ $('#rcr-lcdt').addEventListener('click', () => remLcdMode(!$('#rcremote').classL
 $('#rcr-np').addEventListener('click', () => { if (!$('#rcremote').classList.contains('lcdm') && !$('#rcr-np').classList.contains('hint')) remLcdMode(true); });
 try { if (localStorage.getItem('rcrLcd') !== '0') $('#rcremote').classList.add('lcdm'); } catch (e) { $('#rcremote').classList.add('lcdm'); }
 let remQ = { names: [], at: 0, idx: -2, cur: -1, busy: false };
+let remLy = { active: false, names: [], pos: 0 }, rlyTimer = null;
 function remHints(idx, playing) {         // the skip buttons' hints: the name of the track they would go to
+  if (playing && remLy.active && remLy.names.length) { remQ.names = remLy.names; idx = remLy.pos; }          // a Lyrion queue run by the app: the Roku only knows the one song it is playing
   const pb = document.querySelector('#rcremote [data-k="CK_PREVIOUS"]'), nb = document.querySelector('#rcremote [data-k="CK_NEXT"]'); if (!pb || !nb) return;
   const set = (b, label, nm) => { const t = nm ? label + ': ' + nm : label; if (b.title !== t) { b.title = t; b.setAttribute('aria-label', t); } };
   const q = remQ.names, ok = playing && idx >= 0 && q.length > 1 && idx < q.length;
@@ -2468,7 +2529,7 @@ $('#rcr-sleep').addEventListener('click', async () => {
   const m = $('#rcr-msg'), t = nxt ? 'Sleep timer: ' + nxt + ' minutes' : 'Sleep timer off'; m.textContent = t; setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, 3000);
 });
 setInterval(() => { if ($('#rcremote').classList.contains('on')) sleepPoll(); }, 3000); sleepPoll();
-function remOpen(on) { $('#rcr-list').classList.remove('on'); if (on) setTimeout(rcrNpFit, 50); if (on) { setTimeout(remNpPoll, 300); remPwTouched = false; remVolRead(); fetch('/api/state').then(r => r.json()).then(s => { const lg = document.querySelector('#rcremote .rcr-logo small'); if (lg) lg.textContent = 'SoundBridge' + (s.display && s.display.model ? ' ' + s.display.model : ''); const p = document.querySelector('#rcremote .rk.pw'); if (p && !remPwTouched) p.classList.toggle('off', !!s.standby); remSyncView(!!s.released || !s.connected); }).catch(() => { }); } if (!on) lyStop(); if (!on && typeof brS !== 'undefined' && brS && brS.rem) brStop(false); if (on && textOnly && !remPaused) remPause(true); $('#rcremote').classList.toggle('on', on); $('#rc-rembtn').classList.toggle('on', on); $('#rcr-scrim').classList.toggle('on', on && touchy() && !document.documentElement.classList.contains('remoteonly')); setTimeout(remFit, 30); if (!on && remPaused) remPause(false); }
+function remOpen(on) { $('#rcr-list').classList.remove('on'); if (on) rlyCheck(); clearInterval(rlyTimer); if (on) setTimeout(remFit, 120); if (on) { rlyPoll(); rlyTimer = setInterval(rlyPoll, 3000); } if (on) setTimeout(rcrNpFit, 50); if (on) { setTimeout(remNpPoll, 300); remPwTouched = false; remVolRead(); fetch('/api/state').then(r => r.json()).then(s => { const lg = document.querySelector('#rcremote .rcr-logo small'); if (lg) lg.textContent = 'SoundBridge' + (s.display && s.display.model ? ' ' + s.display.model : ''); const p = document.querySelector('#rcremote .rk.pw'); if (p && !remPwTouched) p.classList.toggle('off', !!s.standby); remSyncView(!!s.released || !s.connected); }).catch(() => { }); } if (!on) lyStop(); if (!on && typeof brS !== 'undefined' && brS && brS.rem) brStop(false); if (on && textOnly && !remPaused) remPause(true); $('#rcremote').classList.toggle('on', on); $('#rc-rembtn').classList.toggle('on', on); $('#rcr-scrim').classList.toggle('on', on && touchy() && !document.documentElement.classList.contains('remoteonly')); setTimeout(remFit, 30); if (!on && remPaused) remPause(false); }
 
 /* the facts list: a popup to tick the facts and move them up or down; the order is the order of the (hidden) checkboxes, which is what gets saved */
 const FACT_NAMES = { artist: 'Artist', album: 'Album', track: 'Track number', year: 'Year', genre: 'Genre', length: 'Length', origin: 'Where and when the artist began', about: 'What the artist is', bio: 'A short biography line', songbio: 'About the song', albumbio: 'About the album' };
@@ -2546,6 +2607,7 @@ document.querySelectorAll('#rcremote .rk[data-k]').forEach(b => b.addEventListen
     return;
   }
   if (key === 'CK_NEXT' || key === 'CK_PREVIOUS') {                                    // the IR keys for skipping are accepted but ignored by the Roku: its own commands skip
+    if (await rlySkip(key === 'CK_NEXT' ? 1 : -1)) return;                             // a Lyrion queue run by the app takes the key
     fetch('/api/trackwait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => { });
     try { const res = await rc('s', [key === 'CK_NEXT' ? 'Next' : (remQ.cur === 0 ? 'PlayIndex 0' : 'Previous')]); const bad = res.map(r => r.lines.find(l => /Error\b/.test(l))).find(Boolean); if (bad) $('#rcr-msg').textContent = bad.replace(/^\w+: /, ''); else setTimeout(remNpPoll, 800); } catch (e) { $('#rcr-msg').textContent = String(e.message || e); }
     return;
@@ -2593,7 +2655,7 @@ $('#rcr-mute').addEventListener('click', async () => {                  // the R
   else await rcDo(['SetVolume ' + (remPreMute || parseInt(localStorage.getItem('preMute'), 10) || 30)]);
   await remVolRead();
 });
-$('#rc-prev').addEventListener('click', () => rcDo(['Previous'])); $('#rc-next').addEventListener('click', () => rcDo(['Next']));
+$('#rc-prev').addEventListener('click', async () => { if (!(await rlySkip(-1))) rcDo(['Previous']); }); $('#rc-next').addEventListener('click', async () => { if (!(await rlySkip(1))) rcDo(['Next']); });
 $('#rc-stop').addEventListener('click', () => rcDo(['Stop'])); $('#rc-pp').addEventListener('click', () => rcDo(['PlayPause']));
 $('#rc-shuf').addEventListener('click', () => rcDo(['Shuffle ' + ($('#rc-shuf').classList.contains('on') ? 'off' : 'on')]));
 $('#rc-rep').addEventListener('click', () => { const cur = $('#rc-rep .t').textContent.replace('Repeat: ', ''); rcDo(['Repeat ' + ({ off: 'all', all: 'one', one: 'off' }[cur] || 'off')]); });
@@ -3051,10 +3113,11 @@ async function connDots(f) {
   const job = (k, configured, none, run) => { if (!configured) { set(k, 'bad', none); return; } return run().then(r => set(k, r.ok ? 'ok' : 'warn', (r.ok ? 'Connected: ' : 'Not connected: ') + (r.message || ''))); };
   const wxs = async () => { try { const w = (await (await fetch('/api/state')).json()).wx || {}; return { ok: !!w.ok, message: w.ok ? 'weather loaded for ' + w.name : (w.error || 'not fetched yet') }; } catch (e) { return { ok: false, message: 'no answer' }; } };
   await Promise.all([
-    job('wx', $('#w-place').value.trim(), 'No place set', wxs),
+    job('wx', $('#w-place').value.trim(), 'No place set', () => test('wx')),
     job('ha', f.ha && $('#ha-url').value.trim(), 'Not set up: needs the address and a token', () => test('ha')),
     job('mqtt', $('#mq-host').value.trim(), 'Not set up: needs the broker address', () => test('mqtt')),
-    job('rail', f.rail, 'Not set up: needs an access token', () => test('rail'))]);
+    job('rail', f.rail, 'Not set up: needs an access token', () => test('rail')),
+    fetch('/api/lyrion').then(r => r.json()).then(l => set('ly', l.ok ? 'ok' : 'bad', l.ok ? 'Connected: Lyrion ' + l.version + ' at ' + l.server : (l.error || 'No Lyrion server found'))).catch(() => set('ly', 'warn', 'no answer'))]);
 }
 setInterval(() => { if ($('#settings') && $('#settings').style.display !== 'none') loadSecrets(); }, 60000);
 ['#ha-url', '#mq-host', '#w-place'].forEach(q => $(q).addEventListener('change', () => setTimeout(loadSecrets, 1500)));
@@ -4386,7 +4449,7 @@ addEventListener('resize', () => setTimeout(edAlign, 50));
   const IC = { 'Screen Template': 'screen-template', 'Main Typeface': 'typeface', 'Line 1': 'text-line', 'Line 2': 'text-line', 'Line 3': 'text-line', 'Line 4': 'text-line', 'Time': 'clock', 'Day': 'calendar', 'Date': 'calendar-days', 'Artist': 'artist', 'Title': 'music-note', 'Library': 'library',
     'Feed': 'feed', 'Options': 'options', 'Station': 'station', 'What to show': 'show', 'Where to look': 'location', 'Extra details': 'extra', 'Topic': 'topic', 'Value': 'value', 'Alignment': 'align', 'Character': 'character', 'Animation': 'animation', 'Sprite library': 'sprites',
     'Connection': 'connection', 'Device': 'device', 'Network': 'network', 'Power and standby': 'power', 'Language': 'language', 'Clock': 'clock', 'About this Roku': 'about', 'Restart': 'restart', 'Software update': 'update', 'Back up this app': 'backup',
-    'Playlists': 'playlists', 'Songs from the music folder': 'folder', 'Media server': 'server', 'Weather': 'weather', 'Home Assistant': 'home', 'MQTT broker': 'mqtt', 'National Rail (Trains)': 'train' };
+    'Playlists': 'playlists', 'Songs from the music folder': 'folder', 'Media server': 'server', 'Weather': 'weather', 'Home Assistant': 'home', 'MQTT broker': 'mqtt', 'Lyrion Music Server': 'lyrion', 'National Rail (Trains)': 'train' };
   document.querySelectorAll('details.npgrp > summary').forEach(sm => {
     if (sm.querySelector('.sic')) return;
     const n = [...sm.childNodes].find(c => c.nodeType === 3 && c.textContent.trim()); if (!n) return;
@@ -5005,6 +5068,18 @@ async function devPost(o) {
     return true;
   } catch (e) { m.style.color = 'var(--bad, #e57373)'; m.textContent = 'Could not reach the app'; return false; }
 }
+/* ---------- Lyrion Music Server (Connections): the server is found by itself; this shows it and lets you type one ---------- */
+async function lyStatus() {
+  const el = $('#ly-state'); if (!el) return; el.textContent = 'checking...'; el.style.color = '';
+  try { const s = await (await fetch('/api/lyrion')).json(); $('#ly-server').value = (s.server && !s.auto) ? s.server : ($('#ly-server').value || '');
+    if (s.ok) { el.style.color = '#3ddc84'; el.textContent = 'Found Lyrion ' + s.version + ' at ' + s.server + ': ' + s.songs + ' songs, ' + s.albums + ' albums, ' + s.artists + ' artists' + (s.scanning ? ' (still scanning)' : ''); } else { el.style.color = '#f2b862'; el.textContent = s.error || 'not found'; }
+  } catch (e) { el.style.color = '#ff6b6b'; el.textContent = 'could not ask the app'; }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  $('#ly-save').onclick = async () => { try { const r = await fetch('/api/lyrion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ server: $('#ly-server').value }) }); const j = await r.json(); if (j.error) { $('#ly-state').style.color = '#ff6b6b'; $('#ly-state').textContent = j.error; return; } } catch (e) { $('#ly-state').textContent = 'Could not save'; return; } lyStatus(); };
+  const sec = document.querySelector('.api-sec[data-k="Lyrion Music Server"]');
+  if (sec) sec.addEventListener('toggle', () => { if (sec.open) lyStatus(); });
+});
 function devRender(d) {
   if (d) devData = d;
   d = devData; if (!d) return;
@@ -5347,7 +5422,14 @@ poll();
 const touchy = () => innerWidth <= 700 || (matchMedia && matchMedia('(pointer:coarse)').matches);
 function remFit() {                                                            // phone: scale the remote so that all of it shows on the screen, with no scrolling
   const r = $('#rcremote'), small = touchy(), only = document.documentElement.classList.contains('remoteonly');
-  if (!small || (!only && !r.classList.contains('on'))) { if (r.style.transform) { r.style.transform = ''; r.style.top = ''; r.style.left = ''; } return; }       // only undo what the phone scaling set: on desktop the dragged position must stay
+  if (!small) {                                                                // desktop: no scroll bar; if the window is too short the whole remote is scaled down to fit (a dragged position stays)
+    if (!r.classList.contains('on')) return;
+    const room = innerHeight - r.getBoundingClientRect().top - 12, h = r.scrollHeight + 2, k = room > 0 && h > room ? Math.max(0.45, room / h) : 1;
+    if (k < 1) { r.style.maxHeight = 'none'; r.style.overflow = 'visible'; r.style.transformOrigin = 'top center'; r.style.transform = 'scale(' + k.toFixed(3) + ')'; }
+    else if (r.style.transform) { r.style.maxHeight = ''; r.style.overflow = ''; r.style.transformOrigin = ''; r.style.transform = ''; }
+    return;
+  }
+  if (!only && !r.classList.contains('on')) { if (r.style.transform) { r.style.transform = ''; r.style.top = ''; r.style.left = ''; } return; }       // only undo what the phone scaling set: on desktop the dragged position must stay
   const top = only ? $('#prevhost').getBoundingClientRect().bottom + 6 : 6, bot = only ? $('header').getBoundingClientRect().top - 6 : innerHeight - 6;
   const w = r.offsetWidth, h = Math.max(r.offsetHeight, r.scrollHeight), k = Math.min(1.7, Math.max(0.3, (bot - top) / h), (innerWidth - (only ? 0 : 8)) / w);      // offsetWidth / offsetHeight ignore the scaling; the remote view grows to fill the screen as well as shrinking
   r.style.top = Math.round(top + Math.max(0, (bot - top) - h * k) / 2) + 'px'; r.style.left = Math.round((innerWidth - w) / 2) + 'px'; r.style.transform = 'scale(' + k + ')';

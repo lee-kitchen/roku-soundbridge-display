@@ -12,16 +12,19 @@
 <ul><li><span style="color:#4ade80">&#9679;</span> <b>green:</b> connected and answering.</li>
 <li><span style="color:#fbbf24">&#9679;</span> <b>amber:</b> set up, but the service is not answering. Hover over the dot for the reason.</li>
 <li><span style="color:#f87171">&#9679;</span> <b>red:</b> not set up yet.</li></ul>
+<p>The Weather, Home Assistant, MQTT, Lyrion and National Rail dots each run a real check when you open this page, so weather no longer reads amber just because no screen was using it.</p>
 <p>The <b>Test</b> button beside a token or password checks it straight away, so you know it works before you build a screen on it.</p>
 <h2>The connections</h2>
 <table><tr><th>Connection</th><th>What it is for</th></tr>
 <tr><td>Weather location</td><td>the place for the <a href="weather.html">Weather</a> screens</td></tr>
 <tr><td>Home Assistant</td><td>values for <a href="custom-screens.html">custom screens</a>. Enter the address and a long-lived access token. The token is saved in <code>app_config/ha-token.txt</code> and is never sent to the page.</td></tr>
+<tr><td>Lyrion Music Server</td><td>found by itself; lets the Remote play from a <a href="lyrion.html">Lyrion</a> server. Type an address only if it is not found.</td></tr>
 <tr><td>MQTT</td><td>values from a broker, for custom screens. The password is kept in <code>app_config/mqtt-password.txt</code>.</td></tr>
 <tr><td>National Rail token</td><td>optional, for <a href="trains.html">Trains</a>. Kept in <code>app_config/rail-token.txt</code>.</td></tr></table>
 <h2>Setting each one up</h2>
 <ul><li><b>Weather.</b> Type a town name (or <code>latitude,longitude</code>) and choose Celsius or Fahrenheit. The weather comes from the free Open-Meteo service, so there is no account or key to get, and it updates about every 15 minutes.</li>
 <li><b>Home Assistant.</b> Enter its address (for example <code>http://homeassistant.local:8123</code>) and a <b>long-lived access token</b>, which you create in Home Assistant on your profile page. Paste the token here and press <b>Save token</b>, then <b>Test</b>. After that, the Home Assistant parts on <a href="custom-screens.html">Custom screens</a> offer a drop-down and a browse window of your items, so you never type an item name.</li>
+<li><b>Lyrion Music Server.</b> Nothing to do in most homes: the app finds the server on the network and shows what it found (version and size of the library). If it is not found, type its address (for example <code>192.168.1.50:9000</code>) and press <b>Save and check</b>; clear the box and save to search again. See <a href="lyrion.html">Lyrion</a>.</li>
 <li><b>MQTT.</b> Enter the broker's address and port (1883 is the usual one, with a TLS tick-box for secure brokers), plus a user name and password if the broker needs them. Then use MQTT value parts on Custom screens to show a topic's latest message, such as a sensor reading.</li>
 <li><b>National Rail.</b> Trains needs a free token. Register on the National Rail Darwin site, paste the token here and press <b>Test</b>. Train times come through the free Huxley service.</li></ul>
 <h2>Keeping secrets safe</h2>

@@ -4,6 +4,7 @@ import re
 import time
 import urllib.parse
 
+import lyrion
 import rcp
 from config import len_seconds
 from util import S, new_elem
@@ -308,6 +309,12 @@ def update_now_playing(needed):
                     return f[k]
             return ''
         S.np = {'state': state, 'fields': f, 'el': el, 'tot': tot, 'shuffle': val('Shuffle'), 'repeat': val('Repeat'), 'artist': pick(['artist', 'albumartist']), 'title': pick(['title', 'songtitle', 'name'])}
+        x = lyrion.np_info(f.get('resource[0] url')) if f else None        # a song from the Lyrion page: the Roku calls it "Internet Radio", Lyrion knows what it is
+        if x:
+            S.np.update(artist=x['artist'], title=x['title'], tot=x['tot'])
+            for k in ('album', 'track', 'year', 'genre'):
+                if x[k]:
+                    f[k] = x[k]
         return
     if (time.time() - S.np_at) * 1000 < 1000:
         return

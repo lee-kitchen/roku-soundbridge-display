@@ -68,6 +68,17 @@ def run_test(what):
         if S.shell is not None:
             return True, f"Connected to the Roku at {S.cfg['ip']}"
         return False, 'Not connected: ' + (S.last_error or 'trying…')
+    if what == 'wx':
+        import weather
+        place = str(S.cfg['weather']['place']).strip()
+        if not place:
+            return False, 'Enter a place first'
+        weather.WX['tryAt'] = 0.0                      # a check now, even if no screen on the display is using the weather
+        weather.update_weather(True)
+        w = weather.WX
+        if w['ok'] and w['data']:
+            return True, 'Weather loaded for ' + w['data']['name']
+        return False, w['error'] or 'Weather did not load'
     if what == 'ha':
         ha.HA['tryAt'] = 0.0
         ha.update_ha(True)

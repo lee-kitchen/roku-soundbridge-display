@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lyrion - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Lyrion Music Server</h1>
+<p class="lead">Play music from a Lyrion server on the SoundBridge, with the artist, title, album and cover on the display.</p>
+<p class="where">In the app: the Remote &rarr; <b>source</b> &rarr; Lyrion. The server is set up under Main menu &rarr; Connections &rarr; Lyrion Music Server.</p>
+<h2>What it is</h2>
+<p><b>Lyrion Music Server</b> (formerly Logitech Media Server and SlimServer) is a free program that keeps a music library and plays it on its own players. The SoundBridge is not one of those players. The unit can list a Lyrion server as a source, but when you choose it, the unit shows <b>Software Update &ndash; Press and hold BRIGHTNESS to begin</b> and does nothing else. <b>Do not press and hold Brightness</b>: that starts a software update. Press Exit or Menu instead.</p>
+<p>So the app acts as a bridge. It asks Lyrion for its library, you choose something, and the app tells the SoundBridge to play the songs straight from Lyrion. Nothing is installed on the SoundBridge or on the Lyrion server, and the app only ever <b>reads</b> from Lyrion.</p>
+<h2>Finding the server</h2>
+<p>The app looks for a Lyrion server by itself, using the same one-line broadcast that Lyrion's own players use, and remembers what it finds. If the server later moves or goes away, the app looks again. Nothing needs to be typed in, and nothing shows up in the Remote if there is no Lyrion server on the network.</p>
+<p>If your network blocks that broadcast, open <a href="connections.html">Connections</a> &rarr; <b>Lyrion Music Server</b>, type the address (for example <code>192.168.1.50:9000</code>) and press <b>Save and check</b>. Leave the box empty and save to make the app search again. The coloured dot beside the name is green when the server answers.</p>
+<h2>Playing something</h2>
+<ol><li>Open the <a href="remote-control.html">Remote</a> and press <span class="key"><i>&#8644;</i>source</span>. The list starts with <b>Lyrion</b>.</li>
+<li>Choose <b>Artists</b>, <b>Albums</b> or <b>Playlists</b>, or type in the search box and press Enter.</li>
+<li>Open an album or artist to see its songs. Press <b>Play all</b> to play the lot, or tap one song.</li>
+<li>The app switches to <a href="now-playing.html">Now playing</a> and the SoundBridge starts. The first song can take several seconds to begin.</li></ol>
+<p>The <span class="key">next</span> and <span class="key">previous</span> keys on the Remote then move through the Lyrion queue. For anything that did not come from Lyrion they work as they always did.</p>
+<h2>What you see</h2>
+<ul><li><b>On the display</b> (in the Now playing screens): the real artist, title, album and length, a progress bar, and the album cover if Lyrion has one. When it has none, a small disc is drawn instead. (The disc is the app's own picture, not Lyrion's logo.)</li>
+<li><b>Facts</b> about the song: album, track, year and genre come from Lyrion; where the artist is from and a short description come from the same free web lookups the app uses for any song. You choose which facts appear under Now playing &rarr; Choose and order facts.</li>
+<li><b>On the SoundBridge's own screen</b> it still says <b>Internet Radio</b>. That is how the unit describes a stream it was given an address for.</li></ul>
+<h2>How it works, and what it cannot do</h2>
+<ul><li>The SoundBridge plays <b>one song per address</b>. The app watches it and, when a song ends, tells it to play the next one. The queue is saved, so if the app restarts the songs carry on. It stops by itself if you start something else on the unit.</li>
+<li>The unit's own <b>Next button, queue and track list</b> do not know about the Lyrion queue. Use the Remote's keys.</li>
+<li>There is probably a short gap between songs while the next one starts (not measured).</li>
+<li>The unit does not appear to Lyrion as a player, so Lyrion's own web page and remote do not show it, and Lyrion cannot sync it with other players.</li>
+<li>Lyrion sends each file as it is stored. The unit plays MP3 well; other formats may not play on every model. This has only been tried with MP3.</li>
+<li>The app tried the SoundBridge's proper music mode (the unit browsing a Lyrion folder on the app's media server). The unit would not open that server while it was playing a stream, so the app does not use it.</li></ul>
+<h2>Things that can go wrong</h2>
+<table><tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>Lyrion is not in the source list</td><td>The app has not found a server. Open Connections &rarr; Lyrion Music Server: if the dot is red, type the server's address. Check that Lyrion is running and that the PC is on.</td></tr>
+<tr><td>The SoundBridge says <b>Software Update</b> and Press and hold BRIGHTNESS</td><td>You chose the unit's own Lyrion entry. Press <b>Exit</b>. Do not hold Brightness. Use the Remote's source list instead.</td></tr>
+<tr><td>The SoundBridge says Server unavailable</td><td>Same cause. Press Exit and choose Lyrion from the Remote's source list.</td></tr>
+<tr><td>The display is blank while music plays</td><td>The app is showing a screen with nothing on it (for example a Message screen with no text). Choose Now playing.</td></tr>
+<tr><td>The song plays but the display says Internet Radio, with no artist</td><td>Now playing is set to a simulated source, or the app is not on a Now playing screen. In the Now playing page set the source to the device.</td></tr></table>
+</main><script src="guide.js"></script></body></html>

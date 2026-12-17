@@ -388,7 +388,8 @@ def _np_cover(v):
             return ic
     fl = S.np.get('fields') or {}
     url = str(fl.get('resource[0] url') or '')
-    if url and '/f/' in url:
+    import lyrion
+    if url and ('/f/' in url or lyrion.is_url(url)):
         import images
         nm = images.music_name(fl.get('artist'), fl.get('album'), fl.get('title'))
         pf = images.music_file(nm)
@@ -408,6 +409,8 @@ def _np_cover(v):
             _cover['art'] = art
         if _cover['art']:
             return _cover['art']
+        if lyrion.is_url(url):                                                 # no cover from Lyrion: a disc instead of a station logo
+            return lyrion.logo(32)
     return _station_logo(v)
 
 
@@ -535,7 +538,8 @@ def _np_cover16(v):
         if ic:
             return ic
     url = str((S.np.get('fields') or {}).get('resource[0] url') or '')
-    if url and '/f/' in url:
+    import lyrion
+    if url and ('/f/' in url or lyrion.is_url(url)):
         fl16 = S.np.get('fields') or {}
         pf = images.music_file(images.music_name(fl16.get('artist'), fl16.get('album'), fl16.get('title')))
         try:
@@ -551,6 +555,8 @@ def _np_cover16(v):
                 _cover16['art'] = None
         if _cover16['art']:
             return _cover16['art']
+        if lyrion.is_url(url):
+            return lyrion.logo(16)
     names = [x for x in (str(v.get('station') or '').strip(), str(v.get('artist') or '').strip(), str(v.get('title') or '').strip()) if x]
     icons = S.cfg['np'].get('stationIcons') or {}
     fn = next((icons[k.lower()] for k in names if k.lower() in icons), '')
