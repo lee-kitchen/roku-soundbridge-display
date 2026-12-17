@@ -607,3 +607,18 @@ Display models (display.PROFILES): M2000 512x32; M1000, M1001, P-M1001 280x16; R
  smaller model is chosen on an M2000. Fixed: weather forecast/rain columns, icon/compact/hilo parts, Now Playing classic/wide/countdown, and 'text c' (the unit
  centres on its own panel), which link.send_batch now turns into an explicit x for any width under 512. Other screens may still hold fixed positions.
 Remote: a Stop button; Screens and Scroll are greyed when the playlist has fewer than two screens/steps. Models_Comparison.md (was Model_Differences.md) lists every model.
+
+MULTIPLE SOUNDBRIDGES: MY DEVICES (2026-12-17)
+-----------------------------------------------
+Stage 1 of multi-device support (bin/py/devices.py, app_config/devices.json, tile "My Devices", first in Device settings). One device is active at a time.
+ - The active device's settings ARE the ordinary S.cfg, so no other code knows about devices. devices.PER lists the per-device keys (model, ip, screens, mode,
+   message/clock/np/weather/headlines/trains/flights/countdown/sprites settings, the three playlists). Shared: screen library, sprites, fonts, HA/MQTT, stations,
+   radio preset banks.
+ - /api/devices (GET list; POST add | rename | remove | switch) and /api/devices/probe (each unit's own name and model, read-only; the unit this app is connected
+   to is not given a second shell session). Switching saves the old device's keys into devices.json, loads the new ones, then resets the link, the model
+   detection, the display and the playlist clock. It is refused while the Demo, Diagnostics or a firmware update runs. A new device starts as a copy of the active
+   one with its own IP and model. devices.json is in Back up this app.
+ - UI: panel #p-devices (aligned rows, 32 px buttons with plus/check/trash icons, icon menuicons/devices.svg) and a header list (#devsel) shown for 2+ devices;
+   switching reloads the page. Not tried with a second real unit.
+Diagnostics: "Help improve this app" section and a stronger shareable copy: diag._scrub replaces the player name, Wi-Fi network, music servers, preset names,
+ this computer's name and the Windows user (whole words, or the path after Users\) with (hidden); the shareable file name no longer carries the player name.

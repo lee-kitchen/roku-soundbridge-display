@@ -62,6 +62,7 @@ first choice (Layout, Template, Feed...) in a collapsed panel, and all panels st
 | **Roku settings** | the Roku's network (cable and Wi-Fi), power and standby, menu language, clock, about (model and software), restart, the software update trial (see below) and **Back up this app** (one file of your layouts, screens, playlists, short links, pictures, sprites and icons; the Home Assistant token and the program itself are not included) |
 | **Radio presets** | the 18 presets and named preset banks (see below) |
 | **Mini Remote** | a compact remote on its own page. The pop-up **Remote** in the header also has a sleep timer (15, 30, 60 or 90 minutes) that fades the volume out and pauses |
+| **My Devices** | the SoundBridges on your network: add, name and remove them, and choose which one the page controls (see *Display models* below) |
 | **Diagnostics** | reads everything the connected Roku will tell us, runs advanced checks while a spoken commentary plays through the Roku, and saves a detailed device report |
 | **Demo** | a two-and-a-half-minute showcase with narration and music that the Roku plays itself. There is one for each kind of display: 512 x 32, 280 x 32, 280 x 16 and text-only. It changes nothing that is saved |
 
@@ -94,6 +95,8 @@ The ready-made screen *Auto: now playing, otherwise the clock* does what the old
 The app can also be installed on a phone's home screen as a web app (`bin/pwa/` holds its icons).
 
 ### Display models
+
+**Several devices.** The **My Devices** tile (the first in the menu) keeps a list of your SoundBridges (name, address, model). Each has its own screens, playlists and display settings; one is in use at a time and the page's header switches between them. They are stored in `app_config/devices.json`; the screen library, sprites and fonts are shared.
 
 **Roku settings > SoundBridge model** is *Auto-detect* by default. You can also choose a device by hand (M2000, M1000, M1001, M500, R1000, M1001HR, M400PX, P-M1001, P-RADIO); the list matches `documentation/manuals/Models_Comparison.md`. The model sets the display size the layouts are built for: 512 x 32, 280 x 32, 280 x 16 or a text-only character display. Screens that need more room are swapped for ones that fit, text is trimmed and centred to the chosen width, and on a text-only model only the text screens, the remote and the radio features are offered. Only the M2000 has been tried on real hardware; the other sizes are checked in the preview.
 
@@ -152,7 +155,7 @@ The guide's *Folders and files* page (`bin/guide/folders.html`) says which of th
 | `app_config/roku-config.json` | your settings (made and saved by the app) |
 | `bin/roku-config.default.json` | the starting settings for a new install (no addresses or secrets) |
 | `app_config/ha-token.txt`, `mqtt-password.txt`, `rail-token.txt` | secrets, one line each, written from Settings, never sent to the page |
-| `app_config/shortlinks.json`, `playlists.json`, `presetbanks.json`, `standby.json` | short links for long relay addresses, the Music page's playlists, saved preset banks, the standby playlist |
+| `app_config/shortlinks.json`, `playlists.json`, `presetbanks.json`, `standby.json`, `devices.json` | short links for long relay addresses, the Music page's playlists, saved preset banks, the standby playlist, your list of SoundBridges (My Devices) |
 | `screens/` | the Screen library: one file for each saved screen design |
 | `sprites/`, `fonts/`, `icons/` | the sprite library (car and station logos, characters, countdown icons), your own `.ttf`/`.otf` fonts, the icon cache (Material Design icons, fetched on demand) |
 | `images/` | optional: pictures you upload for the Custom layouts' Image widget. It is made on the first upload and is not there until then |
