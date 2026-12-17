@@ -25,6 +25,9 @@ bin/guide/soundbridge-models.png
 bin/guide/soundbridge-end-caps.png
 bin/guide/soundbridge-m1001-rear.png
 bin/guide/roku-own-web-page.png
+# album covers the app saves for the music you play (pictures that belong to others); the Demo's own cover stays
+sprites/music/*
+!sprites/music/Roku UI Band - Demo.png
 # car-maker logos (trademarks of their owners)
 sprites/Cars/
 .DS_Store
