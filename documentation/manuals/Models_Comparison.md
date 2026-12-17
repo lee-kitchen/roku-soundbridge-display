@@ -202,7 +202,8 @@ have 11 language codes: English, German, Spanish, French, Canadian French,
 Italian, Dutch, Swedish, Japanese, Traditional Chinese and Simplified
 Chinese; none is Korean. The candidate Unicode ranges of the 16 decoded
 character fonts do not include precomposed Hangul syllables
-(`U+AC00`–`U+D7A3`). Two other font-related resources remain unidentified,
+(`U+AC00`–`U+D7A3`). Two other font-related resources remain unidentified (they were packed
+before the image was built; see [Firmware_Further_Findings.md](../firmware/Firmware_Further_Findings.md)),
 and display behavior has not been tested; this is evidence of a limitation,
 not proof that no Korean text can ever be rendered. See
 [font findings](../firmware/LANGUAGES-AND-FONTS.md#font-resources).

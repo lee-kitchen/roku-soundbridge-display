@@ -178,6 +178,14 @@ layout and have representative glyph previews; see
 [LANGUAGES-AND-FONTS.md](LANGUAGES-AND-FONTS.md). Two other font-related
 resources and the hardware resource formats remain unidentified.
 
+**Update 17 December 2026:** five resources (`ID_BITMAP_PROGRESS_ANIM`, the two
+font resources above, `ID_DECODER_MICROCODE` and `ID_BROADCOM_MICROCODE`) are
+stored as zlib stored blocks with near-random contents, so they were packed
+before the image was built. The Wi-Fi microcode is identified: Philips BGW200
+build 7.14.05.26.06 (26 May 2006), BGW211 (11 July 2006) and Agere Hermes II
+images. The web server's files, including 22 GIF pictures, are decoded. See
+[Firmware_Further_Findings.md](Firmware_Further_Findings.md).
+
 ## Text resources
 
 Two resources decode as UTF-8 text:

@@ -2,7 +2,8 @@
 stops around 2026-11-27: the program is bin/py/roku_ui.py, the default port is 8090, and
 many features since then (relay, radio presets, remote, sprite library, station icons, first-run scan...) are not
 described below. For how the app works now, read README.md in the roku folder.
-For what was found about the unit's firmware, shell and update process (2026-12-13/14), read documentation/manuals/Firmware_Notes.md.
+For what was found about the unit's firmware, shell and update process (2026-12-13/14), read documentation/firmware/Firmware_Notes.md
+(and documentation/firmware/Firmware_Further_Findings.md for the second pass, 2026-12-17).
 
 I have a legacy Roku M2000 media streamer.
 Its not much use these days, but the display is really good and its possible to display text or graphics on the screen using special commands.
@@ -646,3 +647,33 @@ LESSONS (found on the real M2000):
    (Done wrongly once: it reset settings and the station logos; restored from archive/config-backups.)
  - Lyrion's album ids change after a rescan; the Weather dot only read what had been fetched (now runs a real test: settings.run_test 'wx').
 Remote: scales to fit a short window instead of scrolling (remFit, desktop branch). Not tested: FLAC, Lyrion playlists, a second unit, long runs of many songs.
+
+FIRMWARE SECOND PASS (2026-12-17)
+---------------------------------
+Offline only: worked from firmware/update.rok and documentation/firmware/main.bin; nothing was sent to the unit. Write-up: documentation/firmware/Firmware_Further_Findings.md.
+ - main.bin is 49 boot records; memory address = file offset + a sum that changes by 10 per record. The old "load address 0x114d0" holds only for record 37 (strings).
+ - Web server: 63 files. Pictures are 496-byte chunks with a 2-byte big-endian length (why GIF readers failed); pages/CSS/JS/XML use a 96-phrase token table
+   and 7 brand settings. 16 files match the M2000's own (sizes and MD5s from the diagnostics report). Output in documentation/firmware/webpages/decoded/,
+   rebuilt by documentation/firmware/extract_web.py. Pictures include a "miuro" MR100 icon and a "Roku POWERED" banner.
+ - Shell: hidden commands are compiled in and registered through a separate routine from the listed ones (not traced further: several write the flash).
+ - Five resources were packed before the build (two fonts, the progress animation, decoder and Broadcom microcode): not decoded.
+ - Wi-Fi firmware: Philips BGW200 build 7.14.05.26.06 (2006-05-26), BGW211 (2006-07-11), Agere Hermes II images.
+ - Updated: Firmware_Map.html, rom-map/index.html (rebuilt by extract_rom.py, which now has notes for these resources and embeds the new document), and dated
+   notes in the README and the other firmware documents.
+LESSONS: .gitignore used to ignore every folder named images/ (meant for uploads), so the decoded pictures were put in webpages/decoded/pictures/.
+ The rule is now /images/ (the top-level uploads folder only), so images folders elsewhere are tracked.
+UPnP RENDERER TEST (2026-12-17): the M2000 answers UPnP AVTransport at http://<unit>/UD/?2 (RenderingControl /UD/?0, ConnectionManager /UD/?1).
+ SetAVTransportURI + Play worked; SetNextAVTransportURI worked: the unit fetched the next file early and moved to it by itself when the first ended,
+ then stopped at the end. TrackURI always reads "unknown track uri". No SSDP replies or announcements were seen (unit or PC firewall: not known).
+ Then with three Lyrion MP3s (/music/<id>/download): Arrival -> Ring, ring -> So long advanced by itself at each song's end; title comes back in
+ TrackMetaData; TrackDuration is always 0:00:00; Seek is refused (710 'Seek mode not supported'). The app's Now Playing screen showed cover,
+ title and time within about 8-12 s. Not tried: FLAC (library is MP3 only), pause.
+LYRION QUEUE BY UPNP (2026-12-17): built. bin/py/avt.py (AVTransport client: control URL read from /DeviceDescription.xml, play_now, set_next, stop,
+ DIDL-Lite always sent). lyrion.py: _play_at(pos) tries UPnP (_upnp_start: play, wait up to 12 s for RCP Play/Buffering, then _tell_next) and falls back to
+ _play_pls('lyr/<n>.pls'); start() and skip() use it. The watcher in UPnP mode does not start songs: when RCP's resource[0] url becomes the next song's
+ it moves pos on and tells the Roku the one after; if the Roku reports Stop twice near the song's end it starts the next song itself. QUEUE mode/next are
+ saved and resumed; /api/lyrion/queue shows mode. _go() removed.
+ TESTED through the app (album "The Music Still Goes On", 16 songs): mode upnp; song 1 -> 2 by itself; skip +1 and -1 worked; 2 -> 3 by itself;
+ after a Stop the watcher stepped aside about 20 s later. Not tested: the fallback path in practice, FLAC, pause, a queue reaching its last song.
+ The app was restarted for this (same command: python bin/py/roku_ui.py --lan --no-browser, from the roku folder, hidden window).
+ sed -i on this PC strips CRLF line endings; the .md files here use CRLF, so normalise after editing.

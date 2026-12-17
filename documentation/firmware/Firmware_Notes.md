@@ -92,6 +92,7 @@ All 2,393,476 bytes are accounted for. Chunks start with the bytes `UKOR` (ROKU 
 
 ## What is still unknown
 
+- **Confirmed by the owner (17 December 2026):** the only known successful use of this `update.rok` is on an M1001, where it installed. Whether this build would run on an M2000 is not determined: the M2000's update check refuses a file of this size before downloading (see "Finding the size limit"), so it has never been tried there, and it is larger than the M2000's whole 2 MB chip.
 - Why other people could flash an M1001 with this file (see "Why the file is over the limit" below). Whether the M1001's limit is higher than the M2000's has not been tested.
 - Whether the unit compares the header MD5 with the whole file or with the trailer value.
 
@@ -181,6 +182,7 @@ Goal: find out whether the unit keeps a downloaded update in RAM or writes it so
 **What is known**
 
 - `documentation/firmware/main.bin` is Blackfin code, little-endian, **loaded at address `0x114d0`** (file offset + 0x114d0 = memory address). Found by matching the 32-bit address loads (`Rn.L` / `Rn.H` pairs) in the code to the positions of strings; 754 of them line up.
+  - *Correction 17 December 2026:* `main.bin` is 49 boot records, and the offset-to-address sum changes by 10 at every record header. `0x114d0` is exact only in record 37 (where the strings are). For the update code (record 5), memory address = file offset − 4, so the offsets below are very nearly the memory addresses already. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 1.
 - The update code, as file offsets (add 0x114d0 for the address):
   - `0x57fcc` to `0x59cf8`: the checker and downloader. It uses the strings `mymac`, `myver`, `Url`, `Versionnumber`, `Md5sum`, `Bytesize` and `PromptUrl`, and names `UPDATE.ROK` (reference at `0x585f8`).
   - `0x5f7f6` to `0x60040`: the update steps and error names (`CheckingUpgradeAvailability`, `DownloadingUpgrade`, `CopyingUpgrade`, `ErrorUpgradeTooLarge`, `EraseFailed`, `BurnFailed`, `VerifyFailed` and others). This block of references repeats several times, probably one copy for the shell, one for RCP and so on.
@@ -194,6 +196,7 @@ Goal: find out whether the unit keeps a downloaded update in RAM or writes it so
 **To continue**
 
 - **Disassembler:** needs a Blackfin one. The standard is `bfin-elf-objdump` from GNU binutils (the old Analog Devices Blackfin toolchain had Windows installers). IDA Pro also supports Blackfin. This PC has no C compiler, so building binutils here is not practical. Command: `bfin-elf-objdump -D -b binary -m bfin --adjust-vma=0x114d0 main.bin`.
+  - *Correction 17 December 2026:* `main.bin` is a boot-record stream, so a single `--adjust-vma` cannot give correct addresses for the whole file. Disassemble one record's payload at a time, at that record's own address (see [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 1).
 - **Alternative with no code reading:** run the no-write update trial with an advertised size under the limit (about 1.5 MB) and a download that never completes, and read the shell's `memstat` during the download to see whether used memory grows by about the file size. This needs the same DNS and `ipset` change as before, which is undone afterwards (see "Unit set back to normal").
 
 ## Update code trace (from a disassembly, 15 December 2026)
@@ -268,6 +271,8 @@ This supports the working assumption: the M1001 (second generation) has more fla
 - **The word "Release" is in the image** (`0x246e78`), so the "Release" the unit reports does not by itself separate the two builds.
 
 **Still open:** how the shell registers its commands (a gate that hides some of them would settle reading 1 or 2), and which parts a 2 MB build left out. Do not run `mfg` on the unit to find out: its effect is unknown.
+
+*Update 17 December 2026:* the hidden commands are compiled into this image. Each command table is handed to the shell in slices: every command the M2000 lists goes through one registration routine, and every hidden one through another that keeps it in a separate list. That fits reading 1 (hidden at run time). What makes the shell use the separate list was deliberately not traced. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 3.
 
 ## Checked the unit again: menu languages and running threads (15 December 2026)
 

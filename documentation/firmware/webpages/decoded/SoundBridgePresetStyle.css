@@ -1,0 +1,55 @@
+div.BankA
+{
+background: #ffffff;
+}
+div.BankB
+{
+background: #f2ebf9;
+}
+div.BankC
+{
+background: #ffffff;
+}
+div.Station
+{
+position: relative;
+top: 0px;
+left: 0px;
+z-index: 0;
+background: transparent;
+border-width: 2px;
+border-style: ridge;
+margin: 0px;
+}
+div.Station table
+{
+table-layout: auto;
+width: 100%;
+border-spacing: 1px;
+border: none;
+margin: 0px;
+padding: 2px;
+}
+div.Station th
+{
+padding: 5px;
+width: 20%;
+}
+div.Station td
+{
+padding: 5px;
+}
+div.Station td.Action
+{
+text-align: right;
+width: 25%;
+cursor: default;
+}
+div.Station table input.Fit
+{
+width: 280px;
+}
+div.Station table input.FitValue
+{
+width: 365px;
+}

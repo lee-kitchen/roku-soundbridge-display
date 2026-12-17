@@ -33,6 +33,8 @@ Part of the firmware documentation: [Firmware_Image_Format.md](Firmware_Image_Fo
 
 `ID_BITMAP_PROGRESS_ANIM` (75 bytes) does not follow this format and has high-entropy contents. It was not decoded.
 
+*Update 17 December 2026:* it is one of five resources that were already packed before the image was built (stored with no zlib compression, contents near-random). See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 4.
+
 **The pictures.** Drawn from the firmware by the decoder above (white pixels are lit pixels, each picture shown on a black background with a thin outline). The labels are the resource names with `ID_BITMAP_` removed.
 
 *Transport buttons, folder/album/song icons and splash logos (`SMALL_*`, `LARGE_*`) at 3 times size:*

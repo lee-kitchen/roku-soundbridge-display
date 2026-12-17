@@ -21,6 +21,14 @@ overlaps **in the decoded file**. Forty payloads are exactly 65,534 bytes.
 This is a strong structural fit, not independent proof of the official
 format, actual load addresses or control-bit meanings.
 
+**Update 17 December 2026:** laying the records at their addresses gives a memory
+image in which the web server's internal pointers, the shell command tables and
+the updater's address loads all resolve consistently, which supports these
+addresses. Because each 10-byte header shifts the offset-to-address sum, the
+single load address `0x114d0` used in `Firmware_Notes.md` holds only for
+record 37. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md),
+section 1.
+
 | Candidate records | Decoded-image header offset | Address-like range | Observation |
 | --- | ---: | --- | --- |
 | 0 | `0x000000` | `0xFF800000–0xFF800004` | Four-byte payload; control-like value `0x0010`. |

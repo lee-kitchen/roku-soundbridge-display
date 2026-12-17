@@ -15,6 +15,23 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT.parent / "update.rok"
 DEST = ROOT / "rom-map"
 EXPECTED_SHA256 = "f6eefe6515a07751390785eb4b4e2725558af78d751da4e18a93d8715a03ab51"
+_PACKED = ("Stored with no zlib compression and near-random contents: packed or encrypted "
+           "before the image was built; not decoded. See Firmware_Further_Findings.md, section 4.")
+RESOURCE_NOTES = {
+    "ID_BITMAP_PROGRESS_ANIM": _PACKED,
+    "ID_FONT_EXTENTS_ZURICH_32": _PACKED,
+    "ID_FONT_HANFORD_LCD_BITMAP": _PACKED,
+    "ID_DECODER_MICROCODE": "Audio decoder data (from the name). " + _PACKED,
+    "ID_BROADCOM_MICROCODE": "Broadcom Wi-Fi data (from the name). " + _PACKED,
+    "ID_BGW200_MICROCODE": ("ARM firmware for the Philips BGW200 Wi-Fi module: WLAN SOFTWARE BUILD "
+                            "VERSION 7.14.05.26.06, Philips Semiconductors, 26 May 2006."),
+    "ID_BGW200_PARSER_CODE": "Small ARM program for the BGW200 Wi-Fi module (inferred).",
+    "ID_BGW211_MICROCODE": "ARM firmware for the Philips BGW211 Wi-Fi module, built 11 July 2006.",
+    "ID_AGERE_MICROCODE_1": "Agere Hermes II Wi-Fi chip image (CompactFlash cards); mostly zeros.",
+    "ID_AGERE_MICROCODE_2": "Agere Hermes II Wi-Fi chip image (CompactFlash cards); contains HERMES 2.",
+    "ID_AGERE_MICROCODE_3": "Agere Hermes II Wi-Fi chip image (CompactFlash cards).",
+    "ID_AGERE_MICROCODE_4": "Agere Hermes II Wi-Fi chip image (CompactFlash cards); the largest.",
+}
 INDEX_OFFSET = 0x15FEEA
 DATA_OFFSET = 0x162796
 RESOURCE_COUNT = 137
@@ -31,6 +48,7 @@ REFERENCE_IDS = {
     "LANGUAGES-AND-FONTS.md": "ref-languages-fonts",
     "NETWORK-AND-WIFI.md": "ref-network-wifi",
     "DETAILED-FINDINGS.md": "ref-detailed-findings",
+    "Firmware_Further_Findings.md": "ref-further-findings",
     "loader-disassembly.txt": "ref-loader-disassembly",
     "loader-strings.txt": "ref-loader-strings",
     "updater-disassembly.txt": "ref-updater-disassembly",
@@ -56,16 +74,18 @@ def reference_link(target):
 
 
 def reference_inline(text):
-    pattern = r"`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)]+)\)"
+    pattern = r"`([^`]+)`|\*\*(.+?)\*\*|(!?)\[([^\]]+)\]\(([^)]+)\)"
     parts = []
     end = 0
     for match in re.finditer(pattern, text):
         parts.append(html.escape(text[end:match.start()]))
-        code, strong, label, target = match.groups()
+        code, strong, bang, label, target = match.groups()
         if code is not None:
             parts.append(f"<code>{html.escape(code)}</code>")
         elif strong is not None:
             parts.append(f"<strong>{reference_inline(strong)}</strong>")
+        elif bang:
+            parts.append(f'<img src="{html.escape(reference_link(target), quote=True)}" alt="{html.escape(label, quote=True)}" style="max-width:100%">')
         else:
             parts.append(f'<a href="{html.escape(reference_link(target), quote=True)}">{html.escape(label)}</a>')
         end = match.end()
@@ -508,6 +528,7 @@ def make_page(resources, string_entries, demo_script, font_contents=None, *, ref
                 "Hardware data": "Binary hardware or decoder data; format not decoded.",
                 "Certificate-named": "Potentially sensitive binary data; contents not displayed.",
             }[item["category"]]
+        note = RESOURCE_NOTES.get(name, note)
         browse = {
             "IDR_SOUNDBRIDGE_STRINGS": " · <a href=\"#interface-strings\">Browse all messages</a>",
             "IDR_DEMO_SCRIPT": " · <a href=\"#demo-script\">Browse the demo script</a>",
@@ -795,6 +816,11 @@ dl{{font-size:.8rem}} dl div{{display:flex;justify-content:space-between;gap:1re
 <p>WPA/WPA2-PSK are authentication mode names; TKIP and CCMP/AES are cipher names. WEP and TKIP are obsolete. The interface text also includes Wi-Fi setup, unsupported encryption, authentication failure and Ethernet-related wireless-disable messages. BGW200/BGW211 and other wireless hardware paths are referenced, but support varies by device and has not been tested.</p>
 <p>These findings do not establish compatibility with a specific router, radio band, enterprise network or WPA3. Do not share a Wi-Fi password.</p>
 {reference_section("NETWORK-AND-WIFI.md", "Full network and Wi-Fi findings", references)}
+</details>
+<details class="topic" id="further-findings">
+<summary><h2>Second pass (17 December 2026)</h2></summary>
+<p>The built-in web server decoded and checked against a real M2000, a correction to the main-program load address, how hidden shell commands are registered, five resources packed before the build, and the Wi-Fi firmware versions. Decoded web files are in <a href="../webpages/decoded/">webpages/decoded/</a>.</p>
+{reference_section("Firmware_Further_Findings.md", "Full second-pass findings", references)}
 </details>
 <details class="topic" id="resource-directory">
 <summary><h2>Resource directory</h2></summary>

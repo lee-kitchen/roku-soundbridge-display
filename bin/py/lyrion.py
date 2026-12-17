@@ -1,7 +1,8 @@
 """Lyrion Music Server (formerly Logitech Media Server / SlimServer) as a source for the Roku.
 
 The SoundBridge cannot be a Lyrion player, but it can play a web address. So: browse Lyrion's library through its JSON-RPC interface (port 9000),
-put the chosen tracks in a queue, and serve that queue as a .pls playlist (/lyr.pls from the media server) that the Roku plays with PlayStation.
+put the chosen tracks in a queue, and play it: by UPnP where the Roku accepts it (the song now and the next one, so it moves on by itself; see avt.py),
+otherwise one song at a time as a .pls playlist (/lyr/<n>.pls from the media server) that the Roku plays with PlayStation.
 Read-only on the Lyrion side: this only ever asks it questions."""
 import json
 import os
@@ -250,10 +251,16 @@ def np_info(url):
 
 
 # ---------------------------------------------------------------- the queue, run by the app
-# The Roku plays one song per playlist address, so the app watches it and starts the next song when one ends.
+# Two ways to play it. UPnP (preferred): the app plays a song with SetAVTransportURI and tells the Roku the next one with
+# SetNextAVTransportURI, and the Roku moves on by itself when the song ends; the watcher only notices the change and tells it the
+# song after that. Playlist file (fallback, used when UPnP fails): the Roku plays one song per playlist address, so the watcher
+# starts the next song itself when one ends.
 
+USE_UPNP = True
 _DRV = {'gen': 0}
 QUEUE['pos'] = 0
+QUEUE['mode'] = 'pls'                       # how the song now playing was started: 'upnp' or 'pls'
+QUEUE['next'] = None                        # the queue position the Roku has been told comes next (UPnP), or None
 
 
 def _secs(t):
@@ -264,26 +271,72 @@ def _secs(t):
         return -1
 
 
-def _go(pos):
+def _tell_next(pos):
+    """UPnP: tell the Roku which song follows song `pos` (nothing to tell after the last). True if it took it."""
+    import avt
+    QUEUE['next'] = None
+    if pos + 1 >= len(QUEUE['items']):
+        return True
+    try:
+        avt.set_next(str(S.cfg['ip']), QUEUE['items'][pos + 1])
+    except ValueError:
+        return False
+    QUEUE['next'] = pos + 1
+    return True
+
+
+def _upnp_start(pos):
+    """Play song `pos` by UPnP and tell the Roku the one after. True once the Roku says it is playing."""
+    import avt
     import musicsearch
     import rcp
-    import upnp
+    try:
+        avt.play_now(str(S.cfg['ip']), QUEUE['items'][pos])
+    except ValueError:
+        return False
+    for _ in range(12):
+        time.sleep(1)
+        try:
+            st = musicsearch._run(['GetTransportState'], 10, rcp.RC_S)[0]
+        except ValueError:
+            continue
+        if any(l.endswith((': Play', ': Buffering')) for l in st):
+            S.station_name = ''
+            S.stream_title = ''
+            QUEUE['pos'] = pos
+            QUEUE['mode'] = 'upnp'
+            _save_q()
+            _tell_next(pos)
+            return True
+    return False
+
+
+def _play_at(pos):
+    """Play song `pos` of the queue: by UPnP if the Roku takes it, otherwise by the playlist file. True if the Roku started it."""
+    import musicsearch
+    if USE_UPNP and _upnp_start(pos):
+        return True
+    QUEUE['mode'] = 'pls'
+    QUEUE['next'] = None
+    if not musicsearch._play_pls([], f'lyr/{pos}.pls'):
+        return False
     QUEUE['pos'] = pos
     _save_q()
-    base = upnp.base_for(str(S.cfg['ip']))
-    return musicsearch._run([f'PlayStation {base}/lyr/{pos}.pls'], 40, rcp.RC_S)[0]
+    return True
+
+
+def _start_driver():
+    import threading
+    _DRV['gen'] += 1
+    threading.Thread(target=_drive, args=(_DRV['gen'],), daemon=True, name='lyrion-drive').start()
 
 
 def start():
     """Play song 0 of the queue and keep going through it. Returns True if the Roku started it."""
-    import musicsearch
-    import threading
-    _DRV['gen'] += 1
-    gen = _DRV['gen']
-    if not musicsearch._play_pls([], 'lyr/0.pls'):
+    _DRV['gen'] += 1                                          # an older watcher stops now
+    if not _play_at(0):
         return False
-    QUEUE['pos'] = 0
-    threading.Thread(target=_drive, args=(gen,), daemon=True, name='lyrion-drive').start()
+    _start_driver()
     return True
 
 
@@ -296,6 +349,7 @@ def _drive(gen):
     import rcp
     stuck = 0
     last_el = -1
+    stopped = 0                                               # polls in a row in which the Roku said it had stopped (UPnP mode)
     grace = 8                                                 # polls in which the Roku may still be switching to the song just started
     while _DRV['gen'] == gen:
         time.sleep(2)
@@ -312,6 +366,27 @@ def _drive(gen):
         cur = next((l.split(': ', 1)[-1] for l in r[2] if 'resource[0] url' in l), '')
         if _DRV['gen'] != gen:
             return
+        want = items[pos]['length']
+        upnp_next = QUEUE['mode'] == 'upnp' and QUEUE['next'] == pos + 1
+        if upnp_next and cur and items[pos + 1]['url'] in cur:     # UPnP: the Roku moved on to the next song by itself
+            pos += 1
+            QUEUE['pos'] = pos
+            _save_q()
+            _tell_next(pos)
+            stuck = stopped = 0
+            last_el = -1
+            grace = 8
+            continue
+        if upnp_next and state.startswith('Stop') and want and last_el >= want - 8:
+            stopped += 1                                      # it stopped at the end instead of moving on: start the next song here
+            if stopped >= 2:
+                if not _play_at(pos + 1):
+                    return
+                stuck = stopped = 0
+                last_el = -1
+                grace = 8
+            continue
+        stopped = 0
         if items[pos]['url'] not in cur:                      # something else is playing now (the user chose it): leave it alone
             grace -= 1
             if grace < 0:
@@ -320,15 +395,14 @@ def _drive(gen):
         grace = 8
         if state.startswith('Stop'):
             return
-        want = items[pos]['length']
         stuck = stuck + 1 if el == last_el else 0
         last_el = el
+        if upnp_next:                                         # the Roku will move on by itself
+            continue
         if want and el >= want - 1 or (el > 0 and stuck >= 3 and want and el >= want - 6):
             if pos + 1 >= len(items):
                 return
-            try:
-                _go(pos + 1)
-            except ValueError:
+            if not _play_at(pos + 1):
                 return
             stuck = 0
             last_el = -1
@@ -337,25 +411,23 @@ def _drive(gen):
 
 def skip(delta):
     """Move to the next (+1) or previous (-1) song of the queue and play it. The queue's watcher carries on from there."""
-    import threading
     items = QUEUE['items']
     if not items:
         raise ValueError('nothing is queued: play something from Lyrion first')
     pos = QUEUE['pos'] + int(delta)
     if pos < 0 or pos >= len(items):
         raise ValueError('that is the ' + ('first' if pos < 0 else 'last') + ' song in the queue')
-    ans = _go(pos)
-    if any('Error' in l for l in ans):
+    _DRV['gen'] += 1                                          # the watcher steps aside while the song changes
+    if not _play_at(pos):
         raise ValueError('the Roku would not start it')
-    if not any(t.is_alive() for t in threading.enumerate() if t.name == 'lyrion-drive'):
-        _DRV['gen'] += 1
-        threading.Thread(target=_drive, args=(_DRV['gen'],), daemon=True, name='lyrion-drive').start()
+    _start_driver()
     return pos
 
 
 def queue_state():
     import threading
-    return {'active': any(t.name == 'lyrion-drive' and t.is_alive() for t in threading.enumerate()), 'pos': QUEUE['pos'], 'count': len(QUEUE['items']), 'now': (QUEUE['items'][QUEUE['pos']]['title'] if QUEUE['pos'] < len(QUEUE['items']) else ''), 'names': [x['title'] for x in QUEUE['items']]}
+    return {'active': any(t.name == 'lyrion-drive' and t.is_alive() for t in threading.enumerate()), 'pos': QUEUE['pos'], 'count': len(QUEUE['items']), 'now': (QUEUE['items'][QUEUE['pos']]['title'] if QUEUE['pos'] < len(QUEUE['items']) else ''), 'names': [x['title'] for x in QUEUE['items']],
+            'mode': QUEUE['mode']}
 
 
 def _qpath():
@@ -365,14 +437,13 @@ def _qpath():
 def _save_q():
     try:
         with open(_qpath(), 'w', encoding='utf-8') as f:
-            json.dump({'items': QUEUE['items'], 'pos': QUEUE['pos'], 'at': time.time()}, f)
+            json.dump({'items': QUEUE['items'], 'pos': QUEUE['pos'], 'mode': QUEUE['mode'], 'next': QUEUE['next'], 'at': time.time()}, f)
     except OSError:
         pass
 
 
 def resume():
     """After the app restarts: pick the queue up again, so the songs carry on. (If the Roku is not playing that song any more the watcher stops by itself.)"""
-    import threading
     try:
         with open(_qpath(), encoding='utf-8') as f:
             d = json.load(f)
@@ -383,8 +454,9 @@ def resume():
         return
     QUEUE['items'] = items
     QUEUE['pos'] = int(d['pos'])
-    _DRV['gen'] += 1
-    threading.Thread(target=_drive, args=(_DRV['gen'],), daemon=True, name='lyrion-drive').start()
+    QUEUE['mode'] = 'upnp' if d.get('mode') == 'upnp' else 'pls'
+    QUEUE['next'] = d.get('next') if isinstance(d.get('next'), int) else None
+    _start_driver()
 
 
 # ---------------------------------------------------------------- cover art and a logo for the display

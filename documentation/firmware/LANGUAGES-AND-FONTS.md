@@ -181,11 +181,18 @@ The formats of `ID_FONT_EXTENTS_ZURICH_32` and
 been converted into standard installable desktop fonts. Editing a decoded
 font does not rebuild the update and has not been tested on hardware.
 
+**Update 17 December 2026:** both are stored as zlib stored blocks (11 bytes of
+overhead, no compression) with near-random contents, so they were packed or
+encrypted before the image was built. Standard decompressors and short XOR keys
+do not open them. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 4.
+
 ## Display images
 
 The update also contains 105 bitmap-named resources. The map shows inferred
 previews for 104, including playback and navigation icons and splash images.
 The remaining animation-named resource has not yet been decoded.
+It is one of the five packed resources described in
+[Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 4.
 
 For all 104 previews, a candidate four-byte header contains a little-endian
 16-bit width and a little-endian 16-bit number of bytes per column. The

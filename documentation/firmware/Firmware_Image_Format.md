@@ -15,7 +15,7 @@ Confidence: where a statement is marked **confirmed**, it was checked against th
 | File size | 2,393,476 bytes |
 | MD5 of the whole file | `1d6c6bb1bdc055b2026bb72a834c6960` |
 | Processor of the main program | Blackfin (little-endian) |
-| Main program, inflated | 2,811,710 bytes, loaded at address `0x114d0` (**confirmed** by 754 address loads that line up with strings) |
+| Main program, inflated | 2,811,710 bytes, loaded at address `0x114d0` (**confirmed** by 754 address loads that line up with strings; *exact only for boot record 37, where the strings are: see [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 1*) |
 | Models named inside | M400, M500, M1000, M2000, M1001, R1000 and a "WMM" entry. One image appears to serve all of them (**inferred**) |
 | Signature | None found. Only checksums (listed below) |
 
@@ -122,18 +122,21 @@ All 137 resources, the loader and the main program are also saved as files in `d
 - **`IDR_DEMO_SCRIPT`** (6,755 bytes inflated): a UTF-8 text script for demo mode on retail demo units, with sections per model (`begin M500`, `begin M1000`, and so on).
 - **`ID_BGW200_PARSER_CODE`** (4,428 bytes inflated): starts with a repeating `40 f1 9f e5` pattern. That is the ARM instruction `ldr pc, [pc, #0x140]`, repeated like a vector table, so this looks like ARM code for the BGW200 Wi-Fi chip rather than Blackfin code (**inferred**).
 - **Microcode resources** (`ID_*_MICROCODE`): not looked at beyond their sizes.
+  - *Update 17 December 2026:* identified: Philips BGW200 build 7.14.05.26.06 (26 May 2006), BGW211 (11 July 2006), and Agere Hermes II images for CF Wi-Fi cards. `ID_BROADCOM_MICROCODE` and `ID_DECODER_MICROCODE` are packed. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), sections 4 and 5.
 
 ## What the main program contains
 
 Found by reading strings and the address loads in `main.bin`. This document did not disassemble the code. A separate trace of the update code is in [UPDATER-FINDINGS.md](UPDATER-FINDINGS.md).
 
 - **Load address `0x114d0`:** file offset plus `0x114d0` gives the memory address.
+  - *Correction 17 December 2026:* this is exact only inside boot record 37 (file `0x23eb26` to `0x24eb24`), where most strings are. Every 10-byte record header changes the sum, and for code (records 1 to 31) memory address is close to the file offset itself. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 1.
 - **Code and data:** code is spread through the first 0x1d0000 bytes of the file, and most of the text strings sit from about 0x220000 onwards.
 - **Update code:** file offsets `0x57fcc` to `0x59cf8` hold the update check and download code (it uses `mymac`, `myver`, `Url`, `Versionnumber`, `Md5sum`, `Bytesize`, `PromptUrl` and names `UPDATE.ROK`). Offsets `0x5f7f6` to `0x60040` hold the update steps and error names, repeated several times.
 - **Shell:** 33 commands, including `softwareupgrade`, `font`, `romcheck` and `memstat`. The firmware also contains commands that are switched off on the M2000 tested (`flashburn`, `flashverify`, `flashprotect`, `httpget`, `md5`, `nandimage`, `nandverify`, `idnand` and others). They answer "command not found".
 - **Other protocols present:** RCP (149 commands, port 5555), UPnP, iTunes-related code (there are Apple certificates in the resources), a web server and a built-in demo-unit updater (`demojuicer.bin`, `rokudemo.lib`).
 - **Storage prefixes:** the code knows `sd:/`, `cf:/` and `nand:/`.
 - **Embedded web-page pictures (not decoded):** 22 GIF headers (`GIF89a` or `GIF87a`) sit together at file offsets 0x1efddc to 0x1ff6aa. They are 13 small images of 41 by 42 or 40 by 42 (10 and 3; all about 1 KB except one of about 6 KB), three banners of 700 by 100 (about 7, 12 and 18 KB in the file) and six icons of 48 by 48. They look like the buttons, banner and icons of the unit's built-in web pages. A normal GIF decoder cannot read them: the headers are fine (a 64-colour palette in the first one), but the image data does not run to a proper end, so they may be stored cut up or in some wrapped form. Not worked out.
+  - *Update 17 December 2026: decoded.* They are stored in chunks of up to 496 bytes, each starting with a 2-byte big-endian length, which is what broke ordinary readers. All 22 decode; the 13 player buttons match the files the M2000 serves byte for byte. They are the web server's player buttons, banners and model icons (including a "miuro" MR100 icon and a "Roku POWERED" banner). See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 2, and `webpages/decoded/pictures/`.
 - **Embedded web pages:** there is HTML and CSS text near 0x205523 and 0x20c470 (for example `font-family: verdana,arial,helvetica,sans-serif`), the unit's own web pages.
 - **Hard-coded addresses:** `soundbridgeupgrade.rokulabs.com` (update check and a usage report to `/cgi-bin/debug4`), `time.rokulabs.com`, `services1.radioroku.com` and several `www.rokulabs.com` pages. These services are gone or unreliable.
 

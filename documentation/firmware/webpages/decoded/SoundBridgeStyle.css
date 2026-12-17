@@ -1,0 +1,126 @@
+
+body {
+font-family: verdana,arial,helvetica,sans-serif;
+font-size:12px;
+padding: 0px;
+margin: 8px;
+background: #ffffff;
+}
+h1 {
+font-size: 1.2em;
+line-height: 1.2em;
+margin: 1.2em 0em 0em 0em;
+font-weight:bold;
+color:#330066;
+}
+p {
+font-size:1em;
+line-height:1.3em;
+margin: 1.2em 0em 0em 0em;
+}
+/* Basic Table Definitions */
+table
+{
+border-spacing: 1px;
+margin: 1.2em 0em 0em 0em;
+}
+th
+{
+text-align: right;
+vertical-align: baseline;
+padding-right: 1em;
+font-weight: normal;
+}
+td
+{
+text-align: left;
+vertical-align: baseline;
+}
+/* Link Styles */
+a {
+color: #330066;
+font-weight:bold;
+}
+a:link {
+color: #330066;
+text-decoration: none;
+}
+a:visited {
+color: #666666;
+text-decoration: none;
+}
+a:hover {
+color: #330066;
+text-decoration: underline;
+}
+a:visited:hover {
+color: #330066;
+text-decoration: underline;
+}
+a:active {
+color: #666666;
+text-decoration: none;
+}
+a:visited:active {
+color: #666666;
+text-decoration: none;
+}
+/* Layout Control */
+div.Header
+{
+width: 636px;
+height: 100px;
+padding: 0px 32px 0px 32px;
+margin: 0px 0px 0px 0px;
+background-image: url("header.gif");
+background-repeat: no-repeat;
+}
+div.Header div.Player
+{
+color: #ffffff;
+font-size: 1.5em;
+margin: 0em;
+/*
+* The following will place the player name
+* in the right vertical position regardless
+* of font size
+*/
+line-height: 1px;
+position: relative;
+top: 35px;
+}
+div.SubHead
+{
+width: 636px;
+padding: 0px 32px 0px 32px;
+margin: 8px 0px 16px 0px;
+text-align: center;
+}
+div.SubHead a
+{
+font-size: 0.85em;
+color: #666666;
+margin-left: 8px;
+margin-right: 8px;
+}
+div.SubHead a.CurrentLink
+{
+font-size: 1em;
+color: #330066;
+}
+div.Content
+{
+width: 636px;
+padding: 0px 32px 0px 32px;
+margin: 0px 0px 0px 0px;
+}
+iframe.NowPlaying
+{
+/* This is the in-line frame for the "Now Playing" page. */
+width: 330px;
+height: 500px;
+float: left;
+border: none;
+/* The -8px margin offsets the body margin defined above */
+margin: -6px 2em 1em -8px;
+}

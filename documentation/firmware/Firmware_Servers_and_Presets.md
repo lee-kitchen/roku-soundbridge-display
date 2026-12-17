@@ -81,12 +81,15 @@ All found as text strings. How each behaves in practice was not tested.
 
 The firmware contains a small website for the unit. It is stored as a block of about 105 KB from file offset `0x1f332f` to `0x20cbb9`, inside the main program (the 22 GIF pictures at `0x1efddc` to `0x1ff6aa` overlap its start). The pages are stored in a **tokenised binary form**, not as readable HTML: common tags are single bytes, and addresses are filled in at run time, so they cannot be read directly or opened in a browser as they are.
 
+*Update 17 December 2026:* the tokens and run-time fill-ins are now worked out, and the pages are readable in `webpages/decoded/`. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 2.
+
 What can be read:
 
 - **Nine pages**, each beginning with a standard HTML 4.01 header at offsets `0x1f332f`, `0x1f36a3`, `0x1f3a1f`, `0x205229`, `0x205da5`, `0x207095`, `0x207c35`, `0x20b271` and `0x20bb41`. They share the layout of a header, a player block, a sub-menu and a content area. The menu links are `Presets.html`, `Config.html` and `Status.html`, with `NP.html` (now playing) shown in a frame.
 - **Style and script files:** `Style.css`, `PresetStyle.css` and `PresetScript.js`. `PresetScript.js` is the drag-and-drop code for the preset editor. Its plain text is readable in the firmware (the references to `PresetName?`, `PresetLocation?`, `PresetNum?`, `PresetKind?`, `gStationData` and `gDragData`).
 - **A refresh:** one page (the sixth, which has no menu header) refreshes itself every 10 seconds (`Refresh` 10). It is probably the now-playing frame (**inferred**).
 - **Pictures** named in the pages: the transport buttons (`prev.gif`, `play-i.gif`, `play-a.gif`, `pause-i.gif`, `pause-a.gif`, `stop-i.gif`, `stop-a.gif`, `next.gif`, `rpt-off.gif`, `rpt-one.gif`, `rpt-all.gif`, `shuf-off.gif`, `shuf-on.gif`), `header.gif`, `header-oem.gif`, `header-radio.gif` and the model icons. The 22 GIF images have headers that look like real GIFs, but a normal decoder cannot read them; that is still unsolved (Firmware_Image_Format.md).
+  - *Update 17 December 2026: solved.* The pictures are stored in chunks of up to 496 bytes, each with a 2-byte length; joined up, all 22 decode, and the 13 player buttons match what the M2000 serves. They are in `webpages/decoded/pictures/`.
 - **A second set of page names** for the UPnP device's own presentation: `/SoundBridge.html`, `/SoundBridgeConfig.html`, `/SoundBridgeNP.html`, `/SoundBridgePresets.html`, `/SoundBridgeStatus.html`, `/SoundBridgeStyle.css`, `/SoundBridgePresetStyle.css` and `/SoundBridgePresetScript.js`, plus `Disabled.html`, `DisabledNP.html` and `Error.html`.
 
 The unit serves these on port 80. Whether the web server is enabled depends on a setting; the pages `Disabled.html` and `DisabledNP.html` are the "web access turned off" replies (**inferred** from the names).
@@ -104,6 +107,7 @@ The unit serves these on port 80. Whether the web server is enabled depends on a
 - Where on the settings flash the presets are written, and in what format.
 - The code that builds the `debug4` report and the stream reports (needs a Blackfin disassembler).
 - How to turn the tokenised web pages back into HTML. That needs the page template code, or a run on a real unit (fetch `/Presets.html` from port 80 on the M2000 and compare).
+  - *Update 17 December 2026: done offline.* The phrase table and brand-settings table were found in the image, and all pages, stylesheets, the script and the UPnP files were turned back into text in `webpages/decoded/` (by `extract_web.py`). The script and both stylesheets match the files the M2000 serves byte for byte. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 2.
 
 **A direct way to learn more, without a disassembler.** The unit's own web server is probably still reachable on port 80 on your M2000. Fetching its pages would show the rendered HTML, the preset editor form and its field values, which would fill the last gap above. That is a read-only request. It has not been done.
 
@@ -112,4 +116,5 @@ The unit serves these on port 80. Whether the web server is enabled depends on a
 Extracted by reading the firmware, in `documentation/firmware/`:
 
 - `webpages/page1.html` to `page9.html`: the nine pages, raw bytes cut from the firmware (tokenised, so not readable in a browser).
+  - Superseded by `webpages/decoded/`, which has the same pages as readable HTML.
 - `webpages/_all_embedded_web_text.txt`: the whole web block in one file.

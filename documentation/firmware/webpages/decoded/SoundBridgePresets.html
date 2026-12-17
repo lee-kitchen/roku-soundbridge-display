@@ -1,0 +1,125 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<meta http-equiv="Content-Script-Type" content="text/javascript">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>
+[value]&nbsp;- 
+Presets</title>
+<link rel="stylesheet" type="text/css" href="SoundBridgeStyle.css">
+<link rel="stylesheet" type="text/css" href="SoundBridgePresetStyle.css">
+<script type="text/javascript" src="SoundBridgePresetScript.js"></script>
+</head>
+<body onload="InitData();" onmousemove="Drag(event);" onmouseup="Drop(event);">
+<div class="Header">
+<div class="Player">
+[value]
+</div>
+</div>
+<div class="SubHead">
+<a href="SoundBridge.html">
+Now Playing</a>|
+<a class="CurrentLink" href="SoundBridgePresets.html">
+Presets</a>|
+<a href="SoundBridgeConfig.html">
+Configuration</a>|
+<a href="SoundBridgeStatus.html">
+Status</a></div>
+<div class="Content">
+<hr>
+<h1>
+Presets</h1>
+<p style="margin-bottom:1.2em;">
+This list shows your Presets.  Click and drag the Move buttons to rearrange the list.  Any Preset may be renamed.  Internet Radio preset URLs may be edited as well.  Presets of other types can be changed to Internet Radio presets by changing the item popup to \"URL\".  Click the \"Update Presets\" button to submit your changes.
+</p>
+<p>
+<a href="http://www.rokulabs.com/redirects/sbpresethelp.php">
+Click here for detailed instructions
+</a></p>
+<p>
+Visit&nbsp;<a href="http://radioroku.com">RadioRoku.com</a>&nbsp;to get the most out of Internet radio!
+</p>
+<p>
+</p>
+[form /Forms/SoundBridgePresets_1][text-field PresetName][button SR_WP_PS_PLAY][button SR_WP_MOVE][drop-down PresetKind][drop-down PresetKind][text-field PresetLocation][number-field PresetNum][text-field PresetName][button SR_WP_PS_PLAY][button SR_WP_MOVE][drop-down PresetKind][drop-down PresetKind][text-field PresetLocation][number-field PresetNum][text-field PresetName][button SR_WP_PS_PLAY][button SR_WP_MOVE][drop-down PresetKind][drop-down PresetKind][text-field PresetLocation][number-field PresetNum][button SR_WP_PRESET_UPDATE]<div class="BankA">[repeat .][item46]" class="Station" onmousedown="Pick(this, event);">
+<table>
+<tr>
+<th>
+[item46]"></span>
+Name:</th>
+<td>[text-field PresetName]
+<td class="Action">
+[button SR_WP_PS_PLAY][button SR_WP_MOVE]
+</td>
+</tr>
+<tr>
+<th>
+[image][drop-down PresetKind][drop-down PresetKind]
+:</th>
+<td colspan="2">
+[text-field PresetLocation][number-field PresetNum]
+</td>
+</tr>
+</table>
+</div>
+
+</div>
+<div class="BankB">[repeat .][item46]" class="Station" onmousedown="Pick(this, event);">
+<table>
+<tr>
+<th>
+[item46]">   </span>
+Name:</th>
+<td>[text-field PresetName]
+<td class="Action">
+[button SR_WP_PS_PLAY][button SR_WP_MOVE]
+</td>
+</tr>
+<tr>
+<th>
+[image][drop-down PresetKind][drop-down PresetKind]
+:</th>
+<td colspan="2">
+[text-field PresetLocation][number-field PresetNum]
+</td>
+</tr>
+</table>
+</div>
+
+</div>
+<div class="BankC">[repeat .][item46]" class="Station" onmousedown="Pick(this, event);">
+<table>
+<tr>
+<th>
+[item46]">   </span>
+Name:</th>
+<td>[text-field PresetName]
+<td class="Action">
+[button SR_WP_PS_PLAY][button SR_WP_MOVE]
+</td>
+</tr>
+<tr>
+<th>
+[image][drop-down PresetKind][drop-down PresetKind]
+:</th>
+<td colspan="2">
+[text-field PresetLocation][number-field PresetNum]
+</td>
+</tr>
+</table>
+</div>
+
+</div>
+<div style="text-align:right;margin-top:1.2em;margin-right:1em;">
+[button SR_WP_PRESET_UPDATE]
+</div>
+
+</form>
+
+</div>
+
+</body>
+</html>

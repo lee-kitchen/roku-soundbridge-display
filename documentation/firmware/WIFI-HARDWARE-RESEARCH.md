@@ -3,6 +3,11 @@
 These are historical manufacturer statements, not hardware inspections.
 The exact chip, card manufacturer and part number have not been established.
 
+*Update 17 December 2026:* the firmware carries Wi-Fi firmware for the Philips
+BGW200 and BGW211 modules and for Agere Hermes II chips (used in CompactFlash
+Wi-Fi cards); see [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 5. That shows what the
+software supports, not which chip a given unit or card has.
+
 ## Physical hardware
 
 - **M500 and M2000:** Roku's [software v2.1 guide](../manuals/all_v2.1.pdf#page=66)

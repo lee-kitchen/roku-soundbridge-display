@@ -6,10 +6,9 @@ archive/
 diagnostics/
 # downloaded icon cache (made again when needed)
 icons/
-# pictures you upload
-images/
-!documentation/manuals/images/
-!documentation/firmware/images/
+# pictures you upload (the app keeps them in the images folder at the top of the project;
+# images folders elsewhere, such as in documentation/, are tracked)
+/images/
 # Roku's copyrighted user guides
 documentation/manuals/*.pdf
 # Python / editor leftovers

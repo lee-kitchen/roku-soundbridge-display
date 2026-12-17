@@ -126,9 +126,14 @@ The SoundBridge cannot be a Lyrion (Logitech Media Server) player: choosing a Ly
   looked for again if it stops answering, and can be typed under **Connections > Lyrion Music Server** (clear the box to search again).
 - **Browse and play from the Remote:** the Source key opens a list (Lyrion, Internet radio, Music playlists, Find music, the Roku's own source menu). Lyrion is
   read through its JSON-RPC interface (`/jsonrpc.js`): artists, albums, playlists, search. Nothing on Lyrion is changed.
-- **Playing:** the Roku treats a playlist address as one station and plays only its first entry, so the app serves each song as `/lyr/<n>.pls` (the media server's
-  port) and `PlayStation`s it; a background watcher starts the next song when the elapsed time reaches the song's length. Next and Previous on the Remote (and the
-  page's own keys) skip in that queue while it is active. The queue is saved in `app_config/lyrion-queue.json` and resumed after a restart.
+- **Playing (UPnP, the usual way):** the SoundBridge is also a UPnP renderer, so the app (`bin/py/avt.py`) gives it the song to play now
+  (`SetAVTransportURI` + `Play`) and the one after (`SetNextAVTransportURI`), and the unit moves on by itself when a song ends. A background watcher notices the
+  change and tells it the next song. The song's details are always sent with it: without them the unit plays but reports "Stop" and no address over RCP.
+- **Playing (fallback):** if the unit does not take the UPnP request, the app uses the older way: the Roku treats a playlist address as one station and plays only
+  its first entry, so each song is served as `/lyr/<n>.pls` (the media server's port) and `PlayStation`ed, and the watcher starts the next song when the elapsed
+  time reaches the song's length. It also does that if the unit stops at the end of a song instead of moving on. Next and Previous on the Remote (and the page's
+  own keys) skip in the queue either way. The queue (and which way it is playing, `mode` in `/api/lyrion/queue`) is saved in `app_config/lyrion-queue.json`
+  and resumed after a restart. The unit cannot seek within a song by UPnP.
 - **What the display shows:** the unit calls everything "Internet Radio", so the Now Playing code looks the song up in Lyrion from the address the unit reports
   (`resource[0] url`, `/music/<id>/download`) and replaces the artist, title, album, track, year, genre and length. The cover comes from Lyrion
   (`/music/<id>/cover_300x300_o`) through the same cover code as local music; without one a drawn disc is shown. Facts (origin, about) use the usual lookups.

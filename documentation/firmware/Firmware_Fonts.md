@@ -30,6 +30,7 @@ Each font's header holds the first and last character code it covers (Unicode va
 - **No font covers** Arabic, Hebrew, Thai, Hindi and similar scripts either.
 - **Layout:** decoded, see "Font format" below. The Arphic fonts (`CHS_14`, `CHT_14`, `CJK_COMPAT_16`) are 13 columns wide; the others vary.
 - **Not decoded:** `ID_FONT_HANFORD_LCD_BITMAP` (608 bytes) and `ID_FONT_EXTENTS_ZURICH_32` (119 bytes). Their inflated contents look like random data (high entropy), which suggests they are stored in a second packing or encoding. They have not been identified.
+  - *Update 17 December 2026:* both are stored in the update as zlib "stored" blocks (exactly 11 bytes of overhead, no compression), so they were already packed or encrypted before the image was built. Standard decompressors and short XOR keys do not open them. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 4.
 
 The shell's `font` command only selects a built-in font by number (`font list` lists them). No way to load a font from outside the firmware was found.
 

@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-1-0" xmlns:ms="urn:microsoft-com:wmc-1-0">
+<specVersion>
+<major>1</major>
+<minor>0</minor>
+</specVersion>
+<device ms:X_MS_SupportsWMDRM="true">
+<dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">DMP-1.00</dlna:X_DLNADOC>
+<deviceType>urn:schemas-upnp-org:device:MediaRenderer:1</deviceType>
+<friendlyName>[item5 friendlyName]</friendlyName>
+<manufacturer>[item5 manufacturer]</manufacturer>
+<manufacturerURL>[item5 manufacturerURL]</manufacturerURL>
+<modelDescription>[item5 modelDescription]</modelDescription>
+<modelName>[item5 modelName]</modelName>
+<modelNumber>[item5 modelNumber]</modelNumber>
+<modelURL>[item5 modelURL]</modelURL>
+<serialNumber>[item5 serialNumber]</serialNumber>
+<UDN>uuid:[item5 UDN]</UDN>
+<UPC>[item5 UPC]</UPC>
+<serviceList>
+<service>
+<serviceType>urn:schemas-upnp-org:service:RenderingControl:1</serviceType>
+<serviceId>urn:upnp-org:serviceId:RenderingControl</serviceId>
+<SCPDURL>/RenderCtl.xml</SCPDURL>
+<controlURL>/UD/?0</controlURL>
+<eventSubURL>/?0</eventSubURL>
+</service>
+<service>
+<serviceType>urn:schemas-upnp-org:service:ConnectionManager:1</serviceType>
+<serviceId>urn:upnp-org:serviceId:ConnectionManager</serviceId>
+<SCPDURL>/ConnMgr.xml</SCPDURL>
+<controlURL>/UD/?1</controlURL>
+<eventSubURL>/?1</eventSubURL>
+</service>
+[image]<service>
+<serviceType>urn:schemas-upnp-org:service:AVTransport:1</serviceType>
+<serviceId>urn:upnp-org:serviceId:AVTransport</serviceId>
+<SCPDURL>/AvTransport.xml</SCPDURL>
+<controlURL>/UD/?2</controlURL>
+<eventSubURL>/?2</eventSubURL>
+</service>
+</serviceList>
+<presentationURL>[item5 presentationURL]</presentationURL>
+[item5 DeviceLevelExtension]</device>
+</root>

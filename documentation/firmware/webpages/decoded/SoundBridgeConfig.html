@@ -1,0 +1,263 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<meta http-equiv="Content-Script-Type" content="text/javascript">
+<title>
+[value]&nbsp;-
+Configuration</title>
+<link rel="stylesheet" type="text/css" href="SoundBridgeStyle.css">
+</head>
+<body>
+<div class="Header">
+<div class="Player">
+[value]
+</div>
+</div>
+<div class="SubHead">
+<a href="SoundBridge.html">
+Now Playing</a>|
+<a href="SoundBridgePresets.html">
+Presets</a>|
+<a class="CurrentLink" href="SoundBridgeConfig.html">
+Configuration</a>|
+<a href="SoundBridgeStatus.html">
+Status</a></div>
+<div class="Content">
+<hr>
+<h1>
+Player Name
+</h1>
+[form /Forms/SoundBridgeConfig_1][text-field NewFriendlyName][button SR_WP_NAME_CHG]
+<p>
+Player Name: 
+&nbsp;
+[text-field NewFriendlyName][button SR_WP_NAME_CHG]
+</p>
+
+</form>
+
+<p>
+<b>
+Important: 
+</b>
+Your $product will reboot when you click \"Change\". You should disconnect from your music library (using your remote) before changing the name. You may need to reload this page manually after the $product reboots.
+</p>
+<hr>
+<h1>
+Language
+</h1>
+<p>
+The $product user interface is fully customizable for languages using the UTF-8 character set via its string resource file. To select a language, choose one from the menu below. To add a new language or modify an existing one, download the current language resource file, modify it to support your changes, and then use the update link below.
+</p>
+[form /Forms/SoundBridgeConfig_2][drop-down LanguageMenu][button SR_WP_LANG_CHANGE]
+<p>
+Select Language:
+&nbsp;
+[drop-down LanguageMenu]
+&nbsp;
+[button SR_WP_LANG_CHANGE]
+</p>
+
+</form>
+
+<p>
+View <a href="FS/archive/SoundBridgeStrings.txt">
+Current Language Resource File
+</a>.</p>
+[form /Forms/SoundBridgeConfig_3][file-upload FileUpload][button SR_WP_LANG_UPDATE_BUTTON]
+<p>
+Update Language Resource File:
+&nbsp;
+[file-upload FileUpload]
+&nbsp;
+[button SR_WP_LANG_UPDATE_BUTTON]
+</p>
+
+</form>
+[form /Forms/SoundBridgeConfig_4][button SR_WP_LANG_REVERT_BUTTON]
+<p>
+Revert to factory resource file:
+&nbsp;
+[button SR_WP_LANG_REVERT_BUTTON]
+</p>
+
+</form>
+
+<hr>
+<h1>
+Options
+</h1>
+<p>
+You may select whether your $product shows the time and date when in standby, or blanks the screen.  You may also select what your $product should do when it is restarted (for example in a power outage).
+</p>
+[form /Forms/SoundBridgeConfig_5][drop-down StandbyOptions][drop-down BootOptions][button SR_WP_OPTIONS_BUTTON]
+<table>
+<tr>
+<th>
+In Standby:
+</th>
+<td>[drop-down StandbyOptions]
+</td>
+</tr>
+<tr>
+<th>
+Upon Restart:
+</th>
+<td>[drop-down BootOptions]
+</td>
+</tr>
+</table>
+<p>
+[button SR_WP_OPTIONS_BUTTON]
+</p>
+
+</form>
+
+<hr>
+<h1>
+Date Format
+</h1>
+<p>
+You can change how your $product displays the date by modifying the elements and separators below.
+</p>
+[form /Forms/SoundBridgeConfig_6][text-field DatePrefix][drop-down DateItem][text-field DateSeparator][button SR_WP_DATE_BUTTON]
+<table>
+<tr>
+<th>
+Prefix:
+</th>
+<td>[text-field DatePrefix]
+</td>
+</tr>
+[repeat]
+<tr>
+<th>
+[drop-down DateItem]</th>
+<td>[text-field DateSeparator]
+</td>
+</tr>
+
+</table>
+<p>
+[button SR_WP_DATE_BUTTON]
+</p>
+
+</form>
+
+<hr>
+<h1>
+Time format
+</h1>
+<p>
+You can change how your $product displays the time by modifying the elements and separators below.
+</p>
+[form /Forms/SoundBridgeConfig_7][drop-down TimeItem][text-field TimeSeparator][text-field BeforeNoon][text-field AfterNoon][button SR_WP_TIME_BUTTON]
+<table>
+[repeat]
+<tr><th>
+[drop-down TimeItem]
+</th>
+<td>[text-field TimeSeparator]
+</td>
+</tr>
+
+<tr><th>
+Before Noon:
+</th>
+<td>[text-field BeforeNoon]
+</td>
+</tr>
+<tr><th>
+After Noon:
+</th>
+<td>[text-field AfterNoon]
+</td>
+</tr>
+</table>
+<p>
+[button SR_WP_TIME_BUTTON]
+</p>
+
+</form>
+
+<hr>
+<h1>
+Time Zone &amp; Network Time
+</h1>
+<p>
+Your $product gets the time from the Internet.  To display it properly, you need to select your time zone.
+</p>
+[form /Forms/SoundBridgeConfig_8][drop-down TimeZone][text-field NTP][button SR_WP_TZ_BUTTON]
+<table><tr><th>
+Time Zone:
+</th>
+<td>[drop-down TimeZone]
+</td>
+</tr>
+<tr><th>
+Network Time Server:
+</th>
+<td>[text-field NTP]
+</td>
+</tr>
+</table>
+<p>
+[button SR_WP_TZ_BUTTON]
+</p>
+
+</form>
+
+<hr>
+<h1>
+Manual Time and Date Setting
+</h1>
+<p>
+If your $product is not connected to the Internet, it will not set its time and date  automatically.  You may set the time and date here.  Enter the time in 12-hour (\"2:24 PM\") or 24-hour (\"14:24\") format, not including seconds.  Enter the date in MM-DD-YYYY format. If your $product connects to the Internet, its time and date will be updated.
+</p>
+[form /Forms/SoundBridgeConfig_9][text-field Time][text-field Date][button SR_WP_TS_BUTTON]
+<table><tr><th>
+Time:
+</th>
+<td>[text-field Time]
+</td>
+</tr>
+<tr><th>
+Date:
+</th>
+<td>[text-field Date]
+</td>
+</tr>
+</table>
+<p>
+[button SR_WP_TS_BUTTON]
+</p>
+
+</form>
+
+<hr>
+<h1>
+WMA Lossless Transcoding
+</h1>
+<p>
+Your $product can play WMA Lossless files if the server supports transcoding of WMA Lossless to PCM.  The $product uses the bitrate of the song file to determine whether to request transcoding.  You may set the bitrate above which your $product will request transcoding.  Choose 0 to transcode all files.
+</p>
+[form /Forms/SoundBridgeConfig_10][text-field Bitrate][button SR_WP_WMA_BUTTON]
+<table><tr><th>
+Bitrate (0-400kbps):
+</th>
+<td>[text-field Bitrate]</td>
+</tr>
+</table>
+<p>
+[button SR_WP_WMA_BUTTON]
+</p>
+
+</form>
+
+</div>
+
+</body>
+</html>

@@ -23,6 +23,10 @@
 - `extract_rom.py` — the script used to extract the resources and create the
   map. It requires the exact original `update.rok` and the findings and listing
   files in this folder, and refuses to overwrite an existing `rom-map` directory.
+  It looks for `update.rok` in the folder above its own, which in this
+  repository is `documentation/`, not `firmware/`. On 17 December 2026 the map
+  was rebuilt by running a copy of the script and its documents in a scratch
+  folder with `update.rok` placed above it; only `rom-map/index.html` changed.
 - `lossless/` — all original update bytes split into 144 ordered segments,
   including original compressed streams, padding and footer. Its
   `verified-roundtrip.bin` was reconstructed byte-for-byte from those pieces.
@@ -118,5 +122,7 @@ A second, independent analysis of the same file sits alongside the findings abov
 - `Firmware_Image_Format.md` — file layout, checksums, load address, sizes.
 - `Firmware_Fonts.md`, `Firmware_Graphics.md`, `Firmware_Strings.md` — the 18 fonts (decoded and drawn), the 105 bitmaps and the 764 messages in 11 languages.
 - `Firmware_Servers_and_Presets.md` — the servers the firmware names and where radio presets are stored.
+- `Firmware_Further_Findings.md` — second pass (17 December 2026): the web server fully decoded and checked against the M2000, the boot-record address correction, how hidden shell commands are registered, the packed resources and the Wi-Fi firmware versions.
+- `webpages/decoded/` and `extract_web.py` — the web server's 63 files as readable text and original pictures, and the script that extracts them from `main.bin`.
 - `images/`, `bitmaps/`, `webpages/`, `IDR_SOUNDBRIDGE_STRINGS_table.tsv` — pictures and extracts used by those documents.
 - `cjk_display_test.py` — draws Japanese, Chinese and Korean text on a connected SoundBridge with its own fonts and reads the screen back (`python cjk_display_test.py <roku-ip>`). It only changes the display. Its result for the tested M2000 is in `Firmware_Notes.md`.
