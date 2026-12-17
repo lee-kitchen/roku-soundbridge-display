@@ -68,7 +68,7 @@ def _ask(ip, port, cmds, marker):
         s.close()
 
 
-def probe(ip):
+def probe(ip, model_hint=''):
     """-> {'ip','name','model'} if a SoundBridge answers at ip, else None."""
     try:
         s = socket.create_connection((ip, 5555), 0.6)
@@ -91,6 +91,8 @@ def probe(ip):
             s.close()
         except OSError:
             pass
+    if model_hint:                                     # already known (the unit this app is connected to): do not open another shell session on it
+        return {'ip': ip, 'name': name or 'SoundBridge', 'model': model_hint}
     try:
         txt = _ask(ip, 4444, ['displaytype'], 'SoundBridge>')
         low = txt.split('displaytype', 1)[-1].lower()

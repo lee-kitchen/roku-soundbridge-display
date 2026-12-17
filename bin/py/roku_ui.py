@@ -36,6 +36,7 @@ import display                                  # noqa: E402
 import proxy                                    # noqa: E402
 import speech                                   # noqa: E402
 import demo                                     # noqa: E402
+import devices                                  # noqa: E402
 import radiosearch                              # noqa: E402
 import shortlinks                               # noqa: E402
 import fonts                                     # noqa: E402
@@ -87,7 +88,7 @@ def _widget_types():
 
 def state_json():
     d = {
-        'config': S.cfg, 'scene': list(S.scene), 'connected': S.shell is not None, 'error': S.last_error, 'np': S.np,
+        'config': S.cfg, 'devices': devices.listing(), 'scene': list(S.scene), 'connected': S.shell is not None, 'error': S.last_error, 'np': S.np,
         'widgetTypes': _widget_types(), 'playlist': S.pl_now, 'ui': ui_stamp(),
         'ha': {'ok': ha.HA['ok'], 'error': ha.HA['error'], 'hasToken': os.path.exists(os.path.join(CONF, 'ha-token.txt')), 'count': len(ha.HA['states'])},
         'wx': {'ok': weather.WX['ok'], 'error': weather.WX['error'], 'name': weather.WX['data']['name'] if weather.WX['data'] else ''},
@@ -303,6 +304,14 @@ class Handler(BaseHTTPRequestHandler):
                     if it[i][0] == 'Artist' and v.get('album'):             # as the display does: the album follows the artist's name
                         shown += ' - ' + str(v['album'])
                 self._send(json.dumps({'items': [{'label': a, 'text': b} for a, b in it], 'index': i, 'shown': shown, 'music': (v.get('tot', 0) > 0 or bool(v.get('parsed'))) and bool(v.get('active')), 'layout': str(S.cfg['np'].get('layout')), 'on': bool(S.cfg['np'].get('infoOn')), 'seconds': trackinfo.seconds()}))
+            elif p == '/api/devices/probe':                 # ask each device who it is (its own name and model): read-only
+                from concurrent.futures import ThreadPoolExecutor
+                lst = devices.listing()['devices']
+                with ThreadPoolExecutor(4) as ex:
+                    res = list(ex.map(lambda x: discover.probe(x['ip'], (display.DET['model'] if x['active'] and S.shell is not None else '')) if x['ip'] else None, lst))
+                self._send(json.dumps({x['id']: ({'name': r['name'], 'model': r['model']} if r else None) for x, r in zip(lst, res)}))
+            elif p == '/api/devices':                       # the SoundBridges this app knows, and which one is in use
+                self._send(json.dumps(devices.listing()))
             elif p == '/api/diag/last':                     # the newest saved diagnostics report
                 self._send(json.dumps(diag.last_saved()))
             elif p == '/api/diag':                          # progress of the diagnostics run (and the finished report)
@@ -455,6 +464,35 @@ class Handler(BaseHTTPRequestHandler):
                 while _pass_count[0] == n0 and time.time() - t0 < 2.0:
                     time.sleep(0.01)
                 self._send(state_json())
+            elif p == '/api/devices':                         # add, rename, remove or switch between SoundBridges
+                try:
+                    d = json.loads(raw.decode('utf-8-sig'))
+                    act = d.get('action')
+                    if act == 'add':
+                        res = devices.add(d.get('name'), str(d.get('ip') or ''), str(d.get('model') or 'auto'))
+                    elif act == 'rename':
+                        res = devices.rename(str(d.get('id')), d.get('name'))
+                    elif act == 'remove':
+                        res = devices.remove(str(d.get('id')))
+                    elif act == 'switch':
+                        if (demo.status() or {}).get('running') or diag.status().get('running') or fwserver.FW.get('on'):
+                            raise ValueError('Finish or stop the demo, the diagnostics or the firmware update first, then switch')
+                        if devices.switch(str(d.get('id'))):
+                            display.DET.update(model='', raw='', at=0.0, error='')
+                            S.clear_next = True
+                            S.pl_start = time.time()
+                            S.sim_start = time.time()
+                            S.next_try = 0.0
+                            S.np_at = 0.0
+                            sprites.reset_sprite()
+                            _reset_link[0] = True
+                            _wake.set()
+                        res = devices.listing()
+                    else:
+                        raise ValueError('Unknown action')
+                    self._send(json.dumps(dict(res, ok=True)))
+                except (ValueError, TypeError) as e:
+                    self._send(json.dumps({'error': str(e)}), 'application/json', 400)
             elif p == '/api/shorten':
                 try:
                     d = json.loads(raw.decode('utf-8-sig'))

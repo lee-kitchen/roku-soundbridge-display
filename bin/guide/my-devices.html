@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Devices - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>My Devices</h1>
+<p class="lead">Use more than one SoundBridge, each with its own settings.</p>
+<p class="where">In the app: Main menu &rarr; My Devices (the first item under Device settings)</p>
+<h2>What it does</h2>
+<p>The list of SoundBridges the app knows. Each row has the name you gave it, the unit's own name and type (read from the unit while the panel is open, or &ldquo;not found&rdquo; if it does not answer), its address and a <b>Use this one</b> button. Everything on the other pages acts on the device marked <b>in use</b>.</p>
+<h2>Adding, switching and removing</h2>
+<ul>
+<li><b>Add device</b> takes a name and an address. The new device starts as a copy of the one in use, with its own address, so choose its model afterwards in <a href="roku-settings.html">Roku settings</a>.</li>
+<li><b>Use this one</b> switches to that device. The page reloads and shows that unit's screens and settings. You cannot switch while the <a href="demo.html">Demo</a>, Diagnostics or a firmware update is running.</li>
+<li>Once there are two or more devices, a list at the top of every page switches between them too.</li>
+<li><b>Remove</b> forgets a device and its saved settings. The one in use cannot be removed. Edit a name in its row to rename it.</li>
+</ul>
+<h2>What each device keeps</h2>
+<p>Each device has its own address and model, its screens and playlists (including the idle and standby ones) and the settings for the message, clock, now playing, weather, headlines, trains, flights, countdown and sprites. The screen library, sprites, fonts, Home Assistant and MQTT connections, saved stations and radio preset banks are shared by all devices.</p>
+<div class="note">Only one device is controlled at a time. Several devices being shown at once, and separate radio preset banks for each unit, are not built yet. This has been tried with one real unit.</div>
+</main><script src="guide.js"></script></body></html>

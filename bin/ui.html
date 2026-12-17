@@ -677,6 +677,8 @@
   #rnpop .rn-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px} #rnpop h2{margin:0;font-size:19px;color:var(--text);font-weight:600}
   #rnpop #pr-genres{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px} #rnpop .rn-g{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#17181b;cursor:pointer;margin:0;font-size:14px;text-transform:capitalize}
   #rnpop .rn-g:has(input:checked){border-color:var(--accent);background:#20242a} #rnpop .rn-foot{display:flex;gap:8px;align-items:center;margin-top:14px} #rnpop .rn-foot .btn{margin:0}
+.dev-btn{box-sizing:border-box;height:32px;margin:0;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1;white-space:nowrap}.dev-grid input{height:32px}
+.dev-grid{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(110px,1fr) 60px 110px 250px;gap:10px;align-items:center;margin:6px 0}.dev-grid input{min-width:0;width:100%;box-sizing:border-box}.dev-head{color:var(--muted);font-size:12px;margin-bottom:0}.dev-addrow{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -735,6 +737,7 @@
 <div class="wrap">
   <header>
     <h1>Roku Soundbridge Display <small id="appver" style="font-size:12px;font-weight:500;color:var(--muted);margin-left:6px"></small></h1>
+    <select id="devsel" style="display:none;max-width:170px" title="Which SoundBridge this page controls" aria-label="SoundBridge in use"></select>
     <span id="status" class="pill"><i></i><span>Connecting…</span></span>
     <span id="jobbadge" class="pill" style="display:none;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" role="status"><i class="fwspin"></i><span></span></span>
     <button type="button" id="fwbadge" class="pill" style="display:none;cursor:pointer;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" title="The firmware update server is running in the background. Click to open it"><i class="fwspin"></i><span>Update server running</span></button>
@@ -782,6 +785,7 @@
     <div class="vsw" id="mode-view"><button type="button" id="mv-toggle"></button><a class="helplink" href="/guide/" target="_blank" rel="noopener" title="Open the user guide">? Help</a></div>
     <div class="modes" id="modes">
       <div class="mhead">Device settings</div>
+      <button data-mode="devices" id="devices-btn" title="The SoundBridges on your network: add them, name them and choose which one this page controls">My Devices</button>
       <button data-mode="rokuset" title="The Roku's own settings: its name, clock and details">Roku settings</button>
       <button data-mode="diag" id="diag-btn" title="Read everything the connected Roku will tell us and save it as a report (needs a connected Roku)">Diagnostics</button>
       <button data-mode="presets" title="The Roku's internet radio presets">Radio presets</button>
@@ -1519,6 +1523,15 @@
       </div></details>
       
     </div>
+    <div class="panel" id="p-devices">
+        <p class="note">Each SoundBridge has its own address, model, screens, playlists and display settings. The one marked <b>in use</b> is the one this page controls; the screen library, sprites and fonts are shared. A new device starts as a copy of the one in use, so choose its model below once you have added it.</p>
+        <div style="overflow-x:auto"><div style="min-width:720px">
+        <div class="dev-grid dev-head"><span>Name in this app</span><span>The unit's own name</span><span>Type</span><span>Address</span><span></span></div>
+        <div id="dev-list"></div>
+        <div class="dev-grid dev-addrow"><input type="text" id="dev-name" maxlength="32" placeholder="Name, e.g. Kitchen"><span></span><span></span><input type="text" id="dev-ip" maxlength="15" placeholder="192.168.1.50"><button type="button" class="btn dev-btn" id="dev-add"><span data-ico="plus"></span>Add device</button></div>
+        </div></div>
+        <p class="rc-msg" id="dev-msg" style="margin:6px 0 0"></p>
+      </div>
     <div class="panel" id="p-rokuset">
       <p class="note">The Roku's own settings, read from the SoundBridge itself. Changes here are sent straight to it.</p>
       <details class="npgrp g-main"><summary>Connection <small id="rs-conn-sum">address and model</small></summary><div class="npbody">
@@ -2945,7 +2958,7 @@ async function rcSync() {          // the remote is part of the Now playing sect
   if (rcOpen) { rcStatus(); if (rcFirst) { rcFirst = false; rcPresets(); await rcServers(); rcLoad(['ListContainerContents', 'GetCurrentContainerPath']); } }
 }setInterval(rcStatus, 2500);
 /* ---------- Help links: each page opens its own page of the user guide ---------- */
-{ const HELP = { message: 'message', clock: 'clock', nowplaying: 'now-playing', weather: 'weather', headlines: 'headlines', trains: 'trains', flights: 'flights', countdown: 'countdown', sprites: 'sprites', playlist: 'playlists', music: 'music-server', presets: 'radio-presets', remotectl: 'remote-control', library: 'remote-control.html#library', rokuset: 'roku-settings', diag: 'roku-settings.html#diagnostics', demo: 'demo', screens: 'custom-screens', custom: 'custom-screens', edit: 'custom-screens', npdesign: 'now-playing' };
+{ const HELP = { devices: 'roku-settings', message: 'message', clock: 'clock', nowplaying: 'now-playing', weather: 'weather', headlines: 'headlines', trains: 'trains', flights: 'flights', countdown: 'countdown', sprites: 'sprites', playlist: 'playlists', music: 'music-server', presets: 'radio-presets', remotectl: 'remote-control', library: 'remote-control.html#library', rokuset: 'roku-settings', diag: 'roku-settings.html#diagnostics', demo: 'demo', screens: 'custom-screens', custom: 'custom-screens', edit: 'custom-screens', npdesign: 'now-playing' };
   const mk = pg => { const a = document.createElement('a'); a.className = 'helplink'; a.href = '/guide/' + (pg.includes('.') ? pg : pg + '.html'); a.target = '_blank'; a.rel = 'noopener'; a.textContent = '? Help'; a.title = 'Open this page in the user guide'; return a; };
   document.querySelectorAll('.panel').forEach(p => { const k = p.id.replace(/^p-/, ''); if (HELP[k]) p.insertBefore(mk(HELP[k]), p.firstChild); });
   const st = document.querySelector('#settings > .pgtitle'); if (st) st.insertBefore(mk('connections'), st.querySelector('#st-back')); }   // Help first, then the close button, both pushed to the right
@@ -3673,7 +3686,7 @@ function setStatus(kind, text){
 }
 let uiStamp = null;
 let dispW = 512, dispH = 32; let textOnly = false;
-function textGuard() { if (textOnly && loaded && !['rokuset', 'diag', 'presets', 'remotectl', 'music', 'demo'].includes(mode)) setMode('rokuset'); }       // text-only Rokus (M500) have no screens or app displays: the app-side pages are hidden
+function textGuard() { if (textOnly && loaded && !['rokuset', 'devices', 'diag', 'presets', 'remotectl', 'music', 'demo'].includes(mode)) setMode('rokuset'); }       // text-only Rokus (M500) have no screens or app displays: the app-side pages are hidden
 function limitFaces() {
   document.querySelectorAll('.facesel').forEach(s => {
     if (!textOnly) return;
@@ -3717,6 +3730,7 @@ function rcrNpFit() {                                     // scroll the now-play
   requestAnimationFrame(() => { const w = sp.scrollWidth, cw = box.clientWidth; if (cw && w > cw) { box.style.setProperty('--w0', cw + 'px'); box.style.setProperty('--d', Math.max(8, Math.round((w + cw) / 45)) + 's'); box.classList.add('sc'); } });
 }
 function apply(s, first){
+  if (s.devices && typeof devRender === 'function') devRender(s.devices);
   remSyncView(!!s.released || !s.connected);
   { const po = s.presetsOff || { n: 0 }, bar = $('#pr-warn-bar'); if (bar) { bar.style.display = po.n ? '' : 'none'; if (po.n) $('#pr-warn-t').textContent = po.n + ' radio preset' + (po.n > 1 ? 's go' : ' goes') + ' through a different machine than this one (' + (po.names || []).slice(0, 4).join(', ') + (po.n > 4 ? '…' : '') + '), so ' + (po.n > 1 ? 'they' : 'it') + ' will not play if that machine is off.'; } }
   { const dm = $('#demo-btn'), dk = !!s.connected; if (dm) { dm.disabled = !dk; dm.title = dk ? 'A short showcase of what the app can do on the connected Roku, with a spoken narration and music' : 'Needs a connected Roku'; } if ($('#demo-run') && !demoPoll) $('#demo-run').disabled = !dk; }
@@ -3771,7 +3785,7 @@ async function poll(){
 document.querySelectorAll('#modes button[data-mode]').forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode); queueSave(); }));
 /* menu and panel icons are plain SVG files in the menuicons folder (replace any of them with your own); only the shape is used, painted in the theme's text colour */
 const ICO = slug => { const e = document.createElement('span'); e.className = 'ico'; e.setAttribute('aria-hidden', 'true'); e.style.setProperty('--ico', 'url(/menuicons/' + slug + '.svg)'); return e; };
-const MODE_ICONS = { playlist: 'playlists', message: 'message', clock: 'clock', nowplaying: 'music-note', weather: 'weather', headlines: 'feed', trains: 'train', flights: 'plane', mqtt: 'mqtt', countdown: 'calendar-days', custom: 'custom', auto: 'auto', sprites: 'sprites', music: 'music-note', rokuset: 'settings', diag: 'diagnostics', demo: 'demo', presets: 'radio', library: 'library', remotectl: 'remote', screens: 'screens', off: 'power' };
+const MODE_ICONS = { playlist: 'playlists', message: 'message', clock: 'clock', nowplaying: 'music-note', weather: 'weather', headlines: 'feed', trains: 'train', flights: 'plane', mqtt: 'mqtt', countdown: 'calendar-days', custom: 'custom', auto: 'auto', sprites: 'sprites', music: 'music-note', rokuset: 'settings', devices: 'devices', diag: 'diagnostics', demo: 'demo', presets: 'radio', library: 'library', remotectl: 'remote', screens: 'screens', off: 'power' };
 document.querySelectorAll('#modes button[data-mode]').forEach(b => { const i = document.createElement('span'); i.className = 'mi'; i.appendChild(ICO(MODE_ICONS[b.dataset.mode] || 'extra')); b.prepend(i); });
 { const b = $('#apiset'), i = document.createElement('span'); i.className = 'mi'; i.appendChild(ICO('connection')); b.prepend(i); }
 document.querySelectorAll('#modes button[data-mode]').forEach(b => {                    // a heading at the top of each page: the icon, then the name
@@ -4973,6 +4987,55 @@ function dgOpen(win) {
   w.document.open(); w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + dgName.replace(/[<&]/g, '') + '</title><style>' + css + '</style></head><body><button class="pbtn" onclick="window.print()">Print</button>' + dgHtml(dgText) + '</body></html>'); w.document.close();
 }
 $('#dg-dl').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dgText], { type: 'text/markdown' })); a.download = dgName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+// ---- several SoundBridges ----
+let devData = null, devSeen = {}, devSeenAt = 0, devProbing = false;
+async function devProbe() {
+  if (devProbing) return; devProbing = true;
+  try { devSeen = await (await fetch('/api/devices/probe')).json(); devSeenAt = Date.now(); devRender(); } catch (e) { /* offline: keep the labels */ }
+  devProbing = false;
+}
+const devEsc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+async function devPost(o) {
+  const m = $('#dev-msg'); m.style.color = 'var(--muted)';
+  try {
+    const r = await fetch('/api/devices', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) });
+    const j = await r.json();
+    if (!r.ok || j.error) { m.style.color = 'var(--bad, #e57373)'; m.textContent = j.error || 'Failed'; return false; }
+    devData = j; devRender();
+    return true;
+  } catch (e) { m.style.color = 'var(--bad, #e57373)'; m.textContent = 'Could not reach the app'; return false; }
+}
+function devRender(d) {
+  if (d) devData = d;
+  d = devData; if (!d) return;
+  const sel = $('#devsel');
+  sel.style.display = d.devices.length > 1 ? '' : 'none';
+  const sig = d.devices.map(x => x.id + x.name + x.active).join('|');
+  if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = d.devices.map(x => `<option value="${x.id}"${x.active ? ' selected' : ''}>${devEsc(x.name)}</option>`).join(''); }
+  const act = d.devices.find(x => x.active);
+  const lst = $('#dev-list');
+  if (lst.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  const pnl = $('#p-devices');
+  if (pnl && pnl.classList.contains('on') && !devProbing && Date.now() - devSeenAt > 20000) devProbe();
+  lst.innerHTML = d.devices.map(x => {
+    const s = devSeen[x.id], known = x.id in devSeen;
+    const un = !known ? '<span class="np" style="margin:0">checking&hellip;</span>' : s ? `<span style="font-weight:600">${devEsc(s.name)}</span>` : '<span class="np" style="margin:0;color:var(--bad, #e57373)">not found</span>';
+    const ty = !known ? '' : s ? `<span class="np" style="margin:0">${devEsc(s.model || (x.model === 'auto' ? '?' : x.model))}</span>` : '';
+    return `<div class="dev-grid" data-id="${x.id}"><input type="text" class="dev-nm" value="${devEsc(x.name)}" maxlength="32">${un}${ty || '<span></span>'}<span class="np" style="margin:0">${devEsc(x.ip)}</span>` +
+      (x.active ? '<b style="color:var(--accent);text-align:right">in use</b>' : '<span style="display:flex;gap:6px;justify-content:flex-end"><button type="button" class="btn dev-btn dev-use"><span data-ico="check"></span>Use this one</button><button type="button" class="btn dev-btn dev-del" title="Remove this device"><span data-ico="trash"></span>Remove</button></span>') + '</div>';
+  }).join('');
+  lst.querySelectorAll('[data-ico]').forEach(el => { if (!el.firstChild) el.appendChild(ICO(el.dataset.ico)); });
+}
+$('#dev-list').addEventListener('click', async e => {
+  const row = e.target.closest('[data-id]'); if (!row) return;
+  if (e.target.closest('.dev-use')) { if (await devPost({ action: 'switch', id: row.dataset.id })) location.reload(); }
+  else if (e.target.closest('.dev-del') && confirm('Remove this device from the list? Its saved settings are forgotten.')) devPost({ action: 'remove', id: row.dataset.id });
+});
+$('#dev-list').addEventListener('change', e => { const row = e.target.closest('[data-id]'); if (row && e.target.classList.contains('dev-nm')) devPost({ action: 'rename', id: row.dataset.id, name: e.target.value }); });
+$('#dev-add').addEventListener('click', async () => {
+  if (await devPost({ action: 'add', name: $('#dev-name').value, ip: $('#dev-ip').value.trim() })) { $('#dev-name').value = ''; $('#dev-ip').value = ''; $('#dev-msg').textContent = 'Added. Press "Use this one" to switch to it.'; }
+});
+$('#devsel').addEventListener('change', async e => { if (await devPost({ action: 'switch', id: e.target.value })) location.reload(); else if (devData) e.target.value = (devData.devices.find(x => x.active) || {}).id; });
 $('#dg-share-run').addEventListener('click', () => { if ($('#dg-run').disabled) { $('#dg-share-msg').textContent = 'Needs a connected Roku (or a run that has already finished).'; return; } $('#dg-hide').checked = true; $('#dg-share-msg').textContent = 'Running the diagnostics with the personal details hidden…'; $('#dg-run').click(); });
 $('#dg-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(dgText); $('#dg-msg').textContent = 'Copied.'; } catch (e) { $('#dg-msg').textContent = 'Could not copy.'; } });
 

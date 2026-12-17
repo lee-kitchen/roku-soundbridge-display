@@ -8,7 +8,7 @@ import time
 
 from util import CONF, DATA
 
-FILES = ('roku-config.json', 'playlists.json', 'shortlinks.json', 'standby.json', 'presetbanks.json')
+FILES = ('roku-config.json', 'devices.json', 'playlists.json', 'shortlinks.json', 'standby.json', 'presetbanks.json')
 DIRS = ('screens', 'sprites', 'images', 'icons')
 SAFE = re.compile(r'^[\w .,()&\'-]+$')
 SKIP = ('thumbs.db', 'desktop.ini', '.ds_store')              # Windows and Mac housekeeping files
