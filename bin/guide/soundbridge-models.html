@@ -29,10 +29,10 @@
 <p><i>M1001 from the rear: digital outputs (optical and coax), the AC adapter socket and an analogue 1/8 inch (3.5 mm) socket at the left, and the wired Ethernet connection at the right. From the Roku user guide, software v2.5. &copy; Roku.</i></p>
 <table><tr><th></th><th>M500</th><th>M1000</th><th>M1001</th><th>M2000</th></tr>
 <tr><td>Connectors</td><td>under the end caps</td><td>under the end caps</td><td>on the rear</td><td>under the end caps</td></tr>
-<tr><td>Size</td><td>10 in wide, 2.37 in diameter</td><td>10 in, 2.37 in</td><td>not given</td><td>17 in, 2.75 in</td></tr>
-<tr><td>Weight</td><td>1.5 lb</td><td>1.5 lb</td><td>not given</td><td>2.75 lb</td></tr>
-<tr><td>Power supply</td><td>9 V, 1.3 A</td><td>9 V, 1.3 A</td><td>not given (owners report 5 V)</td><td>24 V, 0.75 A</td></tr></table>
-<p>Power supplies are <b>not interchangeable</b> between the M2000 and the others, so keep to the right adapter for your model.</p>
+<tr><td>Size</td><td>10 in wide, 2.37 in diameter</td><td>10 in, 2.37 in</td><td>10 in, 2.37 in (Roku's later specifications)</td><td>17 in, 2.75 in</td></tr>
+<tr><td>Weight</td><td>1.5 lb</td><td>1.5 lb</td><td>1.5 lb</td><td>2.75 lb</td></tr>
+<tr><td>Power supply</td><td>9 V, 1.3 A</td><td>9 V, 1.3 A</td><td>5 V, 1.5 A</td><td>24 V, 0.75 A</td></tr></table>
+<p>Power supplies are <b>not interchangeable</b>: the M2000 uses 24 V, the M500 and M1000 use 9 V, and the M1001 uses 5 V. The wrong adapter can damage a unit, so check the label on the unit and on the adapter before connecting it. The M500, M1000 and M2000 run from 100-240 V mains at 50 or 60 Hz.</p>
 <h2>What they all do</h2>
 <ul><li>Wired Ethernet (10 Mbps), and Wi-Fi 802.11b (which also works with 802.11g networks).</li>
 <li>Analogue stereo, digital coax (S/PDIF) and optical (Toslink) outputs.</li>
@@ -40,6 +40,66 @@
 <li>Playing music from servers on your network: iTunes, Windows Media Connect and other UPnP servers, Rhapsody, SlimServer and similar. Formats include MP3, WAV, AAC (from iTunes), WMA and, with the right server, AIFF, Apple Lossless, FLAC and Ogg Vorbis.</li>
 <li>Internet radio, with <b>18 presets</b>.</li>
 <li>A standby clock, and a built-in web page (see <a href="roku-settings.html">Roku settings</a>).</li></ul>
+<h2>Display and text size</h2>
+<table><tr><th></th><th>M500</th><th>M1000</th><th>M1001</th><th>M2000</th></tr>
+<tr><td>Display</td><td>40 x 2 character LCD</td><td>280 x 16 pixel VFD</td><td>280 x 16 pixel VFD</td><td>512 x 32 pixel VFD</td></tr>
+<tr><td>Kind</td><td>text only</td><td>graphical</td><td>graphical</td><td>graphical</td></tr>
+<tr><td>Lines of text</td><td>2 (fixed)</td><td>1 or 2</td><td>1 or 2</td><td>1, 2 or 4</td></tr>
+<tr><td>Bright button, up/down</td><td>contrast</td><td>text size</td><td>text size</td><td>text size</td></tr></table>
+<p>On the unit, the <b>Bright</b> button changes the brightness with left and right, and the text size (or the contrast on the M500) with up and down. (The older v2.0 guide had these the other way round.) The text size sets how many lines show at once. With the largest size the main menu shows one line at a time. In standby, up and down change the clock between large or small digits, time only, or time and date.</p>
+<p>The guides name no typeface and give no font height. Working from the display sizes, four lines on the M2000 are 8 pixels each, two lines are 16 pixels each and one line is 32. The 280 x 16 models fit two 8 pixel lines or one 16 pixel line. The app's layouts use these sizes.</p>
+<h2>Processor, memory and storage</h2>
+<ul><li><b>Processor.</b> Roku's specifications list a 400 MHz <b>Blackfin</b> (Analog Devices) processor for the M500, M1001 and Radio, and a retailer's listing gives the same for the M2000. Blackfin is a processor family, so this does not say the exact chip is the same in every model. On one M2000 the app measured the clock at 400.0 MHz, and the unit reports &ldquo;blackfin revision 3&rdquo;.</li>
+<li><b>Memory.</b> Retailers and Roku list <b>16 MB</b> of working memory (DRAM). The one M2000 measured reported about 13.7 MB available to its software.</li>
+<li><b>Flash (the ROM that holds the software).</b> The one M2000 measured has a 512 KB ROM and a <b>2 MB</b> ROM. A software update larger than about <b>1.9 MB</b> (1,900,544 bytes) is therefore refused. One owner overview says the M1001, Radio and M400 have more flash than the M500, M1000 and M2000. <b>No measurement of any other model exists yet</b>, so a 4 MB chip in the later models is a guess, not a fact.</li></ul>
+<h2>Menu languages</h2>
+<table><tr><th>Model</th><th>Menu languages</th><th>Japanese and Chinese</th></tr>
+<tr><td>M500</td><td>several, not listed</td><td>menu and song titles not marked by Roku</td></tr>
+<tr><td>M1000</td><td>not established</td><td>not established</td></tr>
+<tr><td>M1001</td><td>several, not listed</td><td>Roku's comparison marks song titles but not the menu; the v2.5 guide lists Japanese and both Chinese menus. The two sources disagree</td></tr>
+<tr><td>M2000</td><td>one unit tested (3.0.44): English, German, Spanish, French, Canadian French, Italian, Dutch, Swedish</td><td>Japanese menu offered; Chinese menu not offered</td></tr>
+<tr><td>Radio</td><td>several, not listed</td><td>menu and song titles both marked</td></tr>
+<tr><td>Pinnacle models</td><td>not established</td><td>not established</td></tr></table>
+<p>The menu language and showing song titles in that language are different things. The tested M2000 holds the Chinese texts in its language file but does not offer Chinese in its menu. <b>Korean</b> is in none of the sources, the 3.0.44 language file has no Korean and the unit's fonts have no Korean characters, so Korean text is very unlikely to show. That is evidence of a limit, not proof.</p>
+<h2>Timeline</h2>
+<p>Only dates of evidence are known, not launch dates. A page or review shows a model existed <i>by</i> that date.</p>
+<table><tr><th>Model</th><th>Documented by</th></tr>
+<tr><td>M1000 and M2000</td><td>October 2004 (the v2.0 guide)</td></tr>
+<tr><td>M500</td><td>January 2005 (the v2.1 guide); reviewed May 2005</td></tr>
+<tr><td>M1001</td><td>Roku says the M1000 was redesigned in 2005; listed on Roku's site by October 2006</td></tr>
+<tr><td>Radio (R1000)</td><td>October 2006</td></tr>
+<tr><td>Pinnacle HomeMusic and the M1001-like model</td><td>reviewed March 2008</td></tr>
+<tr><td>Pinnacle M1001HR and Pinnacle Radio</td><td>no dated source found</td></tr></table>
+<h2>What the Pinnacle models are, and are not, known to be</h2>
+<p>The Pinnacle models are <b>leads, not verified specifications</b>. Their details come from a secondary list and an owner's overview, with no manufacturer specification found.</p>
+<table><tr><th>Model</th><th>What is reported</th></tr>
+<tr><td>HomeMusic <b>M400PX</b></td><td>a 2 x 16 character LCD, Wi-Fi, no Ethernet, an SD slot, a plastic case and no digital audio output. The unit's own software has an &ldquo;M400&rdquo; label, but that does not prove it is the M400PX</td></tr>
+<tr><td>Pinnacle M1001-like</td><td>resembles the Roku M1001; the exact model number is unconfirmed</td></tr>
+<tr><td><b>M1001HR</b></td><td>a 280 x 32 display, like the Radio</td></tr>
+<tr><td>Pinnacle Radio</td><td>resembles the Roku R1000; the exact model number is unconfirmed</td></tr></table>
+<p>Reports that the Pinnacle units differ from Roku's in their iTunes licensing should not be assumed for every unit. This app lists all of these models in <a href="roku-settings.html">Roku settings</a>, but none has been tried.</p>
+<h2>Things worth knowing about the unit</h2>
+<ul><li><b>Standby and iTunes.</b> Pressing Standby logs the unit out of the music server. Unplugging it without Standby five times can lock you out of iTunes, which allows at most five connections. That is the &ldquo;already connected&rdquo; problem this app can run into too.</li>
+<li><b>Safe Mode.</b> Entered automatically if the software is damaged, or by switching on while holding any remote button. &ldquo;Safe Mode&rdquo; shows on the right of the display, and the menu offers only a software update, network setup and factory defaults.</li>
+<li><b>Factory reset.</b> Menu &rarr; Change Library or Configuration &rarr; System Configuration &rarr; Reset to Factory Defaults.</li>
+<li><b>Wi-Fi or Ethernet, not both.</b> And up to five SoundBridges can share one iTunes library.</li>
+<li><b>Settings menu.</b> Includes visualiser settings, returning to Now Playing when idle, scrolling long information, showing the composer for classical works and skipping items unchecked in iTunes.</li></ul>
+<h2>What one M2000 reports about itself</h2>
+<p>This comes from the app's Diagnostics page, read-only, on one M2000 (software 3.0.44, wired, no Wi-Fi card) in December 2026. It describes that unit only.</p>
+<ul><li>The display is reported as a &ldquo;Large VFD&rdquo;, which agrees with 512 x 32.</li>
+<li>It has no Wi-Fi interface, but it watches its CompactFlash slot, as expected for a unit with an empty card slot.</li>
+<li>Its web interface (RomPager 4.32) has Now Playing, Presets, Configuration and Status pages. The configuration page sets the time zone, a network time server, date and time formats and the language file, and has a WMA Lossless threshold of 400 kbps.</li>
+<li>Only TCP ports 80, 4444 (a command shell), 5555 (the remote-control protocol) and 8080 answer. It does not announce itself with Bonjour.</li>
+<li>It counts the formats it has played (WMA, AAC, AAC+, MP3, WAV, AIFF, Apple Lossless) and the sources used (internet radio, iTunes, UPnP, RSP and others). A counter existing does not prove the format plays.</li>
+<li>Its web server serves one picture for the M1000, M1001, M500 and M400, and separate pictures for the M2000 and Radio. The unit does not use these to say which model it is.</li></ul>
+<h2>What is still unknown</h2>
+<p>One unit cannot show how the models differ. Still open, and needing readings from other units: the flash size of the M500, M1000, M1001, Radio and M400; how the M1001 really differs from the M1000; what the M400PX is; the M1001's built-in Wi-Fi; which software version added WPA; and the power supplies, sizes and weights of the Pinnacle models.</p>
+<p>If you own one of these, you can help. Run <a href="roku-settings.html#diagnostics">Diagnostics</a> and use <b>Make a copy to share</b>: it hides your addresses, names and network details. Read the file before sending it.</p>
+<h2>Clues in the firmware</h2>
+<p>The 3.0.44 software image is shared by several models. It names M500, M1000, M1001, M2000, R1000, M400 and MR100 internally (its keys are not always the retail names: the internal S100 is the R1000, TINY is the M400 and MIURO is the MR100). It also mentions &ldquo;Wi-Fi Media Module&rdquo; and an OEM &ldquo;Evesham&rdquo; byline. These are clues, not proof that a model exists as a retail product, or that a unit can safely install this image. <b>Do not flash a file only because it contains your model's name.</b> The details are in <code>documentation/firmware</code>.</p>
+<h2>The guide versions</h2>
+<ul><li><b>v2.0</b> covers the M1000 and M2000. <b>v2.1</b> adds the M500, WMA Lossless (through Windows Media Connect), Rhapsody and LPCM, and swaps the Bright button directions. <b>v2.5</b> is the M1001's guide, and it calls the unit &ldquo;M1000&rdquo;.</li>
+<li>v2.0 lists one 9 V power supply for every model; v2.1 gives 24 V for the M2000, so v2.0 may simply not have listed it.</li></ul>
 <h2>What is no longer supported</h2>
 <p>Roku stopped making SoundBridge products around <b>2008</b>, to concentrate on its video players, and had stopped selling them by January 2012. They are now unsupported. This is what that means in practice:</p>
 <ul><li><b>No new software.</b> Roku no longer provides updates. The update server the unit looks for (<code>soundbridgeupgrade.rokulabs.com</code>) no longer exists, and Roku's firmware downloads are no longer available. Owners report that the newest firmware they have seen is 3.0.52, and many units run 3.0.44. See <a href="firmware.html">Firmware</a>.</li>
@@ -58,6 +118,8 @@
 <p>Owners share information on forums, listed at the end of this page. Treat all of it as unofficial.</p>
 <h2>Where this comes from</h2>
 <ul><li>The Roku user guides in the project's <code>documentation/manuals</code> folder (software v2.0, v2.1 and v2.5), summarised in <code>documentation/manuals/Models_Comparison.md</code>.</li>
+<li>Roku's own archived pages (the 2006 and 2009 product comparisons, the specifications and the FAQ), and the reviews by CNET, PCMag, Stereophile and TechRadar, an owner's overview (TL-IT) and a retailer listing. The full list with links is in <code>documentation/manuals/Models_Comparison.md</code>.</li>
+<li>The app's own readings of one M2000, and the decoded 3.0.44 firmware (see <code>documentation/firmware</code>).</li>
 <li>The Wikipedia article on the <a href="https://en.wikipedia.org/wiki/SoundBridge">SoundBridge</a> for the model list, the Pinnacle versions, the discontinuation dates and the Wi-Fi security notes.</li>
 <li>The Wikipedia articles on <a href="https://en.wikipedia.org/wiki/Firefly_Media_Server">Firefly Media Server</a> and <a href="https://github.com/owntone/owntone-server">OwnTone</a> (a GitHub project page) for RSP and its open-source servers.</li>
 <li>Owner posts, found in Roku's old community forum (its "Roku legacy products" board) and elsewhere, for firmware versions, power supplies and reports about iTunes. Those Roku community pages now redirect to Roku's support site when opened, so they are not linked here. These posts are not official Roku statements and may be out of date.</li></ul>
