@@ -40,6 +40,45 @@ def find_ffmpeg():
     return ''
 
 
+def sound_only(url, head, write):
+    """A video (a TV recording on a media server: MPEG-TS with MPEG-2 video and MP2 sound, say) -> its sound as an MP3
+    stream, for the Roku, which plays sound only. head(ctype) sends the reply's headers, write(bytes) the stream.
+    The video is read straight from the server as the Roku plays, so nothing is kept on this PC."""
+    ff = find_ffmpeg()
+    if not ff:
+        raise ProxyError('ffmpeg is not installed: it is needed to take the sound out of a video')
+    if not re.match(r'^http://', url, re.I):
+        raise ProxyError('only http addresses can be converted')
+    for i in range(5):                                      # a recorder whose disk is spinning up answers "not found" for a few seconds
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA, 'Range': 'bytes=0-0'}), timeout=10) as r:   # a real read: a Humax answers HEAD even for a recording it will not send
+                r.read(1)
+            break
+        except Exception as e:
+            if i == 4:
+                raise ProxyError('the media server would not send it (' + str(getattr(e, 'reason', e) or e.__class__.__name__) + ')')
+            time.sleep(2)
+    proc = subprocess.Popen([ff, '-hide_banner', '-loglevel', 'error', '-user_agent', UA, '-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5',
+                             '-i', url, '-map', '0:a:0', '-vn', '-sn', '-dn', '-c:a', 'libmp3lame', '-b:a', '192k', '-ac', '2', '-ar', '44100', '-f', 'mp3', 'pipe:1'],
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    try:
+        first = proc.stdout.read(4096)
+        if not first:
+            raise ProxyError('there is no sound in it that ffmpeg can read')
+        head('audio/mpeg')
+        write(first)
+        while True:
+            b = proc.stdout.read(16384)
+            if not b:
+                break
+            write(b)                                        # raises OSError when the Roku stops listening
+    finally:
+        try:
+            proc.kill()
+        except OSError:
+            pass
+
+
 def _open(url, timeout=15, meta=False):
     if not re.match(r'^https?://', url, re.I):
         raise ProxyError('only http and https addresses can be relayed')

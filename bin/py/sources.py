@@ -106,9 +106,16 @@ def search(wait=2.5):
             socks.append(s)
         except OSError:
             continue
-    end = time.time() + wait
+    end, again = time.time() + wait, time.time() + 0.8
     try:
         while time.time() < end and socks:
+            if again and time.time() > again:               # once more: a search is one UDP packet, and some servers (a Humax recorder) miss one now and then
+                again = 0
+                for s in socks:
+                    try:
+                        s.sendto(msg, ('239.255.255.250', 1900))
+                    except OSError:
+                        pass
             for s in socks:
                 try:
                     data, _a = s.recvfrom(4096)
@@ -130,9 +137,73 @@ def search(wait=2.5):
     return out
 
 
+def _known_path():
+    return os.path.join(os.path.dirname(S.config_path), 'mediaservers.json')
+
+
+def _with_known(found):
+    """The servers found, plus any found before that missed this search but still answer at their address (asked directly:
+    some servers answer the search only some of the time). Servers found are remembered in app_config/mediaservers.json."""
+    try:
+        with open(_known_path(), encoding='utf-8') as f:
+            known = [k for k in json.load(f) if isinstance(k, dict) and k.get('udn') and k.get('loc')]
+    except (OSError, ValueError):
+        known = []
+    have = {d['udn'] for d in found}
+    out = list(found)
+    for k in known:
+        if k['udn'] in have:
+            continue
+        if time.time() - float(k.get('seen') or 0) > 30 * 86400:        # not seen for a month: forget it
+            continue
+        d = _desc(k['loc'])
+        if d and d['udn'] == k['udn']:
+            out.append(d)
+            have.add(d['udn'])
+    now = time.time()
+    keep = {k['udn']: k for k in known if now - float(k.get('seen') or 0) <= 30 * 86400}
+    for d in out:
+        keep[d['udn']] = {'udn': d['udn'], 'loc': d['loc'], 'name': d['name'], 'seen': now}
+    try:
+        with open(_known_path(), 'w', encoding='utf-8') as f:
+            json.dump(list(keep.values())[:40], f, indent=1)
+    except OSError:
+        pass
+    out.sort(key=lambda d: d['name'].lower())
+    return out
+
+
+_HEARD = {}                                                  # announcement address -> when it was last looked at
+
+
+def heard(loc):
+    """A media server announced itself (SSDP NOTIFY alive, picked up by upnp.py's listener): add it to the list and
+    remember it, if it is new. Looked at in the background, at most once every 10 minutes per address."""
+    if time.time() - _HEARD.get(loc, 0) < 600 or len(_HEARD) > 200:
+        return
+    _HEARD[loc] = time.time()
+
+    def look():
+        try:
+            import upnp
+            mine = upnp.load().get('udn', '')
+        except Exception:
+            mine = ''
+        d = _desc(loc)
+        if not d or not d['udn'] or d['udn'] == mine:
+            return
+        with _LOCK:
+            have = any(x['udn'] == d['udn'] for x in _FOUND['servers'])
+            if not have:
+                _FOUND['servers'] = sorted(_FOUND['servers'] + [d], key=lambda x: x['name'].lower())
+        if not have:
+            _with_known([d])                                 # (saves it; the result itself is not needed)
+    threading.Thread(target=look, daemon=True, name='source-heard').start()
+
+
 def _refresh():
     try:
-        r = search()
+        r = _with_known(search())
         with _LOCK:
             _FOUND.update(at=time.time(), servers=r)
     finally:

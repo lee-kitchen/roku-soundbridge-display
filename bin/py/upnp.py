@@ -940,6 +940,15 @@ def _ssdp_loop(stop, port):
             except OSError:
                 continue
             txt = data.decode('latin-1', 'replace')
+            if txt.upper().startswith('NOTIFY') and re.search(r'^NT:\s*\S*device:MediaServer:', txt, re.I | re.M) and re.search(r'^NTS:\s*ssdp:alive', txt, re.I | re.M):
+                loc = re.search(r'^LOCATION:\s*(\S+)', txt, re.I | re.M)
+                if loc:                                     # another media server announcing itself: the Remote's sources hear of it (some miss searches)
+                    try:
+                        import sources
+                        sources.heard(loc.group(1))
+                    except Exception:
+                        pass
+                continue
             if not txt.upper().startswith('M-SEARCH'):
                 continue
             st = re.search(r'^ST:\s*(.+?)\s*$', txt, re.I | re.M)

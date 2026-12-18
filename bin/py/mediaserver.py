@@ -21,6 +21,7 @@ from util import S
 CD = 'urn:schemas-upnp-org:service:ContentDirectory:1'
 PAGE = 500
 MAX_QUEUE = 300
+SOUND_BASE = ''         # http://<this PC>:<port>/sound?u= (set by roku_ui at start-up): videos are played as their sound, converted by ffmpeg
 _CTL = {}                                   # udn -> control URL
 _IDX = {}                                   # udn -> {'rows': [...], 'at': time, 'busy': bool, 'done': n, 'total': n, 'error': ''}
 _LOCK = threading.Lock()
@@ -79,29 +80,55 @@ def _parse(didl):
         conts.append({'id': html.unescape(cid.group(1)) if cid else '', 'name': _tag(m.group(2), 'dc:title'), 'cls': _tag(m.group(2), 'upnp:class')})
     for m in re.finditer(r'<item\b([^>]*)>(.*?)</item>', didl, re.S):
         x = m.group(2)
-        if 'audioItem' not in _tag(x, 'upnp:class'):
+        cls = _tag(x, 'upnp:class')
+        if 'audioItem' not in cls and 'videoItem' not in cls:
             continue
-        res = re.search(r'<res\b([^>]*)>(.*?)</res>', x, re.S)
+        res = None                                          # the first copy that is not copy-protected (DTCP) and is not a picture
+        for r in re.finditer(r'<res\b([^>]*)>(.*?)</res>', x, re.S):
+            pinfo = (re.search(r'protocolInfo="([^"]*)"', r.group(1)) or [None, ''])[1]
+            if pinfo.startswith('http-get:') and 'dtcp' not in pinfo.lower() and ':image/' not in pinfo:
+                res = r
+                break
         if not res:
             continue
         pi = re.search(r'protocolInfo="[^:]*:[^:]*:([^:"]*)', res.group(1))
         du = re.search(r'duration="([^"]*)"', res.group(1))
         iid = re.search(r'\bid="([^"]*)"', m.group(1))
         y = _tag(x, 'dc:date')[:4]
-        tracks.append({'id': html.unescape(iid.group(1)) if iid else '', 'title': _tag(x, 'dc:title') or 'Track', 'artist': _tag(x, 'upnp:artist') or _tag(x, 'dc:creator'),
-                       'albumArtist': _tag(x, 'upnp:albumArtist'), 'album': _tag(x, 'upnp:album'), 'genre': _tag(x, 'upnp:genre'),
+        mime = pi.group(1) if pi else 'audio/mpeg'
+        sound = 'videoItem' in cls or mime.startswith('video/') or 'MPEG_TS' in res.group(1)       # a video, or sound in a TV-style MPEG-TS file: the Roku gets its sound as MP3
+        title, album = _tag(x, 'dc:title') or 'Track', _tag(x, 'upnp:album')
+        rec = re.match(r'^(.*?)_(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)$', title) if sound else None       # a Humax recording: "Programme_20241117_1919"
+        if rec:
+            title = re.sub(r'_ ', ': ', rec.group(1)).replace('_', ' ').strip() or 'Recording'
+            album = album or time.strftime('Recorded %d %b %Y %H:%M', (int(rec.group(2)), int(rec.group(3)), int(rec.group(4)), int(rec.group(5)), int(rec.group(6)), 0, 0, 1, 0))
+            y = rec.group(2)
+        tracks.append({'id': html.unescape(iid.group(1)) if iid else '', 'title': title, 'artist': _tag(x, 'upnp:artist') or ('' if rec else _tag(x, 'dc:creator')),   # a recorder names itself as the creator
+                       'albumArtist': _tag(x, 'upnp:albumArtist'), 'album': album, 'genre': _tag(x, 'upnp:genre'),
                        'track': _tag(x, 'upnp:originalTrackNumber'), 'year': y if y.isdigit() and 1900 < int(y) < 2100 else '',
-                       'url': html.unescape(res.group(2)).strip(), 'mime': pi.group(1) if pi else 'audio/mpeg', 'length': _secs(du.group(1) if du else ''),
-                       'art': _tag(x, 'upnp:albumArtURI')})
+                       'url': html.unescape(res.group(2)).strip(), 'mime': mime, 'length': _secs(du.group(1) if du else ''),
+                       'art': _tag(x, 'upnp:albumArtURI') or html.unescape((re.search(r'<res\b[^>]*protocolInfo="http-get:[^"]*:image/[^"]*"[^>]*>(.*?)</res>', x, re.S) or [None, ''])[1]).strip(),
+                       'sound': sound, 'video': 'videoItem' in cls})
     return conts, tracks
 
 
-def browse_raw(d, oid, start=0, count=200):
+def browse_page(d, oid, start=0, count=200):
+    """One Browse call -> (containers, tracks, total, entries read). Entries read counts what the server
+    sent, videos and pictures included, so the next page starts after them (some servers, such as a Humax
+    recorder, also send fewer than asked for)."""
     r = _call(d, 'Browse', [('ObjectID', oid), ('BrowseFlag', 'BrowseDirectChildren'), ('Filter', '*'), ('StartingIndex', int(start)), ('RequestedCount', int(count)), ('SortCriteria', '')])
     m = re.search(r'<Result>(.*?)</Result>', r, re.S)
     tot = re.search(r'<TotalMatches>(\d+)</TotalMatches>', r)
-    conts, tracks = _parse(html.unescape(m.group(1)) if m else '')
-    return conts, tracks, int(tot.group(1)) if tot else len(conts) + len(tracks)
+    ret = re.search(r'<NumberReturned>(\d+)</NumberReturned>', r)
+    didl = html.unescape(m.group(1)) if m else ''
+    conts, tracks = _parse(didl)
+    got = int(ret.group(1)) if ret else len(re.findall(r'<(?:container|item)\b', didl))
+    return conts, tracks, int(tot.group(1)) if tot else len(conts) + len(tracks), got
+
+
+def browse_raw(d, oid, start=0, count=200):
+    conts, tracks, tot, _got = browse_page(d, oid, start, count)
+    return conts, tracks, tot
 
 
 def _music(d):
@@ -123,7 +150,7 @@ def home(src):
 
 
 def _row(t):
-    return {'id': t['id'], 'name': t['title'], 'sub': ' · '.join(s for s in (t['artist'], t['album']) if s), 'kind': 'track'}
+    return {'id': t['id'], 'name': t['title'], 'sub': ' · '.join(s for s in (t['artist'], t['album'], 'sound only' if t.get('video') else '') if s), 'kind': 'track', 'video': bool(t.get('video'))}
 
 
 def browse(src, oid, start=0, q=''):
@@ -133,18 +160,27 @@ def browse(src, oid, start=0, q=''):
     if words:
         conts, tracks, at, tot = [], [], 0, 1
         while at < tot and at < 20000:
-            c, tr, tot = browse_raw(d, oid, at, PAGE)
-            if not c and not tr:
+            c, tr, tot, got = browse_page(d, oid, at, PAGE)
+            if not got:
                 break
             conts += [x for x in c if all(w in x['name'].lower() for w in words)]
             tracks += [x for x in tr if all(w in (x['title'] + ' ' + x['artist'] + ' ' + x['album']).lower() for w in words)]
-            at += PAGE
+            at += got
         conts, tracks = conts[:300], tracks[:300]
         items = [{'id': c['id'], 'name': c['name'], 'sub': '', 'kind': 'container'} for c in conts] + [_row(t) for t in tracks]
         return {'items': items, 'total': len(items), 'start': 0, 'tracks': 0, 'filtered': True}
-    conts, tracks, tot = browse_raw(d, oid, start, 200)
+    # read on until there is something to show (a recorder's folder can be page after page of videos,
+    # which the Roku cannot play): at most 200 entries shown and 2,000 read per request
+    conts, tracks, at, tot, t0 = [], [], int(start), int(start) + 1, time.time()
+    while at < tot and len(conts) + len(tracks) < 200 and at - int(start) < 2000 and time.time() - t0 < 8:
+        c, tr, tot, got = browse_page(d, oid, at, 200)
+        if not got:
+            break
+        conts += c
+        tracks += tr
+        at += got
     items = [{'id': c['id'], 'name': c['name'], 'sub': '', 'kind': 'container'} for c in conts] + [_row(t) for t in tracks]
-    return {'items': items, 'total': tot, 'start': int(start), 'tracks': len(tracks)}
+    return {'items': items, 'total': tot, 'start': int(start), 'next': min(at, tot), 'skipped': at - int(start) - len(items), 'tracks': len(tracks)}
 
 
 # ---------------------------------------------------------------- the search index
@@ -276,8 +312,11 @@ def play(src, kind, ident='', artist='', album=''):
     rows = tracks_for(src, kind, ident, artist, album)
     if not rows:
         raise ValueError('no songs there')
-    lyrion.set_queue([{'url': r['url'], 'title': r['title'], 'artist': r['artist'], 'album': r['album'], 'length': int(r.get('length') or 0),
-                       'mime': r.get('mime') or 'audio/mpeg', 'track': str(r.get('track') or ''), 'year': r.get('year') or '', 'genre': r.get('genre') or '',
+    if any(r.get('sound') for r in rows) and not SOUND_BASE:
+        raise ValueError('this PC has no network address the Roku can reach for the sound of videos (start the app with --lan)')
+    lyrion.set_queue([{'url': SOUND_BASE + urllib.parse.quote(r['url'], safe='') if r.get('sound') else r['url'],
+                       'title': r['title'], 'artist': r['artist'], 'album': r['album'], 'length': int(r.get('length') or 0),
+                       'mime': 'audio/mpeg' if r.get('sound') else r.get('mime') or 'audio/mpeg', 'track': str(r.get('track') or ''), 'year': r.get('year') or '', 'genre': r.get('genre') or '',
                        'art': r.get('art') or '', 'src': str(src)} for r in rows])
     if not lyrion.start():
         raise ValueError('the Roku did not start playing: is it on, and can it reach the server?')

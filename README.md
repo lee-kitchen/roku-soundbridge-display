@@ -96,14 +96,20 @@ The app can also be installed on a phone's home screen as a web app (`bin/pwa/` 
 
 ### Display models
 
-**Several devices.** The **My Devices** tile (the first in the menu) keeps a list of your SoundBridges (name, address, model). Each has its own screens, playlists and display settings; one is in use at a time and the page's header switches between them. They are stored in `app_config/devices.json`; the screen library, sprites and fonts are shared.
+**Several devices.** The **My Devices** tile (the first in the menu) keeps a list of your SoundBridges (name, address, model). Each has its own screens, playlists and display settings; one is in use at a time and the list in the status bar (bottom left of the page; on a phone, the left of the bottom bar) switches between them. They are stored in `app_config/devices.json`; the screen library, sprites and fonts are shared.
 
 **Roku settings > SoundBridge model** is *Auto-detect* by default. You can also choose a device by hand (M2000, M1000, M1001, M500, R1000, M1001HR, M400PX, P-M1001, P-RADIO); the list matches `documentation/manuals/Models_Comparison.md`. The model sets the display size the layouts are built for: 512 x 32, 280 x 32, 280 x 16 or a text-only character display. Screens that need more room are swapped for ones that fit, text is trimmed and centred to the chosen width, and on a text-only model only the text screens, the remote and the radio features are offered. Only the M2000 has been tried on real hardware; the other sizes are checked in the preview.
 
 ### Remote control, countdown, library and radio presets
 
+**The page.** The header along the top (black) has the Real VFD switch, the VFD brightness slider, Remote and the theme button. The status bar
+along the bottom (black, desktop) has the SoundBridge list, the connection status, the source and what the unit is doing, progress badges and the
+version. On a phone the bar along the bottom keeps only the SoundBridge list (left), Remote and the theme button (right). Closing a menu page puts
+the display back on Now playing while something plays (asked of the Roku itself when the app's own reading is old), else on the screen playlist.
+
 - **Remote** (header button): a pop-up remote with all the SoundBridge's keys, which relabel for the brightness menu.
-  Opening it puts the SoundBridge on its own screen so menus are visible; the LCD preview mirrors that screen. The power
+  Opening it puts the SoundBridge on its own screen so menus are visible; the LCD preview mirrors that screen. The Remote's own small display (the VFD
+  button) is drawn like the main one: the same green, frame and dot shape, without the glow. The power
   key switches the app's display off and the SoundBridge shows its own clock. Volume keys set the volume and show a bar.
 - **Countdown** (More menu): days to Christmas, Halloween, Easter and more, or to a date you set (a Disney holiday, a birthday, a wedding).
   Pick a template card to show it; "Add my own countdown" takes a name, date and icon (yearly ones roll on). Choose the layout and count in
@@ -131,15 +137,23 @@ The SoundBridge cannot be a Lyrion (Logitech Media Server) player: choosing a Ly
   sent without choosing the network adapter can go out on a virtual one and find nothing; if it still finds none, the servers the Roku lists are offered.
   The chosen source is kept per SoundBridge in `app_config/source.json` (`POST /api/source`) and follows what starts playing. The Remote's
   Search key opens that source's search screen (Internet Radio: a station search, radio-browser.info, UK), and Lists its playlists (radio: the presets).
+  Media servers found are remembered in `app_config/mediaservers.json`: one that misses a search (a Humax answers only some) is asked at its address and
+  kept while it answers (forgotten after a month unseen), and the app's SSDP listener also adds servers that announce themselves (NOTIFY alive).
+  In Roku mode the key goes to the unit. The source is shown on the Remote under the Roku label, and in the status bar along the bottom of the page
+  with what the unit is doing ("⇄ Internet Radio · Now playing"; `source` and `npFresh` in `/api/state`, `GET /api/source`). Clicking either opens the
+  Source list. While a list is looked up the Remote shows a busy cursor, a spinner and a sweeping bar.
 - **One search screen per source:** choosing a source opens a search box that searches as you type (results under Artists, Albums, Songs), with a list
   of the source's ways to browse under it: Lyrion and this app's server have Albums / Artists / Playlists (the app's from `GET /api/music/list`, by the
   music folder's Artist/Album folders), another media server has its own folders.
 - **Other UPnP media servers** (`bin/py/mediaserver.py`, `/api/media/home|browse|search`, `POST /api/media/play`): browsed through their
   ContentDirectory; many (a Synology among them) cannot search, so the app reads the server's "All music" list once (about 30 s for 43,000 songs)
   into `app_config/media-<id>.json`, read again after a day. Songs play through the Lyrion queue by UPnP (`lyrion.set_queue`), so Next / Previous
-  and moving on work the same; title, length and cover come from what the server said when the song was queued. An artist plays at most 300 songs. In Roku mode the key goes to the unit. The source is shown on the Remote under the Roku
-  label, and in the page header with what the unit is doing ("⇄ Internet Radio · Now playing"; `source` and `npFresh` in `/api/state`, `GET /api/source`).
-  Clicking either opens the Source list.
+  and moving on work the same; title, length and cover come from what the server said when the song was queued. An artist plays at most 300 songs.
+- **Videos as sound** (a TV recorder such as a Humax FVP-4000T, `GET /sound?u=`): video items, and sound in TV-style MPEG-TS files, are listed
+  (marked with a square, "sound only") and played as MP3: the Roku asks the app, ffmpeg reads the video from the server and sends only its sound
+  (`proxy.sound_only`), nothing is stored. Only addresses on a media server the app has found are converted. Copy-protected (DTCP) recordings
+  are left out. Humax recording names ("Programme_20241117_1919") are shown as the programme and "Recorded 17 Nov 2024 19:19". A Humax
+  sends 20 entries per request and does not always answer the search, and it refuses some recordings (the newest few here).
 - **Playing (UPnP, the usual way):** the SoundBridge is also a UPnP renderer, so the app (`bin/py/avt.py`) gives it the song to play now
   (`SetAVTransportURI` + `Play`) and the one after (`SetNextAVTransportURI`), and the unit moves on by itself when a song ends. A background watcher notices the
   change and tells it the next song. The song's details are always sent with it: without them the unit plays but reports "Stop" and no address over RCP.

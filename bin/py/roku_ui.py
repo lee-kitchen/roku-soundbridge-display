@@ -184,6 +184,27 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
+    def _sound(self, q):
+        """A video on a media server the app has found (a TV recording on a Humax, say) -> its sound, as MP3, for the Roku."""
+        url = (q.get('u') or [''])[0]
+        self.close_connection = True
+        host = (urllib.parse.urlparse(url).hostname or '').lower()
+        if not host or not any(host == (d.get('host') or '').lower() for d in sources.servers()):
+            self._send('Only videos on a media server the app has found can be played as sound.', 'text/plain', 403)
+            return
+        sent = []
+
+        def head(ctype):
+            self.wfile.write(('HTTP/1.0 200 OK\r\nContent-Type: ' + ctype + '\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n').encode())
+            sent.append(1)
+        try:
+            proxy.sound_only(url, head, self.wfile.write)
+        except proxy.ProxyError as e:
+            if not sent:
+                self._send('Could not play its sound: ' + str(e), 'text/plain', 502)
+        except OSError:
+            pass                                                # the Roku stopped listening (ffmpeg is stopped too)
+
     def _radio(self, q):
         """Relay an https / HLS / playlist address to the old Roku as a plain http audio stream."""
         url = (q.get('u') or [''])[0] or shortlinks.resolve((q.get('s') or [''])[0])           # the address itself, or a short link to it
@@ -290,6 +311,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(json.dumps({'b64': mirror.grab()}))
             elif p == '/radio':
                 self._radio(urllib.parse.parse_qs(u.query))
+            elif p == '/sound':
+                self._sound(urllib.parse.parse_qs(u.query))
             elif p.startswith('/demo/') and p.rsplit('.', 1)[-1] in ('mp3', 'pls') and any(p[6:].rsplit('.', 1)[0] == demo.files(k)[0][:-4] for k in demo.KINDS):      # the Demo's soundtracks (played by the Roku like a radio station)
                 stem = p[6:].rsplit('.', 1)[0]
                 if p.endswith('.pls'):
@@ -1121,6 +1144,7 @@ def main():
     _ads = lan_addresses()
     host_ad = os.environ.get('ROKU_HOST', '').strip() or (_ads[0] if _ads else '')            # ROKU_HOST: the address the Roku uses to reach this app (needed in Docker's bridge mode)
     PROXY_BASE = f'http://{host_ad}:{os.environ.get("ROKU_PUBLIC_PORT") or a.port}/radio?u=' if host_ad else ''
+    mediaserver.SOUND_BASE = PROXY_BASE.replace('/radio?u=', '/sound?u=')              # videos on a media server, played as their sound
     if a.lan:
         for ad in lan_addresses():
             print(f'  From your phone (same Wi-Fi): http://{ad}:{a.port}/')

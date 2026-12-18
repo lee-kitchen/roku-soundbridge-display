@@ -730,3 +730,37 @@ RENAMING THE APP'S MEDIA SERVER (2026-12-18): after the owner renamed it ("Roku 
  _retake_after(job) for PlayPreset / PlayStation / QueueAndPlay(One) / PlayIndex: waits for the Roku's answer, then _retake_display (skipped
  when the display is handed to the Roku on purpose). Covers presets, found stations and playlists from any page.
  sed -i on this PC strips CRLF line endings; the .md files here use CRLF, so normalise after editing.
+
+2026-12-18  HUMAX FVP-4000T AS A SOURCE (videos played as sound)
+ Found at 192.168.1.116 (HUMAX network card). DLNA media server on :50001 (ContentDirectory only), files on :9000. It answers the M-SEARCH only
+ some of the time. My Contents > Recordings (372: 359 plain MPEG-TS video, 2 radio recordings as audioItem in MPEG-TS, 11 DTCP copy-protected),
+ Internal HDD > Music (empty). Recordings: MPEG-2 video + MP2 stereo 48 kHz. It sends 20 entries per Browse whatever is asked.
+ It answers HEAD for every recording, but a real read of the newest 4 gets "404 File Not Found or File is Locked"; the other 357 read fine.
+ BUG: More on a folder of videos showed nothing: the page counted only the songs shown to find the next start. FIX: browse_page returns the
+ entries read (NumberReturned); browse reads on (8 s, 2,000 entries at most) until something can be shown and returns next / skipped.
+ NEW: _parse keeps videoItem too (first non-DTCP, non-picture res); videos and MPEG-TS sound are marked sound and queued as
+ http://<pc>:8090/sound?u=<url>; /sound only converts addresses on a found server; proxy.sound_only runs ffmpeg (-map 0:a:0, MP3 192k,
+ 44.1 kHz) straight from the server to the Roku, and stops it when the Roku stops listening. Tested on the PC: MP3 comes out at about 9x real time.
+ Not yet tested on the unit itself.
+
+2026-12-18  CLOSING A MAIN MENU PAGE WHILE MUSIC PLAYS
+ popRestore always put the display back on the screen playlist when a menu page was closed, even with music playing. Now it goes to
+ Now playing when the Roku is playing or paused, else the playlist. The app's own reading (npFresh) is stale whenever the display shows
+ a screen that does not use Now playing (update_now_playing is only asked for then), so when it is stale the page asks the Roku itself
+ (RCP GetTransportState through /api/rc).
+
+2026-12-18  SOURCES THAT COME AND GO; PAGE LAYOUT; REMOTE DISPLAY; BUSY LISTS
+ The Humax answers the M-SEARCH only some of the time, so it dropped off the Source list (rebuilt from each search, every 5 minutes) while
+ playing. FIX (sources.py): the search is sent twice (0.8 s apart); servers found are kept in app_config/mediaservers.json and one that
+ misses a search is asked at its description address (kept while it answers, forgotten after 30 days unseen); heard(loc) adds a server
+ that announces itself: upnp.py's SSDP listener passes on NOTIFY ssdp:alive for device:MediaServer (looked at once per 10 minutes per
+ address). After a restart the Humax was heard after about 7.5 minutes.
+ PAGE: the header (black band, desktop) keeps Real VFD, brightness, Remote, theme. A fixed status bar (#appfoot, black, z-index above the
+ menu pages) has the SoundBridge list, status, source pill, job / firmware badges and the version; statusPlace() puts the SoundBridge list
+ back in the phone's bottom bar (left, sized to its names), with Remote and the theme on the right; status, source, Real VFD and brightness
+ are hidden on a phone. remFit keeps the Remote above the status bar.
+ REMOTE DISPLAY (#rcr-lcd): the main display's green (70,255,110), dark dots transparent in a black frame (.rcr-lcdf) like .screen, the
+ main display's dot shape (--car, 12:1; 16:1 on a phone turned sideways), brightness from the VFD slider, no glow. Too small for the dot mask.
+ A // comment put inside a one-line loop commented out its closing braces and stopped the whole page script: use /* */ inside such lines.
+ BUSY LISTS: a fetch wrapper counts lookups (/api/sources, media home/browse/search/play, lyrion/browse, music search/list, radio/search,
+ playlists/files); after 200 ms #rcr-list gets .busy: progress cursor, a spinner by the title and a bar sweeping under it.

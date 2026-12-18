@@ -92,10 +92,15 @@
   #rcr-np.hint{white-space:normal;text-align:center;line-height:1.45;font-size:13px} #rcr-np.hint span{animation:none!important;transform:none!important;display:block}
   #rcr-np{overflow:hidden;white-space:nowrap;margin-top:12px;padding:7px 0;border-top:1px solid #2a2d33;border-bottom:1px solid #2a2d33;color:var(--accent);font-size:13px;text-align:left;min-height:34px} #rcr-np span{display:inline-block;will-change:transform} #rcr-np.sc span{animation:rcrnp var(--d,12s) linear 1} #rcr-np:empty{display:none}
   #rcremote .rcr-top{position:relative;height:4px;margin-bottom:0} #rcremote .rcr-top #rcr-x{position:absolute;top:0;right:-3px;width:30px;height:30px;font-size:18px;margin:0;z-index:3;background:rgba(23,25,29,.78);border-radius:8px;backdrop-filter:blur(2px)}
-  #rcr-lcd{display:none;width:100%;aspect-ratio:8/1;image-rendering:pixelated;background:#050607;border:0;border-radius:0;margin:0 0 8px;cursor:pointer;box-sizing:border-box} #rcremote.lcdm #rcr-lcd{display:block} html #rcremote.lcdm{padding-top:7px} #rcremote.lcdm #rcr-np:not(.hint),#rcremote.lcdm #rcr-fact{display:none} #rcremote:not(.lcdm) #rcr-np{cursor:pointer}
+  .rcr-lcdf{display:none;background:#000;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:0 0 8px;box-shadow:inset 0 0 24px rgba(232,228,218,.06);cursor:pointer} #rcremote.lcdm .rcr-lcdf{display:block}      /* the black frame round it, as round the main display */
+  #rcr-lcd{display:block;width:100%;aspect-ratio:var(--car,12/1);image-rendering:pixelated;background:transparent;filter:brightness(calc(1.25*var(--vbm,1))) saturate(1.1);border:0;border-radius:0;margin:0;cursor:pointer;box-sizing:border-box} html #rcremote.lcdm{padding-top:7px} #rcremote.lcdm #rcr-np:not(.hint),#rcremote.lcdm #rcr-fact{display:none} #rcremote:not(.lcdm) #rcr-np{cursor:pointer}
   @keyframes rcrnp{from{transform:translateX(var(--w0,100%))}to{transform:translateX(-100%)}}
   @media(min-width:701px){#rcremote .rcr-top{cursor:grab;user-select:none;touch-action:none} #rcremote .rcr-top:active{cursor:grabbing} #rcremote .rcr-top span{pointer-events:none}}
   #rcr-list{display:none;position:absolute;left:0;right:0;top:0;bottom:0;background:#0b0c0e;border-radius:inherit;padding:14px 16px 18px;overflow-y:auto;text-align:left;z-index:5} #rcr-list.on{display:block}
+  /* while a list is being looked up (sources, a server's folders, a search): a busy cursor, a spinner by the title and a bar sweeping under it */
+  #rcr-list.busy,#rcr-list.busy *{cursor:progress!important} #rcr-spin{display:none;margin-left:auto;flex:0 0 auto} #rcr-list.busy #rcr-spin{display:inline-block}
+  #rcr-list .rcr-lt{position:relative;overflow:hidden;padding-bottom:6px} #rcr-list .rcr-lt::after{content:'';position:absolute;left:0;bottom:0;width:35%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent,#62f2e0),transparent);opacity:0;transform:translateX(-100%);transition:opacity .2s}
+  #rcr-list.busy .rcr-lt::after{opacity:1;animation:rcrscan 1.1s linear infinite} @keyframes rcrscan{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
   #rcr-list .rcr-lt{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--text);font-size:15px} #rcr-list .rcr-lt .rk{width:36px;height:34px;font-size:16px}
   #rcr-items button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#17191d;color:#e9ecef;border:1px solid #2a2d33;border-radius:9px;padding:9px 11px;margin-bottom:6px;font:inherit;font-size:14px;cursor:pointer} #rcr-items button:hover,#rcr-items button:active{border-color:var(--accent)}
   #rcr-items button img.ri{width:40px;height:24px;object-fit:contain;flex:none;image-rendering:pixelated;filter:drop-shadow(0 0 2px rgba(70,255,110,calc(.5*var(--vbg,1)))) drop-shadow(0 0 6px rgba(70,255,110,calc(.5*var(--vbg,1)*.8)))}
@@ -237,6 +242,14 @@
   .phead .pgtitle{margin:0 44px 10px 0;font-size:20px}
   .phead #prevhost{position:static!important;margin:0;padding:0 0 12px;border-bottom:1px solid var(--line);background:var(--panel)}
   body.popopen #prevhost{position:sticky;top:-1px;z-index:6;background:var(--panel);padding:0 0 12px;margin:0 0 6px;border-bottom:1px solid var(--line)}
+  /* the status bar along the bottom (desktop): SoundBridge in use, connection, source and what it is doing, version. A phone keeps these in its bottom bar (statusPlace) */
+  #appfoot{position:fixed;left:0;right:0;bottom:0;z-index:1002;display:flex;align-items:center;gap:12px;padding:6px 20px;background:#000;border-top:1px solid var(--line);font-size:13px;min-height:30px}
+  #appfoot .grow{margin-left:auto}
+  @media(min-width:701px){.wrap{padding-bottom:70px} body.popmode.popopen .panel.on{bottom:calc(5vh + 42px)}
+    header{background:#000;margin:-28px 0 20px;padding:12px 0;box-shadow:0 0 0 100vmax #000;clip-path:inset(0 -100vmax)}}      /* a black band right across the top (the page's column stays 1,080 px) */
+  @media(max-width:700px){#appfoot{display:none} #realvfd,#vbwrap{display:none!important}
+    header{gap:8px;justify-content:flex-start!important} header #devsel{order:-1;flex:0 0 auto;width:auto!important;min-width:0;max-width:55vw;margin:0 auto 0 0!important} header #rc-rembtn{margin-left:auto!important}}      /* phone bar: the SoundBridge list as wide as its names, on the left; Remote and the theme on the right */
+ html.remoteonly #appfoot{display:none}
   #pop-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000} body.popopen #pop-bg{display:block}
   #pop-x{display:none;position:fixed;top:calc(5vh + 8px);right:calc(4vw + 36px);z-index:1002;background:#17181b;border:1px solid var(--line);color:var(--text);border-radius:8px;width:38px;height:38px;font-size:20px;cursor:pointer} body.popopen #pop-x{display:block}
   @media(min-width:1160px){#pop-x{right:calc(50vw - 504px)}}
@@ -652,7 +665,7 @@
   /* a phone turned sideways: the remote becomes a wide layout (the display across the top, three columns of buttons) that remFit() then scales to fill the screen */
   @media (orientation:landscape) and (pointer:coarse) and (max-height:560px){
     #rcremote{width:640px!important;max-height:none!important;overflow:visible!important;border-radius:26px!important;padding:8px 16px 12px!important}
-    #rcremote #rcr-lcd{aspect-ratio:16/1;margin-bottom:8px}
+    #rcremote #rcr-lcd{aspect-ratio:16/1}
     #rcremote .rcr-body{max-width:none;display:grid;grid-template-columns:1fr 1fr .55fr .55fr;grid-template-areas:"a b lo lo" "c d lo lo" "p l lo lo" "p l t1 t2";gap:8px 16px;align-items:start}
     #rcremote .rcr-body>:nth-child(1){grid-area:a} #rcremote .rcr-body>:nth-child(2){grid-area:c} #rcremote .rcr-body>:nth-child(3){grid-area:p}
     #rcremote .rcr-body>:nth-child(4){grid-area:b} #rcremote .rcr-body>:nth-child(5){grid-area:d} #rcremote .rcr-body>:nth-child(6){grid-area:lo}
@@ -738,23 +751,26 @@
 </div>
 <div class="wrap">
   <header>
-    <h1>Roku Soundbridge Display <small id="appver" style="font-size:12px;font-weight:500;color:var(--muted);margin-left:6px"></small></h1>
-    <select id="devsel" style="display:none;max-width:170px" title="Which SoundBridge this page controls" aria-label="SoundBridge in use"></select>
-    <span id="status" class="pill"><i></i><span>Connecting…</span></span>
-    <button type="button" id="srcpill" class="pill" style="display:none;cursor:pointer;background:none;border:1px solid var(--line,#2a2d33);font:inherit" title="The music source and what the Roku is doing. Click to choose another source on the Remote"><span></span></button>
-    <span id="jobbadge" class="pill" style="display:none;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" role="status"><i class="fwspin"></i><span></span></span>
-    <button type="button" id="fwbadge" class="pill" style="display:none;cursor:pointer;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" title="The firmware update server is running in the background. Click to open it"><i class="fwspin"></i><span>Update server running</span></button>
+    <h1>Roku Soundbridge Display</h1>
     <button type="button" id="realvfd" role="switch" aria-checked="false" aria-pressed="false" style="margin-left:auto" title="Show what the Roku's display is really showing, read back from the unit (instead of this app's own drawing of it)"><span class="rvsw"></span><span class="bt">Real VFD</span></button>
     <label id="vbwrap" hidden title="How bright the VFD pictures look in this app. Set it to match the Roku (the Roku cannot report its own brightness)" style="display:none;align-items:center;gap:6px;color:var(--muted);font-size:13px"><span aria-hidden="true">&#9728;</span><input type="range" id="vb" min="15" max="100" value="100" style="width:90px;margin:0" aria-label="VFD brightness"></label>
     <button type="button" class="btn" id="rc-rembtn" title="Remote control" aria-label="Remote control"><span class="bi">&#127898;</span><span class="bt"> Remote</span></button>
     <button type="button" class="btn" id="themebtn" title="Change the look of this page (the Roku screen preview stays the same)" aria-label="Change the look of this page"><span class="bi">&#9680;</span><span class="bt"> Default</span></button>
     <button type="button" class="btn" id="fullbtn" style="display:none" title="Phones show only the remote. Switch to the full app (screens, layouts and settings)" aria-label="Full app"><span class="bi">&#9974;</span><span class="bt">Full app</span></button>
   </header>
+  <footer id="appfoot" aria-label="Status">
+    <select id="devsel" style="display:none;max-width:170px" title="Which SoundBridge this page controls" aria-label="SoundBridge in use"></select>
+    <span id="status" class="pill"><i></i><span>Connecting…</span></span>
+    <button type="button" id="srcpill" class="pill" style="display:none;cursor:pointer;background:none;border:1px solid var(--line,#2a2d33);font:inherit" title="The music source and what the Roku is doing. Click to choose another source on the Remote"><span></span></button>
+    <span id="jobbadge" class="pill" style="display:none;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" role="status"><i class="fwspin"></i><span></span></span>
+    <button type="button" id="fwbadge" class="pill" style="display:none;cursor:pointer;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" title="The firmware update server is running in the background. Click to open it"><i class="fwspin"></i><span>Update server running</span></button>
+    <small id="appver" class="grow" style="font-size:12px;font-weight:500;color:var(--muted)"></small>
+  </footer>
 
   <div id="rcr-scrim" aria-hidden="true"></div>
   <div id="rcremote" role="dialog" aria-label="Remote control">
     <div class="rcr-top"><small id="rcr-title">SoundBridge</small><button type="button" id="rcr-x" class="rk" title="Close">&times;</button></div>
-    <canvas id="rcr-lcd" width="512" height="32" title="The Roku's display, live. Tap it to switch to a text line"></canvas>
+    <div class="rcr-lcdf"><canvas id="rcr-lcd" width="512" height="32" title="The Roku's display, live. Tap it to switch to a text line"></canvas></div>
     <div class="rcr-body">
       <div class="rcr-row3"><span class="pwg"><button type="button" class="rk pw" data-k="CK_POWER" title="Power">&#9211;</button><button type="button" class="rk pw tiny" id="rcr-lcdt" title="Toggle the top display between the VFD mirror and the now playing text">&#9636;</button></span><button type="button" class="rk sm" id="rcr-view" title="Showing the app display: press to show the Roku's own screen"><i class="ic">&#9635;</i>app</button><button type="button" class="rk sm" data-k="CK_BRIGHTNESS" title="Brightness"><i class="ic">&#9728;</i>bright</button></div>
       <div class="rcr-row3"><button type="button" class="rk sm" data-k="CK_MENU" title="menu"><i class="ic">&#9776;</i>menu</button><span aria-hidden="true"></span><button type="button" class="rk sm" data-k="CK_EXIT" title="exit"><i class="ic">&#10005;</i>exit</button></div>
@@ -776,7 +792,7 @@
     </div>
     <div class="rcr-msg" id="rcr-msg"></div>
     <div id="rcr-busy"><div class="rb-spin"></div><div class="rb-msg"></div><div class="rb-num"></div></div>
-    <div id="rcr-list"><div class="rcr-lt"><button type="button" class="rk" id="rcr-lback">&#8592;</button><b id="rcr-lt">Internet radio</b></div><div id="rcr-items"></div></div>
+    <div id="rcr-list"><div class="rcr-lt"><button type="button" class="rk" id="rcr-lback">&#8592;</button><b id="rcr-lt">Internet radio</b><i class="fwspin" id="rcr-spin" title="Looking…" aria-hidden="true"></i></div><div id="rcr-items"></div></div>
   </div>
   <div id="prevhost"><div class="mtitle">Roku Soundbridge Display</div>
   <div class="screen"><div id="vpw"><div id="vp"><canvas id="cv" class="lcdmask" width="512" height="32"></canvas><div id="dm"><i id="dm-r"></i><i id="dm-b"></i></div><div id="ov"></div></div></div><div id="busy" title="Updating the Roku display">&#8987;</div><div class="infoi" id="lcdinfo" tabindex="0" role="button" aria-label="About this preview">&#9432;<span class="hint">The VFD (vacuum fluorescent display): a mirror of what is being sent to the Roku (512 × 32, monochrome). Fonts in this preview are approximate.</span></div></div>
@@ -2410,6 +2426,15 @@ async function remMedia(src, name) {
     foot: (h.cats || []).map(c => [ICON(c.name), c.name, () => remMediaBrowse(src, name, c.id, c.name, [])]) });
 }
 let mdSeq = 0, mdTimer = null;
+/* the Remote's lists: busy (cursor, spinner, sweeping bar) while a lookup is out; shown after 200 ms so quick answers do not flicker. Status polls are not counted */
+const RCR_LOOK = /^\/api\/(sources|media\/(home|browse|search|play)|lyrion\/browse|music\/(search|list)|radio\/search|playlists\/files)\b/;
+let rcrLook = 0, rcrLookT = 0;
+const rcrLookShow = () => { const l = $('#rcr-list'); if (l) l.classList.toggle('busy', rcrLook > 0); };
+{ const f0 = window.fetch.bind(window);
+  window.fetch = function (u, o) { const p = typeof u === 'string' ? u : (u && u.url) || ''; if (!RCR_LOOK.test(p)) return f0(u, o);
+    rcrLook++; clearTimeout(rcrLookT); rcrLookT = setTimeout(rcrLookShow, 200);
+    const done = () => { rcrLook = Math.max(0, rcrLook - 1); if (!rcrLook) { clearTimeout(rcrLookT); rcrLookShow(); } };
+    return f0(u, o).then(r => { done(); return r; }, e => { done(); throw e; }); }; }
 async function remMediaBrowse(src, name, id, title, stack, start, q, refocus) {
   start = start || 0; q = q || ''; const my = ++mdSeq; $('#rcr-lt').textContent = name; const box = $('#rcr-items'); $('#rcr-list').classList.add('on');
   const add = (small, text, fn, sub) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = small; b.lastChild.textContent = text + (sub ? '  -  ' + sub : ''); b.title = text; b.addEventListener('click', fn); box.appendChild(b); };
@@ -2428,13 +2453,15 @@ async function remMediaBrowse(src, name, id, title, stack, start, q, refocus) {
   if (q) box.removeChild(box.lastChild);
   if (j.error) { note(j.error); return; }
   if (!f && j.total > 8) mkF('');
-  if (!j.items.length) { note(q ? 'Nothing matches.' : 'Nothing here.'); return; }
+  const next = j.next != null ? j.next : start + j.items.length;          // where the next page starts: after any videos the server skipped too
+  if (!j.items.length) note(q ? 'Nothing matches.' : (j.skipped ? 'Nothing the Roku can play here: ' + j.skipped.toLocaleString() + ' copy-protected or picture entries left out.' : 'Nothing here.'));
   if (j.tracks) add('▶', 'Play all', () => mdPlay(src, { kind: 'container', id }, title));
   for (const it of j.items) {
-    if (it.kind === 'track') add('♫', it.name, () => mdPlay(src, { kind: 'track', id: it.id }, it.name), it.sub);
+    if (it.kind === 'track') add(it.video ? '▣' : '♫', it.name, () => mdPlay(src, { kind: 'track', id: it.id }, it.name), it.sub);
     else add('▤', it.name || '(no name)', () => remMediaBrowse(src, name, it.id, it.name || 'Folder', st));
   }
-  if (start + j.items.length < j.total) add('↓', 'More (' + (start + j.items.length).toLocaleString() + ' of ' + j.total.toLocaleString() + ')', () => remMediaBrowse(src, name, id, title, stack, start + j.items.length));
+  if (j.items.length && j.skipped > 0) note(j.skipped.toLocaleString() + ' copy-protected or picture entries left out. ▣ = a video: the Roku plays its sound.');
+  if (!q && next < j.total) add('↓', 'More (' + next.toLocaleString() + ' of ' + j.total.toLocaleString() + ')', () => remMediaBrowse(src, name, id, title, stack, next));
 }
 /* the search and lists keys (app mode) work on the source in use (the line under the Roku label) */
 function remSrcSearch() {
@@ -2645,7 +2672,7 @@ async function remLcdPoll() {
     const j = await (await fetch('/api/display')).json(), d = remLcdImg.data;
     if (j.b64) { const b = atob(j.b64); if (b.length >= 2048) {
       for (let x = 0; x < 512; x++) { const v = ((b.charCodeAt(x * 4) << 24) | (b.charCodeAt(x * 4 + 1) << 16) | (b.charCodeAt(x * 4 + 2) << 8) | b.charCodeAt(x * 4 + 3)) >>> 0;
-        for (let y = 0; y < 32; y++) { const o = (y * 512 + x) * 4, on = (v >>> (31 - y)) & 1; d[o] = on ? 98 : 5; d[o + 1] = on ? 242 : 6; d[o + 2] = on ? 224 : 7; d[o + 3] = 255; } }
+        for (let y = 0; y < 32; y++) { const o = (y * 512 + x) * 4, on = (v >>> (31 - y)) & 1; d[o] = on ? 70 : 0; d[o + 1] = on ? 255 : 0; d[o + 2] = on ? 110 : 0; d[o + 3] = on ? 255 : 0; /* the main display's green; dark dots see-through, so only lit ones glow (the frame behind is black) */ } }
       remLcdCtx.putImageData(remLcdImg, 0, 0); } }
   } catch (e) { }
   remLcdBusy = false;
@@ -4832,12 +4859,22 @@ function setModeView(v) { localStorage.setItem('mview', v); $('#modes').classNam
 $('#mv-toggle').addEventListener('click', e => setModeView(e.currentTarget.dataset.v));
 const savedView = () => { const v = localStorage.getItem('mview'); return v === 'list' || v === 'cards' ? v : (isMob() ? 'list' : 'cards'); };          // the List / Cards switch (a phone starts with the list until you pick cards)
 setModeView(savedView()); addEventListener('resize', () => setModeView(savedView()));
+function statusPlace() {                                               // the status items: in the footer on a desktop, in the bottom bar (the header) on a phone
+  const mob = isMob() || document.documentElement.classList.contains('remoteonly'), to = mob ? document.querySelector('header') : $('#appfoot'), before = mob ? document.querySelector('header').firstChild : $('#appver');
+  ['devsel', 'status', 'srcpill', 'jobbadge', 'fwbadge'].forEach(id => { const el = document.getElementById(id), t = mob && id !== 'devsel' ? $('#appfoot') : to, bf = t === to ? before : $('#appver');      // a phone's bar keeps only the SoundBridge list (with Remote and the theme)
+    if (el && el.parentNode !== t) t.insertBefore(el, bf); });
+}
+statusPlace(); addEventListener('resize', statusPlace);
 let popHome = null;                                                     // what the display showed before a menu page was opened (opening a page shows it on the display)
 document.querySelectorAll('#modes button[data-mode]').forEach(b => b.addEventListener('click', () => { if (!document.body.classList.contains('popopen')) popHome = { mode: dispMode, screen: SC.cur }; }, true));
-async function popRestore(h) {                                          
-  if (!h || dispMode === 'playlist') return;
+async function popRestore(h) {                                          // closing a menu page: the display goes back to Now playing while something plays, else to the playlist
+  if (!h) return;
   try {
-    const cfg = (await (await fetch('/api/state')).json()).config; cfg.mode = 'playlist'; cfg.screen = '';
+    const s = await (await fetch('/api/state')).json(); let st = s.npFresh === false ? '' : String((s.np && s.np.state) || '');
+    if (!st && !s.standby) { try { st = rcVal(await rc('s', ['GetTransportState']), 'GetTransportState') || ''; } catch (e) { } }      // the app stops reading the Roku while the display shows other screens: ask it
+    const to = !s.standby && /Play|Pause/i.test(st) ? 'nowplaying' : 'playlist';
+    if (dispMode === to) return;
+    const cfg = s.config; cfg.mode = to; cfg.screen = '';
     const r = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
     if (!r.ok) return; const j = await r.json(); SC.cur = ''; apply(j, false); fill(j.config); scRender();
   } catch (e) { }
@@ -5619,7 +5656,7 @@ function remFit() {                                                            /
     return;
   }
   if (!only && !r.classList.contains('on')) { if (r.style.transform) { r.style.transform = ''; r.style.top = ''; r.style.left = ''; } return; }       // only undo what the phone scaling set: on desktop the dragged position must stay
-  const top = only ? $('#prevhost').getBoundingClientRect().bottom + 6 : 6, bot = only ? $('header').getBoundingClientRect().top - 6 : innerHeight - 6;
+  const top = only ? $('#prevhost').getBoundingClientRect().bottom + 6 : 6, bot = only ? $('header').getBoundingClientRect().top - 6 : ($('#appfoot').offsetHeight ? $('#appfoot').getBoundingClientRect().top : innerHeight) - 6;      // (above the status bar)
   const w = r.offsetWidth, h = Math.max(r.offsetHeight, r.scrollHeight), k = Math.min(1.7, Math.max(0.3, (bot - top) / h), (innerWidth - (only ? 0 : 8)) / w);      // offsetWidth / offsetHeight ignore the scaling; the remote view grows to fill the screen as well as shrinking
   r.style.top = Math.round(top + Math.max(0, (bot - top) - h * k) / 2) + 'px'; r.style.left = Math.round((innerWidth - w) / 2) + 'px'; r.style.transform = 'scale(' + k + ')';
 }
