@@ -676,4 +676,57 @@ LYRION QUEUE BY UPNP (2026-12-17): built. bin/py/avt.py (AVTransport client: con
  TESTED through the app (album "The Music Still Goes On", 16 songs): mode upnp; song 1 -> 2 by itself; skip +1 and -1 worked; 2 -> 3 by itself;
  after a Stop the watcher stepped aside about 20 s later. Not tested: the fallback path in practice, FLAC, pause, a queue reaching its last song.
  The app was restarted for this (same command: python bin/py/roku_ui.py --lan --no-browser, from the roku folder, hidden window).
+REMOTE SOURCES, STEPS 1-2 (2026-12-18): bin/py/sources.py, GET /api/sources, POST /api/source. The Source key (app mode only) lists Internet Radio,
+ Lyrion, this app's media server and other UPnP media servers (must offer ContentDirectory: a Hue bridge answers MediaServer searches too).
+ SSDP LESSON: an M-SEARCH from a socket bound to 0.0.0.0 got NO replies on this PC (it has a Hyper-V adapter, 172.27.x); bound to the LAN address
+ with IP_MULTICAST_IF it found the DS923, this app and, for ssdp:all, the M2000 itself. So the earlier "no SSDP replies" from the unit was this, not the unit.
+ Fallback when the search finds nothing: the Roku's ListServers names (it also lists Lyrion as "SlimServer <PC name>", skipped).
+ The choice is kept per device id in app_config/source.json and follows what starts playing (npview -> sources.follow on a new resource[0] url:
+ Lyrion address -> lyrion, this app's port -> app, a found server's host -> it, anything else -> radio); playing a preset, an app playlist,
+ a Lyrion item or a found song also sets it. Find music / Music playlists / the Roku's own menu were taken out of the Source list (Find and Lists keys,
+ and Roku mode, cover them). Not built yet: browsing other UPnP servers, Find/Lists following the source.
+ SHOWN (same day): the Remote has a small "<arrows> <source>" button under the Roku label (#rcr-src, hidden in Roku mode, polled with the Lyrion queue
+ every 3 s via GET /api/source), and the page header a pill "<arrows> <source> . Now playing/Paused/Stopped/Starting/Standby" (#srcpill, from
+ /api/state: source, npFresh = the playing state is under 30 s old; S.np is only polled while a Now playing screen needs it, so an older state is left out).
+ Checked live: the unit playing a Pet Shop Boys song from this app's server (:8091) moved the source to the app's server by itself.
+ Choosing this app's server in the Source list opens Find (music folder search, titled with the server's name) with a Playlists button
+ under the results (also on the Find key); without a music folder it opens the playlists as before.
+MEDIA SERVERS AND ONE SEARCH SCREEN (2026-12-18): remSearchScreen() in ui.html (search as you type, grouped results, the source's buttons below),
+ used for Lyrion (Artists/Albums/Playlists) and other UPnP servers (their Music folder's folders). bin/py/mediaserver.py: ContentDirectory Browse;
+ the DS923 (Synology) has EMPTY SearchCapabilities, so search uses an index of its "All music" folder (43,485 songs, ~30 s, 15 MB in
+ app_config/media-<udn>.json, refreshed daily; search ~0.2 s). Hue bridge answers MediaServer M-SEARCH: filtered (needs ContentDirectory).
+ Playing: lyrion.set_queue(rows) + lyrion.start() (the UPnP queue); queue items carry src/track/year/genre/art, so lyrion.np_info, cover_bytes
+ and sources.source_of work for them (lyrion.queued/is_song). Checked without playing: album, artist (capped 300), song, folder and one-track choices
+ give the right songs in order. NOT yet played on the unit from the DS923.
+ Page opens on Now playing when the Roku is playing (unless the display is on auto); remGoNp now also leaves another page (e.g. Music Server).
+ Remote radio list: the station's logo replaces the slot label (GET /api/stationicon?n=, nowplaying.station_icon_file, found as the display finds
+ it: chosen icons, then "radio - <name>.png" in images or the Radio sprites, any case). 12 of the 18 presets have one.
+ Same look for every source: remSearchScreen puts the source's lists (.rs-btns) right under the search box, as full-width list rows
+ (first tried as 3 buttons across; the owner wanted a list). The app's own
+ server (remFind) moved onto it: Albums / Artists / Playlists, pinned and recent picks when the box is empty (fmPlay is the old inner play()).
+ musicsearch.lists + GET /api/music/list?kind=artists|albums|tracks&artist=&album= (1,122 artists, 2,243 albums here). remAppList browses them.
+ Filter box on every list over 8 rows (remFilter: hides non-matching rows; Lyrion lists, the app's lists and playlists). Media server folders come
+ 200 at a time, so their filter asks the server: /api/media/browse?q= reads the whole folder (up to 20,000) and returns up to 300 matches
+ (DS923 By Artist, 7,973 entries, "pet": 51 in 3.7 s).
+ "SIMULATED" (same day): the owner saw a song playing but the display showing the sample track: config np.source was 'simulated' (Now playing
+ page > Source). Only that drop-down (or the demo, not running) sets it. In simulated mode the app does not ask the Roku what is playing at all,
+ so the header pill also had no state. Not changed from here: an open page keeps its own copy of the settings and saves it back.
+ FIX: starting music from the Remote sets it back to the real track: remGoNp() (every Remote play goes through it) sets #n-source to
+ 'device' and saves, so the open page agrees; the server does the same (_np_real) for /api/lyrion/play, /api/media/play, /api/music/play.
+RENAMING THE APP'S MEDIA SERVER (2026-12-18): after the owner renamed it ("Roku UI playlists" -> "My Roku Media Server") playing from the music
+ folder failed: "the Roku cannot see the media server". The Roku's ListServers still said "Roku UI playlists": it keeps the name it first read
+ for a server (same UDN), even across the app's restarts (byebye + alive with the same UDN did not change it). FIX in upnp.py: the doc records
+ 'announced' (the name last announced) and 'oldNames'; when the name differs, the SSDP loop sends ssdp:byebye for the old UDN, takes a new UDN
+ and announces it (_renamed()). The first time, only a name other than the default counts. Checked: the Roku then listed "My Roku Media Server"
+ and dropped the old entry. Also upnp.names() (name + old names): musicsearch and the Remote's playlists (remMusic) accept either.
+ REMOTE: the original Search key (CK_SEARCH, passed to the Roku) was dropped (an empty slot keeps menu / exit in place); it found nothing on
+ this app's server or the DS923 (neither can search). The app's Find key is now labelled Search (same id rcr-find, same screen).
+ SEARCH AND LISTS FOLLOW THE SOURCE (step 3): remSrcSearch / remSrcLists. Search: radio -> remRadioSearch (new: /api/radio/search, GB, plays with
+ PlayStation through srUrl/relay like the Stations page's Test, Presets below), lyrion -> remLyrion(), app -> remFind, upnp -> remMedia.
+ Lists: radio -> presets, lyrion -> its playlists, app -> remMusic, upnp -> the server's folder named like "playlist" (else its screen).
+ The search key hides only when the source is this app's server and that server is off (fmOk).
+ BUG: a preset played from the Remote (RCP PlayPreset) left the Roku's own now playing screen in front of the app's display, while the Remote
+ still said app mode. Songs from Lyrion / the music folder already had _retake_display (let go of the display, take it again). FIX: /api/rc starts
+ _retake_after(job) for PlayPreset / PlayStation / QueueAndPlay(One) / PlayIndex: waits for the Roku's answer, then _retake_display (skipped
+ when the display is handed to the Roku on purpose). Covers presets, found stations and playlists from any page.
  sed -i on this PC strips CRLF line endings; the .md files here use CRLF, so normalise after editing.

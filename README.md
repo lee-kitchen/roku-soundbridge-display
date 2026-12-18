@@ -124,8 +124,22 @@ The SoundBridge cannot be a Lyrion (Logitech Media Server) player: choosing a Ly
 - **Found automatically** with the one-packet UDP broadcast Lyrion's players use (port 3483; the reply gives the name, JSON port and version). A reply from
   127.0.0.1 (Lyrion on the same PC) is turned into this PC's address, which the SoundBridge can reach. The server is remembered in `app_config/lyrion.json`,
   looked for again if it stops answering, and can be typed under **Connections > Lyrion Music Server** (clear the box to search again).
-- **Browse and play from the Remote:** the Source key opens a list (Lyrion, Internet radio, Music playlists, Find music, the Roku's own source menu). Lyrion is
+- **Browse and play from the Remote:** the Source key (app mode) lists the sources that are there (see below). Lyrion is
   read through its JSON-RPC interface (`/jsonrpc.js`): artists, albums, playlists, search. Nothing on Lyrion is changed.
+- **The Remote's sources:** in app mode the Source key lists Internet Radio, Lyrion (when it answers), the app's own media server and any other UPnP
+  media server found on the network (`bin/py/sources.py`, `/api/sources`). The search is sent from each of the PC's addresses, because on Windows a search
+  sent without choosing the network adapter can go out on a virtual one and find nothing; if it still finds none, the servers the Roku lists are offered.
+  The chosen source is kept per SoundBridge in `app_config/source.json` (`POST /api/source`) and follows what starts playing. The Remote's
+  Search key opens that source's search screen (Internet Radio: a station search, radio-browser.info, UK), and Lists its playlists (radio: the presets).
+- **One search screen per source:** choosing a source opens a search box that searches as you type (results under Artists, Albums, Songs), with a list
+  of the source's ways to browse under it: Lyrion and this app's server have Albums / Artists / Playlists (the app's from `GET /api/music/list`, by the
+  music folder's Artist/Album folders), another media server has its own folders.
+- **Other UPnP media servers** (`bin/py/mediaserver.py`, `/api/media/home|browse|search`, `POST /api/media/play`): browsed through their
+  ContentDirectory; many (a Synology among them) cannot search, so the app reads the server's "All music" list once (about 30 s for 43,000 songs)
+  into `app_config/media-<id>.json`, read again after a day. Songs play through the Lyrion queue by UPnP (`lyrion.set_queue`), so Next / Previous
+  and moving on work the same; title, length and cover come from what the server said when the song was queued. An artist plays at most 300 songs. In Roku mode the key goes to the unit. The source is shown on the Remote under the Roku
+  label, and in the page header with what the unit is doing ("⇄ Internet Radio · Now playing"; `source` and `npFresh` in `/api/state`, `GET /api/source`).
+  Clicking either opens the Source list.
 - **Playing (UPnP, the usual way):** the SoundBridge is also a UPnP renderer, so the app (`bin/py/avt.py`) gives it the song to play now
   (`SetAVTransportURI` + `Play`) and the one after (`SetNextAVTransportURI`), and the unit moves on by itself when a song ends. A background watcher notices the
   change and tells it the next song. The song's details are always sent with it: without them the unit plays but reports "Stop" and no address over RCP.

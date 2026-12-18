@@ -1,6 +1,6 @@
 # Roku SoundBridge commands: what the app uses and what works
 
-Report date: 17 December 2026. Unit: SoundBridge M2000, firmware 3.0.44, wired, music server DS923.
+Report date: 18 December 2026. Unit: SoundBridge M2000, firmware 3.0.44, wired, music server DS923.
 
 The list of 149 commands comes from the Roku itself (the `help` command on the control port, 5555). This page is rebuilt by `py/rcp_report.py` from `documentation/manuals/rcp-commands.json`.
 

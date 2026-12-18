@@ -39,6 +39,9 @@ import demo                                     # noqa: E402
 import devices                                  # noqa: E402
 import radiosearch                              # noqa: E402
 import shortlinks                               # noqa: E402
+import sources                                  # noqa: E402
+import mediaserver                              # noqa: E402
+import nowplaying                               # noqa: E402
 import fonts                                     # noqa: E402
 import mirror                                    # noqa: E402
 import ha                                        # noqa: E402
@@ -90,7 +93,7 @@ def _widget_types():
 def state_json():
     d = {
         'config': S.cfg, 'devices': devices.listing(), 'scene': list(S.scene), 'connected': S.shell is not None, 'error': S.last_error, 'np': S.np,
-        'widgetTypes': _widget_types(), 'playlist': S.pl_now, 'ui': ui_stamp(),
+        'widgetTypes': _widget_types(), 'playlist': S.pl_now, 'ui': ui_stamp(), 'source': sources.selected(), 'npFresh': time.time() - (S.np_at or 0) < 30,
         'ha': {'ok': ha.HA['ok'], 'error': ha.HA['error'], 'hasToken': os.path.exists(os.path.join(CONF, 'ha-token.txt')), 'count': len(ha.HA['states'])},
         'wx': {'ok': weather.WX['ok'], 'error': weather.WX['error'], 'name': weather.WX['data']['name'] if weather.WX['data'] else ''},
         'hl': {'ok': screens.HL['ok'], 'error': screens.HL['error'], 'count': len(screens.HL['items'])},
@@ -258,6 +261,23 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(json.dumps({'error': str(e)}), 'application/json', 400)
             elif p == '/api/lyrion':                          # the Lyrion Music Server page: its address and whether it answers
                 self._send(json.dumps(dict(lyrion.status(), last=list(musicsearch.WHY), queue=lyrion.queue_state())))
+            elif p in ('/api/media/home', '/api/media/browse', '/api/media/search'):      # another UPnP media server: its folders, a folder, a search
+                q = urllib.parse.parse_qs(u.query)
+                g = lambda k: (q.get(k) or [''])[0]
+                try:
+                    if p.endswith('/home'):
+                        r = mediaserver.home(g('src'))
+                    elif p.endswith('/browse'):
+                        r = mediaserver.browse(g('src'), g('id'), int(g('start') or 0), g('q')[:80])
+                    else:
+                        r = mediaserver.search(g('src'), g('q'))
+                    self._send(json.dumps(r))
+                except (ValueError, OSError) as e:
+                    self._send(json.dumps({'error': str(e)}), 'application/json', 400)
+            elif p == '/api/source':                          # the Remote's chosen source for this SoundBridge (cheap: no search)
+                self._send(json.dumps(sources.selected()))
+            elif p == '/api/sources':                         # the Remote's Source list (app mode): radio, Lyrion, this app's server, other media servers, and the chosen one
+                self._send(json.dumps(sources.listing()))
             elif p == '/api/lyrion/queue':                    # is a Lyrion queue being played by the app (the Remote's Next / Previous then skip in it)
                 self._send(json.dumps(lyrion.queue_state()))
             elif p == '/api/lyrion/browse':
@@ -295,6 +315,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(b if b is not None else b'', 'audio/mpeg', 200 if b is not None else 404)
             elif p == '/api/backup':                          # everything of yours, as one file to keep
                 self._send(json.dumps(backup.make()), 'application/json', 200, {'Content-Disposition': 'attachment; filename="roku-ui-backup-' + time.strftime('%Y%m%d-%H%M') + '.json"'})
+            elif p == '/api/music/list':                   # the music folder by artist / album (the remote's Artists and Albums buttons)
+                q = urllib.parse.parse_qs(u.query)
+                g = lambda k: (q.get(k) or [''])[0]
+                try:
+                    self._send(json.dumps(musicsearch.lists(g('kind'), g('artist'), g('album'))))
+                except ValueError as e:
+                    self._send(json.dumps({'error': str(e)}), 'application/json', 400)
             elif p == '/api/music/search':                 # find songs, albums and artists in the music folder (the remote's search)
                 q = urllib.parse.parse_qs(u.query)
                 self._send(json.dumps(musicsearch.search((q.get('q') or [''])[0][:80])))
@@ -376,6 +403,13 @@ class Handler(BaseHTTPRequestHandler):
                 if re.match(r'^[\w.\-]+\.(svg|png)$', fn) and os.path.isfile(fp):
                     with open(fp, 'rb') as f:
                         self._send(f.read(), 'image/svg+xml' if fn.endswith('.svg') else 'image/png', 200, {'Cache-Control': 'no-cache'})
+                else:
+                    self._send('Not found', 'text/plain', 404)
+            elif p == '/api/stationicon':                      # a station's picture by its name (the Remote's radio list), as the display finds it
+                fp = nowplaying.station_icon_file((urllib.parse.parse_qs(u.query).get('n') or [''])[0])
+                if fp:
+                    with open(fp, 'rb') as f:
+                        self._send(f.read(), 'image/png', 200, {'Cache-Control': 'max-age=300'})
                 else:
                     self._send('Not found', 'text/plain', 404)
             elif p.startswith('/images/'):                      # the pictures in the images folder (thumbnails for the station icon picker)
@@ -793,6 +827,23 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(json.dumps(lyrion.status()))
                 except ValueError as e:
                     self._send(json.dumps({'error': str(e)}), 'application/json', 400)
+            elif p == '/api/source':                        # choose the Remote's source for this SoundBridge
+                d = json.loads(raw.decode('utf-8-sig'))
+                try:
+                    self._send(json.dumps(sources.select(d.get('id'), str(d.get('name') or ''))))
+                except ValueError as e:
+                    self._send(json.dumps({'error': str(e)}), 'application/json', 400)
+            elif p == '/api/media/play':                    # play from another UPnP media server (through the Lyrion queue, by UPnP)
+                d = json.loads(raw.decode('utf-8-sig'))
+                try:
+                    src = str(d.get('src') or '')
+                    n = mediaserver.play(src, str(d.get('kind') or ''), str(d.get('id') or ''), str(d.get('artist') or ''), str(d.get('album') or ''))
+                    sources.select(src)
+                    _np_real()
+                    threading.Thread(target=_retake_display, daemon=True).start()
+                    self._send(json.dumps({'ok': True, 'tracks': n}))
+                except (ValueError, OSError) as e:
+                    self._send(json.dumps({'error': str(e)}), 'application/json', 400)
             elif p == '/api/lyrion/skip':                   # next / previous song of the Lyrion queue
                 d = json.loads(raw.decode('utf-8-sig'))
                 try:
@@ -808,6 +859,8 @@ class Handler(BaseHTTPRequestHandler):
                     if not lyrion.start():
                         raise ValueError('the Roku did not start playing: is it on, and can it reach Lyrion?')
                     musicsearch.LAST['plain'] = True
+                    sources.select('lyrion')
+                    _np_real()
                     threading.Thread(target=_retake_display, daemon=True).start()
                     self._send(json.dumps({'ok': True, 'tracks': n, 'mode': mode, 'why': '; '.join(musicsearch.WHY)}))
                 except ValueError as e:
@@ -816,6 +869,8 @@ class Handler(BaseHTTPRequestHandler):
                 d = json.loads(raw.decode('utf-8-sig'))
                 try:
                     n = musicsearch.play(str(d.get('kind') or ''), str(d.get('path') or ''), str(d.get('artist') or ''), str(d.get('album') or ''))
+                    sources.select('app')
+                    _np_real()
                     def retake():                                   # starting a song from here leaves the Roku's own browse / now playing screen in front of the app's session: let go of the display and take it again, as the remote's app / roku button does twice
                         time.sleep(3.0)
                         if screens.is_released():
@@ -834,7 +889,10 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(json.dumps({'error': str(e)}), 'application/json', 400)
             elif p == '/api/rc':
                 try:
-                    jid = rcp.request(json.loads(raw.decode('utf-8-sig')))
+                    body = json.loads(raw.decode('utf-8-sig'))
+                    jid = rcp.request(body)
+                    if any(re.match(r'^\s*(PlayPreset|PlayStation|QueueAndPlay|QueueAndPlayOne|PlayIndex)\b', str(c)) for c in (body.get('cmds') or [])):
+                        threading.Thread(target=_retake_after, args=(jid, str(body.get('ch') or 's')), daemon=True).start()     # a station or playlist started: the Roku puts its own screen in front
                     self._send(json.dumps({'id': jid}))
                 except ValueError as e:
                     self._send(json.dumps({'error': str(e)}), 'application/json', 400)
@@ -845,6 +903,30 @@ class Handler(BaseHTTPRequestHandler):
                 self._send('Server error: ' + str(e), 'text/plain', 500)
             except Exception:
                 pass
+
+
+def _np_real():
+    """Music was started from the Remote: Now playing shows the real track again if it was set to the simulated one (Now playing page > Source)."""
+    n = S.cfg.get('np') or {}
+    if n.get('source') != 'device':
+        n['source'] = 'device'
+        config.save_config()
+        try:
+            devices.sync_active()
+        except Exception:
+            pass
+
+
+def _retake_after(jid, ch):
+    """Once the Roku has answered a play command (a preset, a station, a playlist), take the display back from the Roku's own now playing screen."""
+    c = rcp.RC_B if ch == 'b' else rcp.RC_S
+    t0 = time.time()
+    while time.time() - t0 < 30:
+        j = c.get(jid)
+        if not j or j.done:
+            break
+        time.sleep(0.2)
+    _retake_display()
 
 
 def _retake_display():

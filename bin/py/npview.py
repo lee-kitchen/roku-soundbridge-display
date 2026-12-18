@@ -6,6 +6,7 @@ import urllib.parse
 
 import lyrion
 import rcp
+import sources
 from config import len_seconds
 from util import S, new_elem
 
@@ -309,9 +310,13 @@ def update_now_playing(needed):
                     return f[k]
             return ''
         S.np = {'state': state, 'fields': f, 'el': el, 'tot': tot, 'shuffle': val('Shuffle'), 'repeat': val('Repeat'), 'artist': pick(['artist', 'albumartist']), 'title': pick(['title', 'songtitle', 'name'])}
+        try:
+            sources.follow(f.get('resource[0] url') or f.get('playlisturl'), bool(re.search('Play', state)))    # the Remote's source follows what starts playing
+        except Exception:
+            pass
         x = lyrion.np_info(f.get('resource[0] url')) if f else None        # a song from the Lyrion page: the Roku calls it "Internet Radio", Lyrion knows what it is
         if x:
-            S.np.update(artist=x['artist'], title=x['title'], tot=x['tot'])
+            S.np.update(artist=x['artist'] or S.np['artist'], title=x['title'] or S.np['title'], tot=x['tot'] or S.np['tot'])
             for k in ('album', 'track', 'year', 'genre'):
                 if x[k]:
                     f[k] = x[k]

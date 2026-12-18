@@ -195,10 +195,29 @@ def play_items(kind, ident):
                      'album': x.get('album') or '', 'length': int(float(x.get('duration') or 0)), 'mime': MIME.get(str(x.get('type') or '').lower(), 'audio/mpeg')})
     if not rows:
         raise ValueError('Lyrion has no tracks there')
+    set_queue(rows)
+    return len(rows)
+
+
+def set_queue(rows):
+    """Put songs in the queue (from Lyrion, or another media server: mediaserver.py). Each: url, title, artist, album, length, mime;
+    songs not from Lyrion also carry track, year, genre, art (a cover address) and src (the source id)."""
     QUEUE['items'] = rows
     QUEUE['pos'] = 0
     _save_q()
-    return len(rows)
+
+
+def queued(url):
+    """The queue's song at this address (a song from another media server is known only from the queue), or None."""
+    url = str(url or '')
+    if not url:
+        return None
+    return next((x for x in QUEUE['items'] if x.get('url') == url), None)
+
+
+def is_song(url):
+    """A song the app queued (Lyrion or another media server), as opposed to a station."""
+    return is_url(url) or bool(queued(url))
 
 
 def pls(only=None):
@@ -239,7 +258,12 @@ def np_info(url):
     import threading
     m = re.search(r'/music/(\d+)/download', str(url or ''))
     if not m:
-        return None
+        x = queued(url)                                 # a song from another media server: what it said about the song when it was queued
+        if not x or not x.get('src'):
+            return None
+        sec = int(x.get('length') or 0)
+        return {'artist': x.get('artist') or '', 'title': x.get('title') or '', 'album': x.get('album') or '', 'track': str(x.get('track') or ''),
+                'year': str(x.get('year') or ''), 'genre': x.get('genre') or '', 'tot': '%d:%02d:%02d' % (sec // 3600, sec // 60 % 60, sec % 60) if sec else ''}
     tid = int(m.group(1))
     if tid not in _INFO:
         _INFO[tid] = False
@@ -472,6 +496,16 @@ def cover_bytes(url):
     """The cover picture Lyrion has for the song at this address (a small JPEG), or None."""
     m = _URL.match(str(url or ''))
     if not m:
+        x = queued(url)
+        art = str((x or {}).get('art') or '')
+        if not art.startswith('http'):
+            return None
+        try:
+            with urllib.request.urlopen(art, timeout=6) as r:
+                if str(r.headers.get('Content-Type', '')).startswith('image/'):
+                    return r.read(2_000_000)
+        except (OSError, ValueError):
+            pass
         return None
     try:
         with urllib.request.urlopen(f'{m.group(1)}/music/{m.group(2)}/cover_300x300_o', timeout=6) as r:

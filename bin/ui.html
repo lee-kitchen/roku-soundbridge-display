@@ -121,6 +121,8 @@
   #rcremote .lcol .rk,#rcremote .rcol .rk{width:100%}
   #rcremote .vol{display:flex;flex-direction:column;gap:2px;align-items:center;background:#2b2d31;border-radius:12px;padding:6px 0;justify-content:space-between} #rcremote .vol .rk{background:transparent;width:100%;height:44px;font-size:15px;box-shadow:none} #rcremote .vol small{margin:0}
   #rcremote .rcr-logo{margin-top:10px;font-weight:900;font-size:22px;letter-spacing:.5px;color:#d7dbe0;line-height:1} #rcremote .rcr-logo small{font-weight:600;font-size:11px;letter-spacing:.3px}
+  #rcr-items .rs-btns{margin:0 0 8px;padding-bottom:2px;border-bottom:1px solid #2a2d33}
+  #rcremote #rcr-src{display:block;margin:4px auto 0;max-width:170px;padding:1px 8px;background:none;border:1px solid transparent;border-radius:9px;color:var(--accent);font:inherit;font-size:11px;font-weight:600;letter-spacing:.2px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer} #rcremote #rcr-src:hover{border-color:var(--accent)} #rcremote #rcr-src[hidden]{display:none}
   #rcremote .rcr-msg{min-height:16px;font-size:12px;color:var(--bad);margin-top:6px}
   @media(max-width:700px){header .btn{padding:5px 9px!important;font-size:12px!important}}
   @media(max-width:700px),(pointer:coarse){
@@ -739,6 +741,7 @@
     <h1>Roku Soundbridge Display <small id="appver" style="font-size:12px;font-weight:500;color:var(--muted);margin-left:6px"></small></h1>
     <select id="devsel" style="display:none;max-width:170px" title="Which SoundBridge this page controls" aria-label="SoundBridge in use"></select>
     <span id="status" class="pill"><i></i><span>Connecting…</span></span>
+    <button type="button" id="srcpill" class="pill" style="display:none;cursor:pointer;background:none;border:1px solid var(--line,#2a2d33);font:inherit" title="The music source and what the Roku is doing. Click to choose another source on the Remote"><span></span></button>
     <span id="jobbadge" class="pill" style="display:none;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" role="status"><i class="fwspin"></i><span></span></span>
     <button type="button" id="fwbadge" class="pill" style="display:none;cursor:pointer;border:1px solid #8a5a1a;color:#f0c674;background:#2a2112" title="The firmware update server is running in the background. Click to open it"><i class="fwspin"></i><span>Update server running</span></button>
     <button type="button" id="realvfd" role="switch" aria-checked="false" aria-pressed="false" style="margin-left:auto" title="Show what the Roku's display is really showing, read back from the unit (instead of this app's own drawing of it)"><span class="rvsw"></span><span class="bt">Real VFD</span></button>
@@ -754,20 +757,20 @@
     <canvas id="rcr-lcd" width="512" height="32" title="The Roku's display, live. Tap it to switch to a text line"></canvas>
     <div class="rcr-body">
       <div class="rcr-row3"><span class="pwg"><button type="button" class="rk pw" data-k="CK_POWER" title="Power">&#9211;</button><button type="button" class="rk pw tiny" id="rcr-lcdt" title="Toggle the top display between the VFD mirror and the now playing text">&#9636;</button></span><button type="button" class="rk sm" id="rcr-view" title="Showing the app display: press to show the Roku's own screen"><i class="ic">&#9635;</i>app</button><button type="button" class="rk sm" data-k="CK_BRIGHTNESS" title="Brightness"><i class="ic">&#9728;</i>bright</button></div>
-      <div class="rcr-row3"><button type="button" class="rk sm" data-k="CK_MENU" title="menu"><i class="ic">&#9776;</i>menu</button><button type="button" class="rk sm" data-k="CK_SEARCH" title="search"><i class="ic">&#8981;</i>search</button><button type="button" class="rk sm" data-k="CK_EXIT" title="exit"><i class="ic">&#10005;</i>exit</button></div>
+      <div class="rcr-row3"><button type="button" class="rk sm" data-k="CK_MENU" title="menu"><i class="ic">&#9776;</i>menu</button><span aria-hidden="true"></span><button type="button" class="rk sm" data-k="CK_EXIT" title="exit"><i class="ic">&#10005;</i>exit</button></div>
       <div class="rcr-pad">
         <span></span><button type="button" class="rk up" data-k="CK_NORTH" title="&#9650;">&#9650;</button><span></span>
         <button type="button" class="rk lf" data-k="CK_WEST" title="&#9664;">&#9664;</button><button type="button" class="rk sel" data-k="CK_SELECT" title="select">select</button><button type="button" class="rk rt" data-k="CK_EAST" title="&#9654;">&#9654;</button>
         <span></span><button type="button" class="rk dn" data-k="CK_SOUTH" title="&#9660;">&#9660;</button><span></span>
       </div>
       <div class="rcr-row3 rcr-tr"><button type="button" class="rk sm" data-k="CK_PREVIOUS" title="Previous track" aria-label="Previous track"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><rect x="4" y="5" width="3" height="14" rx="1"/><path d="M20 5v14L9 12z"/></svg></button><button type="button" class="rk sm" id="rcr-pp" data-k="CK_PAUSE" title="Play / pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><path d="M2 5l9 7-9 7z"/><rect x="14" y="5" width="3.5" height="14" rx="1"/><rect x="19.5" y="5" width="3.5" height="14" rx="1"/></svg></button><button type="button" class="rk sm" data-k="CK_STOP" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button type="button" class="rk sm" data-k="CK_NEXT" title="Next track" aria-label="Next track"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><rect x="17" y="5" width="3" height="14" rx="1"/><path d="M4 5v14l11-7z"/></svg></button></div>
-      <div class="rcr-row3"><button type="button" class="rk sm" data-k="CK_SOURCE" title="Source: switch between the radio, music servers and other inputs"><i class="ic">&#8644;</i>source</button><button type="button" class="rk sm" id="rcr-find" title="Find music: search your music folder"><i class="ic">&#8981;</i>find</button><button type="button" class="rk sm" data-k="CK_PLAYLISTS" title="Playlists"><i class="ic">&#9776;</i>lists</button></div>
+      <div class="rcr-row3"><button type="button" class="rk sm" data-k="CK_SOURCE" title="Source: switch between the radio, music servers and other inputs"><i class="ic">&#8644;</i>source</button><button type="button" class="rk sm" id="rcr-find" title="Search the music source in use, or browse it by Albums, Artists and Playlists"><i class="ic">&#8981;</i>search</button><button type="button" class="rk sm" data-k="CK_PLAYLISTS" title="Lists: the playlists of the music source in use (your presets for Internet Radio)"><i class="ic">&#9776;</i>lists</button></div>
       <div class="rcr-row3 rcr-low">
         <div class="lcol"><button type="button" class="rk sm" id="rcr-sleep" title="Sleep timer: press to step through 15, 30, 60 and 90 minutes, then off. The music fades out and pauses when it ends"><i class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="display:block"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></i><span class="sl-t">sleep</span></button><button type="button" class="rk sm" id="rcr-radio" title="Internet radio presets"><i class="ic">&#9835;</i>radio</button><button type="button" class="rk sm" id="rcr-queue" title="Show what is queued to play, jump to a track or remove one"><i class="ic">&#9776;</i>queue</button><button type="button" class="rk sm" id="rcr-info" title="Info: show the next fact about the song"><i class="ic">&#9432;</i>info</button></div>
         <div class="vol"><button type="button" class="rk v" data-k="CK_VOLUME_UP" title="Volume up">&#9650;</button><button type="button" class="rk sm" id="rcr-mute" title="Mute" aria-label="Mute"><i class="ic">&#128263;</i><small id="rcr-vol">vol</small></button><button type="button" class="rk v" data-k="CK_VOLUME_DOWN" title="Volume down">&#9660;</button></div>
         <div class="rcol"><button type="button" class="rk sm" data-k="CK_SHUFFLE" title="Shuffle"><i class="ic">&#8644;</i>shuffle</button><button type="button" class="rk sm" data-k="CK_REPEAT" title="Repeat"><i class="ic">&#8635;</i>repeat</button><button type="button" class="rk sm" id="rcr-layout" title="Screens: flick through your favourite screens"><i class="ic">&#9636;</i>screens</button><button type="button" class="rk sm" id="rcr-auto" title="Scroll: run the Screen playlist. Press again to stop it" aria-pressed="false"><i class="ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg></i>scroll</button></div>
       </div>
-      <div class="rcr-logo"><span class="rt" id="rcr-el" title="Time left in this track"></span><span>Roku</span><span class="rt" id="rcr-tot" title="The track number the Roku shows (or its place in the queue if the file has none)"></span></div>
+      <div class="rcr-logo"><span class="rt" id="rcr-el" title="Time left in this track"></span><span>Roku<button type="button" id="rcr-src" hidden title="The music source the Remote uses. Press to choose another"></button></span><span class="rt" id="rcr-tot" title="The track number the Roku shows (or its place in the queue if the file has none)"></span></div>
       <div id="rcr-np" title="Now playing"><span id="rcr-npt"></span></div>
       <div id="rcr-fact" title="The fact shown on the display"><span id="rcr-factt"></span></div>
     </div>
@@ -2040,10 +2043,12 @@ document.querySelectorAll('#rcremote .rk[data-k^="CK_VOLUME"]').forEach(b => {
 });
 /* picking a playlist: the display says which one is being selected, and the remote counts down */
 /* starting something from the remote puts the app on Now playing (the menu tile and the display), as if that tile had been chosen */
-function remGoNp() { if (typeof textOnly !== 'undefined' && textOnly) return; if (dispMode === 'nowplaying') return; setMode('nowplaying'); queueSave(); }
+function remGoNp() {
+  { const sel = $('#n-source'); if (sel && sel.value !== 'device') { sel.value = 'device'; queueSave(); $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'Now playing was showing a simulated track: it shows the real one again.'; } }      // music started from the Remote: Now playing shows the real track, not the simulated one
+  if (typeof textOnly !== 'undefined' && textOnly) return; if (mode === 'nowplaying') return; const was = dispMode; setMode('nowplaying'); if (was !== 'nowplaying') queueSave(); }      // (also from another page, e.g. Music Server: the page shows Now playing again)
 async function remSelectingPl(i, name) {
   if (remSelBusy) return; remSelBusy = true; const SECS = 4, t0 = Date.now(), short = name.length > 30 ? name.slice(0, 29) + '…' : name;
-  fetch('/api/trackwait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Selecting Playlist ' + short, seconds: SECS + 2 }) }).catch(() => { });
+  fetch('/api/trackwait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Selecting Playlist ' + short, seconds: SECS + 2 }) }).catch(() => { }); srcSet('app');
   const left = () => Math.max(0, Math.ceil(SECS - (Date.now() - t0) / 1000)), tick = () => { const l = left(); remBusy('Selecting playlist: ' + name, l > 0 ? l : '', l === 0); }; tick();
   const tk = setInterval(tick, 250);
   try { await rcDo(['ContainerEnter ' + i, 'ListContainerContents', 'QueueAndPlay 0'], 'b', name); remGoNp(); while (left() > 0) await sleep(200); }
@@ -2053,7 +2058,7 @@ async function remSelectingPl(i, name) {
 let remSelBusy = false;
 async function remSelecting(i, name) {
   if (remSelBusy) return; remSelBusy = true; const SECS = 8, t0 = Date.now();
-  fetch('/api/trackwait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Selecting Radio Stream', seconds: SECS }) }).catch(() => { });
+  fetch('/api/trackwait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Selecting Radio Stream', seconds: SECS }) }).catch(() => { }); srcSet('radio', 'Internet Radio');
   const left = () => Math.max(0, Math.ceil(SECS - (Date.now() - t0) / 1000)), tick = () => { const l = left(); remBusy('Selecting Radio Stream' + (name ? ': ' + name : ''), l > 0 ? l : '', l === 0); }; tick();
   const tk = setInterval(tick, 250);
   try { await rcDo(['PlayPreset ' + i], 's', name); remGoNp(); while (left() > 0) await sleep(200); }
@@ -2070,7 +2075,9 @@ async function remRadio() {
     res.forEach((r, i) => {
       const nm = get(r, 'name'), u = get(r, 'URL'); if (get(r, 'type') === 'kEmptyPreset' || (!nm && !u)) return; n++;
       const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = 'ABC'[Math.floor(i / 6)] + (i % 6 + 1); b.lastChild.textContent = nm || u; b.title = nm || u;
-      const ic = NPICONS[icKey(nm)]; if (ic) { const im = document.createElement('img'); im.className = 'ri'; im.alt = ''; im.src = '/images/' + encodeURIComponent(ic); b.insertBefore(im, b.lastChild); }
+      if (nm) { const slot = b.firstChild, im = document.createElement('img'); im.className = 'ri'; im.alt = slot.textContent; im.style.display = 'none';      // the station's icon in place of its slot (A1 ...), found as the display finds it; no icon: the slot stays
+        im.addEventListener('load', () => { im.style.display = ''; slot.remove(); b.title = im.alt + ': ' + b.title; }); im.addEventListener('error', () => im.remove());
+        im.src = '/api/stationicon?n=' + encodeURIComponent(nm); b.insertBefore(im, b.lastChild); }
       b.addEventListener('click', () => { $('#rcr-list').classList.remove('on'); remSelecting(i, nm || u); }); box.appendChild(b);
     });
     if (!n) box.innerHTML = '<div class="none">No presets are set on the Roku.</div>';
@@ -2083,11 +2090,12 @@ async function remMusic() {
   const say = t => { box.innerHTML = '<div class="none"></div>'; box.firstChild.textContent = t; };
   const srvName = r => ((r.find(x => x.cmd === 'GetActiveServerInfo') || { lines: [] }).lines.map(l => (l.match(/Name: (.*)$/) || [])[1]).find(Boolean) || '');
   try {
-    let ours = 'Roku UI playlists'; try { const j = await (await fetch('/api/playlists')).json(); if (j.status && j.status.name) ours = j.status.name; } catch (e) { }
+    let ours = 'Roku UI playlists', oursAll = [ours]; try { const j = await (await fetch('/api/playlists')).json(); if (j.status && j.status.name) { ours = j.status.name; oursAll = j.status.names || [ours]; } } catch (e) { }
+    const isOurs = n => oursAll.includes(n);                                     // its name now, or one it had before (the Roku may still list an old one)
     let names = [], was = '';
     const connected = async () => {                                               // is the Roku on our server? if it is on none, connect it (the Roku can list ours twice; the stale entry fails, so try each)
-      const res = await rc('b', ['ListServers', 'GetActiveServerInfo']); names = rcParseList(res, 'ListServers'); was = srvName(res); if (was === ours) return true;
-      for (const i of names.map((n, k) => n === ours ? k : -1).filter(k => k >= 0).reverse()) { /* the newest entry first: an older duplicate is stale */ const r2 = await rc('b', ['ServerDisconnect', 'ListServers', 'ServerConnect ' + i, 'GetActiveServerInfo']); if (srvName(r2) === ours) return true; }
+      const res = await rc('b', ['ListServers', 'GetActiveServerInfo']); names = rcParseList(res, 'ListServers'); was = srvName(res); if (isOurs(was)) return true;
+      for (const i of names.map((n, k) => isOurs(n) ? k : -1).filter(k => k >= 0).reverse()) { /* the newest entry first: an older duplicate is stale */ const r2 = await rc('b', ['ServerDisconnect', 'ListServers', 'ServerConnect ' + i, 'GetActiveServerInfo']); if (isOurs(srvName(r2))) return true; }
       return false;
     };
     const ok0 = await connected();
@@ -2097,7 +2105,7 @@ async function remMusic() {
       // to "Change Library or Configuration", select it, then pick this app's server from the list of servers.
       box.innerHTML = '<div class="none">The Roku is on Internet Radio. Switching it to your music server…</div>';
       await remPause(true); await rcSleep(2500);
-      const at = names.map((n, k) => n === ours ? k : -1).filter(k => k >= 0).pop();           // the newest entry of ours in the Roku's list (an older duplicate is stale)
+      const at = names.map((n, k) => isOurs(n) ? k : -1).filter(k => k >= 0).pop();           // the newest entry of ours in the Roku's list (an older duplicate is stale)
       const key = async (k, wait) => { await rc('s', ['IrDispatchCommand ' + k]); await rcSleep(wait || 900); };
       const screen = async () => { try { return (await (await fetch('/api/display')).json()).b64 || ''; } catch (e) { return ''; } };     // what the Roku's own display shows now, to see whether a key did anything
       await key('CK_MENU', 1500); await key('CK_NORTH', 1200); await key('CK_SELECT', 2800);                  // Menu, up (wraps to "Change Library or Configuration"), select: the list of servers
@@ -2112,7 +2120,7 @@ async function remMusic() {
     const pi = top.findIndex(n => /^playlists$/i.test(n)); if (pi < 0) { say('That server has no Playlists folder yet. Make a playlist on the Music page.'); return; }
     const lists = rcParseList(await rc('b', ['ContainerEnter ' + pi, 'ListContainerContents']), 'ListContainerContents');
     if (!lists.length) { say('You have no music playlists yet. Make one on the Music page.'); return; }
-    box.innerHTML = '';
+    box.innerHTML = ''; if (lists.length > 8) remFilter(box, 'playlists');
     lists.forEach((nm, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small>&#9834;</small><span></span>'; b.lastChild.textContent = nm; b.title = 'Play ' + nm;
       b.addEventListener('click', () => { $('#rcr-list').classList.remove('on'); remSelectingPl(i, nm); }); box.appendChild(b);
@@ -2228,55 +2236,70 @@ const fmLoad = () => { try { return JSON.parse(localStorage.getItem('findRecent'
 function fmRemember(label, body) { let L = fmLoad(); const old = L.find(x => x.label === label); L = L.filter(x => x.label !== label); L.unshift({ label, body, pin: !!(old && old.pin) }); const keep = []; let n = 0; L.forEach(x => { if (x.pin || n++ < 8) keep.push(x); }); localStorage.setItem('findRecent', JSON.stringify(keep)); }
 function fmPin(label, on) { const L = fmLoad(); L.forEach(x => { if (x.label === label) x.pin = on; }); localStorage.setItem('findRecent', JSON.stringify(L)); }
 /* find music: search the music folder from the remote and play a song, an album or an artist on the Roku */
-let fmTimer = null, fmSeq = 0;
-async function remFind() {
-  $('#rcr-lt').textContent = 'Find music';
-  const box = $('#rcr-items'); $('#rcr-list').classList.add('on'); box.innerHTML = '';
-  const inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = 'Artist, album or song…'; inp.setAttribute('aria-label', 'Search your music'); inp.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px';
-  const out = document.createElement('div'); box.append(inp, out);
-  const note = t => { out.innerHTML = ''; const d = document.createElement('div'); d.className = 'none'; d.textContent = t; out.appendChild(d); };
-  const head = t => { const d = document.createElement('div'); d.className = 'none'; d.style.cssText = 'text-align:left;margin:8px 0 2px;font-weight:600'; d.textContent = t; out.appendChild(d); };
-  const play = async (body, label) => {
-    note('Starting “' + label + '”…');
-    const MIN = 8, t0 = Date.now(), msg = 'Starting “' + label + '”. The Roku can take a few seconds, please wait';     // the panel stays up for at least MIN seconds, counting down, so the Roku has settled when it clears
-    const left = () => Math.max(0, Math.ceil(MIN - (Date.now() - t0) / 1000)), tick = () => { const l = left(); remBusy(msg, l > 0 ? l : '', l === 0); }; tick();
-    const tk = setInterval(tick, 250);
-    try { const r = await fetch('/api/music/play', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'failed'); fmRemember(label, body); remGoNp(); while (left() > 0) await sleep(200);
-      $('#rcr-list').classList.remove('on'); $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'Playing “' + label + '” (' + j.tracks + ' track' + (j.tracks > 1 ? 's' : '') + ')'; if (j.plain) $('#rcr-msg').textContent += '. The Roku is not letting the app open its server, so it shows "Internet Radio" and Next will not skip. Restart the Roku (Roku settings) to get track details back.'; setTimeout(() => { $('#rcr-msg').textContent = ''; }, j.plain ? 20000 : 4000); setTimeout(rcStatus, 1500); }
-    catch (e) { note('Could not play it: ' + (e.name === 'TimeoutError' ? 'the Roku did not answer in time' : (e.message || e))); }
-    finally { clearInterval(tk); remBusy(null); }
-  };
-  const add = (cls, small, text, fn, title) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = small; b.lastChild.textContent = text; b.title = title || text; b.addEventListener('click', fn); out.appendChild(b); };
-  const run = async () => {
-    const q = inp.value.trim(), my = ++fmSeq; if (q.length < 2) { note('Type at least two letters.'); return; }
-    let j; try { j = await (await fetch('/api/music/search?q=' + encodeURIComponent(q))).json(); } catch (e) { note('Could not search: ' + (e.message || e)); return; }
-    if (my !== fmSeq) return;
-    if (j.error) { note(j.error); return; }
-    if (!j.ready) { note('Still reading the music folder (the first time takes about 15 seconds)… try again in a moment.'); return; }
-    out.innerHTML = ''; if (!j.artists.length && !j.albums.length && !j.songs.length) { note('Nothing found for “' + q + '”.'); return; }
-    if (j.artists.length) { head('Artists'); j.artists.forEach(a => add('', '♪', a.artist + '  (' + a.tracks + ')', () => play({ kind: 'artist', artist: a.artist }, a.artist), 'Play everything by ' + a.artist)); }
-    if (j.albums.length) { head('Albums'); j.albums.forEach(a => add('', '◉', a.artist + ' – ' + a.album, () => play({ kind: 'album', artist: a.artist, album: a.album }, a.album), 'Play the album')); }
-    if (j.songs.length) { head('Songs'); j.songs.forEach(x => add('', '♫', x.title + (x.artist ? ' – ' + x.artist : ''), () => play({ kind: 'song', path: x.path }, x.title), x.path)); }
-  };
-  inp.addEventListener('input', () => { clearTimeout(fmTimer); fmTimer = setTimeout(run, 350); });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(fmTimer); run(); } });
-  const home = () => {
-    const L = fmLoad(); if (!L.length) { note('Search your music folder: type an artist, album or song.'); return; }
-    out.innerHTML = ''; const pins = L.filter(x => x.pin), rec = L.filter(x => !x.pin);
-    const row = (x, k) => { const w = document.createElement('div'); w.style.cssText = 'display:flex;gap:6px;align-items:stretch';
-      const b = document.createElement('button'); b.type = 'button'; b.style.flex = '1 1 auto'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = x.pin ? '★' : '↻'; b.lastChild.textContent = x.label; b.title = 'Play ' + x.label; b.addEventListener('click', () => play(x.body, x.label));
-      const p = document.createElement('button'); p.type = 'button'; p.style.flex = '0 0 44px'; p.textContent = x.pin ? '✕' : '☆'; p.title = x.pin ? 'Unpin' : 'Pin to the top'; p.addEventListener('click', () => { fmPin(x.label, !x.pin); home(); });
-      w.append(b, p); out.appendChild(w); };
-    if (pins.length) { head('Pinned'); pins.forEach(row); }
-    if (rec.length) { head('Recent'); rec.forEach(row); }
-  };
-  inp.addEventListener('input', () => { if (!inp.value.trim()) { clearTimeout(fmTimer); fmSeq++; home(); } });
-  home(); setTimeout(() => inp.focus(), 60);
+let fmTimer = null, fmSeq = 0, fmOk = true;
+/* this app's own music (the music folder): play a song / album / artist; the Roku takes a few seconds, so a countdown covers it */
+async function fmPlay(body, label, note) {
+  note('Starting “' + label + '”…');
+  const MIN = 8, t0 = Date.now(), msg = 'Starting “' + label + '”. The Roku can take a few seconds, please wait';     // the panel stays up for at least MIN seconds, counting down, so the Roku has settled when it clears
+  const left = () => Math.max(0, Math.ceil(MIN - (Date.now() - t0) / 1000)), tick = () => { const l = left(); remBusy(msg, l > 0 ? l : '', l === 0); }; tick();
+  const tk = setInterval(tick, 250);
+  try { const r = await fetch('/api/music/play', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'failed'); fmRemember(label, body); remGoNp(); while (left() > 0) await sleep(200);
+    $('#rcr-list').classList.remove('on'); $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'Playing “' + label + '” (' + j.tracks + ' track' + (j.tracks > 1 ? 's' : '') + ')'; if (j.plain) $('#rcr-msg').textContent += '. The Roku is not letting the app open its server, so it shows "Internet Radio" and Next will not skip. Restart the Roku (Roku settings) to get track details back.'; setTimeout(remNpPoll, 3000); }
+  catch (e) { note('Could not play it: ' + (e.name === 'TimeoutError' ? 'the Roku did not answer in time' : (e.message || e))); }
+  finally { clearInterval(tk); remBusy(null); }
 }
-$('#rcr-find').addEventListener('click', remFind);
+/* the app's own music on the shared search screen: search, then Albums / Artists / Playlists; an empty search box shows your pinned and recent picks */
+async function remFind(title) {
+  const T = typeof title === 'string' && title ? title : (remSrc && remSrc.id === 'app' && remSrc.name) || 'Find music';
+  const fmNote = t => { const box = $('#rcr-items'); box.innerHTML = '<div class="none"></div>'; box.firstChild.textContent = t; };
+  remSearchScreen({ title: T, placeholder: 'Artist, album or song…', hint: 'Search your music folder: type an artist, album or song, or choose below.',
+    search: async q => {
+      let j; try { j = await (await fetch('/api/music/search?q=' + encodeURIComponent(q))).json(); } catch (e) { throw new Error('Could not search: ' + (e.message || e)); }
+      if (j.error) throw new Error(j.error);
+      if (!j.ready) return 'Still reading the music folder (the first time takes about 15 seconds)… try again in a moment.';
+      return [['Artists', j.artists.map(a => ['\u266A', a.artist + '  (' + a.tracks + ')', () => fmPlay({ kind: 'artist', artist: a.artist }, a.artist, fmNote)])],
+              ['Albums', j.albums.map(a => ['\u25C9', a.artist + ' – ' + a.album, () => fmPlay({ kind: 'album', artist: a.artist, album: a.album }, a.album, fmNote)])],
+              ['Songs', j.songs.map(x => ['\u266B', x.title + (x.artist ? ' – ' + x.artist : ''), () => fmPlay({ kind: 'song', path: x.path }, x.title, fmNote)])]];
+    },
+    foot: [['\u25C9', 'Albums', () => remAppList('albums', '', '', [])], ['\u266A', 'Artists', () => remAppList('artists', '', '', [])], ['\u2630', 'Playlists', () => remMusic()]],
+    home: (out, note, head) => {
+      const L = fmLoad(); if (!L.length) return false;
+      const pins = L.filter(x => x.pin), rec = L.filter(x => !x.pin);
+      const row = x => { const w = document.createElement('div'); w.style.cssText = 'display:flex;gap:6px;align-items:stretch';
+        const b = document.createElement('button'); b.type = 'button'; b.style.flex = '1 1 auto'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = x.pin ? '★' : '↻'; b.lastChild.textContent = x.label; b.title = 'Play ' + x.label; b.addEventListener('click', () => fmPlay(x.body, x.label, note));
+        const p = document.createElement('button'); p.type = 'button'; p.style.flex = '0 0 44px'; p.textContent = x.pin ? '✕' : '☆'; p.title = x.pin ? 'Unpin' : 'Pin to the top'; p.addEventListener('click', () => { fmPin(x.label, !x.pin); remFind(title); });
+        w.append(b, p); out.appendChild(w); };
+      if (pins.length) { head('Pinned'); pins.forEach(row); }
+      if (rec.length) { head('Recent'); rec.forEach(row); }
+      return true;
+    } });
+}
+/* the app's own music by Albums / Artists: an artist opens their albums, an album opens its songs */
+async function remAppList(kind, artist, album, stack) {
+  const T = (remSrc && remSrc.id === 'app' && remSrc.name) || 'Find music';
+  $('#rcr-lt').textContent = T; const box = $('#rcr-items'); $('#rcr-list').classList.add('on'); box.innerHTML = '';
+  const add = (small, text, fn, sub) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = small; b.lastChild.textContent = text + (sub ? '  -  ' + sub : ''); b.title = text; b.addEventListener('click', fn); box.appendChild(b); };
+  const note = t => { box.innerHTML = '<div class="none"></div>'; box.firstChild.textContent = t; };
+  const here = [kind, artist, album], st = stack.concat([here]);
+  add('\u2190', 'Back', () => stack.length ? remAppList(...stack[stack.length - 1], stack.slice(0, -1)) : remFind());
+  const hd = document.createElement('div'); hd.className = 'none'; hd.style.cssText = 'text-align:left;margin:6px 0 2px;font-weight:600'; hd.textContent = kind === 'artists' ? 'Artists' : kind === 'tracks' ? album : artist ? artist : 'Albums'; box.appendChild(hd);
+  let j; try { j = await (await fetch('/api/music/list?kind=' + kind + '&artist=' + encodeURIComponent(artist || '') + '&album=' + encodeURIComponent(album || ''))).json(); } catch (e) { j = { error: String(e.message || e) }; }
+  if (j.error) { const d = document.createElement('div'); d.className = 'none'; d.textContent = j.error; box.appendChild(d); return; }
+  if (!j.ready) { const d = document.createElement('div'); d.className = 'none'; d.textContent = 'Still reading the music folder… try again in a moment.'; box.appendChild(d); return; }
+  if (!j.items.length) { const d = document.createElement('div'); d.className = 'none'; d.textContent = 'Nothing here.'; box.appendChild(d); return; }
+  if (kind === 'albums' && artist) add('\u25B6', 'Play all by ' + artist, () => fmPlay({ kind: 'artist', artist }, artist, note));
+  if (kind === 'tracks') add('\u25B6', 'Play all', () => fmPlay({ kind: 'album', artist, album }, album, note));
+  if (j.items.length > 8) remFilter(box, hd.textContent);
+  for (const it of j.items) {
+    if (kind === 'artists') add('\u266A', it.artist, () => remAppList('albums', it.artist, '', st), it.tracks + (it.tracks === 1 ? ' song' : ' songs'));
+    else if (kind === 'albums') add('\u25C9', it.album, () => remAppList('tracks', it.artist, it.album, st), artist ? '' : it.artist);
+    else add('\u266B', it.title, () => fmPlay({ kind: 'song', path: it.path }, it.title, note));
+  }
+}
+$('#rcr-find').addEventListener('click', () => remSrcSearch());
 /* Lyrion on the remote: shown only when the Lyrion server answers; browse and play, and Next / Previous skip within the queue the app is running */
 let rlyOk = false;
-async function rlyPoll() { try { const q = await (await fetch('/api/lyrion/queue')).json(); const was = remLy.active; remLy = { active: !!q.active, names: q.names || [], pos: q.pos || 0 }; if (remLy.active || was) remHints(remQ.idx, remLy.active || was); } catch (e) { } }
+async function rlyPoll() { remSrcPoll(); try { const q = await (await fetch('/api/lyrion/queue')).json(); const was = remLy.active; remLy = { active: !!q.active, names: q.names || [], pos: q.pos || 0 }; if (remLy.active || was) remHints(remQ.idx, remLy.active || was); } catch (e) { } }
 async function rlyCheck() { try { const s = await (await fetch('/api/lyrion')).json(); rlyOk = !!s.ok; } catch (e) { rlyOk = false; } }
 async function rlySkip(d) {                                                   // true if a Lyrion queue took the key
   try { const q = await (await fetch('/api/lyrion/queue')).json(); if (!q.active) return false; } catch (e) { return false; }
@@ -2290,9 +2313,15 @@ async function remLyrion(kind, id, title, q, stack) {
   const add = (small, text, fn, sub) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = small; b.lastChild.textContent = text + (sub ? '  -  ' + sub : ''); b.title = text; b.addEventListener('click', fn); box.appendChild(b); };
   const note = t => { const d = document.createElement('div'); d.className = 'none'; d.textContent = t; box.appendChild(d); };
   if (!kind) {
-    const inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = 'Search Lyrion...'; inp.setAttribute('aria-label', 'Search Lyrion'); inp.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px';
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.trim().length > 1) remLyrion('search', '', 'Search: ' + inp.value.trim(), inp.value.trim(), [{}]); });
-    box.appendChild(inp); add('\u266A', 'Artists', () => remLyrion('artists', '', 'Artists', '', [{}])); add('\u25C9', 'Albums', () => remLyrion('albums', '', 'Albums', '', [{}])); add('\u2630', 'Playlists', () => remLyrion('playlists', '', 'Playlists', '', [{}]));
+    remSearchScreen({ title: 'Lyrion', placeholder: 'Search Lyrion: artist, album or song…', hint: 'Type an artist, album or song, or choose below.',
+      search: async q => {
+        const j = await (await fetch('/api/lyrion/browse?kind=search&q=' + encodeURIComponent(q))).json(); if (j.error) throw new Error(j.error);
+        const it = j.items || [], g = k => it.filter(x => x.kind === k);
+        return [['Artists', g('artist').map(x => ['\u266A', x.name, () => remLyrion('artist', x.id, x.name, '', [{}])])],
+                ['Albums', g('album').map(x => ['\u25C9', x.name + (x.sub ? '  -  ' + x.sub : ''), () => remLyrion('album', x.id, x.name, '', [{}])])],
+                ['Songs', g('track').map(x => ['\u266B', x.name + (x.sub ? '  -  ' + x.sub : ''), () => rlyPlay({ kind: 'track', id: x.id }, x.name)])]];
+      },
+      foot: [['\u25C9', 'Albums', () => remLyrion('albums', '', 'Albums', '', [{}])], ['\u266A', 'Artists', () => remLyrion('artists', '', 'Artists', '', [{}])], ['\u2630', 'Playlists', () => remLyrion('playlists', '', 'Playlists', '', [{}])]] });
     return;
   }
   add('\u2190', 'Back', () => stack.length > 1 ? remLyrion(stack[stack.length - 2].kind, stack[stack.length - 2].id, stack[stack.length - 2].title, stack[stack.length - 2].q, stack.slice(0, -1)) : remLyrion());
@@ -2302,6 +2331,7 @@ async function remLyrion(kind, id, title, q, stack) {
   if (j.error) { note(j.error); return; }
   if (!j.items.length) { note('Nothing here.'); return; }
   if (kind === 'album' || kind === 'playlist') add('\u25B6', 'Play all', () => rlyPlay({ kind, id }, title));
+  if (j.items.length > 8) remFilter(box, title);
   for (const it of j.items) {
     if (it.kind === 'track') add('\u266B', it.name, () => rlyPlay({ kind: 'track', id: it.id }, it.name), kind === 'search' ? it.sub : '');
     else add(it.kind === 'album' ? '\u25C9' : it.kind === 'playlist' ? '\u2630' : '\u266A', it.name || '(no name)', () => remLyrion(it.kind, it.id, it.name || 'Album', '', st), it.sub);
@@ -2313,16 +2343,162 @@ async function rlyPlay(body, label) {
     remGoNp(); $('#rcr-list').classList.remove('on'); $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'Playing "' + label + '" (' + j.tracks + ' track' + (j.tracks > 1 ? 's' : '') + ') from Lyrion'; setTimeout(remNpPoll, 3000);
   } catch (e) { d.textContent = 'Could not play it: ' + (e.name === 'TimeoutError' ? 'the Roku did not answer in time' : (e.message || e)); }
 }
-/* the Source key opens a list of where to play from (the Roku's own source menu is the last item) */
-let remSrcPass = false;
-function remSources() {
-  $('#rcr-lt').textContent = 'Source'; const box = $('#rcr-items'); $('#rcr-list').classList.add('on'); box.innerHTML = '';
-  const add = (small, text, fn, tip) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = small; b.lastChild.textContent = text; b.title = tip || text; b.addEventListener('click', fn); box.appendChild(b); };
-  if (rlyOk) add('\u25CE', 'Lyrion', () => remLyrion(), 'Browse and play your Lyrion Music Server');
-  add('\u266B', 'Internet radio', remRadio, 'Your radio presets');
-  add('\u2630', 'Music playlists', remMusic, 'Your own playlists from the Music page');
-  if ($('#rcr-find').style.visibility !== 'hidden') add('\u2315', 'Find music', remFind, 'Search your music folder');
-  add('\u21C4', "The Roku's own source menu", () => { $('#rcr-list').classList.remove('on'); remSrcPass = true; document.querySelector('#rcremote [data-k="CK_SOURCE"]').click(); }, "Send the Source key to the Roku, to use its own menu with the arrow keys");
+/* a filter box over a list (Artists, Albums ...): hides the rows below it that do not match what is typed. Returns the box. */
+function remFilter(box, what) {
+  const inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = 'Filter ' + (what || 'this list') + '…'; inp.setAttribute('aria-label', inp.placeholder); inp.style.cssText = 'width:100%;box-sizing:border-box;margin:4px 0 8px;font-size:16px';
+  const none = document.createElement('div'); none.className = 'none'; none.textContent = 'Nothing matches.'; none.style.display = 'none';
+  box.append(inp, none);
+  inp.addEventListener('input', () => {
+    const w = inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+    for (let e = none.nextElementSibling; e; e = e.nextElementSibling) { if (e.tagName !== 'BUTTON') continue; const ok = w.every(x => e.textContent.toLowerCase().includes(x)); e.style.display = ok ? '' : 'none'; if (ok) n++; }
+    none.style.display = n ? 'none' : '';
+  });
+  return inp;
+}
+/* one search screen for a music source: a search box (searching as you type), the results under Artists / Albums / Songs, and the source's
+   own buttons at the bottom. o: { title, placeholder, hint, search: async q -> [[heading, [[icon, text, fn]]]], foot: [[icon, text, fn]], status: async () -> text } */
+let rsSeq = 0, rsTimer = null;
+function remSearchScreen(o) {
+  $('#rcr-lt').textContent = o.title; const box = $('#rcr-items'); $('#rcr-list').classList.add('on'); box.innerHTML = '';
+  const inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = o.placeholder || 'Artist, album or song…'; inp.setAttribute('aria-label', 'Search ' + o.title); inp.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px';
+  const out = document.createElement('div');
+  const note = t => { out.innerHTML = ''; const d = document.createElement('div'); d.className = 'none'; d.textContent = t; out.appendChild(d); };
+  const head = t => { const d = document.createElement('div'); d.className = 'none'; d.style.cssText = 'text-align:left;margin:8px 0 2px;font-weight:600'; d.textContent = t; out.appendChild(d); };
+  const btn = (par, [small, text, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = small; b.lastChild.textContent = text; b.title = text; b.addEventListener('click', fn); par.appendChild(b); return b; };
+  box.appendChild(inp);
+  if (o.foot && o.foot.length) {                                   // the source's lists (Albums, Artists, Playlists ...), one under another below the search box
+    const row = document.createElement('div'); row.className = 'rs-btns'; o.foot.forEach(f => btn(row, f)); box.appendChild(row);
+  }
+  box.appendChild(out);
+  const idle = async () => { if (o.home) { out.innerHTML = ''; if (o.home(out, note, head, btn)) return; } note(o.hint || 'Type at least two letters.'); if (o.status) { try { const s = await o.status(); if (s && !inp.value.trim()) note(s); } catch (e) { } } };
+  const run = async () => {
+    const q = inp.value.trim(), my = ++rsSeq; if (q.length < 2) { idle(); return; }
+    note('Searching…'); let groups; try { groups = await o.search(q); } catch (e) { if (my === rsSeq) note(e.message || String(e)); return; }
+    if (my !== rsSeq) return;
+    if (typeof groups === 'string') { note(groups); return; }
+    out.innerHTML = ''; let n = 0;
+    for (const [h, rows] of groups) { if (!rows.length) continue; head(h); rows.forEach(r => btn(out, r)); n += rows.length; }
+    if (!n) note('Nothing found for “' + q + '”.');
+  };
+  inp.addEventListener('input', () => { clearTimeout(rsTimer); rsTimer = setTimeout(run, 350); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(rsTimer); run(); } });
+  inp.addEventListener('input', () => { if (!inp.value.trim()) { clearTimeout(rsTimer); rsSeq++; idle(); } });
+  idle(); setTimeout(() => inp.focus(), 60);
+}
+/* another UPnP media server (a NAS): search it (the app keeps a list of its songs), or browse its folders */
+async function mdPlay(src, body, label) {
+  const box = $('#rcr-items'); box.innerHTML = ''; const d = document.createElement('div'); d.className = 'none'; d.textContent = 'Starting "' + label + '"... the Roku can take a few seconds'; box.appendChild(d);
+  try { const r = await fetch('/api/media/play', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ src }, body)), signal: AbortSignal.timeout(90000) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'failed');
+    remGoNp(); $('#rcr-list').classList.remove('on'); $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'Playing "' + label + '" (' + j.tracks + ' track' + (j.tracks > 1 ? 's' : '') + ')'; setTimeout(remNpPoll, 3000);
+  } catch (e) { d.textContent = 'Could not play it: ' + (e.name === 'TimeoutError' ? 'the Roku did not answer in time' : (e.message || e)); }
+}
+async function remMedia(src, name) {
+  $('#rcr-lt').textContent = name; const box = $('#rcr-items'); $('#rcr-list').classList.add('on'); box.innerHTML = '<div class="none">Asking ' + name.replace(/[<&]/g, '') + '…</div>';
+  let h; try { h = await (await fetch('/api/media/home?src=' + encodeURIComponent(src))).json(); } catch (e) { h = { error: String(e.message || e) }; }
+  if (h.error) { box.innerHTML = '<div class="none"></div>'; box.firstChild.textContent = h.error; return; }
+  const ICON = n => /artist/i.test(n) ? '♪' : /album/i.test(n) ? '◉' : /playlist/i.test(n) ? '☰' : /genre/i.test(n) ? '♬' : '▤';
+  const idx = s => s.ready ? '' : s.busy ? 'Getting the list of songs from ' + name + ' for searching: ' + (s.done || 0).toLocaleString() + (s.total ? ' of ' + s.total.toLocaleString() : '') + '… You can browse below meanwhile.' : (s.error || '');
+  remSearchScreen({ title: h.name || name, placeholder: 'Search ' + (h.name || name) + ': artist, album or song…', hint: 'Type an artist, album or song, or choose below.',
+    status: async () => { const s = (await (await fetch('/api/media/search?src=' + encodeURIComponent(src) + '&q=')).json()); return idx(s); },
+    search: async q => {
+      const j = await (await fetch('/api/media/search?src=' + encodeURIComponent(src) + '&q=' + encodeURIComponent(q))).json(); if (j.error) throw new Error(j.error);
+      if (!j.ready) return idx(j) || 'The list of songs is not ready yet.';
+      return [['Artists', j.artists.map(a => ['♪', a.artist + '  (' + a.tracks + ')', () => mdPlay(src, { kind: 'artist', artist: a.artist }, a.artist)])],
+              ['Albums', j.albums.map(a => ['◉', (a.artist ? a.artist + ' – ' : '') + a.album, () => mdPlay(src, { kind: 'album', artist: a.artist, album: a.album }, a.album)])],
+              ['Songs', j.songs.map(x => ['♫', x.title + (x.artist ? ' – ' + x.artist : ''), () => mdPlay(src, { kind: 'song', id: String(x.n) }, x.title)])]];
+    },
+    foot: (h.cats || []).map(c => [ICON(c.name), c.name, () => remMediaBrowse(src, name, c.id, c.name, [])]) });
+}
+let mdSeq = 0, mdTimer = null;
+async function remMediaBrowse(src, name, id, title, stack, start, q, refocus) {
+  start = start || 0; q = q || ''; const my = ++mdSeq; $('#rcr-lt').textContent = name; const box = $('#rcr-items'); $('#rcr-list').classList.add('on');
+  const add = (small, text, fn, sub) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = small; b.lastChild.textContent = text + (sub ? '  -  ' + sub : ''); b.title = text; b.addEventListener('click', fn); box.appendChild(b); };
+  const note = t => { const d = document.createElement('div'); d.className = 'none'; d.textContent = t; box.appendChild(d); };
+  const here = { id, title }, st = stack.concat([here]);
+  box.innerHTML = '';
+  add('←', 'Back', () => stack.length ? remMediaBrowse(src, name, stack[stack.length - 1].id, stack[stack.length - 1].title, stack.slice(0, -1)) : remMedia(src, name));
+  const hd = document.createElement('div'); hd.className = 'none'; hd.style.cssText = 'text-align:left;margin:6px 0 2px;font-weight:600'; hd.textContent = title; box.appendChild(hd);
+  const mkF = v => { const f = document.createElement('input'); f.type = 'search'; f.value = v; f.placeholder = 'Filter ' + title + '…'; f.setAttribute('aria-label', f.placeholder); f.style.cssText = 'width:100%;box-sizing:border-box;margin:4px 0 8px;font-size:16px'; box.appendChild(f);
+    f.addEventListener('input', () => { clearTimeout(mdTimer); mdTimer = setTimeout(() => remMediaBrowse(src, name, id, title, stack, 0, f.value.trim(), true), 500); }); return f; };   // the server is asked again as you type: its lists come 200 at a time
+  let f = null;
+  if (q || refocus) { f = mkF(q); if (refocus) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
+  if (q) note('Looking through ' + title + '…');
+  let j; try { j = await (await fetch('/api/media/browse?src=' + encodeURIComponent(src) + '&id=' + encodeURIComponent(id) + '&start=' + start + '&q=' + encodeURIComponent(q))).json(); } catch (e) { if (my === mdSeq) note('Could not ask ' + name + '.'); return; }
+  if (my !== mdSeq) return;                                               // typed on meanwhile: a newer answer is coming
+  if (q) box.removeChild(box.lastChild);
+  if (j.error) { note(j.error); return; }
+  if (!f && j.total > 8) mkF('');
+  if (!j.items.length) { note(q ? 'Nothing matches.' : 'Nothing here.'); return; }
+  if (j.tracks) add('▶', 'Play all', () => mdPlay(src, { kind: 'container', id }, title));
+  for (const it of j.items) {
+    if (it.kind === 'track') add('♫', it.name, () => mdPlay(src, { kind: 'track', id: it.id }, it.name), it.sub);
+    else add('▤', it.name || '(no name)', () => remMediaBrowse(src, name, it.id, it.name || 'Folder', st));
+  }
+  if (start + j.items.length < j.total) add('↓', 'More (' + (start + j.items.length).toLocaleString() + ' of ' + j.total.toLocaleString() + ')', () => remMediaBrowse(src, name, id, title, stack, start + j.items.length));
+}
+/* the search and lists keys (app mode) work on the source in use (the line under the Roku label) */
+function remSrcSearch() {
+  const s = remSrc || {};
+  if (s.id === 'lyrion') return remLyrion();
+  if (s.id === 'app') return fmOk ? remFind(s.name) : remMusic();
+  if (String(s.id).startsWith('upnp:')) return remMedia(s.id, s.name);
+  if (String(s.id).startsWith('roku:')) { $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'The app cannot search ' + s.name + ': use Roku mode and the Roku\'s own menu.'; return; }
+  return remRadioSearch();
+}
+async function remSrcLists() {
+  const s = remSrc || {};
+  if (s.id === 'lyrion') return remLyrion('playlists', '', 'Playlists', '', [{}]);
+  if (s.id === 'app') return remMusic();
+  if (String(s.id).startsWith('upnp:')) {                                         // the server's own playlist folder ("Playlist" on a Synology), else its screen
+    let h = null; try { h = await (await fetch('/api/media/home?src=' + encodeURIComponent(s.id))).json(); } catch (e) { }
+    const c = h && !h.error && (h.cats || []).find(x => /playlist/i.test(x.name));
+    return c ? remMediaBrowse(s.id, s.name, c.id, c.name, []) : remMedia(s.id, s.name);
+  }
+  if (String(s.id).startsWith('roku:')) { $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'The app cannot list ' + s.name + ': use Roku mode and the Roku\'s own menu.'; return; }
+  return remRadio();
+}
+/* Internet Radio on the search screen: find a station in the radio-browser directory (as on the Stations page) and play it; your presets below */
+function remRadioSearch() {
+  remSearchScreen({ title: 'Internet Radio', placeholder: 'Search for a station…', hint: 'Type part of a station name, or choose your presets below.',
+    search: async q => {
+      const r = await fetch('/api/radio/search?' + new URLSearchParams({ name: q, country: 'GB', tag: '' })); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || 'search failed');
+      return [['Stations', (j.stations || []).map(st => ['\u266B', st.name + (st.bitrate ? '  -  ' + st.bitrate + 'k' : ''), () => remPlayStation(st)])]];
+    },
+    foot: [['\u2630', 'Presets', () => remRadio()]] });
+}
+async function remPlayStation(st) {
+  const box = $('#rcr-items'); box.innerHTML = '<div class="none"></div>'; const d = box.firstChild; d.textContent = 'Starting ' + st.name + '… the Roku can take a few seconds';
+  const relay = srNeedsRelay(st); if (relay && !proxyBase) { d.textContent = 'This station needs the relay, and this PC has no network address for it (start the app with --lan).'; return; }
+  try { const r = await rc('s', ['PlayStation ' + await srUrl(st, relay)], st.name); if (!r[0].lines.join(' ').includes('OK')) throw new Error('the Roku said: ' + r[0].lines.join(' '));
+    srcSet('radio', 'Internet Radio'); remGoNp(); $('#rcr-list').classList.remove('on'); $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'Playing ' + st.name + '. Add it to a preset on the Presets page to keep it.'; setTimeout(remNpPoll, 3000);
+  } catch (e) { d.textContent = 'Could not play it: ' + (e.message || e); }
+}
+/* the Source key (app mode) lists where music can come from: Internet Radio, Lyrion (when it answers), this app's media server and any other
+   media server found on the network. The choice is kept for each SoundBridge, and follows what starts playing. In Roku mode the key goes to the Roku. */
+let remSrcPass = false, remSrc = { id: 'radio', name: 'Internet Radio' };
+function remSrcShow() { const b = $('#rcr-src'); if (b) { b.hidden = remPaused || !remSrc.name; b.textContent = '\u21C4 ' + remSrc.name; }
+  const f = $('#rcr-find'); if (f) f.style.visibility = remSrc.id === 'app' && !fmOk ? 'hidden' : '';  }     // search: hidden only when the source is this app's server and it is off
+async function remSrcPoll() { try { const j = await (await fetch('/api/source')).json(); if (j && j.id) { remSrc = j; remSrcShow(); } } catch (e) { } }
+$('#rcr-src').addEventListener('click', () => { if (!remPaused) remSources(); });
+function srcSet(id, name) { remSrc = { id, name: name || remSrc.name }; remSrcShow(); return fetch('/api/source', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, name: name || '' }) }).then(r => r.json()).then(j => { if (j && j.id) remSrc = j; remSrcShow(); return remSrc; }).catch(() => remSrc); }
+async function remSources() {
+  $('#rcr-lt').textContent = 'Source'; const box = $('#rcr-items'); $('#rcr-list').classList.add('on'); box.innerHTML = '<div class="none">Looking for music sources…</div>';
+  let j; try { j = await (await fetch('/api/sources', { signal: AbortSignal.timeout(30000) })).json(); } catch (e) { box.innerHTML = '<div class="none"></div>'; box.firstChild.textContent = 'Could not list the sources: ' + (e.message || e); return; }
+  if (!$('#rcr-list').classList.contains('on') || $('#rcr-lt').textContent !== 'Source') return;           // closed or moved on while it looked
+  remSrc = j.selected || remSrc; remSrcShow(); box.innerHTML = '';
+  const ICON = { radio: '♫', lyrion: '◎', app: '☰', upnp: '▤', roku: '▤' };
+  const open = s => {
+    if (s.kind === 'radio') return remRadio();
+    if (s.kind === 'lyrion') return remLyrion();
+    if (s.kind === 'app') return fmOk ? remFind(s.name) : remMusic();       // search the music folder (playlists at the bottom); no music folder: the playlists
+    if (s.kind === 'upnp') return remMedia(s.id, s.name);
+    $('#rcr-list').classList.remove('on'); $('#rcr-msg').style.color = 'var(--muted)'; $('#rcr-msg').textContent = 'Source: ' + s.name + '. The app did not find this server on the network itself, so it cannot browse it; use Roku mode and the Roku\'s own menu.';
+  };
+  for (const s of j.sources || []) {
+    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<small></small><span></span>'; b.firstChild.textContent = ICON[s.kind] || '▤'; b.lastChild.textContent = s.name; b.title = s.sub || s.name;
+    if (s.id === remSrc.id) { b.style.borderColor = 'var(--accent)'; const k = document.createElement('small'); k.textContent = '✓'; k.style.minWidth = '0'; b.appendChild(k); b.title += ' (the source now)'; }
+    b.addEventListener('click', () => { srcSet(s.id, s.name); open(s); }); box.appendChild(b);
+  }
 }
 document.querySelector('#rcremote [data-k="CK_SOURCE"]').addEventListener('click', e => { if (remSrcPass) { remSrcPass = false; return; } if (!remPaused) { e.stopImmediatePropagation(); remSources(); } }, true);
 /* the play queue: what is lined up on the Roku. Tap a track to jump to it, tap the cross to take it out. */
@@ -2411,7 +2587,7 @@ function remBrightUI(on) {                                          // relabel t
   else if (box.classList.contains('hint')) { box.classList.remove('hint'); sp.textContent = lastNpTxt; rcrNpFit(); }
 }
 async function remPause(on) { try { await fetch('/api/pause', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on, minutes: 120 }) }); remPaused = on; remToggleAt = Date.now(); } catch (e) { $('#rcr-msg').textContent = String(e); } remViewUI(); }
-function remViewUI() { if (typeof npInfoAvail === 'function') npInfoAvail(); if (!remPaused) remMenuOpen = false; ['#rcr-layout', '#rcr-auto'].forEach(q => { const x = $(q); if (!x) return; x.style.display = ''; if (remPaused) { x.disabled = true; x.style.opacity = '.4'; x.style.cursor = 'not-allowed'; x.dataset.t0 = x.dataset.t0 || x.title; x.title = "Not available while the Roku's own screen is showing"; } else { x.style.opacity = ''; x.style.cursor = ''; if (x.dataset.t0) { x.title = x.dataset.t0; delete x.dataset.t0; } x.disabled = false; } }); if (typeof remAutoUI === 'function') remAutoUI(); remVizKeys(remPaused && !remMenuOpen); const b = $('#rcr-view'); if (!b) return; b.classList.toggle('hl', remPaused); b.classList.toggle('hl-yellow', remPaused); b.innerHTML = '<i class="ic">&#9635;</i>' + (remPaused ? 'roku' : 'app'); b.title = remPaused ? "Showing the Roku's own screen: press to go back to the app display" : "Showing the app display: press to show the Roku's own screen"; }
+function remViewUI() { if (typeof npInfoAvail === 'function') npInfoAvail(); if (typeof remSrcShow === 'function') remSrcShow(); if (!remPaused) remMenuOpen = false; ['#rcr-layout', '#rcr-auto'].forEach(q => { const x = $(q); if (!x) return; x.style.display = ''; if (remPaused) { x.disabled = true; x.style.opacity = '.4'; x.style.cursor = 'not-allowed'; x.dataset.t0 = x.dataset.t0 || x.title; x.title = "Not available while the Roku's own screen is showing"; } else { x.style.opacity = ''; x.style.cursor = ''; if (x.dataset.t0) { x.title = x.dataset.t0; delete x.dataset.t0; } x.disabled = false; } }); if (typeof remAutoUI === 'function') remAutoUI(); remVizKeys(remPaused && !remMenuOpen); const b = $('#rcr-view'); if (!b) return; b.classList.toggle('hl', remPaused); b.classList.toggle('hl-yellow', remPaused); b.innerHTML = '<i class="ic">&#9635;</i>' + (remPaused ? 'roku' : 'app'); b.title = remPaused ? "Showing the Roku's own screen: press to go back to the app display" : "Showing the app display: press to show the Roku's own screen"; }
 let remMenuOpen = false;                      // Roku view mode: the arrow keys choose the Roku's own view (they do nothing on the Roku's screen otherwise)
 const VIZ_LIST = ['Horizontal VU-Meter', 'Clock', 'Vertical VU-Meter', 'Voice Print', 'Frequency Analyzer', 'Oscilloscope'];
 const VIZ_KEYS = { CK_WEST: ['&#9664;', 'prev view'], CK_EAST: ['&#9654;', 'next view'], CK_NORTH: ['&#9650;', 'full'], CK_SOUTH: ['&#9660;', 'partial'] };
@@ -2569,7 +2745,7 @@ function remPauseUI(paused, held) {                              // the play / p
 }
 const REM_MENU_KEYS = new Set(['CK_SOURCE', 'CK_PLAYLISTS', 'CK_NORTH', 'CK_SOUTH', 'CK_EAST', 'CK_WEST', 'CK_SELECT', 'CK_MENU', 'CK_EXIT', 'CK_SEARCH']);
 /* lists: with the app in control it opens the playlist menu here (like radio); with the Roku's own screen showing it is the Roku's own Playlists key */
-document.querySelector('#rcremote [data-k="CK_PLAYLISTS"]').addEventListener('click', e => { if (!remPaused) { e.stopImmediatePropagation(); remMusic(); } }, true);
+document.querySelector('#rcremote [data-k="CK_PLAYLISTS"]').addEventListener('click', e => { if (!remPaused) { e.stopImmediatePropagation(); remSrcLists(); } }, true);
 document.querySelectorAll('#rcremote .rk[data-k]').forEach(b => b.addEventListener('click', async () => {
   const key = b.dataset.k;
   if (key === 'CK_POWER') {                                                              // the power key: standby (stops what is playing, shows the standby screen) / back on
@@ -3740,6 +3916,17 @@ let rsDevM = '', rsDevN = '';
 function rsDevShow() { const e = $('#rs-dev-sum'); if (e) e.textContent = [rsDevN, rsDevM].filter(Boolean).join(' - ') || 'name and type'; }
 function rsDevSum(n) { rsDevN = (n || '').trim(); rsDevShow(); }
 function rsDevModel(m) { rsDevM = String(m || '').trim(); rsDevShow(); }
+/* the header's source pill: where the music comes from (the Remote's source) and what the Roku is doing */
+function srcPill(s) {
+  const b = $('#srcpill'); if (!b) return;
+  if (!s.connected && !s.released) { b.style.display = 'none'; return; }
+  if (s.source && s.source.id && typeof remSrc !== 'undefined') { remSrc = s.source; if (typeof remSrcShow === 'function') remSrcShow(); }
+  const st = s.npFresh === false ? '' : String((s.np && s.np.state) || ''), what = s.standby ? 'Standby' : /Play/.test(st) ? 'Now playing' : /Pause/.test(st) ? 'Paused' : /Buffer|Connect/.test(st) ? 'Starting' : /Stop/.test(st) ? 'Stopped' : '';
+  const name = (s.source && s.source.name) || '';
+  b.firstChild.textContent = '\u21C4 ' + [name, what].filter(Boolean).join(' \u00B7 ');
+  b.style.display = name || what ? '' : 'none';
+}
+$('#srcpill').addEventListener('click', () => { if (!$('#rcremote').classList.contains('on')) remOpen(true); setTimeout(() => { if (!remPaused) remSources(); }, 200); });
 function setStatus(kind, text){
   { const c = $('#rs-conn-sum'); if (c) { const ip = (window.lastCfg && window.lastCfg.ip) || '', col = kind === 'ok' ? '#3ecf6b' : kind === 'warn' ? '#f2b862' : '#e5534b';
     c.textContent = ''; const d = document.createElement('i'); d.style.cssText = 'display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:baseline;background:' + col + (kind === 'ok' ? ';box-shadow:0 0 6px ' + col : '');
@@ -3812,10 +3999,12 @@ function apply(s, first){
   if (s.ui) { if (uiStamp === null) uiStamp = s.ui; else if (s.ui !== uiStamp) { location.reload(); return; } }
   scene = [].concat(s.scene || []);
   if (s.widgetTypes && !wtypeList.length) { wtypeList = [].concat(s.widgetTypes); wtypeList.forEach(x => wtypes[x.type] = x); }
-  if (first) { fill(s.config); loaded = true; textGuard(); }
+  if (first) { fill(s.config); loaded = true; textGuard();
+    if (s.np && /Play|Pause/.test(String(s.np.state || '')) && s.npFresh !== false && (s.config || {}).mode !== 'auto') remGoNp(); }      // something is playing: open on Now playing
   if (s.released && !s.error) setStatus('ok', 'Connected');          // the app has let go of the display on purpose: the Roku is still there
   else if (s.connected) setStatus('ok', 'Connected');
   else setStatus(s.error ? 'bad' : 'warn', s.error ? 'Not connected: ' + s.error : 'Connecting…');
+  srcPill(s);
   if (s.playlist) { plNow = s.playlist; plMark(); updatePlInfo(); }
   if (!$('#st-roku').textContent.startsWith('Testing')) $('#st-roku').textContent = s.connected ? '✔ Connected to ' + s.config.ip : '✘ ' + (s.error || 'Connecting…');
   const ha = s.ha || {};
@@ -4549,7 +4738,7 @@ function muMenu(d, st) {                                                        
   const el = $('#mu-menustate'); if (!el) return;
   const t = d.enabled === false ? 'Switched off' : st.running ? 'Running (' + (d.name || 'server') + ')' : (!d.musicDir && !(d.playlists || []).length) ? 'Not configured' : 'Not running';
   el.dataset.s = d.enabled === false || t === 'Not configured' ? 'off' : st.running ? 'run' : 'down'; el.parentNode.title = 'Music server: ' + t;
-  { const f = $('#rcr-find'); if (f) f.style.visibility = st.running && d.enabled !== false ? '' : 'hidden'; }                // Find needs this app's own music server
+  fmOk = !!(st.running && d.enabled !== false); if (typeof remSrcShow === 'function') remSrcShow();                // searching your music folder needs this app's own music server
 }
 async function muMenuLoad() { try { const j = await (await fetch('/api/playlists')).json(); muMenu(j.doc || {}, j.status || {}); } catch (e) { } }
 muMenuLoad(); setInterval(() => { if (mode !== 'music') muMenuLoad(); }, 30000);

@@ -127,7 +127,8 @@ def _clean_item(it):
 def clean(d, old=None):
     """A stored document from whatever the page sent: only known fields, bounded sizes."""
     old = old or _default()
-    out = {'udn': old['udn'], 'enabled': bool(d.get('enabled', old.get('enabled', True))), 'updateId': int(old.get('updateId') or 1) + 1}
+    out = {'udn': old['udn'], 'enabled': bool(d.get('enabled', old.get('enabled', True))), 'updateId': int(old.get('updateId') or 1) + 1,
+           'announced': str(old.get('announced') or ''), 'oldNames': [str(x)[:60] for x in (old.get('oldNames') or [])][:5]}     # (kept by the app, not taken from the page)
     out['name'] = ' '.join(str(d.get('name') or old.get('name') or 'Roku UI playlists').split())[:60] or 'Roku UI playlists'
     md = str(d.get('musicDir') if 'musicDir' in d else old.get('musicDir') or '').strip()
     if md and not os.path.isdir(md) and os.path.isdir('/music') and re.match(r'^/(volume\d*|mnt|share|srv|data)/', md):
@@ -159,6 +160,8 @@ def load():
                     d = json.load(f)
                 base = _default()
                 base['udn'] = str(d.get('udn') or base['udn'])
+                base['announced'] = str(d.get('announced') or '')
+                base['oldNames'] = d.get('oldNames') or []
                 _doc.update(clean(d, base))
                 _doc['updateId'] = int(d.get('updateId') or 1)
             except (OSError, ValueError):
@@ -243,7 +246,7 @@ def _unb64(s):
 def cover_bytes(url):
     """The cover picture of a song this server is serving (its address is the url): the picture in the file's tags, else folder.jpg and the like."""
     import lyrion
-    if lyrion.is_url(url):                                                     # a song from the Lyrion page: Lyrion has the cover
+    if lyrion.is_song(url):                                                     # a song from the Lyrion page: Lyrion has the cover
         return lyrion.cover_bytes(url)
     m = re.search(r'/f/([A-Za-z0-9_\-]+)\.\w+$', str(url).split('?')[0])
     if not m:
@@ -875,14 +878,14 @@ def _local_ip_for(peer):
         return (lan_ips() or ['127.0.0.1'])[0]
 
 
-def _targets():
-    udn = 'uuid:' + load()['udn']
+def _targets(udn=None):
+    udn = 'uuid:' + (udn or load()['udn'])
     return [('upnp:rootdevice', udn + '::upnp:rootdevice'), (udn, udn), (DEV_TYPE, udn + '::' + DEV_TYPE),
             (CD_TYPE, udn + '::' + CD_TYPE), (CM_TYPE, udn + '::' + CM_TYPE)]
 
 
-def _notify(sock, ip, port, nts):
-    for nt, usn in _targets():
+def _notify(sock, ip, port, nts, udn=None):
+    for nt, usn in _targets(udn):
         msg = (f'NOTIFY * HTTP/1.1\r\nHOST: {MCAST}:1900\r\nNT: {nt}\r\nNTS: {nts}\r\nUSN: {usn}\r\n')
         if nts == 'ssdp:alive':
             msg += f'LOCATION: http://{ip}:{port}/desc.xml\r\nCACHE-CONTROL: max-age=1800\r\nSERVER: RokuUI/1.0 UPnP/1.0 RokuUI/1.0\r\n'
@@ -921,6 +924,11 @@ def _ssdp_loop(stop, port):
     last = 0.0
     try:
         while not stop.is_set():
+            old = _renamed()
+            if old:                                                # renamed: the Roku keeps the name it first saw for a server, so the old one says goodbye and a new one (same files, new name) says hello
+                for ip, t in tx.items():
+                    _notify(t, ip, port, 'ssdp:byebye', old)
+                last = 0.0
             if time.time() - last > 600:
                 for ip, t in tx.items():
                     _notify(t, ip, port, 'ssdp:alive')
@@ -948,6 +956,34 @@ def _ssdp_loop(stop, port):
             _notify(t, ip, port, 'ssdp:byebye')
             t.close()
         rx.close()
+
+
+def names():
+    """The server's name and the names it had before (the Roku may still list it under one of those)."""
+    d = load()
+    return [d['name']] + [n for n in d.get('oldNames') or [] if n != d['name']]
+
+
+def _renamed():
+    """If the name differs from the one last announced: give the server a new identity (udn) and return the old udn (to say goodbye), else None.
+    The first time (nothing recorded yet) only a name other than the first default counts as a rename."""
+    with _lock:
+        d = load()
+        was = d.get('announced') or ''
+        if was == d['name']:
+            return None
+        if not was and d['name'] == 'Roku UI playlists':
+            d['announced'] = d['name']
+            _save()
+            return None
+        old = d['udn']
+        prev = was or 'Roku UI playlists'
+        d['oldNames'] = ([prev] + [n for n in d.get('oldNames') or [] if n not in (prev, d['name'])])[:5]
+        d['udn'] = str(uuid.uuid4())
+        d['announced'] = d['name']
+        d['updateId'] = int(d.get('updateId') or 1) + 1
+        _save()
+        return old
 
 
 def _reply(addr, nt, usn, port):
@@ -1004,5 +1040,5 @@ def stop():
 
 
 def status():
-    return {'running': _run['on'], 'port': _run['port'], 'ips': _run['ips'] or lan_ips(), 'error': _run['error'], 'name': load()['name'],
+    return {'running': _run['on'], 'port': _run['port'], 'ips': _run['ips'] or lan_ips(), 'error': _run['error'], 'name': load()['name'], 'names': names(),
             'musicOk': bool(_root()), 'docker': os.path.exists('/.dockerenv'), 'musicMount': os.path.isdir('/music')}

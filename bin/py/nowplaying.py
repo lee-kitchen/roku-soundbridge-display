@@ -389,7 +389,7 @@ def _np_cover(v):
     fl = S.np.get('fields') or {}
     url = str(fl.get('resource[0] url') or '')
     import lyrion
-    if url and ('/f/' in url or lyrion.is_url(url)):
+    if url and ('/f/' in url or lyrion.is_song(url)):
         import images
         nm = images.music_name(fl.get('artist'), fl.get('album'), fl.get('title'))
         pf = images.music_file(nm)
@@ -409,7 +409,7 @@ def _np_cover(v):
             _cover['art'] = art
         if _cover['art']:
             return _cover['art']
-        if lyrion.is_url(url):                                                 # no cover from Lyrion: a disc instead of a station logo
+        if lyrion.is_song(url):                                                 # no cover from Lyrion: a disc instead of a station logo
             return lyrion.logo(32)
     return _station_logo(v)
 
@@ -428,6 +428,24 @@ def _station_logo(v):
         have.update({k.lower(): k for k in images.radio_files() if k.lower() not in have})
         fn = next((have['radio - ' + k.lower() + '.png'] for k in names if 'radio - ' + k.lower() + '.png' in have), '')
     return images.icon_cmds(fn, 60, 32, 'normal') if fn else None
+
+
+def station_icon_file(name):
+    """The picture file for a station name, found as the display finds it (the Remote's radio list shows it), or ''."""
+    import images
+    k = str(name or '').strip().lower()
+    if not k:
+        return ''
+    fn = (S.cfg['np'].get('stationIcons') or {}).get(k, '')
+    if not fn:
+        try:
+            have = {f.lower(): f for f in os.listdir(images.IMG_DIR)}
+        except OSError:
+            have = {}
+        have.update({x.lower(): x for x in images.radio_files() if x.lower() not in have})
+        fn = have.get('radio - ' + k + '.png', '')
+    p = images.image_path(fn) if fn else ''
+    return p if p and os.path.isfile(p) else ''
 
 
 def _np_styles():
@@ -539,7 +557,7 @@ def _np_cover16(v):
             return ic
     url = str((S.np.get('fields') or {}).get('resource[0] url') or '')
     import lyrion
-    if url and ('/f/' in url or lyrion.is_url(url)):
+    if url and ('/f/' in url or lyrion.is_song(url)):
         fl16 = S.np.get('fields') or {}
         pf = images.music_file(images.music_name(fl16.get('artist'), fl16.get('album'), fl16.get('title')))
         try:
@@ -555,7 +573,7 @@ def _np_cover16(v):
                 _cover16['art'] = None
         if _cover16['art']:
             return _cover16['art']
-        if lyrion.is_url(url):
+        if lyrion.is_song(url):
             return lyrion.logo(16)
     names = [x for x in (str(v.get('station') or '').strip(), str(v.get('artist') or '').strip(), str(v.get('title') or '').strip()) if x]
     icons = S.cfg['np'].get('stationIcons') or {}

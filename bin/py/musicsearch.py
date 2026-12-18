@@ -88,6 +88,33 @@ def search(q, limit=40):
     return {'ready': bool(_IDX['at']), 'busy': _IDX['busy'], 'artists': art, 'albums': alb, 'songs': songs, 'error': _IDX['error'], 'count': len(_IDX['files'])}
 
 
+def lists(kind, artist='', album=''):
+    """The music folder by artist / album (folders Artist/Album/song): 'artists', 'albums' (all, or one artist's) or 'tracks' (one album, or an artist's loose songs)."""
+    st = {'ready': bool(_IDX['at']), 'busy': _IDX['busy'], 'error': _IDX['error'], 'count': len(_IDX['files'])}
+    if kind == 'artists':
+        c = {}
+        for p, _n in _IDX['files']:
+            ar = _parts(p)[0]
+            if ar:
+                c[ar] = c.get(ar, 0) + 1
+        return dict(st, items=[{'artist': a, 'tracks': n} for a, n in sorted(c.items(), key=lambda x: x[0].lower())])
+    if kind == 'albums':
+        c = {}
+        for p, _n in _IDX['files']:
+            ar, al, _t = _parts(p)
+            if al and (not artist or ar == artist):
+                c[(ar, al)] = c.get((ar, al), 0) + 1
+        return dict(st, items=[{'artist': a, 'album': b, 'tracks': n} for (a, b), n in sorted(c.items(), key=lambda x: (x[0][1].lower(), x[0][0].lower()))])
+    if kind == 'tracks':
+        out = []
+        for p, _n in _IDX['files']:
+            ar, al, ti = _parts(p)
+            if ar == artist and al == album:
+                out.append({'path': p, 'artist': ar, 'album': al, 'title': ti})
+        return dict(st, items=out)
+    raise ValueError('unknown list')
+
+
 def tracks_for(kind, path='', artist='', album=''):
     if kind == 'song':
         return [path] if any(p == path for p, _ in _IDX['files']) else []
@@ -187,12 +214,12 @@ def _open_and_play(idx, name, files, title=None, jump=True):
         l = _run(['GetActiveServerInfo'])[0]
         return {k.strip(): v.strip() for k, v in (x.split(': ', 2)[1:] for x in l if x.count(': ') >= 2 and x.startswith('GetActiveServerInfo: '))}
     try:
-        if jump and active().get('Name') != name:     # (not for Lyrion: the Roku's last music server may be one that is unavailable, and the key would take it there)
+        if jump and active().get('Name') not in upnp.names():     # (not for Lyrion: the Roku's last music server may be one that is unavailable, and the key would take it there)
             # playing a radio station leaves the Roku "connected" to Internet Radio: its own "last music server" key moves it off
             _run(['IrDispatchCommand CK_LAST_MUSIC_SERVER'])
             for _ in range(10):
                 time.sleep(1)
-                if active().get('Name') == name:
+                if active().get('Name') in upnp.names():
                     break
     except ValueError:
         pass
@@ -224,7 +251,7 @@ def play(kind, path='', artist='', album=''):
     name = upnp.load()['name']
     ls = _run(['ListServers'])[0]
     servers = [l.split(': ', 1)[1] for l in ls if l.startswith('ListServers: ') and 'ListResult' not in l]
-    idx = [i for i, n in enumerate(servers) if n == name]
+    idx = [i for nm in upnp.names() for i, n in enumerate(servers) if n == nm]     # its name now first, then names it had before (the Roku may still list an old one)
     if not idx:
         raise ValueError(f'the Roku cannot see the media server "{name}" (Music page): check that it is switched on')
     n = _open_and_play(idx, name, files)
@@ -243,7 +270,7 @@ def play_folder(title, count):
     name = upnp.load()['name']
     ls = _run(['ListServers'])[0]
     servers = [l.split(': ', 1)[1] for l in ls if l.startswith('ListServers: ') and 'ListResult' not in l]
-    idx = [i for i, n in enumerate(servers) if n == name]
+    idx = [i for nm in upnp.names() for i, n in enumerate(servers) if n == nm]     # its name now first, then names it had before (the Roku may still list an old one)
     del WHY[:]
     if not idx:
         WHY.append('the unit does not list a server called ' + name + ': ' + ', '.join(servers))
