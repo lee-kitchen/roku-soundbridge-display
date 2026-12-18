@@ -7,7 +7,7 @@ import uuid
 
 import countdown
 
-from util import APP, FONT_H, TRANSITIONS, S, clamp, to_bool, to_int
+from util import APP, FONT_H, TRANSITIONS, S, clamp, save_json, to_bool, to_int
 from feeds import HEADLINE_FEEDS
 
 # ---- widget registry (the page reads this through /api/state) ----
@@ -717,8 +717,7 @@ def load_config(ip=None):
 
 
 def save_config():
-    with open(S.config_path, 'w', encoding='utf-8') as f:
-        json.dump(S.cfg, f, indent=2)
+    save_json(S.config_path, S.cfg, indent=2)
 
 
 def get_custom_layout(name):

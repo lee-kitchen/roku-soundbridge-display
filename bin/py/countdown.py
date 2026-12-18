@@ -216,7 +216,7 @@ def add_countdown_scene(s, c):
     secs = int((tdt - nowdt).total_seconds())
     if lay == 'dhm':
         big, sm = ('Done', 'since') if secs <= 0 else (f'{secs // 86400}d {secs // 3600 % 24:02d}h {secs // 60 % 60:02d}m', 'until')
-    sig = f'{lay}|{cd.get('iconL', True)}{cd.get('iconR', True)}{cd.get('iconLN')}{cd.get('iconRN')}|{ev["id"]}|{name}|{ev.get("icon")}|{big}|{sm}|{_when(tdt, ev)}|{nowdt:%d%H%M}|{T.face}{T.px}{T.bold}{T.font}'
+    sig = f'{lay}|{cd.get("iconL", True)}{cd.get("iconR", True)}{cd.get("iconLN")}{cd.get("iconRN")}|{ev["id"]}|{name}|{ev.get("icon")}|{big}|{sm}|{_when(tdt, ev)}|{nowdt:%d%H%M}|{T.face}{T.px}{T.bold}{T.font}'
     S.group = 'countdown:' + str(hash(sig))
     nowtxt = nowdt.strftime('%a %d %b %Y  %H:%M')
 

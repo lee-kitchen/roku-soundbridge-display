@@ -1,5 +1,6 @@
 """Shared helpers and global state for the Roku display UI."""
 import contextlib
+import json
 import os
 import re
 import threading
@@ -19,6 +20,33 @@ try:
 except OSError:
     pass
 LOCK = threading.RLock()                                                  # guards cfg + scene state shared by the display loop and the web threads
+_SAVE_LOCK = threading.Lock()                                             # one save at a time (several web threads can save the same file at once)
+
+
+def save_json(path, data, **dump_args):
+    """Write data to path as JSON without ever leaving a half-written file: it goes to a temporary file first, which then
+    replaces the old one in a single step. A power cut or crash mid-save leaves the previous file whole."""
+    with _SAVE_LOCK:
+        for attempt in range(3):
+            try:
+                text = json.dumps(data, **dump_args)                      # made into text first, so a failure here touches no file
+                break
+            except RuntimeError:                                          # another thread changed the data while it was being read: read it again
+                if attempt == 2:
+                    raise
+        tmp = path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())                                          # on the disk, not just in the cache, before it replaces the old file
+        for attempt in range(5):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:                                       # Windows: a virus scanner or the indexer has the file open for a moment
+                if attempt == 4:
+                    raise
+                time.sleep(0.1)
 
 def app_version():
     """The app's version and release date from bin/version.json (written by the pre-commit hook); 'dev' if the file is missing."""

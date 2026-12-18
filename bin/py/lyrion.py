@@ -11,7 +11,7 @@ import socket
 import time
 import urllib.request
 
-from util import S
+from util import S, save_json
 
 QUEUE = {'items': []}                       # [(url, 'Artist - Title')]  what /lyr.pls serves
 MIME = {'mp3': 'audio/mpeg', 'flc': 'audio/flac', 'flac': 'audio/flac', 'ogg': 'audio/ogg', 'aac': 'audio/aac', 'mp4': 'audio/mp4', 'alc': 'audio/mp4', 'wav': 'audio/wav', 'aif': 'audio/aiff', 'wma': 'audio/x-ms-wma'}
@@ -40,8 +40,7 @@ def save(server, auto=False):
         if not host or not all(c.isalnum() or c in '-._' for c in host) or (port and not port.isdigit()):
             raise ValueError('enter the server as name:port or address:port, for example 192.168.1.50:9000')
         server = host + ':' + (port or '9000')
-    with open(_path(), 'w', encoding='utf-8') as f:
-        json.dump({'server': server, 'auto': bool(auto and server)}, f)
+    save_json(_path(), {'server': server, 'auto': bool(auto and server)})
     _NEG['until'] = 0.0
     return server
 
@@ -460,8 +459,7 @@ def _qpath():
 
 def _save_q():
     try:
-        with open(_qpath(), 'w', encoding='utf-8') as f:
-            json.dump({'items': QUEUE['items'], 'pos': QUEUE['pos'], 'mode': QUEUE['mode'], 'next': QUEUE['next'], 'at': time.time()}, f)
+        save_json(_qpath(), {'items': QUEUE['items'], 'pos': QUEUE['pos'], 'mode': QUEUE['mode'], 'next': QUEUE['next'], 'at': time.time()})
     except OSError:
         pass
 

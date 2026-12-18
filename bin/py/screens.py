@@ -29,7 +29,7 @@ from net import http_get, http_json
 from nowplaying import add_now_playing_scene
 from sprites import add_sprite_scene
 import screenlib
-from util import CONF, DATA, FONT_H, S, cfg_override, format_fit, format_text, new_elem
+from util import CONF, DATA, FONT_H, S, cfg_override, format_fit, format_text, new_elem, save_json
 
 # ------------------------------------------------------------------ Headlines
 HL = {'sums': [], 'times': [], 'channel': '', 'key': None, 'ok': False, 'at': 0.0, 'tryAt': 0.0, 'error': '', 'items': []}
@@ -687,8 +687,7 @@ def set_standby(on):
     S.standby_at = time.time()
     S.next_try = 0.0
     try:
-        with open(STANDBY_FILE, 'w', encoding='utf-8') as f:
-            json.dump({'on': on}, f)
+        save_json(STANDBY_FILE, {'on': on})
     except OSError:
         pass
 

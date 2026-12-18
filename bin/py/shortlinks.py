@@ -6,7 +6,7 @@ import os
 import re
 import threading
 
-from util import CONF, DATA
+from util import CONF, save_json
 
 PATH = os.path.join(CONF, 'shortlinks.json')
 _lock = threading.Lock()
@@ -30,8 +30,7 @@ def _load():
 
 def _save():
     try:
-        with open(PATH, 'w', encoding='utf-8') as f:
-            json.dump(_map, f)
+        save_json(PATH, _map)
     except OSError:
         pass
 
