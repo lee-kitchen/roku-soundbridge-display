@@ -26,13 +26,14 @@ Each font's header holds the first and last character code it covers (Unicode va
 | `ID_FONT_CHT_14` | U+3000 to U+9FFF | Arphic (traditional) | Traditional Chinese |
 | `ID_FONT_CJK_COMPAT_16` | U+FE30 to U+FFE5 | Arphic | CJK compatibility and full-width forms |
 
-- **No font covers Korean.** Hangul (U+AC00 to U+D7A3) is outside every range above, so Korean text probably shows as blanks or placeholders (**inferred**, not tried).
+- **No font covers Korean.** Hangul (U+AC00 to U+D7A3) is outside every range above, so Korean text cannot be drawn. *Update 19 December 2026:* the M2000 showed an empty box for Hangul, and the code draws a box for any character no font in the family has (see [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 1).
 - **No font covers** Arabic, Hebrew, Thai, Hindi and similar scripts either.
 - **Layout:** decoded, see "Font format" below. The Arphic fonts (`CHS_14`, `CHT_14`, `CJK_COMPAT_16`) are 13 columns wide; the others vary.
 - **Not decoded:** `ID_FONT_HANFORD_LCD_BITMAP` (608 bytes) and `ID_FONT_EXTENTS_ZURICH_32` (119 bytes). Their inflated contents look like random data (high entropy), which suggests they are stored in a second packing or encoding. They have not been identified.
+  - *Update 19 December 2026:* the code does not use `ID_FONT_EXTENTS_ZURICH_32` as a font or as widths. It only copies its bytes into a buffer that a protected routine reads; `ID_FONT_HANFORD_LCD_BITMAP` is never looked up by its plain name. See [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 4.
   - *Update 17 December 2026:* both are stored in the update as zlib "stored" blocks (exactly 11 bytes of overhead, no compression), so they were already packed or encrypted before the image was built. Standard decompressors and short XOR keys do not open them. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 4.
 
-The shell's `font` command only selects a built-in font by number (`font list` lists them). No way to load a font from outside the firmware was found.
+The shell's `font` command only selects a built-in font by number (`font list` lists them). The numbers are the font families the firmware builds at start-up; [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md) section 1 lists which fonts make up each one. No way to load a font from outside the firmware was found.
 
 ## Font format (decoded, confirmed by drawing every font)
 
@@ -42,10 +43,11 @@ Every character font follows one scheme. A 56-byte header, then a table, then th
 |---|---|---|
 | 0 | 1 | Fixed glyph width in pixels (8 for `FIXED_16`, 6 for `FIXED_8`), or 0 for a proportional font |
 | 1 | 1 | Height in pixels (8, 16 or 32) |
-| 2, 3 | 1 each | Two more small values (largest glyph and spacing, **inferred**). They are not needed to draw the font |
+| 2, 3 | 1 each | Byte 2 is the widest character in pixels; byte 3 sets the width of the box drawn for a missing character (read from the code on 19 December 2026, see [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md) section 2). Not needed to draw the font |
 | 4 | 4 | First character code |
 | 8 | 4 | Last character code |
 | 16 | 32 | Font name as text (`ZurichBold16`, `Fixed8`, `KochiGothic16`, ...), padded |
+| 12, 14 | 2 each | Script code (0 Western, 1 traditional Chinese, 2 simplified Chinese, 3 Japanese, 200 shared) and the number of table entries, which must equal last − first + 1 (19 December 2026, see [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md) section 2) |
 | 52 | 4 | **Step size** `q`: how many columns one table unit stands for. 1 for most fonts, 4 for `CJK_16`, 13 for `CHS_14` and `CHT_14` |
 | 56 | 2 x N | The table (N = last - first + 1). It is absent in the two fixed-width fonts, `FIXED_8` and `FIXED_16` |
 | after the table | | The pixel columns |

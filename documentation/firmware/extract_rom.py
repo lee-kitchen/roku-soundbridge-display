@@ -17,12 +17,20 @@ DEST = ROOT / "rom-map"
 EXPECTED_SHA256 = "f6eefe6515a07751390785eb4b4e2725558af78d751da4e18a93d8715a03ab51"
 _PACKED = ("Stored with no zlib compression and near-random contents: packed or encrypted "
            "before the image was built; not decoded. See Firmware_Further_Findings.md, section 4.")
+_POOLED = (" The code does not use it as its name suggests: it only copies the bytes into one buffer "
+           "that a protected routine reads (MAIN-DISASSEMBLY.md, section 4).")
+_UNNAMED = " The code never looks it up by this plain name (MAIN-DISASSEMBLY.md, section 4)."
+_KEYED = (" Its exact bytes are also run through MD5 to build a 16-byte key, so changing it probably "
+          "breaks something unrelated (MAIN-DISASSEMBLY.md, section 4).")
 RESOURCE_NOTES = {
-    "ID_BITMAP_PROGRESS_ANIM": _PACKED,
-    "ID_FONT_EXTENTS_ZURICH_32": _PACKED,
-    "ID_FONT_HANFORD_LCD_BITMAP": _PACKED,
-    "ID_DECODER_MICROCODE": "Audio decoder data (from the name). " + _PACKED,
-    "ID_BROADCOM_MICROCODE": "Broadcom Wi-Fi data (from the name). " + _PACKED,
+    "ID_BITMAP_PROGRESS_ANIM": _PACKED + _POOLED,
+    "ID_FONT_EXTENTS_ZURICH_32": _PACKED + _POOLED,
+    "ID_FONT_HANFORD_LCD_BITMAP": _PACKED + _UNNAMED,
+    "ID_DECODER_MICROCODE": "Audio decoder data (from the name). " + _PACKED + _UNNAMED,
+    "ID_BROADCOM_MICROCODE": "Broadcom Wi-Fi data (from the name). " + _PACKED + _POOLED,
+    "ID_FONT_FIXED_16": ("Candidate bitmap font (shell font 12); sample glyphs are shown in the font section."
+                         + _KEYED),
+    "ID_BITMAP_SMALL_ROKUSPLASH": "Bitmap preview (the start-up logo); column/bit interpretation is inferred." + _KEYED,
     "ID_BGW200_MICROCODE": ("ARM firmware for the Philips BGW200 Wi-Fi module: WLAN SOFTWARE BUILD "
                             "VERSION 7.14.05.26.06, Philips Semiconductors, 26 May 2006."),
     "ID_BGW200_PARSER_CODE": "Small ARM program for the BGW200 Wi-Fi module (inferred).",
@@ -49,6 +57,7 @@ REFERENCE_IDS = {
     "NETWORK-AND-WIFI.md": "ref-network-wifi",
     "DETAILED-FINDINGS.md": "ref-detailed-findings",
     "Firmware_Further_Findings.md": "ref-further-findings",
+    "MAIN-DISASSEMBLY.md": "ref-main-disassembly",
     "loader-disassembly.txt": "ref-loader-disassembly",
     "loader-strings.txt": "ref-loader-strings",
     "updater-disassembly.txt": "ref-updater-disassembly",
@@ -712,7 +721,8 @@ dl{{font-size:.8rem}} dl div{{display:flex;justify-content:space-between;gap:1re
 <li>Exploratory Blackfin tracing links update commands and metadata to an apparent footer MD5 check and flash-related stages. The instruction addresses are candidate values; runtime behavior has not been verified.</li>
 <li>Update-check code references an old HTTP endpoint and the names <code>Url</code>, <code>Versionnumber</code>, <code>Md5sum</code> and <code>Bytesize</code>. A separate execution path reports MD5 verification, flash erase, burn and verification states, with corresponding failure paths. The complete protocol and low-level flash operations remain unverified.</li>
 <li>A size check calculates a hardware-dependent maximum. One candidate 2 MiB flash configuration yields <strong>1,900,544 bytes</strong>, less than this 2,393,476-byte update. The configuration and updater installed on a specific device are not established; see the updater trace below.</li>
-<li><strong>Not established:</strong> complete executable sections, load addresses, control flow, or a full disassembly.</li></ul>
+<li><strong>Disassembled in full (19 December 2026):</strong> with each record placed at its address, all code (<code>0x3C</code>–<code>0x1EE9EC</code> and the on-chip code at <code>0xFFA08000</code>) was disassembled and annotated: 12,985 functions, 151 of them named, and the 3,875 strings the code uses. See <a href="#main-disassembly">Main program disassembly</a>.</li>
+<li><strong>Not established:</strong> what most of the 12,985 functions do. Only the font, resource-lookup and MD5 code has been read.</li></ul>
 <p><a href="../main.bin" download>Decoded main image</a> · <a href="../lossless/sections/04-main-compressed.zlib" download>Original compressed stream</a></p>
 {reference_section("MAIN-IMAGE.md", "Detailed main-image findings", references)}
 {reference_section("UPDATER-FINDINGS.md", "Updater trace and findings", references)}
@@ -783,6 +793,7 @@ dl{{font-size:.8rem}} dl div{{display:flex;justify-content:space-between;gap:1re
 <summary><h3>Font resources</h3></summary>
 <p>Sixteen of the 18 font-related resources fit a candidate bitmap-glyph layout. The samples below interpret stored character ranges as Unicode and columns as monochrome pixels; recognizable letters and Japanese and Chinese characters support that interpretation. The two remaining resources have not been decoded. Colors, exact metrics and device rendering remain unverified.</p>
 <div class="table-wrap"><table class="font-table"><thead><tr><th>Resource and sample glyphs (inferred)</th><th>Decoded size</th></tr></thead><tbody>{font_rows}</tbody></table></div>
+<p><strong>How the firmware uses them (read from the code, 19 December 2026).</strong> At start-up the fonts are grouped into the families that the shell's <code>font</code> command numbers: 1 <code>FIXED_8</code>; 2 <code>ZURICH_16</code> with the kana, CJK and Greek and Cyrillic fonts behind it; 3 the same behind <code>ZURICH_32</code>; 10 <code>ZURICH_16</code> alone; 11 <code>ZURICH_LITE_16</code>; 12 <code>FIXED_16</code>; 14 <code>MS_SANS_SERIF_16</code>. A character comes from the first font in the family that covers it, otherwise an empty box is drawn. The menu language decides which Han font is tried first. <code>EXTENTS_ZURICH_32</code> and <code>HANFORD_LCD_BITMAP</code> are not drawn as fonts at all. See <a href="#ref-main-disassembly">the disassembly findings</a>, sections 1 and 2.</p>
 <p>See <a href="#ref-languages-fonts">full languages and fonts findings</a>.</p>
 </details>
 </details>
@@ -821,6 +832,12 @@ dl{{font-size:.8rem}} dl div{{display:flex;justify-content:space-between;gap:1re
 <summary><h2>Second pass (17 December 2026)</h2></summary>
 <p>The built-in web server decoded and checked against a real M2000, a correction to the main-program load address, how hidden shell commands are registered, five resources packed before the build, and the Wi-Fi firmware versions. Decoded web files are in <a href="../webpages/decoded/">webpages/decoded/</a>.</p>
 {reference_section("Firmware_Further_Findings.md", "Full second-pass findings", references)}
+</details>
+<details class="topic" id="main-disassembly">
+<summary><h2>Main program disassembly (19 December 2026)</h2></summary>
+<p>The whole main program was disassembled and annotated. Every function has a header naming it where possible, with its callers. Every call names its target, and every string the code loads is shown beside it. The tables are in <a href="../disasm/">disasm/</a>: <a href="../disasm/functions.tsv">functions</a>, <a href="../disasm/strings.tsv">strings used by code</a> and <a href="../disasm/shell-commands.tsv">shell commands</a>. The full 45 MB listing is not stored; <code>annotate_main.py</code> makes it again.</p>
+<p>Findings: how fonts are loaded, grouped and drawn; the remaining font header fields; how resources are looked up by name; and three "packed" resources that turn out to feed a protected routine rather than being fonts, a picture or microcode.</p>
+{reference_section("MAIN-DISASSEMBLY.md", "Full disassembly findings", references)}
 </details>
 <details class="topic" id="resource-directory">
 <summary><h2>Resource directory</h2></summary>

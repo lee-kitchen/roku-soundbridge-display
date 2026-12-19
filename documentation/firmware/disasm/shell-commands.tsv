@@ -1,0 +1,88 @@
+table_entry	command	handler	help
+0x2006f4	audiosweep	0x1de12	generates an audio sweep.
+0x200704	audioswknob	0x1df5c	generates a sine controlled by knob.
+0x200714	audiostop	0x1e058	stops audio test tone generation if started
+0x200724	audioclocks	0x1e0ac	Report if the audio clock is running.
+0x200734	audiosource	0x1e1dc	Switch source to tuner or mixer.
+0x200744	audiolevel	0x1e266	Alter audio level.
+0x200754	audioproc	0x1e39c	Enable/Disable audio processing.
+0x20091c	phpcap	0x345b8	Create a PCAP file of all traffic
+0x20092c	phwpa	0x33666	Test harness for the WPA supplicant driver
+0x200a00	rtcset	0x35b64	Set the RTC time.
+0x200a10	tuner	0x35de4	Control the AM/FM tuner
+0x200a20	light	0x35976	Return the current light level.
+0x200a30	lightspeed	0x35712	Set the averaging speed of the light sensor (any value > 1).
+0x200a40	lightimpact	0x357ac	Set the impact on the display brightness of the light sensor (percentage).
+0x200a50	lighttrigger	0x35852	Set the trigger point of the light sensor (percentage between 5 and 95).
+0x200a60	jacksense	0x35a78	Get the state of the jack sense from the AD1980
+0x200a70	filterbp	0x36770	Bypass the radio low pass filter.
+0x200a98	cycles	0x36bd2	displays a count of processor cycles
+0x200aa8	uptime	0x36c90	reports system uptime
+0x200ab8	reboot	0x36e74	reboots the system
+0x200f5c	htplay	0x5b446	plays back audio from a URL using CascadeHTTPStream
+0x200f6c	stop	0x5b4ba	stops audio playback
+0x200f7c	romcheck	0x5ba56	print rom sizes
+0x200f8c	flashburn	0x5bb2c	burns the flash rom with contents of the httpget buffer
+0x200f9c	flashverify	0x5bc9a	compares the flash rom with contents of the httpget buffer
+0x200fac	flashprotect	0x5bda6	write protect the M25P40 safe mode serial flash
+0x200fbc	ftpsetup	0x5bf28	set FTP parameters
+0x200fcc	ftpsettings	0x5bf8e	send the current settings block via FTP
+0x200fdc	ftpaudiorec	0x5c202	turn FTP audio record on/off
+0x200fec	httpget	0x5c298	gets a URL into the httpget buffer using raw http get
+0x200ffc	httpfree	0x5c6e6	frees shell memory buffer allocated by httpget
+0x20102c	checkcfmemcard	0x5c896	checks the CF slot to see if a memory card is present
+0x20103c	idnand	0x5c908	read the chip ID back from the NAND FLASH
+0x20104c	mediadir	0x5c9da	directory listing of local storage
+0x20105c	mediatype	0x5cac2	types (lists) the contents of a file on the local storage
+0x20106c	mediaplay	0x5cbb2	plays a file off of the local storage
+0x20107c	mediacopy	0x5cdb2	copies a file from a URL to local storage
+0x20108c	mediadel	0x5cc18	deletes a file on the local storage
+0x20109c	mediadetect	0x5cc88	checks if the local storage is present/write protected
+0x2010bc	logclear	0x5cfb0	clear the log
+0x2010cc	logadd	0x5cfc8	add string to log
+0x2010dc	except	0x5cfec	Induce exceptions for log testing purposes
+0x2010ec	memstat	0x5d21a	prints out memory statistics
+0x2010fc	threadstack	0x5d2ea	reports the call-stack of a thread
+0x20110c	attract	0x5d32c	attract eyeballs
+0x20111c	irwait	0x5ed1e	wait for a specific IR command
+0x20112c	displaytype	0x5d36a	print type of currently connected DISplay
+0x20113c	time	0x5d464	displays the current time
+0x20114c	allpixelson	0x5d58e	lights all display pixels
+0x20115c	netstat	0x5d44a	network stack stats
+0x20116c	dhcphalt	0x5f074	cancel DHCP and use link local address
+0x20117c	qstat	0x5f0fc	prints kadak packet queue statistics
+0x20118c	phreset	0x33432	full reset of the bgw200
+0x20119c	phstats	0x34b10	return stats from bgw200
+0x2011ac	pharp	0x33868	non-Kadak ARP using the bgw200
+0x2011bc	pharpflood	0x33e22	non-Kadak WiFi bw measurement using ARP on the bgw200
+0x2011cc	phpower	0x33388	alter the tx power for the bgw200
+0x2011dc	phrate	0x3353c	set the maximum SPI rate for the bg200
+0x2011ec	phdebug	0x33416	Set the bgw200 debug level
+0x2011fc	sdrate	0x5f226	set the maximum SPI rate for the sd slot
+0x20120c	phhang	0x333f4	Pretend the bgw200 has hung
+0x20121c	clearsettings	0x5f322	clears CascadeSettings and reboots
+0x20122c	softwareupgrade	0x5f6f6	perform software upgrades from network or local storage
+0x20123c	flushsettings	0x5f620	forces a settings write
+0x20124c	setessid	0x5f3ea	gets/sets wifi essid
+0x20125c	setwirelessregion	0x5f4e4	sets the wireless region for Philips hardware
+0x20126c	srbmod	0x600a2	modify srb for oem test
+0x20127c	srbset	0x60520	sets the soundbridge rom bytes
+0x20128c	srbdump	0x60bd0	dumps the soundbridge rom bytes
+0x20129c	srbdecode	0x60d0e	reads and decodes the soundbridge rom bytes
+0x2012ac	srboffset	0x60830	sets bytes in the soundbridge rom bytes
+0x2012bc	srbuserset	0x60200	sets the soundbridge rom bytes from user supplied strings
+0x20d184	lcdbr	0xb2834	Allows setting of LCD brightness
+0x210ad0	nandimage	0xfccb8	Copy an image from a URL to the NAND
+0x210ae0	nandverify	0xfcfb8	Verify an image from a URL to the NAND
+0x2160b4	help	0x16607e	provides help on a command
+0x2160c4	clear	0x166094	clears the terminal window
+0x2160d4	stty	0x1660dc	sets shell tty parameters
+0x2160e4	consoleprint	0x1662e4	sets consoleprint on or off
+0x2160f4	version	0x1663f0	prints out the software version
+0x216104	exit	0x1663b2	exits the shell
+0x216150	consoleredirect	0x166a7a	redirects console printing to this shell
+0x2184f4	ifconfig	0x17474c	lists network interface configurations
+0x218504	ping	0x172596	pings an ip address
+0x218514	ipset	0x17387c	sets up a manual config
+0x21e170	wifiscan	0x185906	Scan for access points
+0x21e180	wifiinfo	0x1854f8	Display wireless network information

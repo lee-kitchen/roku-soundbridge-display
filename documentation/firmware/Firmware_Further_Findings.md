@@ -96,7 +96,7 @@ The `media…` group (`mediadir`, `mediacopy` and others) chooses between the tw
 
 **What this settles.** `Firmware_Notes.md` left two readings open: hidden at run time (1), or left out of the M2000's build (2). In this image the hidden commands are compiled in and set apart deliberately, so the split between the two lists alone does not show a different build. Reading 1 fits. It does not prove that the M2000's own build is this file: the size limit still says it cannot be.
 
-What makes the shell use the second list was **not** traced, and this analysis does not try to. Several of those commands write the flash.
+What makes the shell use the second list was **not** traced here. Several of those commands write the flash. *Update 19 December 2026:* it is now traced. The `mfg` command checks the MD5 of its argument against a stored digest and, on a match, registers the separate list; see [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 5.
 
 ## 4. Resources that were packed before the build
 
@@ -111,6 +111,8 @@ Five resources are stored in the update's resource section as zlib "stored" bloc
 | `ID_BITMAP_PROGRESS_ANIM` | 75 |
 
 Tried without success: raw deflate, zlib, gzip, LZMA and bzip2 at offsets 0 to 8; and a repeating XOR key of 1 to 32 bytes on `ID_FONT_EXTENTS_ZURICH_32` (if it were a table of character widths, the right key would make it small numbers; none does). Their names are in the main program's resource list, so they are used. Reading them would need the code that loads them.
+
+*Update 19 December 2026:* the code that loads three of them has been read ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 4). `ID_FONT_EXTENTS_ZURICH_32`, `ID_BITMAP_PROGRESS_ANIM` and `ID_BROADCOM_MICROCODE` are not used as a font, a picture or microcode: their bytes are only copied into one buffer that a protected routine reads. That routine was deliberately not followed further.
 
 ## 5. Wi-Fi and other microcode
 
@@ -146,6 +148,6 @@ A live test on the M2000 (3.0.44), using its address directly. Two 6-second test
 
 ## Still open
 
-- The format of the five packed resources.
+- The format of the five packed resources. (Three are not fonts, pictures or microcode at all; see the update at the end of section 4.)
 - Who made the miuro (MR100/MR1000), and whether it shipped.
 - UPnP playback was tested with WAV tones and three Lyrion MP3s (section 6); FLAC and pausing are untested, and Seek is not supported.

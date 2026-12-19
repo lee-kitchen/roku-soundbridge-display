@@ -123,6 +123,7 @@ A second, independent analysis of the same file sits alongside the findings abov
 - `Firmware_Fonts.md`, `Firmware_Graphics.md`, `Firmware_Strings.md` — the 18 fonts (decoded and drawn), the 105 bitmaps and the 764 messages in 11 languages.
 - `Firmware_Servers_and_Presets.md` — the servers the firmware names and where radio presets are stored.
 - `Firmware_Further_Findings.md` — second pass (17 December 2026): the web server fully decoded and checked against the M2000, the boot-record address correction, how hidden shell commands are registered, the packed resources and the Wi-Fi firmware versions.
+- `MAIN-DISASSEMBLY.md`, `annotate_main.py` and `disasm/` — the whole main program disassembled and annotated (19 December 2026): 12,985 functions, the strings each one uses, the shell command tables, and findings on how fonts and resources are loaded. The full listing is made again with the script (see the document).
 - `webpages/decoded/` and `extract_web.py` — the web server's 63 files as readable text and original pictures, and the script that extracts them from `main.bin`.
 - `images/`, `bitmaps/`, `webpages/`, `IDR_SOUNDBRIDGE_STRINGS_table.tsv` — pictures and extracts used by those documents.
 - `cjk_display_test.py` — draws Japanese, Chinese and Korean text on a connected SoundBridge with its own fonts and reads the screen back (`python cjk_display_test.py <roku-ip>`). It only changes the display. Its result for the tested M2000 is in `Firmware_Notes.md`.

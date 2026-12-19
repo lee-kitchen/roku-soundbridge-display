@@ -77,6 +77,7 @@ class StringResourceTests(unittest.TestCase):
         self.assertEqual(set(parser.topics), {
             "resource-map", "section-details", "integrity", "network", "languages",
             "interface-strings", "demo-script", "font-resources", "resource-directory",
+            "further-findings", "main-disassembly",
         })
         self.assertFalse(any(parser.topics.values()))
         self.assertIn("section-details", parser.parents["layout-5"])
@@ -89,6 +90,7 @@ class StringResourceTests(unittest.TestCase):
             "ref-main-image": "layout-3", "ref-updater": "layout-3",
             "ref-updater-disassembly": "layout-3", "ref-languages-fonts": "languages",
             "ref-detailed-findings": "integrity", "ref-network-wifi": "network",
+            "ref-further-findings": "further-findings", "ref-main-disassembly": "main-disassembly",
         }.items():
             self.assertIn(parent, parser.parents[reference])
         self.assertNotIn('href="../UPDATER-FINDINGS.md"', page)

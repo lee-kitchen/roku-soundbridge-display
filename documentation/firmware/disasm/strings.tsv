@@ -1,0 +1,3876 @@
+address	used_by	text
+0x200b44	fn_03ac1c	No error
+0x200c70	fn_0406a2	ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/0123456789
+0x200f3c	fn_05990c	0123456789abcdef
+0x204690	fn_06c240	1.2.2
+0x2058ec	fn_08d424	PASV\r\n
+0x20cf98	fn_09edbc, fn_09f172, fn_0a0cba	Roku
+0x20e25c	fn_0dd9f6	DebugCounter
+0x20e7dc	fn_0dd85a	none:
+0x20e81c	fn_0dd85a	none:
+0x20e854	fn_0dbcce	<entry>\r\n\t<url>
+0x20e864	fn_0dbcce	</url>\r\n\t<time_played>%d</time_played>\r\n\t<rebuffers>%d</rebuffers>\r\n\t<connection_failures>%d</connection_failures>\r\n</entry>\r\n\r\n
+0x20e8f8	fn_0dbf8a	</url>\r\n
+0x20e910	fn_0dbf8a	</title>\r\n
+0x20e930	fn_0dbf8a	</previous_title>\r\n
+0x20e944	fn_0dbf8a	</entry>\r\n
+0x20e950	fn_0dcd70	<request>\r\n
+0x20e95c	fn_0dcd70	</request>\r\n
+0x20ed6c	fn_0de09e	<request>\r\n
+0x20ed78	fn_0de09e	</request>\r\n
+0x20ed88	fn_0de3a6	\t<ip>
+0x20ee6c	fn_0de3a6	<request>\r\n
+0x20ee78	fn_0de3a6	</request>\r\n
+0x21040c	fn_0e149a	<<NULL>>
+0x210418	fn_0e11b2	<<NULL>>
+0x210438	fn_0e8a00	0123456789ABCDEF
+0x211c18	fn_122256	0x55, 
+0x2156ec	fn_144302	 GET, HEAD, POST\r\n
+0x216048	fn_15c7b0	UKORROKUTAFS1REVNUR1EDOM
+0x21e344	fn_193192	0123456789abcdef
+0x21e5cc	fn_19a422, fn_19b172	w3!&;i
+0x21e8bc	fn_1d0314	WM/Year
+0x21e8c4	fn_1d0314	WM/Genre
+0x21efec	fn_1c1894	0123456789ABCDEFabcdef
+0x21f004	fn_1c1c14	0123456789ABCDEFabcdef
+0x21f168	fn_1c4bec	0123456789abcdefABCDEF
+0x2359b4	fn_00a468	PlaySongsView
+0x2359c4	fn_00a9c4, fn_00af0c	SR_IT_OK
+0x2359d8	fn_009d34, fn_00a08a, fn_00b408	SR_IT_ADDING_SONGS
+0x2359ec	fn_009d34	AddMatchingSongsView
+0x235a04	fn_009f0c, fn_00a2c0, fn_00a9c4, fn_00b408	SR_IT_NO_SONGS_TO_PLAY
+0x235a1c	fn_009f0c, fn_00a2c0, fn_00b408	SR_IT_NO_SONGS_ADDED
+0x235a34	fn_009f0c, fn_00a2c0, fn_00a5f0	SR_IT_SONGS_FAILED
+0x235a48	fn_00a08a	AddPlaylistView
+0x235a58	fn_00a468, fn_00a7aa, fn_00ac4e, fn_00b408	SR_IT_PLAYING_SONGS
+0x235a6c	fn_00a5f0	SR_IT_SONG_PLAY_FAILED
+0x235a84	fn_00a5f0	SR_IT_CANT_PLAY_PROTECTED
+0x235aa0	fn_00a5f0	SR_IT_UNSUPPORTED_FORMAT
+0x235abc	fn_00a7aa	FindAndPlayPlaylistView
+0x235ad4	fn_00a9c4	SR_IT_NO_PLAYLIST
+0x235ae8	fn_00ac4e	FindAndPlayContainerContentsView
+0x235b0c	fn_00af0c	SR_IT_ROOT_CONTAINER
+0x235b24	fn_00af0c	SR_IT_NO_CONTAINER
+0x235b38	fn_00af0c	SR_IT_BROWSE_FAILED_CONT
+0x235b54	fn_00b33e	SR_IT_SCANNING_CONT
+0x23b5a4	fn_011098, fn_012ce2, fn_013cd8, fn_013f74, fn_014742, fn_014c12	alarm
+0x23b5ac	fn_0114dc	%02d:%02d
+0x23b5d0	fn_012aee, fn_012ce2	SB_SETTINGS
+0x23b5dc	fn_012aee, fn_012ce2	SB_VOLUME
+0x23b604	fn_013cd8, fn_014742	alarm%d
+0x23b60c	fn_013f74	snooze
+0x23b620	fn_0148c4	Alarm
+0x23b650	fn_011098	rampTimeBuzzers
+0x23b660	fn_0118c6, fn_012482	ID_BITMAP_BELL_ONE_LINE
+0x23b678	fn_011b3c	SR_AL_BUZZER_FORMAT
+0x23b68c	fn_011b3c	SR_AL_PRESET_FORMAT
+0x23b6a0	fn_012482	ID_BITMAP_CLOCK_ONE_LINE
+0x23b6bc	fn_012ce2	rampTimePresets
+0x23b6dc	fn_01601e, fn_016070	BELL
+0x23b6e4	fn_016144, fn_0166a2	:%02d
+0x23b6ec	fn_016454	SR_AL_MULTIPLE
+0x23b6fc	fn_015380	ID_BITMAP_BELL_ONE_LINE
+0x23b714	fn_015380	ID_BITMAP_BELL_TWO_LINE
+0x23b72c	fn_015488	SR_AL_SNOOZE_ALARM_MULT
+0x23b744	fn_015488	SR_AL_SNOOZE_ALARM
+0x23b758	fn_015488	SR_AL_SNOOZE_INSTR
+0x23b76c	fn_0155da	SR_AL_SNOOZE_CANCEL_ALARM_MULT
+0x23b78c	fn_0155da	SR_AL_SNOOZE_CANCEL_ALARM
+0x23b7a8	fn_015708	SR_AL_CONTINUE_INSTR
+0x23b7c0	fn_0157e2	SR_AL_PRESET_ERROR
+0x23b7d4	fn_016144	SR_AL_PRE_ALARM_MULT_FORMAT
+0x23b7f0	fn_016144	SR_AL_PRE_ALARM_FORMAT
+0x23b808	fn_016144, fn_016454	SR_AL_STOP_INSTR
+0x23b81c	fn_016454	SR_AL_NUMBER_FORMAT
+0x23b830	fn_0166a2	SR_AL_SLEEP_EVENT_TEXT
+0x23b848	fn_0166a2	SR_AL_SLEEP_STOP_INSTR
+0x23b864	fn_016d2e	SR_AL_ON
+0x23b87c	fn_016d2e	%s %s %s
+0x23b888	fn_0169e4	ID_BITMAP_BELL_ONE_LINE
+0x23b8a0	fn_0169e4	ID_BITMAP_BELL_TWO_LINE
+0x23b8b8	fn_016d2e	SR_AL_NUMBER_FORMAT
+0x23b8cc	fn_016d2e	SR_AL_INFO_HELP
+0x23b8f0	fn_0174fc, fn_0175e2	Buzzer
+0x23b8f8	fn_0175e2	Preset
+0x23b968	fn_0174fc	%d:%02d|%s|%d|%s%d|%d
+0x23b9dc	fn_018a9a, fn_018b7c, fn_0196b6	SR_AL_ON
+0x23b9e8	fn_018a9a	SR_AL_OFF
+0x23b9f4	fn_018cb6	12:00
+0x23ba60	fn_01827e	ID_BITMAP_BELL_ONE_LINE
+0x23ba78	fn_01827e	ID_BITMAP_BELL_TWO_LINE
+0x23ba90	fn_01827e	ID_BITMAP_UP_DOWN_ONE_LINE
+0x23baac	fn_01827e	ID_BITMAP_UP_DOWN_TWO_LINE
+0x23bac8	fn_01827e	ID_BITMAP_RECYCLE_ONE_LINE
+0x23bae4	fn_01827e	ID_BITMAP_RECYCLE_TWO_LINE
+0x23bb00	fn_01827e	ID_BITMAP_HORZ_LIST_SELECTION_ONE_LINE_LEFT
+0x23bb2c	fn_01827e	ID_BITMAP_NARROW_ARROW_RIGHT_TWO_LINE
+0x23bb54	fn_01827e	ID_BITMAP_HORZ_LIST_SELECTION_ONE_LINE_RIGHT
+0x23bb84	fn_01827e	ID_BITMAP_NARROW_ARROW_LEFT_TWO_LINE
+0x23bbac	fn_018408	SR_AL_SET_INSTR
+0x23bbbc	fn_018650	SR_AL_SET_HELP_ALARM
+0x23bbd4	fn_01863e	SR_AL_SET_HELP_ONOFF
+0x23bbec	fn_01859c	SR_AL_SET_HELP_BUZZER
+0x23bc04	fn_01859c	SR_AL_SET_HELP_SAMPLE
+0x23bc1c	fn_0184fc	SR_AL_SET_HELP_VOLUME
+0x23bc34	fn_0196b6	SR_AL_NUMBER_FORMAT
+0x23bc48	fn_0196b6, fn_019f28	SR_AL_VOLUME_FORMAT
+0x23bc60	fn_01a438	realtime
+0x23bc6c	fn_01a438	true
+0x23bc78	fn_01b2aa	realtime
+0x23bc84	fn_01b2aa	true
+0x23bc8c	fn_01b652, fn_01b79c	changenotification
+0x23bca4	fn_01bd28	APListManager
+0x23bcbc	fn_01c1e8, fn_01c51e	SB_SETTINGS
+0x23bcc8	fn_01c1e8	SB_BRIGHTNESS
+0x23bcd8	fn_01c1e8	SB_CONTRAST
+0x23bce4	fn_01c1e8	SB_LIGHTIMPACT
+0x23bcf4	fn_01c1e8	SB_FONT_ID
+0x23bd00	fn_01c51e	SB_SRB_OEM
+0x23bd0c	fn_01c51e	Pinnacle
+0x23bd18	fn_01c51e	-PIN
+0x23bd20	fn_01c1e8	SB_SERIAL_SPEED
+0x23bd30	fn_01c1e8	ATTENTION: resetting serial port speed to %d\n\n
+0x23bd60	fn_01c1e8	SB_TWO_LINE_FONT_ID
+0x23bd78	fn_01d65c	%02X
+0x23bdf8	fn_01e1e0, fn_01e26c	tuner
+0x23be00	fn_01e26c	speakers
+0x23be10	fn_01e26c	headphones
+0x23be20	fn_01e3a2	enable
+0x23be28	fn_01e3a2	disable
+0x23be30	fn_01ee28	stop
+0x23be3c	fn_01ee28	44.1
+0x23be4c	fn_01ee28	22.05
+0x23be54	fn_01ee28	Enabling
+0x23bf8c	fn_01ddc2	usage: audiotone [toneHertz] [sampleFrequency]\n\n
+0x23bfc0	fn_01ddc2	       valid values for sampleFrequency are:\n
+0x23bff0	fn_01ddc2	         48, 44.1, 32, 24, 22.05\n\n
+0x23c014	fn_01ddc2	       default is 1000Hz at 48Khz\n
+0x23c038	fn_01de18	audiosweep max_sample low_freq high_freq duration_in_seconds\n
+0x23c078	fn_01de18, fn_01df62	max_sample must be less than %d\n
+0x23c09c	fn_01de18	max_freq must be greater than or equal to min_freq\n
+0x23c0d0	fn_01df62	audioswknob max_sample start_freq delta_freq\n
+0x23c100	shell_audiostop	audiostop: stopping audio test tone\n
+0x23c128	shell_audioclocks	SPORT0 transmitter is disabled, so that no DMA activity is happening. Unable to check serial clock status.\n
+0x23c194	shell_audioclocks	DMA2 engine is not enabled. Unable to check serial clock status.\n
+0x23c1d8	shell_audioclocks	DMA2_XCOUNT is changing, which indicates that the serial clock is still working.\n
+0x23c22c	shell_audioclocks	DMA2_XCOUNT is NOT changing, which indicates that the serial clock may have stopped.\n
+0x23c284	fn_01e1e0, fn_01e26c, fn_01e3a2	No audio device present\n
+0x23c2a0	fn_01e1e0	usage: audiosource tuner|blackfin\n
+0x23c2c4	fn_01e26c	usage: audiolevel Level cbValue\n
+0x23c2e8	fn_01e26c	\tLevel can be speakers, sub, headphones, tuner or pcm.\n
+0x23c320	fn_01e26c	\tcbValue for outputs must be -ve, but for tuner and pcm can go up to 120cB (1 cB = 0.1dB)\n
+0x23c37c	fn_01e3a2	usage: audioproc enable|disable\n
+0x23c3a0	fn_01e3a2	\tEnable or disable DSP audio processing.\n
+0x23c3cc	fn_01e3a2	audioproc succeeded\n
+0x23c3e4	fn_01e3a2	audioproc failed\n
+0x23c3f8	fn_01e802	AudioTestFeeder
+0x23c408	fn_01ee28	audiotone: freq must be <= 20000\n
+0x23c42c	fn_01ee28	audiotone: sample rate must be one of 48 44.1 32 24 22.05\n
+0x23c468	fn_01ee28	audiotone: Max freq is %d!\n
+0x23c484	fn_01ee28	Failed to start
+0x23c494	fn_01ee28	audiotone: %s audio tone generation %ldHz at sample rate %ldHz.\n
+0x23c520	Audio::EnableSPDIFOutput@225dc	SB_SETTINGS
+0x23c53c	Audio::EnableSPDIFOutput@225dc	valid
+0x23c54c	fn_0243a0	Audonis
+0x23c554	fn_021afa	Audio ERROR: OUT OF CLIENT BUFFER DESCRIPTORS!!\n
+0x23c588	fn_021f66	Enable SPORT RX\n
+0x23c59c	fn_0221c2	ReadAD1980Register() timeout failure!\n
+0x23c5c4	fn_022366	1 WriteAD1980Register() failed at address %x, wrote %x, read %x!\n
+0x23c608	AudioPlaybackDeviceAD1980::WriteRegister	AudioPlaybackDeviceAD1980::WriteRegister() - register command array full!\n
+0x23c654	Audio::EnableSPDIFOutput@225dc	SB_MULTICHANNEL
+0x23c664	Audio::EnableSPDIFOutput@225dc	Audio::EnableSPDIFOutput(%s validity=%s)\n
+0x23c690	fn_022834	dB value of %d invalid (greater than 0dB)\n
+0x23c6bc	fn_022834	dB value less than -46.5dB, muting.\n
+0x23c6e4	fn_022834	dB value of %d invalid (greater than 12dB)\n
+0x23c710	fn_022834	dB value less than -34.5dB, muting.\n
+0x23c738	fn_023626	******Audonis %d buffers\n
+0x23c754	fn_023b52	AD1980 Register read to 0x26 failed!\n
+0x23c77c	fn_023b52	AD1980 Register read to 0x26 timed out!\n
+0x23c7a8	fn_023b52	Warning: SPDIF output is disabled, check 1K pulldown on AD1980 SPDIF output pin!\n
+0x23c7fc	fn_023b52	Warning: MASTER volume unmute failed!\n
+0x23c824	fn_023b52	Warning: SPDIF configuration is invalid!\n
+0x23c850	AudioPlaybackDeviceAD1980::SetSampleRate	AudioPlaybackDeviceAD1980::SetSampleRate ERROR: InitAD1980 failed!\n
+0x23c894	AudioPlaybackDeviceAD1980::SetSampleRate	AudioPlaybackDeviceAD1980::SetSampleRate ERROR: InitAudioDMA failed!\n
+0x23c8dc	fn_0243a0	!InitInterrupts()\n
+0x23c8f0	fn_0243a0	!InitAudioDMA()\n
+0x23c908	Audio::EnableSPDIFOutput@26416	SB_SETTINGS
+0x23c914	Audio::EnableSPDIFOutput@26416	true
+0x23c924	Audio::EnableSPDIFOutput@26416	valid
+0x23c934	fn_0268d0	Audonis
+0x23c93c	fn_0255f6	QB UNDERFLOW in=%d out=%d\n
+0x23c958	fn_02596c	Audonis: Got %u underflows\n
+0x23c974	Audio::EnableSPDIFOutput@26416	SB_MULTICHANNEL
+0x23c984	Audio::EnableSPDIFOutput@26416	Audio::EnableSPDIFOutput(%s validity=%s)\n
+0x23c9b0	fn_02859e	Audonis
+0x23c9b8	fn_027c90	QB UNDERFLOW in=%d out=%d\n
+0x23c9e4	fn_028bb8, fn_029194	B200
+0x23ca08	fn_028fca	Philips BGW200 adapter to KADAK model
+0x23ca30	fn_029244	bgw2xx: Dropped RX packet due to no buffer available (%d)\n
+0x23ca6c	fn_029244, fn_031320	bgw2xx: Dropped RX packet as packet is too small (%d vs. %d)\n
+0x23cbf8	fn_029498, fn_02a4fe, fn_02bc98	bgw200
+0x23cc00	fn_02ef48	\n%08x 
+0x23cc08	fn_02ef48	%02x 
+0x23cc1c	fn_02d298	LEAP WEP128
+0x23cc28	fn_02d298	LEAP WEP64
+0x23cc34	fn_02e086	ssid_len=%u\n
+0x23cc44	fn_02e4f4	Bad descriptor
+0x23cc54	fn_02ef48	Tx power level
+0x23ccf0	fn_031446	MBI but hung
+0x23cd20	fn_02e086	%02x:%02x:%02x..
+0x23cd34	fn_02ef48	\n\nPacketDump: %s
+0x23cd48	fn_029de6	WARNING: Wireless MAC Address (%02X:%02X:%02X:%02X:%02X:%02X) invalid, using default.\n
+0x23cda0	fn_02a02e	ID_BGW211_MICROCODE
+0x23cdb4	fn_02a02e	Failed to load BGW211 firmware.\n
+0x23cdd8	fn_02a4fe	BAD:BGW2xx requires WPA to be enabled\n
+0x23ce00	fn_02aae8	ID_BGW200_MICROCODE
+0x23ce14	fn_02aae8	Failed to load BGW200 firmware.\n
+0x23ce38	fn_02aae8	DOT11STATISTICS=%u\n
+0x23ce4c	fn_02ae14	ID_BGW200_PARSER_CODE
+0x23ce64	fn_02ae14	BGW200 parser firmware not found.\n
+0x23ce88	fn_02b848	Deauth reason: %d\n
+0x23ce9c	fn_02e086	max_results=%u,corrected!
+0x23ceb8	fn_02e4f4	wpa_ie_len=%u,bssid=%s
+0x23ced0	fn_02e4f4	wpa_auth_suites=%u,bssid=%s
+0x23ceec	fn_02e4f4	rsn_ie_len=%u bssid=%s
+0x23cf04	fn_02e4f4	rsn_cipher_suites=%u,bssid=%s
+0x23cf24	fn_02e4f4	rsn_auth_suites=%u,bssid=%s
+0x23cf40	fn_030022	Breaking scan lock
+0x23cf54	fn_03015c	invalid ActiveAuthAlgorithm %u\n
+0x23cf74	fn_03015c	Neither BGW200 nor BGW211
+0x23cf90	fn_030e4c	WEP64 with IE (%d)
+0x23cfa4	fn_030e4c	WEP104 with IE (%d)
+0x23cfb8	fn_030e4c	Unrecognised cipher suite: 0x%x
+0x23cfd8	fn_0313dc	MB3_TGT_RESET 0x%x
+0x23d09c	fn_0315e0	0116020001000103190406051C060C07A008000D4B00003C09000000229D10CA110200062912001013A01401150116001700001802190F1A001B001C001D001E001F00204DC500004DC401050000000021000000A6000000690000000022029A5A56029A5A56000000002301240025002600002720000001090212031B0424052D063707400846094F0A580B610C6A0D710E780F7E280C1BFB1C001E032109240E240E292FD800193C55555501060B0E0E0D0C0C0808060403FFFF0200FFFAFAFAFAF9F4F4F3F0EFEAEAF3F0EFEAEAF3F0EFEAEA2AFE2BFE2CFE2DFE302400030020000800780000000000030024000C00C80000000000030028000900B00000000031000000D69D
+0x23d2e4	fn_031812	WARNING: No country code specified\n
+0x23d308	fn_0316be	WARNING: Country code from settings is invalid %x\n
+0x23d358	fn_032ad0	Hang detected
+0x23d368	fn_03279e	BGW200 DMA Queue
+0x23d394	shell_phwpa	scan
+0x23d39c	shell_phwpa	SCAN\n
+0x23d3a4	shell_phwpa	get_results
+0x23d3b0	shell_phwpa	GET RESULTS\n
+0x23d3c0	shell_phwpa	%d: %s\n
+0x23d3c8	shell_phwpa	associate
+0x23d3d4	shell_phwpa	ASSOCIATE\n
+0x23d3e0	shell_phwpa	set_key
+0x23d3e8	shell_phwpa	SET KEY\n
+0x23d3f4	fn_034976	\nSender MAC:
+0x23d404	fn_034976	%02x 
+0x23d40c	fn_034976	\nSender IP:
+0x23d470	shell_phpower	usage: %s power_level\n
+0x23d488	shell_phpower	       power_level is between 0 (low power) and 15 (high power)\n
+0x23d4cc	shell_phdebug	Not supported. Increase BGW200_TRACE_LEVEL in bgw200_config.h.\n
+0x23d50c	shell_phreset	usage: %s debug_level (0 = none, 3 = all)\n
+0x23d538	shell_phreset	Waiting for connection.
+0x23d550	shell_phreset	Failed to connect.\n
+0x23d564	shell_phrate	usage: %s rate_in_MHz\n
+0x23d57c	shell_phrate	       rate_in_MHz is the SPI bit rate in MHz\n
+0x23d5ac	fn_0335b2	\n%d ARP response received.\n
+0x23d5c8	fn_033600	\nNo ARP response received.\n
+0x23d5e4	shell_phwpa	usage: %s scan | get_results | associate | set_key | set_algo\n
+0x23d624	shell_pharp	usage: %s target_ip_address [source_ip_address]\n
+0x23d658	shell_pharp, shell_pharpflood	       target_ip_address is the IP address of the node we wish to know the MAC address of.\n
+0x23d6b4	shell_pharp	       source_ip_address is the IP address that we claim to be when ARPing.\n
+0x23d704	shell_pharp, shell_pharpflood	No NIC - calling phreset first\n
+0x23d724	shell_pharp, shell_pharpflood	BGW200 not associated, can't ARP.\n
+0x23d748	shell_pharp, shell_pharpflood	Haven't finished the last pharp yet, please wait\n
+0x23d77c	shell_pharpflood	usage: %s target_ip_address\n
+0x23d79c	shell_phpcap	usage: %s pcap_filename\n\n
+0x23d7b8	shell_phpcap	Failed to open %s for pcap capture (%08x)\n
+0x23d7e4	fn_034e18	command[3]=0x%x, command[2]=0x%x
+0x23d97c	fn_035382	BigBen init\n
+0x23d98c	fn_035544	usage:\n
+0x23d994	fn_0356b4	%d: %d%%\n
+0x23d9a8	shell_jacksense	present
+0x23d9c8	fn_035ad4	Day %d, %02d:
+0x23d9d8	fn_035ad4	%02d.
+0x23d9e0	fn_035ad4	%02d
+0x23d9f0	shell_tuner	japan
+0x23da04	shell_tuner	down
+0x23da0c	shell_tuner	status
+0x23da14	shell_tuner	poweroff
+0x23da20	shell_tuner	mute
+0x23da28	shell_tuner	Muted
+0x23da3c	shell_tuner	cbank
+0x23da44	shell_tuner	align
+0x23da4c	shell_tuner	sensitivity
+0x23da58	shell_tuner	scanup
+0x23da60	shell_tuner	scanup2
+0x23da68	shell_tuner	scandown
+0x23da74	shell_tuner	scandown2
+0x23da80	shell_tuner	dump
+0x23da88	shell_tuner	thdnoise
+0x23da94	shell_tuner	ammove
+0x23daa8	shell_tuner	mono
+0x23dab0	shell_tuner	blend
+0x23dab8	shell_tuner	stereo
+0x23dac0	shell_tuner	fastrf
+0x23dac8	shell_tuner	fastif
+0x23dad0	shell_tuner	highlna
+0x23dadc	shell_tuner	amdelay
+0x23dae8	shell_tuner	bigif
+0x23daf0	shell_tuner	agcavg
+0x23daf8	shell_tuner	cpump
+0x23db00	shell_tuner	amcal
+0x23db08	shell_tuner	Region: 
+0x23db14	shell_tuner	Japan\n
+0x23db20	shell_tuner	OIRT\n
+0x23db28	shell_tuner	Rest of world\n
+0x23db38	shell_tuner	Band:   
+0x23db4c	shell_tuner	Lower:  %dkHz\n
+0x23db5c	shell_tuner	Upper:  %dkHz\n
+0x23db6c	shell_tuner	Step:   %dkHz\n
+0x23db7c	shell_filterbp	usage: %s 0|1\n
+0x23db8c	shell_filterbp	Filtering\n
+0x23dd30	fn_035382	Tuner init succeeded!\n
+0x23dd48	fn_035382	Tuner init failed!\n
+0x23dd5c	fn_035544	\tfm - switch to FM mode\n
+0x23dd78	fn_035544	\tam - switch to AM mode\n
+0x23dd94	fn_035544	\tjapan - switch to Japanese region\n
+0x23ddb8	fn_035544	\tus - switch to US region\n
+0x23ddd4	fn_035544	\trow - switch to Rest Of World region\n
+0x23ddfc	fn_035544	\tup - tune up to the next frequency\n
+0x23de24	fn_035544	\tdown - tune down to the next frequency\n
+0x23de50	fn_035544	\tscanup - Start scanning upwards from current frequency\n
+0x23de8c	fn_035544	\tscanup2 - New 'manual' scan\n
+0x23deac	fn_035544	\tscandown - Start scanning downwards from current frequency\n
+0x23deec	fn_035544	\tsensitivity - Set scan sensitivity 0 to 3 with 0 most sensitive\n
+0x23df30	fn_035544	\tmute - Toggle tuner audio output\n
+0x23df54	fn_035544	\tstatus  - Current tuner status\n
+0x23df78	fn_035544	\tnnnnn - tune to nnnnnkHz\n
+0x23df94	fn_035544	\tdump - Dump the current write registers and read registers\n
+0x23dfd4	fn_035544	\ton|off setting - Turn on/off tuner specific settings\n
+0x23e00c	fn_035544	\tammove high|low - turn the AM move GPIO on and off\n
+0x23e044	fn_035544	\talign - set capacitor bank alignment value (0-127)\n
+0x23e07c	fn_035544	\tcbank - set capacitor bank value (0-127)\n
+0x23e0a8	fn_035544	\tpoweroff - puts tuner in standby mode, any other command powers it back on\n
+0x23e0f8	fn_035544	\tamcal - calibrates the AM cbank value, requires either 0, 2 or 3 calibration frequencies\n
+0x23e154	fn_035544	\tstoreamcal - stores the AM calibration values to FLASH\n
+0x23e190	fn_035544	\tthdnoise returns the THD+N for the 1kHz tone transmitted on the specified frequency\n
+0x23e1e8	fn_0356b4	No station found, back to\n%d: %d%%\n
+0x23e20c	fn_0356b4	Station found:\n%d: %d%%\n
+0x23e228	fn_0356b4	Scan cancelled, tuned to:\n%d: %d%%\n
+0x23e24c	fn_035718, fn_0357b2, fn_035858, shell_light	No light sensor found.\n
+0x23e264	fn_035718	lightspeed <speed of average, 1 to 10 (1 = 10% of new value each time, 10 = 100%)>\n
+0x23e2b8	fn_0357b2	lightimpact <percentage, 0 = no effect>\n
+0x23e2e4	fn_0357b2	Setting light impact to %d\n
+0x23e300	fn_035858	lighttrigger <percentage>\n
+0x23e31c	fn_035858	There is 10%% hysteresis, so the percentage must be between 5%% and 95%%\n
+0x23e368	fn_035858	Disabling light sensor\n
+0x23e380	fn_035858	Setting light trigger to %d\n
+0x23e3a0	shell_light	Brightness: %d percent\n
+0x23e3b8	shell_light	Limiting max time in loop to 100 seconds\n
+0x23e3e4	shell_light	\rBrightness: %d percent   %d     
+0x23e408	shell_jacksense	No AD1980 available.\n
+0x23e420	fn_035ad4	RTC is not correclty initialized\n
+0x23e444	fn_035b6a	usage:  rtcset day hours minutes seconds\n
+0x23e470	fn_035c08	No tuner found\n
+0x23e480	fn_035c08	Switching to FM\n
+0x23e494	fn_035c08	Switching to AM\n
+0x23e4a8	fn_035c08	Tuned to %d kHz\n
+0x23e4bc	fn_035c08	Failed to initialize THD noise analysis\n
+0x23e4e8	fn_035c08	%d.%d%% THD+N left\n
+0x23e4fc	fn_035c08	%d.%d%% THD+N right\n\n
+0x23e514	shell_tuner	No tuner exists.
+0x23e528	shell_tuner	AM move GPIO is %d\n\n
+0x23e540	shell_tuner	Tuned at %dkHz, %d%% signal (%d%% average), %s\n
+0x23e570	shell_filterbp	Bypassing filter\n
+0x23e5a0	fn_036afc	stack=
+0x23e5ac	shell_cycles	usage: cycles\n
+0x23e5bc	fn_036c96	usage: uptime\n
+0x23e5cc	fn_036ef6	%08x -> %08x\n
+0x23e630	fn_036afc	spurious-reboot:
+0x23e644	shell_cycles	cycle count is %llu\n
+0x23e65c	fn_036c96	system uptime is %d.%03d seconds\n
+0x23e680	shell_reboot	reboot: rebooting...\n
+0x23e698	fn_036ef6	TRACE BUFFER: (Oldest first)\n
+0x23e6b8	fn_037dd6	ROKUFAT
+0x23e6c0	fn_037dd6	ROKUFAT    
+0x23e6cc	fn_037dd6	FAT12   
+0x23e6d8	fn_037dd6	FAT16   
+0x23e6e4	fn_037dd6	FAT32   
+0x23e754	fn_038c48	browse view
+0x23e764	fn_038c48	SR_IT_BROWSE_LOADING
+0x23e77c	fn_038c48	SR_IT_BROWSE_MATCHING_ALBUMS
+0x23e79c	fn_038c48	SR_IT_BROWSE_MATCHING_SONGS
+0x23e7b8	fn_038ecc, fn_039d6c	SR_IT_BROWSE_FAILED
+0x23e7cc	fn_039630	SR_IT_QUERY_FAILED
+0x23e7e0	fn_0397e4	FolderBrowseView
+0x23e7f4	fn_039a50	ID_BITMAP_IT_HUGE_SONG
+0x23e80c	fn_039a50	ID_BITMAP_IT_HUGE_LOCK
+0x23e824	fn_039a50	ID_BITMAP_IT_HUGE_UNSUPPORTED_FMT
+0x23e848	fn_039a50	ID_BITMAP_IT_HUGE_RADIO
+0x23e860	fn_039a50	ID_BITMAP_IT_LARGE_SONG
+0x23e878	fn_039a50	ID_BITMAP_IT_LARGE_LOCK
+0x23e890	fn_039a50	ID_BITMAP_IT_LARGE_UNSUPPORTED_FMT
+0x23e8b4	fn_039a50	ID_BITMAP_IT_LARGE_RADIO
+0x23e8d0	fn_039a50	ID_BITMAP_IT_SMALL_SONG
+0x23e8e8	fn_039a50	ID_BITMAP_IT_SMALL_LOCK
+0x23e900	fn_039a50	ID_BITMAP_IT_SMALL_UNSUPPORTED_FMT
+0x23e924	fn_039a50	ID_BITMAP_IT_SMALL_RADIO
+0x23e940	fn_039a50	ID_BITMAP_IT_LCD_SONG
+0x23e958	fn_039a50	ID_BITMAP_IT_LCD_LOCK
+0x23e970	fn_039a50	ID_BITMAP_IT_LCD_UNSUPPORTED_FMT
+0x23e994	fn_039a50	ID_BITMAP_IT_LCD_RADIO
+0x23e9b0	fn_03a130	B200
+0x23e9b8	fn_03a214	Burnin
+0x23e9c0	fn_03aa6e	Burn-in! Pull
+0x23e9d0	fn_03aa6e	power to exit
+0x23e9e0	fn_03a962	Roku
+0x23e9e8	fn_03a2d2	mem %d/%d
+0x23ea00	fn_03a2d2	SDRAM FAILED!!
+0x23ea10	fn_03a2d2	pass/fail:
+0x23ea1c	fn_03a2d2	%d/%d
+0x23ea3c	fn_03ac1c	TestMem
+0x23ea44	fn_03ac1c	Databus test
+0x23ea54	fn_03ac1c	GOOD
+0x23ea60	fn_03aa6e	Burn-in mode! (remove power to exit)
+0x23ea88	fn_03aa2c	ID_BITMAP_LARGE_ROKUSPLASH
+0x23eaa4	fn_03aa6e	ID_BITMAP_SMALL_ROKUSPLASH
+0x23eac0	fn_03a2d2	mem tests pass: %d fail: %d 
+0x23eae0	fn_03a2d2	               
+0x23eaf0	fn_03a2d2	SDRAM FAILED!! pass: %d fail: %d
+0x23eb14	fn_03a2d2	               pass: %d fail: %d
+0x23eb38	fn_03a2d2	SDRAM FAILED!! 
+0x23eb48	fn_03ac1c	MemTest alloc size %d\n
+0x23eb60	fn_03ac1c	Address Bus test start 0x%08x, num bytes %d
+0x23eb8c	fn_03ac1c	Each Bit test start 0x%08x, num bytes %d
+0x23ebb8	fn_03ac1c	Current Stress test start 0x%08x, num bytes %d
+0x23ebe8	fn_03ac1c	ICSI test start 0x%08x, num bytes %d
+0x23ec10	fn_03ac1c	 took %d ms -- %s\n
+0x23ec28	fn_03b666	FORM
+0x23ec50	fn_03b666	WARNING: AIFF file with odd chunk size (%d) in chunk %s\n
+0x23ec8c	fn_03b666	WARNING: AIFF file with non-zero SSND offset (%d)\n
+0x23ece8	fn_03c1da	RIFF
+0x23ed08	fn_03c8f8	kErrorUnknown
+0x23ed68	fn_03db4a, fn_03eb8c	realtime
+0x23ed74	fn_03db4a, fn_03eb8c	true
+0x23ed7c	fn_03db4a	lowlatency
+0x23ed98	fn_03f8a2	AIFF
+0x23eda0	fn_03f8a2	ALAC
+0x23eda8	fn_03f8a2	AAC+
+0x23edb0	fn_03c862	kNormalCompletion
+0x23edc4	fn_03c902	kPlaybackStopped
+0x23edd8	fn_03c8ee	kErrorOutOfMemory
+0x23edec	fn_03c8e4	kErrorUnsupportedSampleRate
+0x23ee08	fn_03c8da	kErrorUnsupportedBitsPerSample
+0x23ee28	fn_03c8d0	kErrorUnsupportedNumChannels
+0x23ee48	fn_03c8c6	kErrorUnsupportedSamplePolarity
+0x23ee68	fn_03c8bc	kErrorUnsupportedSampleEndianness
+0x23ee8c	fn_03c8b2	kErrorUnsupportedSampleOrder
+0x23eeac	fn_03c8a8	kErrorUnknownAudioType
+0x23eec4	fn_03c89e	kErrorCodecInputFailure
+0x23eedc	fn_03c894	kErrorStreamReadFailure
+0x23eef4	fn_03c88a	kErrorDeviceNonexistant
+0x23ef0c	fn_03c880	kErrorDeviceFailure
+0x23ef20	fn_03c876	kErrorDeviceUnavailable
+0x23ef38	fn_03c86c	kErrorUnsupportedOutputFlags
+0x23ef58	fn_03c902	UnknownPlaybackResult
+0x23ef70	fn_03fa5c	CascadeAudioPlayer
+0x23ef9c	fn_0408fa	: Basic 
+0x23efac	fn_040f52	Write error
+0x23efb8	fn_040f52	Continue
+0x23efc8	fn_040d94	Created
+0x23efd0	fn_040d8a	Accepted
+0x23efdc	fn_040d76	No Content
+0x23efe8	fn_040d6c	Reset Content
+0x23eff8	fn_040f48	Found
+0x23f000	fn_040f3e	See Other
+0x23f00c	fn_040f34	Not Modified
+0x23f01c	fn_040f2a	Use Proxy
+0x23f028	fn_040f20	Unused
+0x23f030	fn_040dc2	Bad Request
+0x23f03c	fn_040e6c	Unauthorized
+0x23f04c	fn_040e58	Forbidden
+0x23f058	fn_040e4e	Not Found
+0x23f064	fn_040e3a	Not Acceptable
+0x23f074	fn_040e1c	Conflict
+0x23f080	fn_040e12	Gone
+0x23f088	fn_040ebe	Bad Gateway
+0x23f094	fn_040ec8	Read Error
+0x23f140	fn_041090, fn_04123a	sockfd=%d
+0x23f150	fn_041090	send timed out
+0x23f160	fn_04123a	recv timed out
+0x23f170	fn_04190a	Range
+0x23f178	fn_04190a	bytes=
+0x23f198	fn_042030	Authorization
+0x23f1a8	fn_042030	Content-Type
+0x23f1d4	fn_042030	%s %s %[^\n\r]
+0x23f1e4	fn_042030	location
+0x23f1fc	fn_04293a	POST
+0x23f228	fn_040ba4, fn_042a62, fn_042dd0	Roku SoundBridge/3.0
+0x23f240	fn_040f52	Can't open stream socket
+0x23f25c	fn_040f52	Can't connect to server
+0x23f274	fn_040f52	Can't determine server address
+0x23f294	fn_040f52	Can't determine server port
+0x23f2b0	fn_040f52	Switching Protocols
+0x23f2c4	fn_040d80	Non-Authoritative Information
+0x23f2e4	fn_040d62	Partial Content
+0x23f2f4	fn_040f0c	Multiple Choices
+0x23f308	fn_040f52	Moved Permanently
+0x23f31c	fn_040f16	Temporary Redirect
+0x23f330	fn_040e62	Payment Required
+0x23f344	fn_040e44	Method Not Allowed
+0x23f358	fn_040e30	Proxy Authentication Required
+0x23f378	fn_040e26	Request Timeout
+0x23f388	fn_040e08	Length Required
+0x23f398	fn_040dfe	Precondition Failed
+0x23f3ac	fn_040df4	Request Entity Too Large
+0x23f3c8	fn_040dea	Request URI Too Long
+0x23f3e0	fn_040de0	Unsupported Media Type
+0x23f3f8	fn_040dd6	Requested Range Not Satisfiable
+0x23f418	fn_040dcc	Expectation Failed
+0x23f42c	fn_040e96	Internal Server Error
+0x23f444	fn_040ec8	Not Implemented
+0x23f454	fn_040eb4	Service Unavailable
+0x23f468	fn_040eaa	Gateway Timeout
+0x23f478	fn_040ea0	HTTP Version Not Supported
+0x23f494	fn_040fce	Error!!  You must eat all old leftovers before saving new ones!
+0x23f4d4	fn_040fce	Error!!  You can't fit more than %d leftovers in storage!
+0x23f510	fn_04136c	ERROR! recv() returned %d, buf could be hosed!\n
+0x23f540	fn_0414fa	connect timed out
+0x23f554	fn_042030	Pragma: no-cache\r\n
+0x23f568	fn_042030	Content-Type: application/x-www-form-urlencoded\r\n
+0x23f59c	fn_042030	Content-Length: %ld\r\n
+0x23f5b4	fn_042030	%s %s HTTP/1.0\r\n
+0x23f5c8	fn_042030	User-Agent: %s\r\n
+0x23f5dc	fn_042030	Host: %s%s%s%s\r\n
+0x23f5f0	fn_042ef8, fn_04301a, fn_04312c, fn_04323c, fn_043340, fn_043450	http://0.0.0.0/
+0x23f608	fn_043ac8	Content-Range
+0x23f618	fn_043ac8	Content-Length
+0x23f630	fn_043df8	http://
+0x23f638	fn_043ac8	%*s %llu-%*s/%*s
+0x23f64c	fn_043eb4	Manual SeekToPosition from %lu to %lu\n
+0x23f674	fn_043eb4	SeekToPosition from %lu to %lu\n
+0x23f694	fn_04402e	ForceSeekToPosition to %lu\n
+0x23f6b0	fn_0442b4	%02X
+0x23f6c0	fn_044550	new_data
+0x23f6cc	fn_044550	m_pData
+0x23f6d4	fn_044550	size: %lu, allocLen: %lu, curPos: %lu
+0x23f6fc	fn_044ef8	ERROR Creating semaphore... make sure enough are alloced in the kernel.\n
+0x23f760	fn_045626, fn_0457f8, fn_046436	local.
+0x23f768	fn_0457f8	_tcp.
+0x23f78c	fn_046436	_%s._udp.
+0x23f798	fn_0462ee	FingerPrintThread
+0x23f7b8	fn_04680e	:Integer:
+0x23f7c4	fn_0469b4	:String:
+0x23f7d0	fn_046cb2, fn_0473fc	-END-\n
+0x23f7dc	fn_048164	-END-
+0x23f7e4	fn_048164	String
+0x23f7ec	fn_048164	Integer
+0x23f7f4	fn_0470e4	CascadeSettings
+0x23f804	CascadeSettings	CascadeSettings: skipping initialization - no 2nd flash\n
+0x23f854	fn_049670, fn_049736	server1
+0x23f85c	fn_049736	sntp
+0x23f864	fn_049736	cascade_sntpd
+0x23f874	fn_049600, fn_049736	time.rokulabs.com
+0x23f888	fn_04a01c	1.2.2
+0x23f8bc	fn_04b21a	SR_LOC_SORT_ORDER
+0x23f8d0	fn_04b5bc	SR_CURRENT_LANGUAGE
+0x23f8f4	fn_04bef2	CascadeThread
+0x23f9d0	fn_16ec5a	HST1
+0x23fe98	fn_04c6e8, fn_04c790	TimeZone
+0x23fea4	fn_04c954, fn_04cb04	RTCLO
+0x23feac	fn_04c954, fn_04cb04	RTCHI
+0x241d40	fn_04c6e8, fn_04c790, fn_04c954, fn_04cb04	com.roku.cascade.CascadeTime
+0x241d60	fn_04c954	Bogus uptime calculation in SetHardwareClock!
+0x241d90	fn_04d200	M4.1.0/2,M10.5.0/2
+0x241dd4	fn_04e274	@/?#;
+0x241e10	fn_04f4da	:/;?#
+0x241e18	fn_04f4da	/;?#
+0x241f70	fn_04e112, fn_04e64a, fn_04ef40	0123456789ABCDEF
+0x241f90	fn_05084e	amp;
+0x241f98	fn_05084e, fn_17bb34	apos;
+0x241fa0	fn_05084e	quot;
+0x241fb0	fn_05084e	XML popping non-existant tag
+0x241fd0	fn_05084e	XML tag length exceeded; size: %lu tag: %s
+0x241ffc	fn_05084e	XML stack depth exceeded
+0x242018	fn_05084e	XML value of exceptional length
+0x242038	fn_05084e	XML unknown coded char
+0x242050	fn_05084e	Read of %lu exceeded fill of %lu
+0x242098	fn_051278	&quot;
+0x2420a0	fn_051278	&apos;
+0x2420a8	fn_051278	&#x%02X;
+0x2420b8	fn_05175c	cf_mon
+0x242144	fn_052056, fn_0520da, fn_0537da	chooser
+0x24214c	fn_052056, fn_0520da	boot
+0x242154	fn_052346	SB_SETTINGS
+0x242160	fn_052346	SB_FONT_ID
+0x242194	fn_0537da	Chooser
+0x2421c4	fn_053dde	UpgradeChecker
+0x2421d4	fn_0541de	SUCCESSFUL
+0x2421e0	fn_0537da	ID_BITMAP_PROGRESS_ANIM
+0x2421f8	fn_053dde	<NONE AVAILABLE>
+0x24220c	fn_053dde	CHOOSER: Upgrade Check Complete, upgradeVersion = %s\n
+0x242244	fn_053dde	CHOOSER: Next Upgrade Check at %llu ms\n
+0x24226c	fn_053dde	Upgrade screen already up.  Don't offer another!\n
+0x2422a0	fn_053dde	CHOOSER: Spawned Upgrade Check at %llu ms, next check at %llu ms\n
+0x2422e4	fn_0541de	NOT-NOT-NOT-SUCCESSFUL
+0x2422fc	fn_0541de	CHOOSER: Upgrade Check Complete, contact %s %s\n
+0x242334	fn_05443c, fn_054a70	SR_CZ_BOOTUP_LINKLOCAL_ADDRESS
+0x242354	fn_05443c, fn_054a70	SR_CZ_SETTINGS_OK
+0x242368	fn_05459a, fn_0547fe, fn_054a70	SR_CZ_BOOTUP_CONFIG_CONNECTION_SHORT
+0x242390	fn_05459a, fn_0547fe, fn_054a70	SR_CZ_BOOTUP_CONFIG_CONNECTION
+0x2423b0	fn_0547fe, fn_054a70	SR_CZ_BOOTUP_NO_WIFI_CONNECT_FORMAT
+0x2423d4	fn_0547fe, fn_054a70	SR_CZ_BOOTUP_NO_OPEN_WIFI_NETWORKS
+0x2423f8	fn_0547fe, fn_054a70	SR_CZ_BOOTUP_CONFIG_WIFI
+0x242414	fn_054682	SR_CZ_BOOTUP_CONNECTING_SHORT
+0x242434	fn_054682	SR_CZ_BOOTUP_LOOKING_FORMAT
+0x242450	fn_054682	SR_CZ_BOOTUP_LOOKING_ANY_WIFI
+0x242470	fn_054a70	SR_CZ_BOOTUP_NO_NET_CONNECTION
+0x242490	fn_054f70	SR_CZ_BOOTUP_NET_CONNECTING
+0x2424d0	fn_055c14	LineIn
+0x2424dc	fn_05568c	ID_BITMAP_SMALL_ROKUSPLASH
+0x2424f8	fn_0556a8	ID_BITMAP_LARGE_ROKUSPLASH
+0x242514	fn_0558aa	MFG Error: Bad MAC Address
+0x242530	fn_0558aa	%02X:%02X:%02X:%02X:%02X:%02X - %s
+0x242554	fn_055c14	SR_CZ_MENU_INCOMPATLIBSFOUND
+0x242574	fn_055c14	SR_CZ_MENU_NOLIBSFOUND
+0x24258c	fn_055c14	SR_TU_AM_SERVER
+0x24259c	fn_055c14	SR_TU_FM_SERVER
+0x2425ac	fn_055c14	SR_RF_RADIO_TITLE
+0x2425c0	fn_055c14	SR_CZ_MENU_SETTINGS
+0x2425d4	fn_055c14	SR_CZ_PLAYLIB_PREFIX
+0x2425ec	fn_056072	SR_CZ_NOLIBS_WIFI
+0x242600	fn_056072	SR_CZ_NOLIBS_NO_NET
+0x242614	fn_056072	SR_CZ_NOLIBS_WIFI_ADD_SERVER
+0x242634	fn_056072	SR_CZ_NOLIBS_NO_SERVER
+0x24264c	fn_056072	SR_CZ_SUGGEST_FIREFLY
+0x242668	fn_05643e	netControl
+0x242674	fn_05643e	ncEnable
+0x242680	fn_05637c	SR_CZ_NETWORK_CONTROL_INSTR
+0x24269c	fn_05637c	SR_CZ_NET_CONTROL_ENABLE
+0x2426b8	fn_05637c	SR_CZ_NET_CONTROL_DISABLE
+0x2426d4	fn_05643e	SR_CZ_NET_CONTROL_ENABLED
+0x2426f0	fn_05643e	SR_CZ_SETTINGS_OK
+0x242704	fn_05643e	SR_CZ_NET_CONTROL_DISABLED
+0x242740	fn_0566f4	SR_RESETFD_TITLE_THREADERR
+0x24275c	fn_0567c2	SR_RESETFD_TITLE_CONFIRM
+0x242778	fn_0567b8	SR_RESETFD_TITLE_RESETTING
+0x242794	fn_0567ae	SR_RESETFD_TITLE_RESETFAILED
+0x2427b4	fn_0567a4	SR_RESETFD_TITLE_RESETSUCCESS
+0x2427d4	fn_056726	SR_RESETFD_TITLE_REBOOTING
+0x2427f0	fn_0568e8	SR_RESETFD_PROMPT_THREADERR
+0x24280c	fn_0568e8	SR_RESETFD_PROMPT_CONFIRM
+0x242828	fn_0568e8	SR_RESETFD_PROMPT_RESETFAILED
+0x242848	fn_0568e8	SR_RESETFD_PROMPT_RESETSUCCESS
+0x242868	fn_0568e8	SR_CZ_SETTINGS_OK
+0x24287c	fn_0568e8	SR_CZ_SETTINGS_YES
+0x242890	fn_0568e8	SR_CZ_SETTINGS_NO
+0x2428a4	fn_056d34, fn_05714c	ResetToFactoryDefaults
+0x2428f8	fn_057ca8	SB_SETTINGS
+0x24292c	fn_0574b0	SR_CZ_NETSTAT_ENET_DISABLED
+0x242948	fn_057522	SR_CZ_NETSTAT_ENET_NO_LINK
+0x242964	fn_057512	SR_CZ_NETSTAT_ENET_MAN_IP
+0x242980	fn_057502	SR_CZ_NETSTAT_ENET_PROBING
+0x24299c	fn_0574f2	SR_CZ_NETSTAT_ENET_DHCP
+0x2429b4	fn_0574e2	SR_CZ_NETSTAT_ENET_LL
+0x2429cc	fn_0574b0	SR_CZ_NETSTAT_ENET_ERR
+0x2429e4	fn_0576c6	SR_CZ_NETSTAT_WIFI_DISABLED
+0x242a00	fn_0576a2	SR_CZ_NETSTAT_WIFI_NO_LINK
+0x242a1c	fn_0576a2	SR_CZ_NETSTAT_WIFI_NO_LINK_FORMAT
+0x242a40	fn_05767e	SR_CZ_NETSTAT_WIFI_PROBING
+0x242a5c	fn_05767e	SR_CZ_NETSTAT_WIFI_PROBING_FORMAT
+0x242a80	fn_0575c6	SR_CZ_NETSTAT_WIFI_CONNECTED
+0x242aa0	fn_0575c6	SR_CZ_NETSTAT_WIFI_CONNECTED_FORMAT
+0x242ac4	fn_0575c6	SR_CZ_NETSTAT_WIFI_ERR
+0x242adc	fn_05771e	SR_CZ_SETTINGS_SOFTWARE_SHORT
+0x242afc	fn_05771e	SR_CZ_SETTINGS_SOFTWARE
+0x242b14	fn_05771e	SR_CZ_SETTINGS_UPGRADE_SHORT
+0x242b34	fn_05771e	SR_CZ_SETTINGS_UPGRADE
+0x242b4c	fn_05771e	SR_CZ_SETTINGS_WLAN_CONNECT
+0x242b68	fn_05771e	SR_CZ_SETTINGS_ENET_STATUS
+0x242b84	fn_05771e	SR_CZ_SETTINGS_WLAN_STATUS
+0x242ba0	fn_05771e	SR_CZ_SETTINGS_NETCONTROL
+0x242bbc	fn_05771e	SR_CZ_SETTINGS_UPLOAD
+0x242bd4	fn_05771e	SR_CZ_SETTINGS_RESET_DEFAULTS
+0x242bf4	fn_05771e, fn_1883e6	SR_CZ_SETTINGS_REBOOT
+0x242c0c	fn_05771e	SR_CZ_SETTINGS_EXIT
+0x242c20	fn_0578d6	SR_CZ_NETSTAT_WIFI_QUAL_FORMAT_NO_NOISE
+0x242c48	fn_0578d6	SR_CZ_NETSTAT_WIFI_QUAL_FORMAT
+0x242c68	fn_0578d6	SR_CZ_NETSTAT_TECH
+0x242c7c	fn_0578d6	SR_CZ_NETSTAT_WIFI_SHARED_KEY
+0x242c9c	fn_0578d6	SR_CZ_NETSTAT_WIFI_OPEN_SYS
+0x242cb8	fn_0578d6	SR_CZ_NETSTAT_WIFI_CIPHER_CLEAR
+0x242cd8	fn_0578d6	SR_CZ_NETSTAT_WIFI_CIPHER_WEP
+0x242cf8	fn_0578d6	SR_CZ_NETSTAT_WIFI_CIPHER_TKIP
+0x242d18	fn_0578d6	SR_CZ_NETSTAT_WIFI_CIPHER_CCMP
+0x242d38	fn_0578d6	SR_CZ_NETSTAT_WIFI_CIPHER_UNKNOWN
+0x242d5c	fn_0578d6	SR_CZ_NETSTAT_WIFI_AUTH_FAILED
+0x242d7c	fn_0578d6	SR_CZ_NETSTAT_WIFI_LOST_LINK
+0x242d9c	fn_057ca8	SR_CZ_SETTINGS_REBOOT_MSG
+0x242dcc	fn_057f26	SR_CZ_SETTINGS_SVERSION
+0x242de4	fn_057f26	SR_CZ_SETTINGS_OK
+0x242dfc	fn_05824e	%02X
+0x242e08	fn_05824e	mymac
+0x242e18	fn_05824e	3.0.44
+0x242e24	fn_05824e	Versionnumber
+0x242e34	fn_05824e	Md5sum
+0x242e3c	fn_05824e	Bytesize
+0x242e48	fn_05824e	PromptUrl
+0x242e58	fn_058662	UPDATE.ROK
+0x242fa0	fn_0597ca	upgraded
+0x242fac	fn_05824e	http://soundbridgeupgrade.rokulabs.com/cgi-bin/check-for-upgrades
+0x242ff0	fn_05824e	%02X:%02X:%02X:%02X:%02X:%02X
+0x243010	fn_05886e	SR_SOFTUP_REASON_NOMACADDRESS
+0x243030	fn_05886e	SR_SOFTUP_REASON_HTTPFAILURE
+0x243050	fn_058db4	SR_SOFTUP_PROMPT_THREADERR
+0x24306c	fn_058da6	SR_SOFTUP_PROMPT_NOUPGRADEAVAIL
+0x24308c	fn_058d94	SR_SOFTUP_PROMPT_PROMPTFORUPGRADE
+0x2430b0	fn_0589ac	SR_SOFTUP_PROMPT_NONE
+0x2430c8	fn_058d86	SR_SOFTUP_PROMPT_DOWNLOADFAILED
+0x2430e8	fn_058d7c	SR_SOFTUP_PROMPT_COPYFAILED
+0x243104	fn_058d72	SR_SOFTUP_PROMPT_VERIFYFAIL
+0x243120	fn_058d68	SR_SOFTUP_PROMPT_ROMERASEFAIL
+0x243140	fn_058d5e	SR_SOFTUP_PROMPT_ROMBURNFAIL
+0x243160	fn_058d54	SR_SOFTUP_PROMPT_ROMVERIFYFAIL
+0x243180	fn_058bfa	SR_SOFTUP_PROMPT_SUCCESS
+0x24319c	fn_0589ac	SR_CZ_SETTINGS_OK
+0x2431b0	fn_058bfa	SR_SOFTUP_TOS_ACCEPT
+0x2431c8	fn_058bfa	SR_SOFTUP_TOS_DECLINE
+0x2431e0	fn_0589ac	SR_CZ_SETTINGS_YES
+0x2431f4	fn_0589ac	SR_CZ_SETTINGS_NO
+0x243208	fn_05938e, fn_0595de	SoftwareUpgrade
+0x243218	fn_058f7e	SR_SOFTUP_TITLE_THREADERR
+0x243234	fn_0591fa	SR_SOFTUP_TITLE_CONTACTING
+0x243250	fn_0591f0	SR_SOFTUP_TITLE_CONTACTFAILED
+0x243270	fn_0591dc	SR_SOFTUP_TITLE_UPGRADEAVAIL
+0x243290	fn_0591e6	SR_SOFTUP_TITLE_NOUPGRADEAVAIL
+0x2432b0	fn_0591d2	SR_SOFTUP_TITLE_PROMPTFORUPGRADE
+0x2432d4	fn_0591c8	SR_SOFTUP_TITLE_PROMPTFORAUTOUPGRADE
+0x2432fc	fn_0591be	SR_SOFTUP_TITLE_PROMPTFORLOCALUPGRADE
+0x243324	fn_0591b4	SR_SOFTUP_TITLE_TOS_FORMAT
+0x243340	fn_0591aa	SR_SOFTUP_TITLE_DOWNLOADING
+0x24335c	fn_059196	SR_SOFTUP_TITLE_COPYING
+0x243374	fn_0591a0	SR_SOFTUP_TITLE_DOWNLOADFAILED
+0x243394	fn_05918c	SR_SOFTUP_TITLE_COPYFAILED
+0x2433b0	fn_059182	SR_SOFTUP_TITLE_DOWNLOADVERIFY
+0x2433d0	fn_059178	SR_SOFTUP_TITLE_VERIFYFAIL
+0x2433ec	fn_05916e	SR_SOFTUP_TITLE_ROMERASE
+0x243408	fn_059164	SR_SOFTUP_TITLE_ROMERASEFAIL
+0x243428	fn_05915a	SR_SOFTUP_TITLE_ROMBURN
+0x243440	fn_059150	SR_SOFTUP_TITLE_ROMBURNFAIL
+0x24345c	fn_059146	SR_SOFTUP_TITLE_VERIFYFLASH
+0x243478	fn_05913c	SR_SOFTUP_TITLE_FLASHVERIFYFAIL
+0x243498	fn_059132	SR_SOFTUP_TITLE_SUCCESS
+0x2434b0	fn_05907e	SR_SOFTUP_TITLE_REBOOTING
+0x2434cc	fn_0597ca	softwareupgrade
+0x2434e0	fn_05a8e4	netControl
+0x2434ec	fn_05a822	SR_CZ_UPLOAD_OPT_OUT_INSTR
+0x243508	fn_05a822	SR_CZ_NET_CONTROL_ENABLE
+0x243524	fn_05a822	SR_CZ_NET_CONTROL_DISABLE
+0x243540	fn_05a8e4	urlLoggingEnable
+0x243554	fn_05a8e4	SR_CZ_UPLOAD_ENABLED
+0x24356c	fn_05a8e4	SR_CZ_SETTINGS_OK
+0x243580	fn_05a8e4	SR_CZ_UPLOAD_DISABLED
+0x243598	fn_05aa44	ChooserSplash
+0x2435a8	fn_05b37c	Clock
+0x2435b0	fn_05b37c	SR_VIZ_CLOCK
+0x243638	htplay	usage: htplay http://ipAddress/path\n
+0x243660	htplay	htplay: failed to play %s\n
+0x2436b4	shell_romcheck	Rom %d: 
+0x2437a4	shell_romcheck	Bytes per Sector = %d
+0x2437bc	shell_flashburn	flashburn: httpget buffer is empty\n
+0x2437e0	shell_flashburn	flashburn: ROM %d is write protected cannot write to it.\n
+0x24381c	shell_flashburn	flashburn: httpget buffer too large for rom!\n
+0x24384c	shell_flashburn	flashburn: performing bulk erase of flash rom %d, up to 256 secs...\n
+0x243894	shell_flashburn	flashburn: bulk erase took %d ms\n
+0x2438b8	shell_flashburn	flashburn: bulk erase failed\n
+0x2438d8	shell_flashburn	flashburn: writing %d bytes to flash rom\n
+0x243904	shell_flashburn	flashburn: write failed\n
+0x243920	shell_flashburn	flashburn: write successful, took %d ms\n
+0x24394c	shell_flashverify	flashverify: httpget buffer is empty\n
+0x243974	shell_flashverify	flashverify: verifying %d bytes in rom %d...\n
+0x2439a4	shell_flashverify	flashverify: verify successful, took %d ms.\n
+0x2439d4	shell_flashverify	flashverify: failed!\n
+0x2439ec	shell_flashprotect	flashprotect: M25P40 safe mode boot rom is %swrite protected\n
+0x243a2c	shell_flashprotect	flashprotect: M25P40 safe mode boot rom is already write protected.\n
+0x243a74	shell_flashprotect	flashprotect: Write protecting M25P40 safe mode boot rom.\n
+0x243ab0	shell_flashprotect	Write protect successful!\n
+0x243acc	shell_flashprotect	Write protect failed!\n
+0x243ae4	shell_flashprotect	Write protect function failed!\n
+0x243b04	shell_flashprotect	flashprotect: M25P40 safe mode boot rom is already unwrite protected.\n
+0x243b4c	shell_flashprotect	flashprotect: UnWrite protect successful!\n
+0x243b78	shell_flashprotect	flashprotect: UnWrite protect failed!\n
+0x243bc4	shell_ftpsettings	settings
+0x243bd0	shell_ftpsettings	.bin
+0x243c3c	shell_ftpsetup	usage:  %s server_address ftp_user ftp_password\n
+0x243c70	shell_ftpsettings	usage: ftpsettings server user password\n
+0x243c9c	shell_ftpsettings	Error reading from FLASH
+0x243cb8	fn_05c208	usage:  %s on|off\n
+0x243ccc	fn_05c208	FTP Radio recording ON\n
+0x243ce4	fn_05c208	FTP Radio recording OFF\n
+0x243d54	shell_httpget	AIFF
+0x243d5c	shell_httpget	http://
+0x243d64	shell_httpget	httpget: %s\n
+0x243d74	shell_httpget	connect %d ms\n
+0x243d84	shell_httpget	\n---\n
+0x243e2c	shell_httpget	usage: httpget [http://]ipAddress[:port][/path] [NumberOfTimesToGet]\n
+0x243e74	shell_httpget	   eg: httpget http://192.168.0.88/index.html\n
+0x243ea4	shell_httpget	   or: httpget 192.168.0.88/index.html\n
+0x243ecc	shell_httpget	   or: httpget 192.168.0.88\n
+0x243eec	shell_httpget	   or: httpget 192.168.0.88/index.html 10\n
+0x243f18	shell_httpget	httpget: Getting the file %ld times.\n
+0x243f40	shell_httpget	httpget: allocating memory\n
+0x243f5c	shell_httpget	httpget: unable to allocate buffer\n
+0x243f80	shell_httpget	httpget: connecting\n
+0x243f98	shell_httpget	httpget: GET of %s successful!\n
+0x243fb8	shell_httpget	httpget: error %d receiving\n
+0x243fd8	shell_httpget	send GET %d ms\n
+0x243fe8	shell_httpget	recv %d ms, %d bytes, %d bps\n
+0x244008	shell_httpget	socketclose %d ms\n
+0x24401c	shell_httpget	Total time: %ld ms, Total Bytes: %ld, Total Bits/Sec: %ld\n
+0x244058	fn_05c702	md5: httpget buffer is empty\n
+0x244078	fn_05c702	md5: %s, took %d ms\n
+0x2440f4	fn_05c7f6	serial:/
+0x244114	fn_05cc8e	true
+0x24411c	fn_05cc8e	false
+0x244128	mediacopy	HTTP GET error
+0x244138	fn_05cf46	HTTP PUT error
+0x244148	fn_05cf32	Empty file
+0x244154	fn_05cf28	Out of memory
+0x244164	fn_05cf1e	Read failure
+0x244174	fn_05cf14	Write failure
+0x244184	fn_05cf0a	File not found
+0x244194	fn_05cf00	Success
+0x24419c	mediacopy	mediacopy: %s\n
+0x244344	shell_checkcfmemcard	CF_Mem_Setup() succeedded, there is a CF memory card present.\n
+0x244384	shell_checkcfmemcard	ERROR: CF_Mem_Setup() reports that no CF card is present!\n
+0x2443c0	shell_idnand	A valid FLASH is found\n
+0x2443d8	shell_idnand	No valid FLASH was found\n
+0x2443f4	shell_mediadir	usage: %s [-r] [path]\n
+0x24440c	shell_mediadir	FatFs::ScanDirectory returned false.\n
+0x244434	shell_mediatype	usage: mediatype <filename>\n
+0x244454	shell_mediatype	Could not open %s!\n
+0x244468	mediaplay	usage: mediaplay <filename>\n
+0x244488	mediaplay	mediaplay: failed to play %s\n
+0x2444a8	shell_mediadel	usage: mediadel <filename>\n
+0x2444c4	shell_mediadel	Delete of %s failed!\n
+0x2444dc	fn_05cc8e	Dev0: Card present:  %s\n
+0x2444f8	fn_05cc8e	Dev0: Write protect: %s\n
+0x244514	fn_05cc8e	Dev1 Card present:  %s\n
+0x24452c	fn_05cc8e	Dev1: Write protect: %s\n
+0x244548	fn_05cc8e	No block device 1 exists.\n
+0x244564	fn_05cc8e	No block device 0 exists.\n
+0x244580	shell_mediacopy	usage: mediacopy srcFile destFile\n       src and dest files can be either local filesystem path\n       or http URL of the form [http://]ipAddress[:port][/path]\n
+0x244624	fn_05cf3c	HTTP result missing Content-Length header
+0x244650	mediacopy	mediacopy: http GET result %d - %s\n
+0x244674	mediacopy	mediacopy: http PUT result %d - %s\n
+0x244698	mediacopy	mediacopy: %d bytes copied\n
+0x2446ec	fn_05cff2	assert
+0x2446f4	fn_05cff2	assert2
+0x2446fc	fn_05cff2	debug_assert
+0x24470c	fn_05cff2	debug_assert2
+0x24471c	fn_05cff2	panic
+0x244724	fn_05cff2	alloc
+0x24472c	fn_05cff2	data_exception
+0x24473c	fn_05cff2	code_exception
+0x24474c	fn_05cff2	error
+0x244754	fn_05cff2	pre-guard
+0x244760	fn_05cff2	post-guard
+0x2447c4	fn_05cff2	This command will not work because the IsDebuggerConnected function\nbelieves that the debugger is connected. If you are running under\nthe debugger then you will need to fiddle with that function to\ntrick me and the error handlers.\n
+0x2448ac	fn_05cff2	Usage: except assert|assert2|debug_assert|debug_assert2|panic|alloc|data_exception|code_exception|error\n
+0x244918	fn_05cff2	test from shell command at %s:%d\n
+0x24493c	fn_05cff2	..\..\apps\shellcommands\CommandModuleLog.cpp
+0x24496c	fn_05cff2	Unknown exception type\n
+0x24499c	shell_memstat	memstat:\n
+0x2449ec	shell_memstat	                Total Bytes = % 8u = % 5uk\n
+0x244a18	shell_memstat	                 Bytes Used = % 8u = % 5uk\n
+0x244a44	shell_memstat	                 Bytes Free = % 8u = % 5uk\n
+0x244a70	shell_memstat	             High Watermark = % 8u = % 5uk\n
+0x244a9c	shell_memstat	         Largest Free Block = % 8u = % 5uk\n
+0x244b08	fn_05d398	No Display
+0x244b18	fn_05d3f2	16x2 LCD
+0x244b24	fn_05d3e8	Small VFD
+0x244b30	fn_05d3de	Large VFD
+0x244b3c	fn_05d3c0	String
+0x244b68	shell_time	Local time
+0x244b98	fn_05e688	CK_ADD
+0x244ba0	fn_05e688	CK_ALARM
+0x244bac	fn_05e688	CK_BRIGHTNESS
+0x244bbc	fn_05e688	CK_EAST
+0x244bc4	fn_05e688	CK_EXIT
+0x244bcc	fn_05e688	CK_GROUP
+0x244bd8	fn_05e688	CK_MENU
+0x244be0	fn_05e688	CK_NEXT
+0x244be8	fn_05e688	CK_NORTH
+0x244bf4	fn_05e688	CK_PAUSE
+0x244c00	fn_05e688	CK_PLAY
+0x244c08	fn_05e688	CK_POWER
+0x244c14	fn_05e688	CK_PRESET1
+0x244c20	fn_05e688	CK_PRESET2
+0x244c2c	fn_05e688	CK_PRESET3
+0x244c38	fn_05e688	CK_PRESET4
+0x244c44	fn_05e688	CK_PRESET5
+0x244c50	fn_05e688	CK_PRESET6
+0x244c5c	fn_05e688	CK_PREVIOUS
+0x244c68	fn_05e688	CK_REPEAT
+0x244c74	fn_05e688	CK_SCAN_DOWN
+0x244c84	fn_05e688	CK_SCAN_UP
+0x244c90	fn_05e688	CK_SEARCH
+0x244c9c	fn_05e688	CK_SELECT
+0x244ca8	fn_05e688	CK_SHUFFLE
+0x244cb4	fn_05e688	CK_SNOOZE
+0x244cc0	fn_05e688	CK_SOURCE
+0x244ccc	fn_05e688	CK_SOUTH
+0x244cd8	fn_05e688	CK_VOLUME_DOWN
+0x244ce8	fn_05e688	CK_VOLUME_UP
+0x244cf8	fn_05e688	CK_WEST
+0x244db4	fn_05d3d4	Small VFD Direct
+0x244dc8	fn_05d3ca	Small and Tall VFD Direct
+0x244de4	fn_05d406	%s is: %02u-%02u-%u %02u:%02u:%02u.%03u\n
+0x244e10	fn_05d60a	press any key when done...
+0x244e2c	fn_05d60a	error clearing screen!\n
+0x244e44	fn_05e400	Can't find name for key %d!\n
+0x244e64	fn_05e400	IrWait got key %s\n
+0x244e78	fn_05e688	CK_ROTARY_CLOCKWISE
+0x244e8c	fn_05e688	CK_ROTARY_COUNTERCLOCKWISE
+0x244ea8	shell_irwait	usage: %s {any|all} <CK_KEY> [<CK_KEY>] ...\n
+0x244f38	fn_05f0a4	% 27s:
+0x244f44	fn_05f102	Socket Queue
+0x2450e4	fn_05f0a4	\t%04d\t%04d\t%04d\n
+0x2450f8	fn_05f102	% 27s  Current\t Low\tHigh\n
+0x245114	fn_05f102	% 27s  -------\t----\t----\n
+0x245130	fn_05f102	ReceivedPacketPending Queue
+0x24514c	fn_05f102	Large Packet Free Queue
+0x245164	fn_05f102	Small Packet Free Queue
+0x24517c	fn_05f102	Used MBUF Queue
+0x24518c	fn_05f102	Free MBUF Queue
+0x24519c	fn_05f102	Ethernet Transmit Queue
+0x2451b4	fn_05f102	Wlan Transmit Queue
+0x2451c8	fn_05f22c	usage: %s rate_in_MHz\n
+0x2451e0	fn_05f22c	       rate_in_MHz is the SPI bit rate in MHz\n
+0x245240	fn_05fa58, fn_05fbc2, fn_05fd72, fn_05fec4, fn_060022	CopyingUpgrade
+0x245250	fn_05fa44, fn_05fbae, fn_05fd5e, fn_05feb0, fn_06000e	VerifyingMD5
+0x245260	fn_05fa3a, fn_05fba4, fn_05fd54, fn_05fea6, fn_060004	ErasingFlash
+0x245270	fn_05fa30, fn_05fb9a, fn_05fd4a, fn_05fe9c, fn_05fffa	BurningFlash
+0x245280	fn_05fa26, fn_05fb90, fn_05fd40, fn_05fe92, fn_05fff0	VerifyingFlash
+0x245290	fn_05f9fe, fn_05fb68, fn_05fd18, fn_05fe6a, fn_05ffc8	ErrorNoDNS
+0x24529c	fn_05f9f4, fn_05fb5e, fn_05fd0e, fn_05fe60, fn_05ffbe	ErrorDNSFailed
+0x2452ac	fn_05f954, fn_05fabe, fn_05fc6e, fn_05fdc0, fn_05ff1e	Success
+0x2452b8	shell_clearsettings	noreboot
+0x2452c8	shell_clearsettings	Rebooting!\n
+0x2452d4	shell_setessid	open
+0x2452dc	shell_setessid	shared
+0x2452e8	shell_flushsettings	flush
+0x2452f4	shell_softwareupgrade	checknet
+0x245300	shell_softwareupgrade	local
+0x245308	shell_softwareupgrade	checklocal
+0x245314	shell_softwareupgrade	not 
+0x24531c	fn_05faa2, fn_05fd9e	%s: %s: %d\n
+0x245328	fn_05f918, fn_05fc18	%s: %s\n
+0x245410	fn_05fefc	%s: %s %d%%\n
+0x2455b4	shell_flushsettings	softwareupgrade
+0x245670	fn_05f918, fn_05faa2, fn_05fc18, fn_05fd9e, fn_05fefc	CheckingUpgradeAvailability
+0x24568c	fn_05fa4e, fn_05fbb8, fn_05fd68, fn_05feba, fn_060018	DownloadingUpgrade
+0x2456a0	fn_05fa1c, fn_05fb86, fn_05fd36, fn_05fe88, fn_05ffe6	SavingAdditionalData
+0x2456b8	fn_05fa12, fn_05fb7c, fn_05fd2c, fn_05fe7e, fn_05ffdc	ErrorInitialSetupRequired
+0x2456d4	fn_05f9d6, fn_05fb40, fn_05fcf0, fn_05fe42, fn_05ffa0	NoUpgradeAvailable
+0x2456e8	fn_05f9cc, fn_05fb36, fn_05fce6, fn_05fe38, fn_05ff96	ErrorAwaitingPostUpgradeReboot
+0x245708	fn_05f9c2, fn_05fb2c, fn_05fcdc, fn_05fe2e, fn_05ff8c	ErrorUpgradeInProgress
+0x245720	fn_05f9b8, fn_05fb22, fn_05fcd2, fn_05fe24, fn_05ff82	ErrorCantRunWithServerConnected
+0x245740	fn_05fa08, fn_05fb72, fn_05fd22, fn_05fe74, fn_05ffd2	ErrorNoMACAddress
+0x245754	fn_05f9ea, fn_05fb54, fn_05fd04, fn_05fe56, fn_05ffb4	ErrorHTTPResult
+0x245764	fn_05f9e0, fn_05fb4a, fn_05fcfa, fn_05fe4c, fn_05ffaa	ErrorOutOfMemory
+0x245778	fn_05f9ae, fn_05fb18, fn_05fcc8, fn_05fe1a, fn_05ff78	ErrorNewerUpgradeAvailable
+0x245794	fn_05f9a4, fn_05fb0e, fn_05fcbe, fn_05fe10, fn_05ff6e	ErrorUpgradeTooLarge
+0x2457ac	fn_05f99a, fn_05fb04, fn_05fcb4, fn_05fe06, fn_05ff64	ErrorTimeoutReceivingData
+0x2457c8	fn_05f990, fn_05fafa, fn_05fcaa, fn_05fdfc, fn_05ff5a	ErrorFileNotFound
+0x2457dc	fn_05f986, fn_05faf0, fn_05fca0, fn_05fdf2, fn_05ff50	ErrorFileReadError
+0x2457f0	fn_05f97c, fn_05fae6, fn_05fc96, fn_05fde8, fn_05ff46	ErrorMD5VerificationFailed
+0x24580c	fn_05f972, fn_05fadc, fn_05fc8c, fn_05fdde, fn_05ff3c	ErrorFlashEraseFailed
+0x245824	fn_05f968, fn_05fad2, fn_05fc82, fn_05fdd4, fn_05ff32	ErrorFlashBurnFailed
+0x24583c	fn_05f95e, fn_05fac8, fn_05fc78, fn_05fdca, fn_05ff28	ErrorFlashVerifyFailed
+0x245854	shell_clearsettings	 and rebooting!
+0x245864	shell_clearsettings	clearsettings: clearing settings%s\n
+0x245888	shell_clearsettings	clearsettings: complete.  Please power-off.\n
+0x2458b8	shell_clearsettings	clearsettings: clearing settings failed.\n
+0x2458e4	shell_setessid	Usage: setessid <ESSID> [ <PASSWORD> [ open|shared ]]\n
+0x24591c	shell_setwirelessregion	Usage: setwirelessregion <region code in hex>\n
+0x24594c	shell_setwirelessregion	 FCC  is 10 (USA,Australia,Canada,China,Israel,Mexico,New Zealand&Russia)\n
+0x245998	shell_setwirelessregion	 MKK  is 40 (Japan channel 14 only - not supported on bgw200)\n
+0x2459d8	shell_setwirelessregion	 ETSI is 30 (Everyone else!)\n\n
+0x2459f8	shell_setwirelessregion	Unsupported region 0x%x\n
+0x245a14	shell_setwirelessregion	Invalid region 0x%x\n
+0x245a2c	shell_setwirelessregion	Region set to 0x%x\n
+0x245a40	shell_setwirelessregion	SetWirelessRegion returned false; Region not set\n
+0x245a74	shell_softwareupgrade	%s: upgrade %savailable\n
+0x245a90	shell_softwareupgrade	usage: %s net|checknet|local|checklocal\n       net        - performs a software upgrade over the net\n       checknet   - checks for software upgrade availability over the net\n       local      - performs a software upgrade from local storage\n       checklocal - checks for software upgrade availability on local storage\n
+0x245bd4	fn_05fa58	%s: upgrade available: %s\n
+0x245c30	shell_srbmod, shell_srbdecode	SB_SETTINGS
+0x245c3c	shell_srbmod, shell_srbdecode	SB_SRB_OEM
+0x245c48	shell_srbmod	-oem
+0x245c50	shell_srbmod	-clear
+0x245c60	shell_srboffset	%d tokens\n
+0x245c6c	shell_srboffset	%s: success\n
+0x245c7c	shell_srbdump	srbdump:\n
+0x245c88	shell_srbdecode	 %02X
+0x245c94	shell_srbdecode	 %dkHz:%d
+0x245d88	shell_srbmod	srb oem mod: %s\n
+0x245d9c	shell_srbmod	srb unmodified\n
+0x245dac	shell_srbuserset	usage %s oem_id oem_model manufacturer_id serial_number wifi_mac ethernet_mac\n
+0x245dfc	shell_srbuserset	srbuserset: rom 0 is incorrect size\n
+0x245e24	shell_srbuserset	srbuserset: ROM is write protected cannot write SRB to it.\n
+0x245e60	shell_srbuserset	srbuserset: failed to read bytes back from rom 0\n
+0x245e94	shell_srbuserset	srbuserset: failed to allocate memory\n
+0x245ebc	shell_srbuserset	srbuserset: failed to read block back from rom 0\n
+0x245ef0	shell_srbuserset	srbuserset: failed to erase block\n
+0x245f14	shell_srbuserset	srbuserset: failed to write block back to rom 0\n
+0x245f48	shell_srbuserset	SRBUserSet successful\n
+0x245f60	shell_srbuserset	SRBUserSet failed\n
+0x245f74	shell_srbset	usage: srbset <"string of 252 bytes separated by spaces, like: a5 c8 d6 etc.">\n
+0x245fc4	shell_srbset	srbset: malformed byte sequence\n
+0x245fe8	shell_srbset	srbset: rom 0 is incorrect size\n
+0x24600c	shell_srbset	srbset: ROM is write protected cannot write SRB to it.\n
+0x246044	shell_srbset	srbset: failed to write bytes to rom 0\n
+0x24606c	shell_srbset	srbset: failed to read bytes back from rom 0\n
+0x24609c	shell_srbset	srbset: byte write verification failed\n
+0x2460c4	shell_srbset	srbset: success\n
+0x2460d8	shell_srboffset	usage: %s offset "nn nn nn nn nn"\noffset is the byte offset into the SRB\n
+0x246124	shell_srboffset	Only parsed %d tokens- error\n
+0x246144	shell_srboffset	Data too big for SRB\n
+0x24615c	shell_srboffset	%s: rom 0 is incorrect size\n
+0x24617c	shell_srboffset	%s: ROM is write protected cannot write SRB bytes.\n
+0x2461b0	shell_srboffset	%s: failed to write bytes to rom 0\n
+0x2461d4	shell_srboffset	%s: failed to read bytes back from rom 0\n
+0x246200	shell_srboffset	%s: byte write verification failed\n
+0x246224	shell_srbdump	srbdump: rom 0 is incorrect size\n
+0x246248	shell_srbdump	srbdump: failed to read bytes rom 0\n
+0x246270	shell_srbdecode	srb is not valid\n
+0x246284	shell_srbdecode	             OEM: %s\n
+0x24629c	shell_srbdecode	    OEM override: %s\n
+0x2462b4	shell_srbdecode	       OEM Model: %s\n
+0x2462cc	shell_srbdecode	 Manufacturer ID: 0x%04X\n
+0x2462e8	shell_srbdecode	   Serial Number: %s\n
+0x246300	shell_srbdecode	        WIFI MAC:
+0x246314	shell_srbdecode	    Ethernet MAC:
+0x246328	shell_srbdecode	  AM Calibration:
+0x24633c	fn_061d56	WARNING: Atmel CF 802.11 card detected, but does not seem to be working properly!\n
+0x246390	fn_061d56	Atmel CF 802.11 card was detected properly.\n
+0x2463c0	fn_061e04	Agere CF 802.11 card was detected properly\n
+0x2463ec	fn_061e04	WARNING: Agere CF 802.11 card was NOT detected!\n
+0x246420	fn_061fde	1.2.2
+0x2469c0	fn_0625a8, fn_06269e, fn_062748	SB_SETTINGS
+0x2469cc	fn_0625a8, fn_06269e, fn_062748	SB_COUNTRY
+0x2469dc	fn_062c30	United States
+0x24718c	fn_062984	SR_SW_COUNTRY_TOKENS
+0x2491b4	fn_063486	fp-setup
+0x2491c0	fn_0633b4	ID_APPLE_ITUNES_CERT
+0x2491d8	fn_063486	Roku SoundBridge/2.7
+0x2491f0	fn_063486	Client-DAAP-Version
+0x249204	fn_063486	Client-DMAP-Version
+0x249218	fn_063486	Client-DAAP-Validation
+0x249230	fn_063486	Client-DAAP-Request-ID
+0x249248	fn_06357e, fn_06373e	ID_APPLE_FAIRPLAY_CERT
+0x249260	fn_063958	%02X
+0x249280	fn_064ba0	%d.%d.%d.%d
+0x24928c	fn_064ba0	http://
+0x24929c	fn_0649b0	WARNING: %ld databases ignored; chose idx: %ld\n
+0x2492d4	fn_064fb6, fn_066bbe	<unknown>
+0x2492f0	fn_065a76, fn_065fa0	aiff
+0x249324	fn_06695e	Soundbridge
+0x249330	fn_06695e	DAAP-Server
+0x24933c	fn_066bbe	server-info
+0x249348	fn_066ef2	login
+0x249350	fn_066fec, fn_0670fe, fn_0672c8, fn_067516, fn_067884, fn_067d90, fn_0685b4, fn_06871e, fn_06916a	session-id=%ld
+0x249360	fn_066fec	logout
+0x249368	fn_0670fe	databases
+0x249374	fn_0672c8, fn_067516, fn_067884, fn_067d90, fn_06916a	index=%ld-%ld
+0x249384	fn_067516, fn_067d90, fn_06916a	databases/%lu
+0x249394	fn_067516	containers/%lu
+0x2493a4	fn_067516, fn_067d90, fn_06916a	items
+0x2493ac	fn_067516, fn_067d90, fn_06916a	type=music
+0x2493b8	fn_067884	genres
+0x2493c0	fn_067884	artists
+0x2493c8	fn_067884	composers
+0x2493d4	fn_067884	albums
+0x2493e8	fn_067884	filter=%s
+0x2493fc	fn_067d90, fn_06916a	query=
+0x249404	fn_065380	ERROR: Update not implemented\n
+0x249424	fn_065a76, fn_065fa0	MPEG audio stream
+0x249438	fn_06695e	Client-DAAP-Version
+0x24944c	fn_06695e	Client-DMAP-Version
+0x249460	fn_0685b4	databases/%lu/items/%lu.%s
+0x24947c	fn_0670fe, fn_0672c8, fn_067516, fn_067d90, fn_0685b4, fn_06871e, fn_06916a	revision-number=%ld
+0x249490	fn_0672c8	databases/%ld/containers
+0x2494ac	fn_067516	meta=dmap.itemid,dmap.itemname,daap.songdatakind,daap.songformat,daap.songdescription,daap.songdisabled,daap.songbitrate
+0x249528	fn_067516	query='daap.songdatakind:0'
+0x249544	fn_067884	databases/%lu/browse
+0x24955c	fn_067884, fn_067d90	'daap.songgenre:
+0x249570	fn_067884, fn_067d90, fn_06916a	'daap.songartist:
+0x249584	fn_067884, fn_067d90, fn_06916a	'daap.songalbum:
+0x249598	fn_067884, fn_067d90, fn_06916a	'daap.songcomposer:
+0x2495ac	fn_067d90	meta=dmap.itemid,dmap.itemname,daap.songdatakind,daap.songformat,daap.songalbum,daap.songdisabled,daap.songdiscnumber,daap.songtracknumber,daap.songdescription,daap.songbitrate
+0x249660	fn_067d90	'dmap.itemname:
+0x249670	fn_06871e	databases/%lu/items
+0x249684	fn_06871e	query='dmap.itemid:%lu'
+0x24969c	fn_06871e	meta=dmap.itemid,dmap.itemname,daap.songalbum,daap.songartist,daap.songbitrate,daap.songbeatsperminute,daap.songcomment,daap.songcompilation,daap.songcomposer,daap.songdatakind,daap.songdataurl,daap.songdateadded,daap.songdatemodified,daap.songdescription,daap.songdisccount,daap.songdiscnumber,daap.songdisabled,daap.songeqpreset,daap.songformat,daap.songgenre,daap.songgrouping,daap.songrelativevolume,daap.songsamplerate,daap.songsize,daap.songstarttime,daap.songstoptime,daap.songtime,daap.songtrackcount,daap.songtracknumber,daap.songuserrating,daap.songyear
+0x2498d0	fn_06916a	meta=dmap.itemid,dmap.itemname,daap.songdatakind,daap.songformat,daap.songartist,daap.songalbum,daap.songcomposer,daap.songdescription,daap.songbitrate
+0x249974	fn_069810, fn_06a4e6	ENET
+0x249984	fn_069950	Not Ready
+0x2499b0	fn_06a872	Test Pattern
+0x2499c0	fn_069950, fn_069d32	D-Link DE-220 Ethernet driver
+0x2499e0	fn_069950	%s, Unit #%d (%4s) statistics\n
+0x249a00	fn_069950	  Ethernet address: %02X%02X %02X%02X %02X%02X   Device is: %s\n
+0x249a40	fn_069950	  speed: %ld   IRQ id: %d\n
+0x249a5c	fn_069950	  I/O base: 0x%lx   I/O data width: %d bits\n
+0x249a8c	fn_069950	  transmit buffer holds %d packets\n
+0x249ab0	fn_069950	  receive buffer holds %d bytes\n
+0x249ad4	fn_069950	  packets sent: %ld   packets received: %ld\n
+0x249b04	fn_069950	  send errors: %ld   receive errors: %ld   collisions: %ld\n
+0x249b40	fn_069950	  broadcast/multicast packets received: %ld\n
+0x249b70	fn_069950	  number of packets in transmit buffer: %d\n
+0x249b9c	fn_069950	  Specific error counts:\n
+0x249bb8	fn_069950	    Unable to post function:                   %ld\n
+0x249bec	fn_069950	    Transmit watchdog timer timeouts:          %ld\n
+0x249c20	fn_069950	    Attempt to send with full transmit buffer: %ld\n
+0x249c54	fn_069950	    Too many collisions, transmit aborted:     %ld\n
+0x249c88	fn_069950	    Out of window collisions:                  %ld\n
+0x249cbc	fn_069950	    Collision Detect Heartbeat errors:         %ld\n
+0x249cf0	fn_069950	    Carrier sense lost on transmit:            %ld\n
+0x249d24	fn_069950	    FIFO underruns on transmission:            %ld\n
+0x249d58	fn_069950	    Transmitter pointers corrupted:            %ld\n
+0x249d8c	fn_069950	    Unable to start transmit watchdog timer:   %ld\n
+0x249dc0	fn_069950	    Packet allocation failed on receive:       %ld\n
+0x249df4	fn_069950	    Bad length in packet header:               %ld\n
+0x249e28	fn_069950	    Receive ring pointers corrupted:           %ld\n
+0x249e5c	fn_069950	    CRC errors on receive:                     %ld\n
+0x249e90	fn_069950	    Frame alignment errors:                    %ld\n
+0x249ec4	fn_069950	    FIFO overruns on receive:                  %ld\n
+0x249ef8	fn_069950	    Missed packets:                            %ld\n
+0x249f2c	fn_069950	    Ring buffer overwrite warnings:            %ld\n
+0x249f60	fn_06a386	Rendezvous: DE220.c: raw ed_send FAILURE in kn_de220_start2!\n
+0x249fa0	fn_06a4e6	DE220: no packet buffers available (%d) %u\n
+0x249fcc	fn_06a4e6	DE220: no large enough packet buffers available (%d vs. %d) %u\n
+0x24a00c	fn_06a872	ERROR! RLT8019AS chip is not responding properly!\n
+0x24a040	fn_06b466	DE220: Checking MAC address...\n
+0x24a060	fn_06b466	Automatically rewriting 94C46 MAC address to %02X:%02X:%02X\n
+0x24a0a0	fn_06b466	MAC address OK.\n
+0x24a134	fn_06d320, fn_06f002	SB_SETTINGS
+0x24a140	fn_06d320	sd:/
+0x24a148	fn_06d320	cf:/
+0x24a150	fn_06d320, fn_06dac8	nand:/
+0x24a158	fn_06dac8	Verifying...
+0x24a168	fn_06dac8	Error: 
+0x24a174	fn_06e318, fn_06f84c, fn_070070	begin
+0x24a17c	fn_06e318, fn_06f84c	lang
+0x24a19c	fn_06f002	SB_BRIGHTNESS
+0x24a1ac	fn_06f002	SB_CONTRAST
+0x24a1b8	fn_06f002	SB_FONT_ID
+0x24a1c4	fn_06f294	DemoMode
+0x24a1d0	fn_06f42c	M400
+0x24a1d8	fn_06f3cc	M500
+0x24a1e0	fn_06f484	M1000
+0x24a1e8	fn_06f46e	M2000
+0x24a1f0	fn_06f458	M1001
+0x24a1f8	fn_06f442	R1000
+0x24a224	fn_070070	default
+0x24a22c	fn_06f84c	text
+0x24a234	fn_06f84c	center
+0x24a240	fn_06f84c	attract
+0x24a248	fn_06f84c	bootSplash
+0x24a254	fn_06f84c	nowPlaying
+0x24a260	fn_06f84c	demoVolume
+0x24a26c	fn_06f84c	minDemoVolume
+0x24a27c	fn_06f84c	maxDemoVolume
+0x24a28c	fn_06f84c	allowAMFMRadio
+0x24a2b8	fn_0703b2	%02d
+0x24a2c0	fn_070608, fn_07206e	%c%d
+0x24a2d0	fn_070702	SNOOZE
+0x24a2f0	fn_070702	Game
+0x24a300	fn_070702	Left: %d
+0x24a358	fn_06d320	SB_SETUP_COMPLETE
+0x24a36c	fn_06d320	sd:/demojuicer.bin
+0x24a380	fn_06d320	sd:/Roku Update Authorization.txt
+0x24a3a4	fn_06d320	cf:/rokudemo.lib
+0x24a3b8	fn_06d320	sd:/rokudemo.lib
+0x24a3cc	fn_06d320	nand:/rokudemo.lib
+0x24a3e0	fn_06dac8	Beginning Internal Nand Flash Update...
+0x24a408	fn_06dac8	internal nand not detected
+0x24a424	fn_06dac8	juicer file error
+0x24a438	fn_06dac8	juicer file too small
+0x24a450	fn_06dac8	juicer file too large
+0x24a468	fn_06dac8	allocation error
+0x24a47c	fn_06dac8	Updating internal demo nand...
+0x24a49c	fn_06dac8	nand write error
+0x24a4b0	fn_06dac8	file access error
+0x24a4c4	fn_06dac8	nand read error
+0x24a4d4	fn_06dac8	verification error
+0x24a4e8	fn_06dac8	Update Successful!
+0x24a4fc	fn_06dac8	Remove Card and Re-Power.
+0x24a518	fn_06dac8	Cycle power to try again.
+0x24a534	fn_06e178	demo-script.txt
+0x24a544	fn_06e178	IDR_DEMO_SCRIPT
+0x24a554	fn_06f84c	interactiveTimeoutSeconds
+0x24a570	fn_06f84c	allowInternetRadio
+0x24a584	fn_06f84c	returnToDemoMenuItem
+0x24a59c	fn_07206e	R4L8R15L16R23L42
+0x24a5b4	fn_072d90	DialogView
+0x24a664	fn_07317a	SR_IT_OK
+0x24a7f0	fn_074832	Auto
+0x24a87c	fn_0779b0	Notifier
+0x24a8a4	fn_074832	%04d: %sCommit (%d, %d, %d, %d)\n
+0x24a8c8	fn_07748e	Notifier: dispatch queue full!\n
+0x24a8e8	fn_077a86	WARNING -- NO DISPLAY!\n
+0x24a900	fn_079ffa, fn_07a666	DMA3 stop timeout failure in DISplayDriver.cpp!\n
+0x24a934	fn_079ffa	DMA4 stop timeout failure in DISplayDriver.cpp!\n
+0x24a968	fn_07a98a	ERROR: VFD display MUST be in DMA-mode, with DIP switch #6 in the ON position.
+0x24a9b8	fn_07b7aa	LCD is still busy.\n
+0x24a9d4	fn_07c538	Roku 
+0x24a9dc	fn_07c538	SR_BYLINE_TINY
+0x24a9ec	fn_07c538	SR_MODEL_NAME
+0x24aa34	fn_07bdf8	ID_BITMAP_SMALL_MBRIDGESPLASH
+0x24aa54	fn_07bdf8, fn_07be88	SR_PRODUCT_NAME
+0x24aa64	fn_07bdf8, fn_07c8e0	ID_BITMAP_LARGE_ROKUSPLASH
+0x24aa80	fn_07bdf8, fn_07c538, fn_07c8e0	ID_BITMAP_SMALL_ROKUSPLASH
+0x24aa9c	fn_07c538	SR_PRODUCT_NAME_TINY
+0x24aab4	fn_07be88	SR_WELCOME_MESSAGE
+0x24aac8	fn_07c538	SR_BYLINE_EVESHAM
+0x24aae4	display_settings_text_size_menu, settings_save_display	SB_SETTINGS
+0x24aaf0	display_settings_text_size_menu, settings_save_display	SB_BRIGHTNESS
+0x24ab00	display_settings_text_size_menu, settings_save_display	SB_CONTRAST
+0x24ab0c	display_settings_text_size_menu, settings_save_display	SB_LIGHTIMPACT
+0x24ab1c	display_settings_text_size_menu, settings_save_display	SB_FONT_ID
+0x24ab28	fn_07d5dc	: %3lu%% %c
+0x24ab34	fn_07d5dc	: %3lu %c
+0x24ab40	fn_07d5dc	 (%c%c): %2lu
+0x24ab54	fn_07d5dc	 (%c%c):
+0x24ab68	fn_07e3a0	SR_DS_CONTRAST
+0x24ab78	fn_07e3a0	SR_DS_VFD_INST
+0x24ab88	display_settings_text_size_menu	DisplaySettings
+0x24ab98	display_settings_text_size_menu	ID_BITMAP_IT_2LCC_NAV_LEFT
+0x24abb4	display_settings_text_size_menu	ID_BITMAP_IT_2LCC_NAV_RIGHT
+0x24abd0	display_settings_text_size_menu	ID_BITMAP_IT_2LCC_NAV_UP
+0x24abec	display_settings_text_size_menu	ID_BITMAP_IT_2LCC_NAV_DOWN
+0x24ac08	display_settings_text_size_menu	ID_BITMAP_IT_LCD_NAV_LEFT
+0x24ac24	display_settings_text_size_menu	ID_BITMAP_IT_LCD_NAV_RIGHT
+0x24ac40	display_settings_text_size_menu	ID_BITMAP_IT_LCD_NAV_UP
+0x24ac58	display_settings_text_size_menu	ID_BITMAP_IT_LCD_NAV_DOWN
+0x24ac74	display_settings_text_size_menu	ID_BITMAP_IT_LCD_NAV_LEFT_RIGHT
+0x24ac94	display_settings_text_size_menu	ID_BITMAP_UP_DOWN_LCD
+0x24acac	fn_07d5dc	 (%c%c): %3lu%%
+0x24acbc	settings_save_display	SB_TWO_LINE_FONT_ID
+0x24acd0	fn_07e0f6	SR_DS_SENSOR_DARK
+0x24ace4	fn_07e0f6	SR_DS_SENSOR_LIGHT
+0x24acf8	fn_07e3a0	SR_DS_BRIGHTNESS
+0x24ad0c	fn_07e3a0	SR_DS_LCD_INST_1
+0x24ad20	fn_07e3a0	SR_DS_LCD_INST_2
+0x24ad34	fn_07e3a0	SR_DS_TEXT_SIZE
+0x24ad54	fn_07f3de, fn_080660	DM90
+0x24ad5c	fn_07f05c	  speed: %ld \n
+0x24ad98	fn_07f05c, fn_07f190	Davicom DM9000AE 10/100 Ethernet driver
+0x24adc0	fn_07f05c	%s (%4s) statistics\n
+0x24add8	fn_07fcd6	Did not detect DM9000A...\n
+0x24adf4	fn_07fcd6, fn_08076e	Mac address from PAR is %02X:%02X:%02X:%02X:%02X:%02X\n
+0x24ae2c	fn_080392	Found DM9000A, Checking MAC address...\n
+0x24ae54	fn_080392	Automatically rewriting DM9000 Ethernet MAC address to %02X:%02X:%02X:%02X:%02X:%02X\n
+0x24aeac	fn_080392	MAC address OK.\n
+0x24aec4	fn_080c04	bootup\n
+0x24aecc	Driver_Init	nand:
+0x24aedc	Driver_Init	serial:
+0x24aefc	fn_080940	WARNING: SRB load fails.  Assuming original M series\n
+0x24af34	fn_080940	WARNING: Ethernet MAC Address (%02X:%02X:%02X:%02X:%02X:%02X) invalid\n
+0x24af7c	fn_080940	WARNING: Wireless MAC Address (%02X:%02X:%02X:%02X:%02X:%02X) invalid\n
+0x24afc4	Driver_Init	Driver_Init: IR::Init() failed!\n
+0x24afe8	Driver_Init	Driver_Init: FlashRom_Init() failed!\n
+0x24b010	Driver_Init	Driver_Init: DISplay_Init() failed!\n
+0x24b038	Driver_Init	Driver_Init: CF_Setup() failed!\n
+0x24b05c	fn_080c04	WARNING: mount override on %s\n
+0x24b07c	Driver_Init	Driver_Init: Audio::Init() failed!\n
+0x24b0a0	fn_080d0c	LCD display detected\n
+0x24b0b8	Driver_Init	Small VFD display detected\n
+0x24b0d4	fn_080d54	Small direct VFD display detected\n
+0x24b0f8	fn_080d4a	Small and Tall direct VFD display detected\n
+0x24b124	fn_080d5e	Large VFD display detected\n
+0x24b140	Driver_Init	WARNING: Display is either not connected or has a hardware error!\n
+0x24b1b0	fn_08121a	dims.w: %lu, rect.w: %lu
+0x24b1cc	fn_08191c	I gots no buffers!  Call Dave!\n
+0x24b264	fn_081db2	WPA: TKIP countermeasures stopped
+0x24b288	fn_08249a	Associated to a new BSS: BSSID=%02x:%02x:%02x:%02x:%02x:%02x
+0x24b2c8	fn_08249a	Associated with %02x:%02x:%02x:%02x:%02x:%02x
+0x24b2f8	fn_082612	WPA: 4-Way Handshake failed - pre-shared key may be incorrect
+0x24b338	fn_082612	CTRL-EVENT-DISCONNECTED - Disconnect event - remove keys
+0x24b374	fn_0826b4	Michael MIC failure detected
+0x24b394	fn_0826b4	TKIP countermeasures started
+0x24b3bc	fn_082a36	SB_SETTINGS
+0x24b3c8	fn_0828d8	FakeSlimUpgrader
+0x24b3dc	fn_082a36	SR_SLIM_UP_BEGIN_L1
+0x24b3f0	fn_082a36	SR_SLIM_UP_BEGIN_L2
+0x24b404	fn_082a36	SR_SLIM_UP_AUTO_L1
+0x24b418	fn_082a36	SR_SLIM_UP_AUTO_L2
+0x24b42c	fn_082a36	SR_SLIM_UP_AUTO_RUN
+0x24b440	fn_082a36	SR_SLIM_UP_REV_FORMAT
+0x24b458	fn_082a36	SR_SLIM_UP_CANCELLED
+0x24b470	fn_082a36	SR_SLIM_UP_SUCCEEDED
+0x24b488	fn_082a36	SR_SLIM_UP_FAILED
+0x24b49c	fn_082a36	SR_SLIM_UP_REV_PROMPT_FORMAT
+0x24b4bc	fn_082a36	SR_SLIM_UP_REV_USE
+0x24b4d0	fn_082a36	SR_SLIM_UP_RECONNECTING_FORMAT
+0x24b4f0	fn_082a36	SR_SLIM_UP_CANCEL
+0x24b504	fn_082a36	SLIM_SQUEEZE_REV
+0x24b53c	fn_084464, fn_08455c	http://
+0x24b544	fn_08455c	Content-Length
+0x24b698	fn_084d76	.MP3
+0x24b6a0	fn_084d76	.WMA
+0x24b6a8	fn_084d76	.WAV
+0x24b6b0	fn_084d76	.AIF
+0x24b6b8	fn_084d76	.AIFF
+0x24b6c0	fn_084d76	.M4A
+0x24b6d0	fn_085930	cf://
+0x24b6e0	fn_0868ac	All Songs
+0x24b760	fn_086f9a	.LIB
+0x24b7a0	fn_0887d0	M25P32 (4 Mb)
+0x24b7b0	fn_0887d0	M25P16 (2 Mb)
+0x24b7c0	fn_0887d0	M25P80 (1 Mb)
+0x24b7d0	fn_087a6a	M25P40 status register is: 0x%x\n
+0x24b7f4	fn_0887d0	M25P40 (512 Kb)
+0x24b804	fn_0887d0	M25P20 (256 Kb)
+0x24b814	fn_0887d0	Detected a %s serial flash as ROM %lu on PF%lu.\n
+0x24b848	fn_0887d0	Detected a %s serial flash as ROM %lu on PF%lu in FPGA Slot %lu.\n
+0x24b88c	fn_088b34	WARNING: Did NOT detect a PRIMARY serial flash device\n
+0x24b8c4	fn_088b34	WARNING: Did NOT detect a SECONDARY serial flash device!\n
+0x24b9c0	fonts_load_all	ID_FONT_CJK_16
+0x24b9d0	fonts_load_all	ID_FONT_CHT_14
+0x24b9e0	fonts_load_all	ID_FONT_CHS_14
+0x24b9f0	fonts_load_all	ID_FONT_FIXED_8
+0x24ba00	fonts_load_all	ID_FONT_FIXED_GEN_PUNC_8
+0x24ba1c	fonts_load_all	ID_FONT_ZURICH_16
+0x24ba30	fonts_load_all	ID_FONT_ZURICH_GEN_PUNC_16
+0x24ba4c	fonts_load_all	ID_FONT_ZURICH_LITE_16
+0x24ba64	fonts_load_all	ID_FONT_FIXED_16
+0x24ba78	fonts_load_all	ID_FONT_MS_SANS_SERIF_16
+0x24ba94	fonts_load_all	ID_FONT_ZURICH_32
+0x24baa8	fonts_load_all	ID_FONT_ZURICH_GEN_PUNC_32
+0x24bac4	fonts_load_all	ID_FONT_EXTENTS_ZURICH_32
+0x24bae0	fonts_load_all	ID_FONT_HIRAKATA_16
+0x24baf4	fonts_load_all	ID_FONT_CJK_COMPAT_16
+0x24bb0c	fonts_load_all	ID_FONT_HALFWIDTH_FORMS_16
+0x24bb28	fonts_load_all	ID_FONT_GREEK_CYRILLIC_16
+0x24bb48	fn_08bcfa	SR_VIZ_FREQ
+0x24bb54	fn_08bcfa	Frequency Analyzer
+0x24bb78	fn_08d424	USER %s\r\n
+0x24bb84	fn_08d424	Failed at %d\n
+0x24bb94	fn_08d424	PASS %s\r\n
+0x24bba8	fn_08d424	STOR %s\r\n
+0x24bbb4	FtpPut::SendData	FtpPut::SendData failed\n
+0x24bbd0	fn_08d424	Failed to open socket on FTP server at %s\n
+0x24bbfc	fn_08d424, fn_08d932	Failed at %d, reply %d\n
+0x24bc14	fn_08d424	Failed to open data socket to server %s on port %d\n
+0x24bc48	fn_08d424	%s %02d.%02d.%02d, %02d.%02d.%04d%s
+0x24bc80	fn_08dc1a	ConsoleGenesis
+0x24bc90	fn_08d9a8	Watchdog barks...\n
+0x24bca4	fn_08da26	SoundBridge RunMode booted, performing system diagnostics...\n
+0x24bce4	fn_08da26	Analog Devices Blackfin BF531 Revision %ld detected.\n
+0x24bd1c	fn_08da26	GenesisWatchdog
+0x24bd2c	fn_08da26	Starting network services. Lockup here indicates bad network interface...\n
+0x24be80	fn_09081a	HorizontalVUMeterVisualizerTimer
+0x24bea4	fn_090b88	Horizontal VU-Meter
+0x24beb8	fn_090b88	SR_VIZ_HORIZ_VU
+0x24bec8	fn_09120a	ERROR: I2C ACK failed\n
+0x24c094	fn_0934e8	invalid distance too far back
+0x24c0b4	fn_0934e8	invalid distance code
+0x24c0cc	fn_0934e8	invalid literal/length code
+0x24c0e8	fn_093c4a	1.2.2
+0x24c164	fn_095126	incorrect header check
+0x24c17c	fn_095034, fn_095126	unknown compression method
+0x24c198	fn_095126	invalid window size
+0x24c1ac	fn_095034	unknown header flags set
+0x24c1c8	fn_093d78	header crc mismatch
+0x24c1dc	fn_094abe	invalid block type
+0x24c1f0	fn_094abe	invalid stored block lengths
+0x24c210	fn_094a0c	too many length or distance symbols
+0x24c234	fn_094844	invalid code lengths set
+0x24c250	fn_094118	invalid bit length repeat
+0x24c26c	fn_094118	invalid literal/lengths set
+0x24c288	fn_094118	invalid distances set
+0x24c2a0	fn_094118	invalid literal/length code
+0x24c2bc	fn_094118	invalid distance code
+0x24c2d4	fn_094118	invalid distance too far back
+0x24c2f4	fn_093ff8	incorrect data check
+0x24c30c	fn_093f92	incorrect length check
+0x24c340	fn_095af6	realtime
+0x24c34c	fn_095af6	true
+0x24c354	fn_095c08	icy-metaint
+0x24c364	fn_095c08	icy-name
+0x24c370	fn_095c08, fn_095d42	title
+0x24c378	fn_095c08	icy-br
+0x24c380	fn_095c08	bitrate
+0x24c388	fn_095d42	StreamTitle='
+0x24c39c	fn_095d42	&amp;
+0x24c3c0	fn_095d42	StreamUrl='
+0x24c85c	KeyDown	KeyDown: 
+0x24c874	KeyDown	irman: %s%s\n
+0x24c888	fn_097756	echo
+0x24c890	fn_097756	updown
+0x24c898	fn_097756	intercept
+0x24c8a4	fn_097756	dispatch
+0x24c8b0	fn_097756	down
+0x24c8bc	fn_097756	list
+0x24c8c8	fn_097130	usage: irman dispatch <key> [up|down]|echo [updown]|intercept [updown]|off|list\n       Use the irman command to receive updates every time the user presses\n       a key on the remote, or to dispatch a key to the system as if the user\n       had pressed it.\n       irman dispatch <key> [up|down] - dispatch the named key\n               The optional 'up' or 'down' param will allow you to\n               separately dispatch KeyUp and KeyDown events.\n       irman echo [updown] - echo user keypresses to the shell\n               When echoing keys, the key will still get dispatched to\n               the system.  The optional 'updown' param will give you\n               separate notifications for KeyUp and KeyDown events.\n       irman intercept [updown] - intercept user keypresses to the shell\n               When intercepting keys, the key will NOT get dispatched to\n               the system.  The optional 'updown' param will give you\n               separate notifications for KeyUp and KeyDown events.\n       irman off - cancel echo or intercept reporting.\n       irman list - list known key names.\n
+0x24cd18	fn_097756	%s: unrecognized key\n
+0x24cd30	fn_097756	usage: %s dispatch <key> [up|down]|echo [updown]|intercept [updown]|off|list\ntype "help %s" for more.\n
+0x24cd9c	fn_097e3e, fn_097ee8	SB_IT_SETTINGS
+0x24cdac	fn_097e3e, fn_097ee8	SB_IT_PREFS_BITS
+0x24cf68	fn_0993c6	SR_IT_BROWSE
+0x24cf78	fn_0993c6	SR_IT_SEARCH
+0x24cf88	fn_0993c6	SR_IT_PRESETS
+0x24cf98	fn_0993c6	SR_IT_SETTINGS
+0x24cfb8	fn_09a168	SR_IT_STOP
+0x24cfc4	fn_09a2d4, fn_09a948	SR_IT_OK
+0x24d038	fn_09b6ea, fn_09c28a, fn_09c36e	SB_SETTINGS
+0x24d044	fn_09b6ea	SB_FONT_ID
+0x24d154	fn_09bd3a, fn_09be42	SB_IT_SETTINGS
+0x24d1d0	fn_09c28a, fn_09c36e	SB_VOLUME
+0x24d1dc	fn_09882e	MUI main app thread
+0x24d1f0	fn_098a58	InstallView failed!!\n
+0x24d208	fn_0993c6	SR_IT_SEL_STATION
+0x24d21c	fn_0993c6	SR_IT_MY_FAVORITES
+0x24d230	fn_0993c6	SR_IT_PLAYLISTS
+0x24d240	fn_0993c6	SR_IT_TOP_STATIONS
+0x24d254	fn_0993c6	SR_IT_SEL_TRACK
+0x24d264	fn_0993c6	SR_IT_SONG_QUEUE
+0x24d278	fn_0993c6	SR_IT_NOW_PLAYING
+0x24d28c	fn_0993c6	SR_IT_SEL_SERVER
+0x24d2a0	fn_0993c6	SR_IT_DEMO_RETURN
+0x24d2b4	fn_09977a	SR_IT_SETUP_VIZZLE_SUBMENU
+0x24d2d0	fn_09977a	SR_IT_SETUP_ELAPSED_SUBMENU
+0x24d2ec	fn_09977a	SR_IT_SETUP_NP_TIMEOUT
+0x24d304	fn_09977a	SR_IT_SETUP_NP_SCROLL
+0x24d31c	fn_09977a	SR_IT_SETUP_COMPOSER
+0x24d334	fn_09977a	SR_IT_SETUP_SKIP_UNCHECKED
+0x24d350	fn_09977a	SR_IT_SETUP_MULTICHANNEL
+0x24d36c	fn_09977a	SR_IT_MEMORIZE_RADIO_PLS
+0x24d388	fn_099cd0, fn_099dd6, fn_099fc8, fn_09a572	SR_IT_PLAY_RESUME
+0x24d39c	fn_099cd0, fn_099dd6, fn_099fc8, fn_09a572	SR_IT_PLAY_CHOICE
+0x24d3b0	fn_099cd0, fn_099dd6, fn_099fc8, fn_09a572	SR_IT_RESUME_CHOICE
+0x24d3c4	fn_099f42	SR_IT_SONG_ADDED
+0x24d3d8	fn_09a0d0	SR_IT_SONG_INSERTED
+0x24d3ec	fn_09a168	SR_IT_PLAY_FAILED
+0x24d400	fn_09a168	SR_IT_RADIO_PLAY_FAILED
+0x24d418	fn_09a168	SR_IT_SONG_PLAY_FAILED
+0x24d430	fn_09a6ac, fn_09bd3a, fn_09be42	SB_IT_PREFS_BITS
+0x24d444	fn_09a8de	SR_TU_AM_SERVER
+0x24d454	fn_09a8bc	SR_TU_FM_SERVER
+0x24d464	fn_09a8f4, fn_09aed2	SR_RF_RADIO_TITLE
+0x24d478	fn_09a948	SR_PS_SERVER_OFF_FMT
+0x24d490	fn_09b192	SR_IT_CARD_PULLED
+0x24d4a4	fn_09b192	SR_IT_SERVER_QUIT
+0x24d4b8	fn_09b192	SR_IT_DISCONNECTING
+0x24d4cc	fn_09bb52	SR_IT_NO_SEARCH
+0x24d4dc	fn_09c36e	+++WARNING: Couldn't create global prefs section\n
+0x24d510	fn_09c47e	Holy shit!  Couldn't install the startup view!\n
+0x24d948	fn_09d5c0	SR_IT_MISSING_STRING
+0x24da54	fn_0a02ee	   DNS%d=%a\n
+0x24daac	fn_0a02ee	DHCP client statistics:\n
+0x24dac8	fn_0a02ee	  total errors:    %lu\n
+0x24dae0	fn_0a02ee	  discover sent:   %lu\n
+0x24daf8	fn_0a02ee	  offers received: %lu\n
+0x24db10	fn_0a02ee	  requests sent:   %lu\n
+0x24db28	fn_0a02ee	  acks received:   %lu\n
+0x24db40	fn_0a02ee	  BOOTP replies:   %lu\n
+0x24db58	fn_0a02ee	  declines sent:   %lu\n
+0x24db70	fn_0a02ee	  releases sent:   %lu\n
+0x24db88	fn_0a02ee	  NAKs received:   %lu\n
+0x24dba0	fn_0a02ee	  renew req sent:  %lu\n
+0x24dbb8	fn_0a02ee	  rebind req sent: %lu\n
+0x24dbd0	fn_0a02ee	  offers rejected: %lu\n
+0x24dbe8	fn_0a02ee	Interface %d state = %s\n
+0x24dc04	fn_0a02ee	   tries=%d, xid=%lu, secs=%d\n
+0x24dc24	fn_0a02ee	   lease=%lu, t1=%lu, t2=%lu\n
+0x24dc44	fn_0a02ee	   ip=%a, snmask=%a, gw=%a\n
+0x24dc60	fn_0a02ee	   serverip=%a\n
+0x24dc70	fn_0a157c	not a reply message
+0x24dc84	fn_0a157c	bad response code
+0x24dc98	fn_0a157c	bad question count
+0x24dcac	fn_0a157c	bad echo of query name
+0x24dcc4	fn_0a157c	class not Internet
+0x24dcd8	fn_0a157c	IPADDR length not 4
+0x24dcec	fn_0a1d3c	DNS client not initialized.\n
+0x24dd0c	fn_0a1d3c	DNS client statistics:\n
+0x24dd24	fn_0a1d3c	 DNS server %d: %a\n
+0x24dd38	fn_0a1d3c	 No DNS servers in list\n
+0x24dd54	fn_0a1d3c	DNS cache entries:\n
+0x24dd68	fn_0a1d3c	  name:%s  IP:%a\n
+0x24dd7c	fn_0a1d3c	  retry:%d  ID:%d  rcode:%d  err:%d\n
+0x24dda4	fn_0a1d3c	DNS protocol/implementation runtime errors: %lu\n
+0x24ddd8	fn_0a1d3c	  requests sent:    %lu\n
+0x24ddf4	fn_0a1d3c	  replies received: %lu\n
+0x24de10	fn_0a1d3c	  useable replies:  %lu\n
+0x24de2c	fn_0a1d3c	  total retries:    %lu\n
+0x24de48	fn_0a1d3c	  timeouts:         %lu\n
+0x24de70	fn_0a33c4	IP MIB network statistics:\n
+0x24de8c	fn_0a33c4	  Gateway:%s     default TTL:%lu\n
+0x24deb0	fn_0a33c4	  rcv:  total:%lu    header err:%lu    address err:%lu\n
+0x24dee8	fn_0a33c4	  rcv:  unknown protocols:%lu  delivered:%lu\n
+0x24df18	fn_0a33c4	  send: total:%lu    discarded:%lu     no routes:%lu\n
+0x24df50	fn_0a33c4	  routing: forwarded:%lu     discarded:%lu\n
+0x24df7c	fn_0a33c4	  Received fragments:%lu    Frames reassembled:%lu\n
+0x24dfb0	fn_0a33c4	  Fragments:  OK packets:%lu   sent:%lu   dropped:%lu\n
+0x24dfe8	fn_0a33c4	  Reassembly timeouts:%lu,  Reassembly errors:%lu\n
+0x24e060	fn_0a3900	ICMP layer statistics:\n
+0x24e078	fn_0a3900	  InMsgs:%lu    InErrors:%lu\n
+0x24e098	fn_0a3900	  In counters:  DestUnreach:%lu   TimeExceed:%lu   ParmProb:%lu\n
+0x24e0dc	fn_0a3900	  SrcQuench:%lu   Redirect:%lu   Echo(ping):%lu   EchoReps:%lu\n
+0x24e11c	fn_0a3900	  Timestamps:%lu  TStampRep:%lu  AddrMasks:%lu  AddrMaskRep:%lu\n
+0x24e160	fn_0a3900	  OutMsgs:%lu    OutErrors:%lu\n
+0x24e180	fn_0a3900	  Out counters:  DestUnreach:%lu   TimeExceed:%lu   ParmProb: %lu\n
+0x24e1c4	fn_0a3fc2	Network packet buffer statistics:\n
+0x24e1e8	fn_0a3fc2	  big packets: head:%p tail:%p len:%d max:%d min:%d\n
+0x24e220	fn_0a3fc2	  lil packets: head:%p tail:%p len:%d max:%d min:%d\n
+0x24e280	fn_0a4a40	KwikNet TCP/IP Stack operation ending...\n
+0x24e2ac	fn_0a4a40	KwikNet TCP/IP Stack is now closed.\n
+0x24e2d8	fn_0a4cca	ip_startup
+0x24e2e8	fn_0a533a	up for:  
+0x24e2f4	fn_0a533a	down for:
+0x24e300	fn_0a533a	  Has been %s 
+0x24e310	fn_0a533a	 %ld days,
+0x24e31c	fn_0a533a	Network MIB Statistics (%4s)\n
+0x24e33c	fn_0a533a	  Name:              %s\n
+0x24e358	fn_0a533a	  IP address:        %s\n
+0x24e374	fn_0a533a	  Subnet mask:       %s\n
+0x24e390	fn_0a533a	  Gateway:           %s\n
+0x24e3ac	fn_0a533a	  MAC address:      
+0x24e3c4	fn_0a533a	 %d hr, %d min, %d sec\n
+0x24e3dc	fn_0a533a	  Receive:  errors:  %-9lu dropped:   %lu\n
+0x24e408	fn_0a533a	            station: %-9lu broadcast: %lu\n
+0x24e434	fn_0a533a	            bytes:   %lu\n
+0x24e450	fn_0a533a	  Transmit: errors:  %-9lu dropped:   %lu\n
+0x24e488	fn_0a5e7a	ARP statistics:\n
+0x24e49c	fn_0a5e7a	  ARP requests in: %u; out: %u\n
+0x24e4bc	fn_0a5e7a	  ARP replies  in: %u; out: %u\n
+0x24e4dc	fn_0a5e7a	   # MAC Address   i/f pend IP           create_time last_time\n
+0x24e51c	fn_0a5e7a	  %2d %02x%02x%02x-%02x%02x%02x %2d  %s  %03a %-8lx %-8lx\n
+0x24e558	fn_0a5e7a	  There are currently no entries in the ARP table.\n
+0x24e594	fn_0a63f0	DOWN
+0x24e59c	fn_0a60de	Ethernet Driver
+0x24e5ac	fn_0a63f0	Status for Network %4s driver: Ethernet\n
+0x24e5d8	fn_0a63f0	status: ADMIN:%s OPERATIONAL:%s\n\n
+0x24e600	fn_0a6c82	%08lX
+0x24e608	fn_0a6c82	%04X:%04X
+0x24e614	fn_0a6c82	%04hX
+0x24e61c	fn_0a6c82	%u.%u.%u.%u
+0x24e628	fn_0a6c82	%02x.%02x.%02x.%02x
+0x24e63c	fn_0a6c82	%02X.%02X.%02X.%02X
+0x24e650	fn_0a6c82	%03u.%03u.%03u.%03u
+0x24e664	fn_0a75a0	!!! PANIC !!! - %s\n
+0x24e684	fn_0a7f56, fn_0a81d4	LPETHR
+0x24e68c	fn_0a8064	LOOP
+0x24e6bc	fn_0a810a	MAC loopback driver (%4s) statistics\n
+0x24e6e4	fn_0a810a	  Types registered:   ARP:%s   IP:%s\n
+0x24e70c	fn_0a81f2	Loopback (pseudo Ethernet)
+0x24e728	fn_0a85fa	KwikNet fatal error %d (0x%04X) in task %d.\n
+0x24e764	fn_0a9996	UDP MIB statistics:\n
+0x24e77c	fn_0a9996	  In:   Good:%lu    No Port:%lu     Bad:%lu\n
+0x24e7ac	fn_0a9996	  Out:  Sent:%lu\n
+0x24e898	fn_0ae0a6	  No socket
+0x24e8f0	fn_0adf76	TCP mbuf statistics:\n
+0x24e908	fn_0adf76	  mfreeq: head:%p tail:%p  len:%-5d min:%-5d max:%d\n
+0x24e940	fn_0adf76	   mbufq: head:%p tail:%p  len:%-5d min:%-5d max:%d\n
+0x24e978	fn_0adf76	   mbuf allocs:%lu  frees:%lu\n
+0x24e998	fn_0ae00e	TCP mbuf usage:\n
+0x24e9ac	fn_0ae00e	  No mbufs in use\n
+0x24e9c0	fn_0ae00e	  TCP mbufs in use: \n
+0x24e9d8	fn_0ae00e	  type:%-4d  pkt:%p  data:%p  length:%d\n
+0x24ea04	fn_0ae0a6	TCP socket statistics:\n
+0x24ea1c	fn_0ae0a6	  No TCP sockets in use\n
+0x24ea38	fn_0ae0a6	  TCP sock fhost           ports      opts     rxbytes  state:\n
+0x24ea78	fn_0ae0a6	0x%04x  %8u  %s
+0x24ea88	fn_0ae0a6	  %p %015a %4u->%4u %s\n
+0x24eb08	sock_sendit	sock_sendit: length %d is < 0 but still %d left to send\n
+0x24eba0	fn_0b039a	soreceive: type %d is not MT_SONAME\n
+0x24ebc8	fn_0b1722	sbcompress: type %d is not a valid mbuf type\n
+0x24ec6c	lcdbr	usage: lcdbr LEVEL, where level is from 0 to 100\n
+0x24eca0	lcdbr	lcdbr: Setting LCD brightness to %d\n
+0x24ed70	fn_0c36c0, fn_0c378a, fn_0c38d2, fn_0c3a06	.\..\common\module\crypto\cry_dgst.c
+0x24ed98	fn_0c3b0c, fn_0c3c1c, fn_0c3cec, fn_0c3dfe	.\..\common\module\crypto\cry_enc.c
+0x24edbc	fn_0c43bc, fn_0c4494, fn_0c456c	.\..\common\module\crypto\cry_init.c
+0x24ede4	fn_0c4824, fn_0c492c, fn_0c4a42	.\..\common\module\crypto\cry_ke.c
+0x24ee08	fn_0c4be8	.\..\common\module\crypto\cry_kgen.c
+0x24ee30	fn_0c4dac, fn_0c4e7a, fn_0c4fb0, fn_0c50b8, fn_0c5202, fn_0c5352, fn_0c5486	.\..\common\module\crypto\cry_mac.c
+0x24ee54	fn_0c5614	.\..\common\module\crypto\cry_pgen.c
+0x24ee7c	fn_0c5770, fn_0c5942	.\..\common\module\crypto\cry_pk.c
+0x24eea0	fn_0c5b18, fn_0c5c16	.\..\common\module\crypto\cry_rand.c
+0x24eec8	fn_0c5d54, fn_0c5e4e, fn_0c5f98, fn_0c60d4, fn_0c61e4, fn_0c6340, fn_0c6480	.\..\common\module\crypto\cry_sign.c
+0x24f18c	fn_0c7da8	.\..\common\library\lib_getm.c
+0x24f398	fn_0c8068	UNKNOWN
+0x24f5e8	fn_0ced48	UNKNOWN
+0x24f5f0	fn_0cf2c8	UNKNOWN
+0x24f62c	fn_0d20f8	%02ld%02ld%02ld%02ld%02ld%02ldZ
+0x24f64c	fn_0d20f8	%04ld%02ld%02ld%02ld%02ld%02ldZ
+0x24f66c	fn_0d20f8	%04ld:%02ld:%02ld:%02ld:%02ld:%02ld
+0x24f780	fn_0d3286	LightMon
+0x24f78c	fn_0d336a	SB_SETTINGS
+0x24f798	fn_0d336a	SB_LIGHTIMPACT
+0x24f7b4	fn_0d3d9a	Microphone
+0x24f7c4	fn_0d3d9a	Line In
+0x24f7dc	fn_0d4240	lowlatency
+0x24f7e8	fn_0d4240	true
+0x24f7f0	fn_0d4240	radio
+0x24f7f8	fn_0d4240	.wav
+0x24f808	fn_0d4d62	ThreadView
+0x24f814	fn_0d4f18	startup view
+0x24f824	fn_0d4ffa	SR_IT_SERVER
+0x24f838	fn_0d4ffa	SB_IT_SETTINGS
+0x24f958	fn_0d5faa	SR_IT_OK
+0x24f964	fn_0d637e	playlist view
+0x24f974	fn_0d6a72	songs view
+0x24f980	fn_0d7170, fn_0d8ebe	SR_IT_NO_ADD
+0x24f990	fn_0d7404	QuerySongsView
+0x24f9a0	fn_0d790c	RadioRokuView
+0x24f9b0	fn_0d8352	SR_IT_FAVE_ERR
+0x24f9c0	fn_0d8602	%u%%
+0x24f9c8	fn_0d8692	SR_IT_VOLUME
+0x24f9d8	fn_0d87ac	TunerScanView
+0x24f9e8	fn_0d88bc	     
+0x24f9f0	fn_0d8aae	SR_IT_TU_FAIL
+0x24fa04	fn_0d484a	SR_IT_DEFAULT_PROGRESS_MESSAGE
+0x24fa24	fn_0d4ffa	SR_IT_CONNECTING
+0x24fa38	fn_0d4ffa	SR_IT_PASSWORD_TE_LABEL
+0x24fa50	fn_0d4ffa	SR_IT_CONNECTED
+0x24fa60	fn_0d4ffa	SR_IT_CONNECTION_FAILED_NO_NETWORK
+0x24fa84	fn_0d4ffa	SR_IT_CONNECTION_FAILED_BUSY
+0x24faa4	fn_0d4ffa	SR_IT_CONNECTION_FAILED_PW
+0x24fac0	fn_0d4ffa	SR_IT_CONNECTION_FAILED_AUTH
+0x24fae0	fn_0d4ffa	SR_IT_CONNECTION_FAILED_AUTH_WMDRM
+0x24fb04	fn_0d4ffa	SR_IT_CONNECTION_FAILED
+0x24fb1c	fn_0d4ffa	SB_IT_RADIO_MSG
+0x24fb2c	fn_0d4ffa	SR_IT_RADIO_ROKU_MSG
+0x24fb44	fn_0d5f0e	SR_IT_MS_CANCELING
+0x24fb58	fn_0d60c8	SR_IT_MS_SENDING
+0x24fb6c	fn_0d60c8	SR_IT_MS_WAITING
+0x24fb80	fn_0d60c8	SR_IT_MS_RECEIVING_DET
+0x24fb98	fn_0d60c8	SR_IT_MS_RECEIVING_IND
+0x24fbb0	fn_0d637e	SR_IT_PLAYLISTS_LOADING
+0x24fbc8	fn_0d64de	SR_IT_MEM_INSTRUCTIONS
+0x24fbe0	fn_0d64de	SR_IT_PLAYLIST_FAILED
+0x24fbf8	fn_0d686e	ID_BITMAP_IT_LCD_CHECK
+0x24fc10	fn_0d686e	ID_BITMAP_IT_HUGE_CHECK
+0x24fc28	fn_0d686e	ID_BITMAP_IT_LARGE_CHECK
+0x24fc44	fn_0d686e	ID_BITMAP_IT_SMALL_CHECK
+0x24fc60	fn_0d6a72, fn_0d7eb0	SR_IT_SONGS_LOADING
+0x24fc74	fn_0d6cfc	ID_BITMAP_IT_HUGE_SONG
+0x24fc8c	fn_0d6cfc	ID_BITMAP_IT_HUGE_LOCK
+0x24fca4	fn_0d6cfc	ID_BITMAP_IT_HUGE_UNSUPPORTED_FMT
+0x24fcc8	fn_0d6cfc, fn_0d8db2	ID_BITMAP_IT_HUGE_RADIO
+0x24fce0	fn_0d6cfc	ID_BITMAP_IT_HUGE_FAVE
+0x24fcf8	fn_0d6cfc	ID_BITMAP_IT_LARGE_SONG
+0x24fd10	fn_0d6cfc	ID_BITMAP_IT_LARGE_LOCK
+0x24fd28	fn_0d6cfc	ID_BITMAP_IT_LARGE_UNSUPPORTED_FMT
+0x24fd4c	fn_0d6cfc, fn_0d8db2	ID_BITMAP_IT_LARGE_RADIO
+0x24fd68	fn_0d6cfc	ID_BITMAP_IT_LARGE_FAVE
+0x24fd80	fn_0d6cfc	ID_BITMAP_IT_SMALL_SONG
+0x24fd98	fn_0d6cfc	ID_BITMAP_IT_SMALL_LOCK
+0x24fdb0	fn_0d6cfc	ID_BITMAP_IT_SMALL_UNSUPPORTED_FMT
+0x24fdd4	fn_0d6cfc, fn_0d8db2	ID_BITMAP_IT_SMALL_RADIO
+0x24fdf0	fn_0d6cfc	ID_BITMAP_IT_SMALL_FAVE
+0x24fe08	fn_0d6cfc	ID_BITMAP_IT_LCD_SONG
+0x24fe20	fn_0d6cfc	ID_BITMAP_IT_LCD_LOCK
+0x24fe38	fn_0d6cfc	ID_BITMAP_IT_LCD_UNSUPPORTED_FMT
+0x24fe5c	fn_0d6cfc, fn_0d8db2	ID_BITMAP_IT_LCD_RADIO
+0x24fe74	fn_0d6cfc	ID_BITMAP_IT_LCD_FAVE
+0x24fe8c	fn_0d6fbc, fn_0d76a8, fn_0d7f8a, fn_0d92de	SR_IT_SONGS_FAILED
+0x24fea0	fn_0d7404, fn_0d790c	SR_IT_SEARCHING_STATIONS
+0x24febc	fn_0d7404	SR_IT_SEARCHING_SONGS
+0x24fed4	fn_0d790c	SR_IT_REFINE_LIST
+0x24fee8	fn_0d7be6	SR_IT_STATIONS_FAILED
+0x24ff00	fn_0d7eb0	SR_IT_LOADED_THESE
+0x24ff14	fn_0d7eb0	memorize radio view
+0x24ff28	fn_0d7f8a	SR_IT_MEM_PROGRESS
+0x24ff3c	fn_0d7f8a	SR_IT_NO_RADIO_FOUND
+0x24ff54	fn_0d7f8a	SR_IT_SAVE_ERROR
+0x24ff68	fn_0d823c	FavoriteStationView
+0x24ff7c	fn_0d8352	SR_IT_UPDATING_FAVE
+0x24ff90	fn_0d8352	SR_IT_MADE_FAVE
+0x24ffa0	fn_0d8352	SR_IT_MADE_NOT_FAVE
+0x24ffb4	fn_0d8352	SR_IT_FAVORITES_ACCOUNT
+0x24ffcc	fn_0d88bc	SR_IT_TU_SEEK_UP
+0x24ffe0	fn_0d88bc	SR_IT_TU_SEEK_DOWN
+0x24fff4	fn_0d8bfe	SR_IT_STATIONS_LOADING
+0x25000c	fn_0d8bfe	SelectStationView
+0x250020	fn_0d8db2	ID_BITMAP_IT_HUGE_NOW_PLAYING
+0x250040	fn_0d8db2	ID_BITMAP_IT_LARGE_NOW_PLAYING
+0x250060	fn_0d8db2	ID_BITMAP_IT_SMALL_NOW_PLAYING
+0x250080	fn_0d8db2	ID_BITMAP_IT_LCD_NOW_PLAYING
+0x2500b4	fn_0dac54	SR_IT_LIST_EMPTY
+0x2500c8	fn_0daf06	ID_BITMAP_IT_HUGE_EMPTY
+0x2500e0	fn_0daf06	ID_BITMAP_IT_LARGE_ARROW
+0x2500fc	fn_0daf06	ID_BITMAP_IT_LARGE_EMPTY
+0x250118	fn_0daf06	ID_BITMAP_IT_SMALL_ARROW
+0x250134	fn_0daf06	ID_BITMAP_IT_SMALL_EMPTY
+0x250150	fn_0daf06	ID_BITMAP_IT_LCD_ARROW
+0x250184	fn_0dba02	&quot;
+0x25018c	fn_0dba02	&apos;
+0x250194	fn_0dba02	&#x%02X;
+0x2501bc	fn_0dbcce	user=
+0x2501c4	fn_0dbcce	email=
+0x2501cc	fn_0dbcce	SaneID
+0x2501d4	fn_0dbcce	username=
+0x2501e0	fn_0dbcce	membername=
+0x2501ec	fn_0dbcce	pass=
+0x2501f8	fn_0dbcce	password=
+0x25021c	fn_0dcd70, fn_0de3a6	text/xml
+0x2502a4	fn_0dd9f6	\nCounters:\n
+0x2502b0	fn_0dd9f6	%s: %d\n
+0x2502b8	fn_0ddd72	%02X
+0x2502cc	fn_0ddd72, fn_0ded3e	M500
+0x2502d4	fn_0ddd58, fn_0ded20	M1000
+0x2502dc	fn_0ddd3e, fn_0ded02	M2000
+0x2502e4	fn_0ddd24, fn_0dece4	M1001
+0x2502ec	fn_0ddd0a, fn_0decb6	MR1000
+0x2502f8	fn_0ddb26	mymac
+0x250308	fn_0ddb26, fn_0dea88	3.0.44
+0x250314	fn_0ddb26	myrev
+0x25037c	fn_0de3a6	netControl
+0x250388	fn_0de3a6	ncEnable
+0x250394	fn_0ded3e	</ip>\r\n
+0x25039c	fn_0de3a6	\t<wifiquality>
+0x2503ac	fn_0ded3e	%s%d%s%s%d%s
+0x2503c0	fn_0de3a6	friendlyName
+0x2503d0	fn_0de3a6	%02x
+0x2503d8	fn_0de3a6	auth
+0x250400	fn_0dc16c	0123456789abcdefhttp://www.radioroku.com/services/url_playtitle.php
+0x250444	fn_0dd4dc	!!!!!!!!!! New stream in stop: %d\n
+0x250468	fn_0ddb26	http://soundbridgeupgrade.rokulabs.com/cgi-bin/debug4
+0x2504a0	fn_0ddb26	%02X:%02X:%02X:%02X:%02X:%02X
+0x2504c0	fn_0dde46	!!!!!!!!!! New stream in rebuffer: %d\n
+0x2504e8	fn_0ddfde	!!!!!!!!!! New stream in TrackChange: %d\n
+0x250514	fn_0de3a6	http://www.radioroku.com/services/url_performance.php
+0x25054c	fn_0de3a6	urlLoggingEnable
+0x250560	fn_0de3a6	\t<wifistrength>
+0x250570	fn_0de3a6	</wifistrength>\r\n
+0x250584	fn_0de3a6	</wifiquality>\r\n
+0x250598	fn_0ded3e	SR_PRODUCT_NAME
+0x2505a8	fn_0ded3e	\t<serial>%s</serial>\r\n
+0x2505c0	fn_0ded3e	\t<oemid>%s</oemid>\r\n
+0x2505d8	fn_0dea88	\t<rev>%d</rev>\r\n
+0x2505ec	fn_0dea88	<client>\r\n\t<mac>%s</mac>\r\n%s\t<name>%s</name>\r\n\t<model>%s</model>\r\n%s%s\t<version>%s</version>\r\n\t<time>%04u-%02u-%02u %02u:%02u:%02u.%03u</time>\r\n%s\t<language>%s</language>\r\n\t<time_zone>%s</time_zone>\r\n\t<country_code>%s</country_code>\r\n\t<network_enabled>%d</network_enabled>\r\n\t<upload_enabled>%d</upload_enabled>\r\n%s</client>\r\n
+0x2507b0	fn_0e149a	%d.%d.%d.%d
+0x2507c0	fn_0e11b2	%#s.
+0x25084c	fn_0e171a	Addr
+0x250854	fn_0e174c	CNAME
+0x25085c	fn_0e1742	NULL
+0x250868	fn_0e172e	HINFO
+0x250874	fn_0e169a	AAAA
+0x250884	fn_0e169a	(%d)
+0x250a78	fn_0e8a00	ip6.arpa.
+0x250a84	fn_0e8d38	local
+0x250b14	fn_0e149a	%02X:%02X:%02X:%02X:%02X:%02X
+0x250b34	fn_0e149a	%04X:%04X:%04X:%04X:%04X:%04X:%04X:%04X
+0x250b5c	fn_0e149a	<< ERROR: Must specify address size (i.e. %.4a=IPv4, %.6a=Ethernet, %.16a=IPv6) >>
+0x250bb0	fn_0e1308, fn_0e15fe	0123456789ABCDEF
+0x250bc4	fn_0e0e80	0123456789abcdef
+0x250bd8	fn_0e11b2	<<INVALID LABEL LENGTH %u>>
+0x250bf4	fn_0e11b2	<<NAME TOO LONG>>
+0x250c08	fn_0e0e80	<<UNKNOWN FORMAT CONVERSION CODE %%%c>>
+0x250c30	fn_0e8a00	%d.%d.%d.%d.in-addr.arpa.
+0x250c4c	memTestDataBus	DB WR: %x RD:%x
+0x250c5c	memTestDataBus	memTestDataBus: Bad readback at address %x, is %x should be %x\n
+0x250c9c	memTestAddressBus	AB WR: %x RD:%x
+0x250cac	memTestAddressBus	memTestAddressBus: Bad readback at address %x, offset %x, is %x should be %x\n
+0x250cfc	memTestAddressBus	memTestAddressBus: Bad readback at address %x, is %x should be %x\n
+0x250d40	memTestICSI1	IC WR: %x RD:%x
+0x250d50	memTestICSI1	memTestICSI1: Bad readback at address %x, is %x should be %x\n
+0x250d90	memTestICSI1	memTestICSI2: Bad readback at address %x, is %x should be %x\n
+0x250dd0	memTestDevice	EB WR: %x RD:%x
+0x250de0	memTestDevice	memTestDevice: Bad readback at address %x, is %x should be %x\n
+0x250e20	memTestCurrent	CS WR: %x RD:%x
+0x250e30	memTestCurrent	memTestCurrent: Bad readback at address %x, is %x should be %x\n
+0x250e84	fn_0eab7a	SD interface initialized.\n
+0x250ea0	fn_0eab7a	Failed to initialize SD interface.\n
+0x250ec8	fn_0eaf42	SDRemovalMon
+0x2558a4	fn_0f57b0	the 
+0x255940	fn_0f5ef8	SR_IT_MS_SUCCESS
+0x255954	fn_0f5eee	SR_IT_MS_CANCELED
+0x255968	fn_0f5ee4	SR_IT_MS_UNK_ERR
+0x25597c	fn_0f5eda	SR_IT_MS_BAD_ARGS
+0x255990	fn_0f5ed0	SR_IT_MS_INVAL_RES
+0x2559a4	fn_0f5ec6	SR_IT_MS_SERVER_ERR
+0x2559b8	fn_0f5ebc	SR_IT_MS_CONN_REF
+0x2559cc	fn_0f5eb2	SR_IT_MS_SERVER_BUSY
+0x2559e4	fn_0f5ea8	SR_IT_MS_SERVER_NOT_FOUND
+0x255a00	fn_0f5e9e	SR_IT_MS_PERM_DENIED
+0x255a18	fn_0f5e94	SR_IT_MS_TIMED_OUT
+0x255a2c	fn_0f5e8a	SR_IT_MS_INSUF_RES
+0x255a40	fn_0f5e62	SR_IT_MS_FUNC_UNSUPP
+0x255a5c	fn_0f778a	<!--
+0x255a70	fn_0f7cee	aiff
+0x255a84	fn_0f7cee	mms://
+0x255ac0	fn_0f80c4, fn_0f904a	Content-Type
+0x255ad0	fn_0f80c4	text/html
+0x255adc	fn_0f80c4	text/css
+0x255ae8	fn_0f80c4	text/xml
+0x255af4	fn_0f80c4	javascript
+0x255b00	fn_0f80c4	xml-dtd
+0x255b08	fn_0f80c4	image/
+0x255b10	fn_0f80c4	[Reference]
+0x255b1c	fn_0f80c4, fn_0f8ca2	video/x-ms-asf
+0x255b2c	fn_0f80c4, fn_0f8ca2	video/x-ms-wvx
+0x255b3c	fn_0f80c4, fn_0f8ca2	video/x-ms-wmx
+0x255b4c	fn_0f80c4, fn_0f8ca2	audio/x-ms-wax
+0x255b60	fn_0f80c4	ENTRYREF
+0x255b6c	fn_0f80c4	HREF
+0x255b74	fn_0f80c4	ENTRY
+0x255b80	fn_0f80c4	http://
+0x255b88	fn_0f80c4	mms?
+0x255b90	fn_0f80c4, fn_0f8ca2	audio/mpeg
+0x255ba0	fn_0f80c4, fn_0f8ca2	audio/x-ms-wma
+0x255bb0	fn_0f80c4, fn_0f8ca2	video/x-ms-wmv
+0x255bc0	fn_0f80c4, fn_0f904a	icy-name
+0x255bcc	fn_0f8ca2	audio/mp3
+0x255bd8	fn_0f8ca2, fn_0f904a	codec
+0x255be4	fn_0f8ca2	audio/aac
+0x255bf4	fn_0f8ca2	audio/aacp
+0x255c00	fn_0f8ca2	AAC+
+0x255c0c	fn_0f8ca2	RealAudio
+0x255c48	fn_0f80c4, fn_0f8ca2	application/x-mms-framed
+0x255c64	fn_0f80c4, fn_0f8ca2	application/vnd.ms.wms-hdr.asfv1
+0x255c88	fn_0f8ca2	application/ogg
+0x255c98	fn_0f8ca2	audio/x-realaudio
+0x255cac	fn_0f8ca2	audio/x-pn-realaudio
+0x255cc4	fn_0f904a	application/octet-stream
+0x255ce4	fn_0f96fa	MusicServerMan
+0x255d8c	shell_nandimage, shell_nandverify	nand:/
+0x255d94	shell_nandimage, shell_nandverify	http://
+0x255da8	shell_nandimage, shell_nandverify	\r%dkbytes    
+0x255dc4	shell_nandverify	%02x 
+0x255e28	shell_nandimage, shell_nandverify	usage: nandimage [http://]ipAddress[:port][/path]\n
+0x255e5c	shell_nandimage, shell_nandverify	Failed to initialize FLASH\n
+0x255e78	shell_nandimage, shell_nandverify	Number of logical sectors: %x\n
+0x255e98	shell_nandimage	Copying image from %s to the NAND FLASH...\n
+0x255ec4	shell_nandimage	copy: connecting\n
+0x255ed8	shell_nandimage	copy: GET of %s successful!\n
+0x255ef8	shell_nandimage	copy: Error writing to NAND at sector %d\n
+0x255f24	shell_nandimage	copy: error %d receiving\n
+0x255f40	shell_nandverify	Verifying image from %s with the NAND FLASH...\n
+0x255f70	shell_nandverify	verify: connecting\n
+0x255f84	shell_nandverify	verify: GET of %s successful!\n
+0x255fa4	shell_nandverify	verify: Error reading from NAND at sector %d\n
+0x255fd4	shell_nandverify	ERROR in sector %d\n
+0x255fe8	shell_nandverify	HTTP buffer                  NAND Buffer\n
+0x256014	shell_nandverify	verify: error %d receiving\n
+0x256030	shell_nandverify	NAND FLASH verified successfully\n
+0x256060	NavWidget::Draw	couldn't lock
+0x256070	fn_0fe2fe	the 
+0x256078	fn_0fd6f4	ID_BITMAP_IT_HUGE_NAV_LEFT
+0x256094	fn_0fd6f4	ID_BITMAP_IT_HUGE_NAV_RIGHT
+0x2560b0	fn_0fd6f4	ID_BITMAP_IT_LARGE_NAV_LEFT
+0x2560cc	fn_0fd6f4	ID_BITMAP_IT_LARGE_NAV_RIGHT
+0x2560ec	fn_0fd6f4	ID_BITMAP_IT_LCD_NAV_LEFT
+0x256108	fn_0fd6f4	ID_BITMAP_IT_LCD_NAV_RIGHT
+0x256124	fn_0fd6f4	ID_BITMAP_IT_LCD_NAV_LEFT_RIGHT
+0x256144	NavWidget::Draw	display is null
+0x256154	NavWidget::Draw	NavWidget::Draw failed because %s\n
+0x256194	fn_0ff71c	SR_IT_RESUME
+0x2561a4	fn_0ff71c	SR_IT_NP_TRY
+0x2561c4	fn_0ff71c	 (%ld%%)
+0x2561d8	fn_100056	Classical
+0x256220	fn_100706	bmp2
+0x256228	fn_100706	bmp3
+0x256230	fn_100706	3/2 2
+0x256300	fn_0ff1c8	ID_BITMAP_IT_LARGE_PLAY
+0x256318	fn_0ff1c8	ID_BITMAP_IT_LARGE_PAUSE
+0x256334	fn_0ff1c8	ID_BITMAP_IT_LARGE_NEXT
+0x25634c	fn_0ff1c8	ID_BITMAP_IT_LARGE_PREV
+0x256364	fn_0ff1c8	ID_BITMAP_IT_LARGE_STOP
+0x25637c	fn_0ff1c8	ID_BITMAP_IT_LARGE_RPT
+0x256394	fn_0ff1c8	ID_BITMAP_IT_LARGE_RPT1
+0x2563ac	fn_0ff1c8	ID_BITMAP_IT_LARGE_SHUF
+0x2563c4	fn_0ff1c8	ID_BITMAP_IT_LARGE_EMPTY
+0x2563e0	fn_0ff282	ID_BITMAP_IT_SMALL_PLAY
+0x2563f8	fn_0ff282	ID_BITMAP_IT_SMALL_PAUSE
+0x256414	fn_0ff282	ID_BITMAP_IT_SMALL_NEXT
+0x25642c	fn_0ff282	ID_BITMAP_IT_SMALL_PREV
+0x256444	fn_0ff282	ID_BITMAP_IT_SMALL_STOP
+0x25645c	fn_0ff282	ID_BITMAP_IT_SMALL_RPT
+0x256474	fn_0ff282	ID_BITMAP_IT_SMALL_RPT1
+0x25648c	fn_0ff282	ID_BITMAP_IT_SMALL_SHUF
+0x2564a4	fn_0ff282	ID_BITMAP_IT_SMALL_EMPTY
+0x2564c0	fn_0ff038	ID_BITMAP_IT_LCD_PLAY
+0x2564d8	fn_0ff038	ID_BITMAP_IT_LCD_PAUSE
+0x2564f0	fn_0ff038	ID_BITMAP_IT_LCD_NEXT
+0x256508	fn_0ff038	ID_BITMAP_IT_LCD_NEXT2
+0x256520	fn_0ff038	ID_BITMAP_IT_LCD_PREV
+0x256538	fn_0ff038	ID_BITMAP_IT_LCD_PREV2
+0x256550	fn_0ff038	ID_BITMAP_IT_LCD_STOP
+0x256568	fn_0ff038	ID_BITMAP_IT_LCD_RPT
+0x256580	fn_0ff038	ID_BITMAP_IT_LCD_RPT1
+0x256598	fn_0ff038	ID_BITMAP_IT_LCD_SHUF
+0x2565b0	fn_0ff038	ID_BITMAP_IT_HUGE_CUR_TRACK
+0x2565cc	fn_0ff038	ID_BITMAP_IT_HUGE_NOW_PLAYING
+0x2565ec	fn_0ff038	ID_BITMAP_IT_LARGE_CUR_TRACK
+0x25660c	fn_0ff038	ID_BITMAP_IT_LARGE_NOW_PLAYING
+0x25662c	fn_0ff038	ID_BITMAP_IT_SMALL_CUR_TRACK
+0x25664c	fn_0ff038	ID_BITMAP_IT_SMALL_NOW_PLAYING
+0x25666c	fn_0ff038	ID_BITMAP_IT_LCD_CUR_TRACK
+0x256688	fn_0ff038	ID_BITMAP_IT_LCD_NOW_PLAYING
+0x2566a8	fn_0ff71c	SR_IT_BUFFERING_STREAM_SHORT
+0x2566c8	fn_0ff71c	SR_IT_BUFFERING_STREAM
+0x2566e0	fn_0ff71c	SR_IT_ACQUIRE_LICENSE
+0x2566f8	fn_0ff71c	SR_IT_REACQUIRE_LICENSE
+0x256710	fn_0ff71c	SR_IT_RADIO_CONNECT_SHORT
+0x25672c	fn_0ff71c	SR_IT_RADIO_CONNECT
+0x256740	fn_0ff71c	SR_IT_NP_TRIES_SHORT
+0x256758	fn_0ff71c	SR_IT_RADIO_RETRY
+0x25676c	fn_0ff71c	SR_IT_SONG_PREP_SHORT
+0x256784	fn_0ff71c	SR_IT_SONG_PREP
+0x256794	fn_0ff71c	SR_IT_SONG_REBUFFERING
+0x2567ac	fn_0ff71c, fn_103954	SR_IT_SONG_BUFFERING
+0x2567c4	fn_100056	SR_IT_EMPTY_PLAYLIST
+0x2567dc	fn_100056	SR_IT_EMPTY_PLAYLIST_2
+0x2567f4	fn_100056	SR_IT_PLAYBACK_STOPPED
+0x25680c	fn_100056	SR_IT_PRESS_PLAY
+0x256820	fn_100056	SR_IT_SONG_CONTINUOUS
+0x256838	fn_102816	SB_IT_PREFS_BITS
+0x25684c	fn_1046ca	Invalid signature on partition table\n
+0x256874	fn_1046ca	Failed to read sector 0\n
+0x256890	fn_104fc8	PCM SRC: from %d to %d\n
+0x2568b0	fn_10827e	AIFF
+0x2568c4	fn_108238	ALAC
+0x2568cc	fn_1081cc, fn_10822e	AAC+
+0x256928	fn_10860e	UPNPSong%d
+0x256948	Player::Player	Player::Player() failed to open mPlayer\n
+0x256974	fn_10824c	PCM:%lu:%lu:%lu:S:B:LR:0
+0x256990	fn_108242	PCM:48000:2:16:S:L:LR:0
+0x2569ac	fn_10a158	PMK Name
+0x2569e4	fn_10af2a	SR_PS_INVAL
+0x2569f0	fn_10af1a	SR_PS_EMPTY
+0x256a04	fn_10ae64	SR_PS_PLAYLIST
+0x256a14	fn_10ac26	SR_PS_UNNAMED
+0x256a24	fn_10ac26	SR_PS_ARTIST
+0x256a34	fn_10ac26	SR_PS_ALBUM
+0x256a40	fn_10ac26	SR_PS_TITLE
+0x256a4c	fn_10ac26	SR_PS_COMPOSER
+0x256a5c	fn_10ac26	SR_PS_KEYWORD
+0x256a98	fn_10af66, fn_10b000, fn_10b094, fn_10b12c, fn_10b1e6, fn_10b3a6, fn_10bb76, fn_10be06	presets
+0x256aa0	fn_10af66, fn_10b000	source
+0x256aa8	fn_10b094, fn_10b12c	bank
+0x256ab0	fn_10b1e6	b%dpn
+0x256b20	fn_10b938	String: %s
+0x256b4c	fn_10ae64	SR_PS_ALL_TRACKS
+0x256b60	fn_10abb8	SR_PS_CONTAINER
+0x256b70	fn_10ac26	SR_PS_GENRE_ALBUM_ARTIST
+0x256b8c	fn_10ac26	SR_PS_GENRE_ALBUM_COMP
+0x256ba4	fn_10ac26	SR_PS_GENRE_ALBUM
+0x256bb8	fn_10ac26	SR_PS_GENRE_ARTIST
+0x256bcc	fn_10ac26	SR_PS_GENRE_COMP
+0x256be0	fn_10ac26	SR_PS_GENRE_TRACKS
+0x256bf4	fn_10ac26	SR_PS_ALBUM_ARTIST
+0x256c08	fn_10ac26	SR_PS_ALBUM_COMP
+0x256c1c	fn_10ac26	SR_PS_ALBUM_TRACKS
+0x256c30	fn_10ac26	SR_PS_ARTIST_TRACKS
+0x256c44	fn_10ac26	SR_PS_COMP_TRACKS
+0x256d2c	fn_10c082	?immediate=1
+0x256d3c	fn_10cb32	SR_PS_EMPTY
+0x256d48	fn_10cb32	SR_PS_UNNAMED
+0x256e1c	fn_10ec4a	SR_PS_AM_RADIO
+0x256e2c	fn_10ec4a	SR_PS_FM_RADIO
+0x256e3c	fn_10f06c	SR_PS_REQ_NET
+0x256e4c	fn_10f5ca, fn_10f7b8	PresetApp
+0x256e58	PresetHandler::HandlePresetKeyUp	PresetHandler::HandlePresetKeyUp() !! FROM ANOTHER APP!\n
+0x256e94	PresetHandler::HandlePresetKeyUp	PresetHandler::HandlePresetKeyUp() but s_pApp is NULL!\n
+0x256ecc	fn_10c800	SR_PS_CANT_SAVE_DEMO
+0x256ee4	fn_10cfc2	SR_PS_CANT_SAVE
+0x256ef4	fn_10dec0	SR_PS_PRESET_BANK
+0x256f08	fn_10e45e	SR_TU_AM_SERVER
+0x256f18	fn_10e45e	SR_TU_FM_SERVER
+0x256f28	fn_10e45e	SR_RF_RADIO_TITLE
+0x256f3c	fn_10e45e	SR_IT_CONNECTION_FAILED_NO_NETWORK
+0x256f60	fn_10e45e	SR_PS_CANT_SOURCE_DEMO
+0x256f78	fn_10ec4a	SR_PS_INTERNET_RADIO
+0x256f90	fn_10f06c	SR_PS_SERVER_OFF_FMT
+0x256fa8	fn_10f06c	SR_PS_CANT_TUNE_DEMO
+0x256fc0	fn_10f06c	SR_PS_PRESET_FAILED
+0x256fdc	fn_10fe42	SR_IT_PS_SAVED
+0x256fec	fn_10ff5e	A%lu 
+0x256ff4	fn_10ff5e	B%lu 
+0x256ffc	fn_10ff5e	C%lu 
+0x257004	fn_10ff5e	SR_PS_EMPTY
+0x257010	fn_10ff5e	SR_IT_PS_PLAY
+0x257020	fn_10fe42	SR_PS_CANT_SAVE
+0x257030	fn_10ff5e	SR_IT_PS_REPLACE
+0x257074	fn_11225a	SR_TU_AM_BAND
+0x257084	fn_11225a	%lu%s
+0x25708c	fn_11225a, fn_112b20	tunerPresets
+0x25709c	fn_11225a, fn_112b20	tunerRgn
+0x2570a8	fn_11225a	SR_TU_FM_BAND
+0x2570b8	fn_11225a	%lu.%02lu%s
+0x2570dc	fn_1121b0	SR_TU_AM_SERVER
+0x2570ec	fn_1121b0	SR_TU_FM_SERVER
+0x257104	fn_112fdc	lowlatency
+0x257110	fn_112fdc	true
+0x257118	fn_112fdc	radio
+0x257120	fn_112fdc	.wav
+0x257128	fn_112f8c	Noisey station: %d noisey out of %d\n
+0x257150	fn_112f8c	Not a noisey station: %d noisey out of %d\n
+0x2571d0	fn_117422	updown
+0x257208	fn_117a4c	unsupported
+0x2572d0	fn_1179b0	invalid
+0x257710	fn_117a42	kOffline
+0x25771c	fn_117a38	kOnline
+0x257724	fn_117a2e	kHidden
+0x25772c	fn_117a24	kInaccessible
+0x25775c	fn_117a4c	locked
+0x257764	fn_117a4c	playable
+0x257770	stationInfoString, serverName	id: %s
+0x257778	stationInfoString	year: %d
+0x257784	stationInfoString	discNumber: %d
+0x257794	stationInfoString	discCount: %d
+0x2577a4	stationInfoString	trackCount: %d
+0x2577b4	stationInfoString	rating: %d
+0x2577c0	stationInfoString	bpm: %d
+0x2577c8	stationInfoString	endTimeMS: %d
+0x2577d8	stationInfoString	compilation: 1
+0x2577e8	stationInfoString	disabled: 1
+0x2577f4	stationInfoString	format: %s
+0x257800	stationInfoString	status: %s
+0x25780c	stationInfoString	title: %s
+0x257818	stationInfoString	artist: %s
+0x257824	stationInfoString	album: %s
+0x257830	stationInfoString	genre: %s
+0x25783c	stationInfoString	composer: %s
+0x25784c	stationInfoString	comment: %s
+0x257858	stationInfoString	songFormat: %s
+0x257868	stationInfoString	location: %s
+0x257878	stationInfoString	language: %s
+0x257888	QuerySupport	Songs
+0x2578a0	QuerySupport	None
+0x2578d0	fn_11847e, fn_11a0ba	daap
+0x2578d8	fn_118512, fn_11a0ba	upnp
+0x2578e0	fn_118508, fn_11a0ba	slim
+0x2578e8	fn_1184fe, fn_11a0ba	flash
+0x2578f0	fn_1184f4, fn_11a0ba	radio
+0x257904	fn_1184cc, fn_11a0ba	linein
+0x25790c	fn_11847e	Type: %s
+0x257918	fn_11847e	Name: %s
+0x257948	fn_11851c	alpha
+0x257950	fn_11851c	ignoreThe
+0x25795c	fn_11851c	albumTrack
+0x257968	fn_119140, fn_11926e	cycle
+0x257974	fn_11949e	Play
+0x25797c	fn_119494	Pause
+0x257984	fn_11948a	Next
+0x25798c	fn_119480	Prev
+0x25799c	fn_119462	Stop
+0x2579a4	fn_119458	Buffering
+0x2579b0	fn_11944e	Disconnected
+0x2579c0	fn_11942c	Standby
+0x2579f8	serverName	preset: %s
+0x257a04	serverName	type: %s
+0x257a10	serverName	name: %s
+0x257a1c	serverName	URL: %s
+0x257a24	serverName	filename: %s
+0x257a34	serverName	path: %s
+0x257a40	serverName	serverName: %s
+0x257a50	serverName	serverType: %s
+0x257a60	serverName	frequency: %d
+0x257a70	serverName	repeatMode: %s
+0x257a80	fn_11a03e, fn_11bdd2	RCPSong%d
+0x257a8c	fn_11a0ba, fn_11a368	debug
+0x257b78	fn_11b122	%s %s %s
+0x257b84	fn_11b3a0	LineIn
+0x257bac	fn_11b826, fn_11b998, fn_11bbc8	working
+0x257e3c	stationInfoString	trackLengthMS: %d
+0x257e50	stationInfoString	trackNumber: %d
+0x257e60	stationInfoString	startTimeMS: %d
+0x257e70	stationInfoString	volumeAdjust: %d
+0x257e84	stationInfoString	tunerFrequency: %d
+0x257e98	stationInfoString	remoteStream: 1
+0x257ea8	stationInfoString	formatDescription: %s
+0x257ec0	stationInfoString	playlistURL: %s
+0x257ed0	stationInfoString	stationInfoURL: %s
+0x257ee4	stationInfoString	stationInfoString: %s
+0x257efc	stationInfoString	resource[%d] url: %s
+0x257f14	stationInfoString	resource[%d] format: %s
+0x257f2c	stationInfoString	resource[%d] bitrate: %d
+0x257f48	stationInfoString	resource[%d] sampleRate: %d
+0x257f64	stationInfoString	resource[%d] bitsPerSample: %d
+0x257f84	stationInfoString	resource[%d] numChannels: %d
+0x257fa4	stationInfoString	resource[%d] sizeBytes: %d
+0x257fc0	stationInfoString	resource[%d] bigEndian: %d
+0x257fdc	QuerySupport	QuerySupport: %s
+0x257ff0	QuerySupport	PartialResults: %s
+0x258004	fn_119596, fn_11b3a0	SR_RF_RADIO_TITLE
+0x258018	serverName	filter genre: %s
+0x25802c	serverName	filter artist: %s
+0x258040	serverName	filter composer: %s
+0x258054	serverName	filter title: %s
+0x258068	serverName	filter album: %s
+0x25807c	serverName	filter allFields: %s
+0x258094	serverName	filter exactMatch: %d
+0x2580ac	serverName	shuffleMode: %s
+0x2580bc	fn_11b3a0	SR_TU_AM_SERVER
+0x2580cc	fn_11b3a0	SR_TU_FM_SERVER
+0x2582a8	fn_11d11a	Language
+0x2582b4	fn_11d11a	DemoLanguage
+0x2582c4	fn_11d11a	Region
+0x2582cc	fn_11d11a	TimeZone
+0x2582ec	fn_11d82c	quality: %d
+0x2582f8	fn_11d82c	signal: %d
+0x258304	fn_11d82c	noise: %d
+0x258310	fn_11d8c4, fn_11da56	verbose
+0x258318	fn_11d8c4	%02d:%02d:%02d
+0x258328	fn_11da56	%02d-%02d-%d
+0x258340	fn_11e088	3.0.44
+0x258348	fn_11e0a6	Release
+0x258350	fn_11e132, fn_11e1e6, fn_11e3ae, fn_11e41e, fn_11e744, fn_11e7cc, fn_11eabe	netControl
+0x25835c	fn_11e132, fn_11e1e6	friendlyName
+0x25836c	fn_11e48e, fn_11e546, fn_11e854, fn_11e92c	SB_SETTINGS
+0x258378	fn_11e3ae, fn_11e744	ncEnable
+0x2583d4	fn_11eabe	uniqueId
+0x2583e0	fn_11ed06	upgr
+0x2583e8	fn_11ed06	loop
+0x2583f0	fn_11ed06	enet
+0x2583f8	fn_11ed06	wlan
+0x258400	fn_11eeec	Link
+0x258410	fn_11f1f6, fn_11f2ec	local
+0x258534	fn_11d470	No interfaces found.
+0x25854c	fn_11d470	failed to get configuration for interface %d
+0x25857c	fn_11e0c4	softwareupgrade
+0x25858c	fn_11e132	SR_PRODUCT_NAME
+0x25859c	fn_11e546, fn_11e92c	SB_MULTICHANNEL
+0x2585ac	fn_11e41e, fn_11e7cc	urlLoggingEnable
+0x2585c0	fn_11e48e, fn_11e854	SB_WMA_TRANS_BR
+0x2585d0	fn_11ea10	http://rokulabs.com/tos
+0x2585e8	fn_11ea2e	Accepted terms of service from http://rokulabs.com/tos
+0x258620	fn_11ec44, DownloadingUpgrade	ErrorHTTPResult: %d
+0x258634	fn_11efa2	%02X:%02X:%02X:%02X:%02X:%02X
+0x258654	DownloadingUpgrade	DownloadingUpgrade: %d
+0x25866c	DownloadingUpgrade	CopyingUpgrade: %d
+0x258680	fn_11f54c	RCPListWiFiNetworks
+0x2586c4	fn_120144	source: %s:%d
+0x258740	SocketId	SocketId: %d
+0x258774	fn_11fd66	RCPHandler_Sockets
+0x258788	fn_11fe8e	SocketReceiveReady %d
+0x2587a4	deviceDescriptionURL	type: %s
+0x2587b0	friendlyName	modelName: %s
+0x2587c0	friendlyName	modelURL: %s
+0x2587d0	friendlyName	udn: %s
+0x2587d8	friendlyName	upc: %s
+0x2587e0	deviceDescriptionURL	ssdp:all
+0x2587ec	deviceDescriptionURL	uuid: %s
+0x2587f8	deviceDescriptionURL	rootDevice: %d
+0x258808	friendlyName	friendlyName: %s
+0x25881c	friendlyName	manufacturer: %s
+0x258830	friendlyName	manufacturerURL: %s
+0x258844	friendlyName	modelDescription: %s
+0x25885c	friendlyName	modelNumber: %s
+0x25886c	friendlyName	serialNumber: %s
+0x258880	friendlyName	serviceType[%d]: %s
+0x258894	friendlyName	serviceId[%d]: %s
+0x2588a8	friendlyName	scpdURL[%d]: %s
+0x2588b8	friendlyName	controlURL[%d]: %s
+0x2588cc	friendlyName	eventSubURL[%d]: %s
+0x2588e0	deviceDescriptionURL	deviceDescriptionURL: %s
+0x2588fc	deviceDescriptionURL	service[%d]: %s
+0x25893c	fn_12150e, fn_121986	verbose
+0x258948	fn_12180e, fn_121892	partial
+0x258950	fn_12180e, fn_121892	full
+0x258f1c	fn_121eb2	<UnknownToken>
+0x259e40	fn_121c14	<UnknownCommand>
+0x259e5c	fn_1221b6, fn_1223f4	%s: %s\n
+0x259e64	fn_122204	%s: %d\n
+0x259e74	fn_12244a, fn_122bf4	ListResultEnd
+0x259e84	fn_1225ce	DataInputReady
+0x259ec8	fn_1227f8, fn_122d40	partial
+0x259ed0	fn_122d40	full
+0x259ed8	fn_122828, fn_122e08	binary
+0x259ee4	fn_122e08	carray
+0x259eec	fn_1228a0, fn_122f0a	verbose
+0x259f00	fn_1231ee, fn_12365e	standby
+0x259f4c	fn_12396a	roku: ready\n
+0x259f5c	fn_122256	%s: data bytes: %d\n
+0x259f70	fn_122256	char rgBytes[%d] = {\n
+0x259f88	fn_12244a, fn_122bf4	ListResultSize %d
+0x259f9c	fn_12252e	DataInputReady %d
+0x259fb0	fn_12252e	DataInputComplete
+0x259fc4	fn_1225ce	DataInputComplete %d
+0x259fdc	StatusReceivingData	StatusReceivingData: %d/%d
+0x259ff8	StatusReceivingData	StatusReceivingData: %d
+0x25a300	fn_124008	rhapsody/k-scheme-1-0
+0x25a320	fn_125e98	x-real-rhapsody-ce1
+0x25a334	fn_125e98	x-real-rhapsody-ce2
+0x25a350	fn_1260a4	%02X-%02X-%02X-%02X-%02X-%02X
+0x25a370	fn_1260a4	urn:rhapsody-real-com:device-id-1-0:
+0x25a398	fn_1260a4	roku_m1000_m2000
+0x25a3b4	fn_126434	rhap:
+0x25a3bc	fn_126434	http:
+0x25a3c4	fn_12664c	SessionStart
+0x25a400	fn_12664c	X-Rhapsody-Request-Token
+0x25a41c	fn_12664c	SessionContinuation
+0x25a430	fn_12664c	X-Rhapsody-Request-Mode
+0x25a448	fn_126708	Content-Encoding
+0x25a45c	fn_126708	X-Rhapsody-Encoding-Parameters
+0x25a484	fn_127034, fn_127af0	netControl
+0x25a490	fn_127034	uniqueId
+0x25a4a8	fn_12722a	true
+0x25a4c0	fn_1272f4	text/xml
+0x25a514	fn_127438	Unknown
+0x25a564	fn_127458	Preset
+0x25a56c	fn_127458	name
+0x25a574	fn_127458	type
+0x25a584	fn_127458	preset
+0x25a58c	fn_127458	value
+0x25a594	fn_1275cc	request
+0x25a59c	fn_1275cc	client
+0x25a5a4	fn_1275cc	update
+0x25a5ac	fn_1275cc	Update
+0x25a5c0	fn_1275cc	Presets
+0x25a5cc	fn_127034	%02X:%02X:%02X:%02X:%02X:%02X
+0x25a5ec	fn_12722a	http://services1.radioroku.com/has_update.php
+0x25a61c	fn_127458	Version1EncodedPreset
+0x25a634	fn_12774a, fn_127826	http://www.radioroku.com/services/presets.php
+0x25a664	fn_12779c	RokuRadioThread
+0x25a674	fn_127af0	urlLoggingEnable
+0x25a68c	fn_127d9e	Preset 
+0x25a6a8	fn_1289ce	radioFaves
+0x25a6b4	fn_128c88	SR_PS_INVAL
+0x25a6c0	fn_128c88	Preset %lu
+0x25a6d0	fn_128e8c	delete
+0x25a6dc	fn_1290d6	browse.php
+0x25a6e8	fn_1290d6	Type
+0x25a6fc	fn_1290d6, fn_1294ba	Start
+0x25a704	fn_1290d6, fn_1294ba	Count
+0x25a710	fn_1294ba	Name
+0x25a718	fn_1294ba	Genre
+0x25a720	fn_1294ba	Country
+0x25a728	fn_1294ba	Language
+0x25a734	fn_1294ba	Keyword
+0x25a748	fn_1294ba	true
+0x25a760	fn_128750, fn_12889a	SR_RF_RADIO_TITLE
+0x25a774	fn_128e3c	http://www.radioroku.com/services/
+0x25a798	fn_128e8c	http://www.radioroku.com/services/favorites.php
+0x25a7c8	fn_1294ba	browse_stations.php
+0x25a7dc	fn_129aae	get_station.php
+0x25a7f0	fn_129db6	gzip
+0x25a7fc	fn_129fd2	GZIP
+0x25a804	fn_12a072, fn_12a2a0, fn_12aaa4, fn_12aeb8	name
+0x25a80c	fn_12a072	Name
+0x25a818	fn_12a072	Description
+0x25a824	fn_12a072	Genre
+0x25a82c	fn_12a072	Country
+0x25a834	fn_12a072	Language
+0x25a848	fn_12a072	Rating
+0x25a850	fn_12a072	favorite
+0x25a85c	fn_12a072	true
+0x25a864	fn_12a2a0	type
+0x25a870	fn_12a2a0	preset
+0x25a878	fn_12a2a0	value
+0x25a880	fn_12a89e, fn_12b126	response
+0x25a88c	fn_12a7aa, fn_12ae02	result
+0x25a894	fn_12a7aa, fn_12aeb8	client
+0x25a89c	fn_12a7aa, fn_12abe2	Presets
+0x25a8a4	fn_12a7aa, fn_12ab6a	values
+0x25a8ac	fn_12a7aa, fn_12adcc	Stations
+0x25a8b8	fn_12a7aa, fn_12aaa4	Genres
+0x25a8c0	fn_12a7aa, fn_12aaa4	Languages
+0x25a8cc	fn_12a7aa, fn_12aaa4	Countries
+0x25a8d8	fn_12a760, fn_12ae02	Count
+0x25a8e0	fn_12a760, fn_12ae02	sort
+0x25a8e8	fn_12a760, fn_12ae02	count
+0x25a8f0	fn_12a6c4, fn_12ab96	Preset
+0x25a8f8	fn_12a724, fn_12ac18	Station
+0x25a930	fn_12ae02	alpha
+0x25a93c	fn_12aeb8	update
+0x25a944	fn_12aeb8	Read
+0x25a94c	fn_12aeb8	netControl
+0x25a958	fn_12aeb8	friendlyName
+0x25a998	fn_129db6	accept-encoding
+0x25a9a8	fn_129fd2	content-encoding
+0x25a9bc	fn_12a072, fn_12a2a0	UNKNOWN: %s = %s\n
+0x25a9d0	fn_12a2a0	Version1EncodedPreset
+0x25a9e8	fn_12a89e	First tag should be 'response' not %s\n
+0x25aa10	fn_12a7aa	First tag in 'response' should be 'result' not %s\n
+0x25aa44	fn_12a760	Expecting 'Count' or 'sort' in 'result' but got %s\n
+0x25aa78	fn_12a6c4	In Presets, got %s instead of Preset\n
+0x25aaa0	fn_12a724	Expecting 'Station' not %s\n
+0x25aabc	fn_12a6b0	Finished, but got %s\n
+0x25aad4	fn_12a8d2	%d items of %d received\n
+0x25aaf0	fn_12a8d2	%d items received\n
+0x25ab04	fn_12b156	Looking for 'response' not closing %s\n
+0x25ab2c	fn_12b126	Got closing tag %s whilst looking for result\n
+0x25ab5c	fn_12ae02	Got %s whilst in 'result'\n
+0x25ab78	fn_12aeb8	update mac address is %s and not %s\n
+0x25aba0	fn_12aeb8	update type is %s and not 'Read'\n
+0x25abc4	fn_12aeb8	SR_PRODUCT_NAME
+0x25abd4	fn_12aeb8	Got %s inside 'client'\n
+0x25abec	fn_12abe2	Got %s inside 'Presets'\n
+0x25ac08	fn_12adcc	Got closing %s in 'Stations'\n
+0x25ac28	fn_12aa8e	We're finished, but got a closing %s\n
+0x25b1fc	fn_12b968	stream/
+0x25b208	fn_12bb62, fn_12bccc, fn_12c3b6, fn_12c6da, fn_12c958, fn_12ccba	server-version
+0x25b218	fn_12bccc	info
+0x25b220	fn_12be24	%d.%d.%d.%d
+0x25b22c	fn_12be24	http://
+0x25b23c	fn_12be24	/rsp/
+0x25b258	fn_12c20a	 or 
+0x25b260	fn_12c20a	 and 
+0x25b270	fn_12c3b6, fn_12c958, fn_12ccba	offset
+0x25b278	fn_12c3b6, fn_12c958, fn_12ccba	limit
+0x25b28c	fn_12c6da, fn_12c958	db/0
+0x25b294	fn_12c6da	id=%s
+0x25b29c	fn_12c6da, fn_12c958, fn_12ccba	query
+0x25b2a4	fn_12c6da	full
+0x25b2ac	fn_12c958, fn_12ccba	browse
+0x25b2b4	fn_12ccba	db/0/
+0x25b2bc	fn_12d0e6	genre
+0x25b2c4	fn_12d0e6	artist
+0x25b2cc	fn_12d0e6	composer
+0x25b2d8	fn_12d0e6	album
+0x25b2e0	fn_12d0e6	title
+0x25b2ec	fn_12d198	SR_UP_MP3
+0x25b2f8	fn_12d2a2	SR_UP_AAC
+0x25b304	fn_12d298	SR_UP_AAC_PROT
+0x25b314	fn_12d1f2	SR_UP_ALAC
+0x25b320	fn_12d28e	SR_UP_WAV
+0x25b32c	fn_12d284	SR_UP_AIF
+0x25b338	fn_12d198	SR_UP_WMA
+0x25b354	fn_12d26a	SR_UP_PCM
+0x25b360	fn_12d1f2	SR_UP_STREAM
+0x25b370	fn_12d198	SR_UP_FILE
+0x25b3d4	fn_12d66c, fn_12e9b0	response
+0x25b3e0	fn_12d64c, fn_12e91e	status
+0x25b3e8	fn_12d5ec, fn_12e8ca	playlists
+0x25b3f4	fn_12d5ec, fn_12e8ea	info
+0x25b3fc	fn_12d5ec, fn_12da2e, fn_12e7aa	items
+0x25b404	fn_12d56c, fn_12e7ca	playlist
+0x25b410	fn_12d4ae, fn_12e684	item
+0x25b418	fn_12d48a, fn_12e634	field
+0x25b420	fn_12d5cc, fn_12e664	fields
+0x25b458	fn_12d6ac	SoundBridge
+0x25b464	fn_12d936	rsp-version
+0x25b474	fn_12d6ac	accept-codecs
+0x25b484	fn_12d6ac	wav,mp3
+0x25b48c	fn_12d6ac	gzip
+0x25b494	fn_12d7aa	GZIP
+0x25b49c	fn_12d84a	errorcode
+0x25b4a8	fn_12d84a	errorstring
+0x25b4b4	fn_12d84a	records
+0x25b4bc	fn_12d84a	totalrecords
+0x25b4cc	fn_12d936	count
+0x25b4d4	fn_12d936	name
+0x25b4dc	fn_12d936	server-version
+0x25b4f0	fn_12da2e, fn_12dbfe	title
+0x25b500	fn_12daec	mpeg
+0x25b50c	fn_12daec	aiff
+0x25b520	fn_12daec	mp4a
+0x25b52c	fn_12daec	alac
+0x25b534	fn_12dbfe	album
+0x25b53c	fn_12dbfe	disc
+0x25b544	fn_12dbfe	track
+0x25b54c	fn_12dbfe	codectype
+0x25b558	fn_12dbfe	disabled
+0x25b564	fn_12dbfe	type
+0x25b574	fn_12dbfe	wmap
+0x25b57c	fn_12dbfe	song_length
+0x25b588	fn_12dbfe	year
+0x25b590	fn_12dbfe	total_discs
+0x25b59c	fn_12dbfe	total_tracks
+0x25b5ac	fn_12dbfe	rating
+0x25b5b8	fn_12dbfe	compilation
+0x25b5c4	fn_12dbfe	artist
+0x25b5cc	fn_12dbfe	genre
+0x25b5d4	fn_12dbfe	composer
+0x25b5e0	fn_12dbfe	orchestra
+0x25b5f0	fn_12dbfe	bitrate
+0x25b5f8	fn_12dbfe	samplerate
+0x25b604	fn_12dbfe	file_size
+0x25b610	fn_12dbfe	description
+0x25b61c	fn_12dbfe	comment
+0x25b658	fn_12d6ac	wma,mpeg,wav,mp4a,alac
+0x25b670	fn_12d6ac	transcode-codecs
+0x25b684	fn_12d6ac	accept-encoding
+0x25b694	fn_12d7aa	content-encoding
+0x25b6a8	fn_12efc8	ASRC: %d output samples available; buffer only allows %d\n
+0x25b6ec	fn_130278	ssdp:all
+0x25b6f8	fn_130278, fn_130ea2	uuid:
+0x25b700	fn_130278	urn:
+0x25b708	fn_13179e	UPnPMan
+0x25b72c	fn_131d24	Allegro
+0x25b734	fn_130278	upnp:rootdevice
+0x25b744	fn_130278	urn:schemas-upnp-org:device:
+0x25b764	fn_131d08	AllegroUPnPSearch:eCpSearchWarningDevices
+0x25b790	fn_131cfe	AllegroUPnPSearch:eCpSearchWarningServices
+0x25b7bc	fn_131c4a	AllegroUPnPSearch:eCpSearchBusyError
+0x25b7e4	fn_131d12	AllegroUPnPSearch:unknown
+0x25b800	fn_131dce	AllegroThread exited with error %d
+0x25b824	fn_132418, fn_13268a	ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
+0x25b868	fn_132c3a	0\r\n\r\n
+0x25b8d0	fn_133c44	 GMT
+0x25c558	fn_1366f6	SOAPACTION: "
+0x25c570	fn_1366f6	http://schemas.xmlsoap.org/soap/encoding/
+0x25c5c4	fn_136cfc	/US/
+0x25c5d4	fn_136cfc	Sid: 
+0x25c640	fn_136cfc	Callback: <http://
+0x25c654	fn_136cfc	NT: upnp:event\r\n
+0x25c668	fn_136cfc	Timeout: Second-
+0x25dc94	fn_137778	usn:
+0x25dc9c	fn_137778	location:
+0x25dca8	fn_137778	cache-control:
+0x25dcb8	fn_137778	http/1.1
+0x25dcc4	fn_137778	notify
+0x25dccc	fn_137778	host
+0x25dcdc	fn_137b62	MX: 
+0x25dce8	fn_137b62	ST: 
+0x25dcf0	fn_137b62	ssdp:all
+0x25dcfc	fn_137b62, fn_138826	uuid:
+0x25dd04	fn_137b62, fn_138826	device:
+0x25dd0c	fn_137b62, fn_1386f0, fn_138826	urn:
+0x25dd14	fn_1385e0	max-age
+0x25dd1c	fn_138826	service:
+0x25dd28	fn_13894c	ssdp:alive
+0x25dd34	fn_137b62	M-SEARCH * HTTP/1.1\r\n
+0x25dd4c	fn_137b62	HOST: 239.255.255.250:1900\r\n
+0x25dd6c	fn_137b62	MAN: "ssdp:discover"\r\n
+0x25dd84	fn_137b62, fn_138826	upnp:rootdevice
+0x25dd94	fn_137b62	urn:schemas-upnp-org:
+0x25ddac	fn_13899a	239.255.255.250
+0x25ddbc	CpAllocatePoolMemory	CpAllocatePoolMemory: nAlignBytes %d\n
+0x25dde4	CpParseDeviceList	CpParseDeviceList: thePreviousRecursionDataPtr 0x%08x\n
+0x25de1c	CpParseDeviceList	CpParseDeviceList: fPreviousDeviceLink 0x%08x\n
+0x25de4c	CpStoreRootDevice	CpStoreRootDevice: fCurrentDevicePtr 0x%08x UNALIGNED\n
+0x25de88	fn_13996a	http://
+0x25de9c	CompleteDeviceUrls	CompleteDeviceUrls: theRootDevicePtr 0x%08x\n
+0x25decc	CompleteDeviceUrls	CompleteDeviceUrls: theDeviceDataPtr 0x%08x\n
+0x25defc	CopmleteRelativeUrls	CopmleteRelativeUrls: theRootDevicePtr 0x%08x\n
+0x266740	fn_13a4ba	Search
+0x266748	fn_13a4ba	Browse
+0x266814	fn_13a67a	GetBrightness
+0x266824	fn_13a686	GetContrast
+0x266830	fn_13a692	GetSharpness
+0x266840	fn_13a6f2	GetVolume
+0x266884	fn_13a79a	SetBrightness
+0x266894	fn_13a7a6	SetContrast
+0x2668a0	fn_13a7b2	SetSharpness
+0x2668b0	fn_13a812	SetVolume
+0x266934	fn_13a20a	NOT_IMPLEMENTED
+0x266944	fn_13a4ba, fn_13a5d4	urn:schemas-upnp-org:service:ContentDirectory
+0x266974	fn_13a5d4	GetSearchCapabilities
+0x26698c	fn_13a62c, fn_13a74c	urn:schemas-upnp-org:service:RenderingControl
+0x2669bc	fn_13a69e	GetRedVideoGain
+0x2669cc	fn_13a6aa	GetGreenVideoGain
+0x2669e0	fn_13a6b6	GetBlueVideoGain
+0x2669f4	fn_13a6c2	GetRedVideoBlackLevel
+0x266a0c	fn_13a6ce	GetGreenVideoBlackLevel
+0x266a24	fn_13a6da	GetBlueVideoBlackLevel
+0x266a3c	fn_13a6e6	GetColorTemperature
+0x266a50	fn_13a7be	SetRedVideoGain
+0x266a60	fn_13a7ca	SetGreenVideoGain
+0x266a74	fn_13a7d6	SetBlueVideoGain
+0x266a88	fn_13a7e2	SetRedVideoBlackLevel
+0x266aa0	fn_13a7ee	SetGreenVideoBlackLevel
+0x266ab8	fn_13a7fa	SetBlueVideoBlackLevel
+0x266ad0	fn_13a806	SetColorTemperature
+0x268d18	fn_13b368	Action Failed
+0x268d28	fn_13b368	No contents
+0x268d50	fn_13b368	Seek mode not supported
+0x268d68	fn_13b368	Transition not available
+0x268d84	fn_13b368	Invalid InstanceID
+0x26dec4	fn_13c364	Access denied
+0x26ded4	fn_13c37c	Not in network
+0x26df44	fn_13bece, fn_13c3ec	Invalid connection reference
+0x26df64	fn_13c31c	Incompatible protocol info
+0x26df80	fn_13c334	Incompatible directions
+0x26df98	fn_13c34c	Insufficient network resource
+0x26dfb8	fn_13c394	Local restrictions
+0x26fde4	fn_13dd9c	schemas-upnp-org:service:RenderingControl:1
+0x2702b4	fn_13c508	friendlyName
+0x270c74	fn_13c508	DeviceLevelExtension
+0x270dbc	fn_13cafa	&quot;&gt;\r\n
+0x270dcc	fn_13cb30, fn_13cbce	&lt;
+0x270dd4	fn_13cb30	&amp;
+0x270ddc	fn_13cb30	&amp;quot;
+0x270de8	fn_13cbce	&quot;
+0x270df0	fn_13cbce	 val=&quot;
+0x270dfc	fn_13cd6e	&quot;/&gt;\r\n
+0x270e34	fn_13cefa	&lt;Event 
+0x270e40	fn_13cefa	&lt;/Event&gt;
+0x2714bc	fn_13cafa	&lt;InstanceID val=&quot;
+0x2714d8	fn_13cbce	 channel=&quot;
+0x2714e8	fn_13cd9a	&lt;/InstanceID&gt;\r\n
+0x271500	fn_13cefa	RCS/&quot;&gt;\r\n
+0x271514	fn_13cefa	AVT/&quot;&gt;\r\n
+0x271528	fn_13cefa	xmlns=&quot;urn:schemas-upnp-org:metadata-1-0/
+0x271558	fn_13d170	Action Failed
+0x271568	fn_13d170	Invalid channel
+0x271578	fn_13d170	Invalid InstanceID
+0x279fe8	fn_13dd9c	schemas-upnp-org:device:MediaRenderer:1
+0x27a010	fn_13dd9c	:80/DeviceDescription.xml
+0x27a444	fn_13f106	<minimum>
+0x27a450	fn_13f106	</maximum>\r\n
+0x27a460	fn_13f106	<step>
+0x27a468	fn_13f106	</step>\r\n
+0x27a490	fn_13f1ea	<allowedValue>
+0x27a4a0	fn_13f21e	<defaultValue>
+0x27a4b8	fn_13f34e	">\r\n
+0x27a4c0	fn_13f34e	<name>
+0x27a4c8	fn_13f34e	</name>\r\n
+0x27a4d4	fn_13f34e	<dataType>
+0x27a4e0	fn_13f34e	</dataType>
+0x27adf0	fn_13f106	<allowedValueRange>\r\n
+0x27ae08	fn_13f106	</minimum>\r\n<maximum>
+0x27ae20	fn_13f106	</allowedValueRange>\r\n
+0x27ae38	fn_13f1ea	</allowedValue>\r\n
+0x27ae4c	fn_13f21e	<allowedValueList>\r\n
+0x27ae64	fn_13f21e	</allowedValueList>\r\n
+0x27ae7c	fn_13f21e	</defaultValue>\r\n
+0x27ae90	fn_13f34e	<stateVariable sendEvents="
+0x27aeac	fn_13f49a	</stateVariable>
+0x27b9e0	fn_1403dc	script>
+0x27bb14	fn_140f68	Submit
+0x27bbb8	fn_141a04, fn_141b74, fn_141c14, fn_141cac, fn_141da0, fn_142142, fn_142bec	<INPUT TYPE="
+0x27bbc8	fn_141a04, fn_141b74	SUBMIT"
+0x27bbd0	fn_141a04	BUTTON"
+0x27bbd8	fn_141a04, fn_141b74, fn_141c14, fn_141cac, fn_141da0, fn_141f60, fn_142142, fn_142284, fn_142bec	 NAME="
+0x27bbe0	fn_141a04, fn_141b74, fn_141cac, fn_141da0, fn_142bec	" VALUE="
+0x27bbf4	fn_141ad6, fn_141cac	 CHECKED
+0x27bc00	fn_141b74	Submit
+0x27bc08	fn_141b74	RESET
+0x27bc10	fn_141c14	IMAGE"
+0x27bc18	fn_141cac	CHECKBOX"
+0x27bc24	fn_141da0	RADIO"
+0x27bc30	fn_141eb0	<A HREF="
+0x27bc40	fn_141eb0	</A>
+0x27bc48	fn_141f60, fn_14200c	<TEXTAREA
+0x27bc54	fn_141f60	" ROWS="
+0x27bc60	fn_141f60	" COLS="
+0x27bc70	fn_14200c, fn_1420cc	</TEXTAREA>
+0x27bc7c	fn_142142	FILE"
+0x27bc84	fn_142142, fn_142284, fn_142bec	" SIZE="
+0x27bc90	fn_142142, fn_142bec	" MAXLENGTH="
+0x27bca0	fn_142284	<SELECT
+0x27bca8	fn_142284	 MULTIPLE
+0x27bcb4	fn_14232a, fn_142d68	<OPTION>
+0x27bcc0	fn_14232a, fn_14240a, fn_142d68, fn_142ecc	</SELECT>
+0x27bccc	fn_14240a, fn_142ecc	<OPTION VALUE=
+0x27bcdc	fn_14240a, fn_142ecc	 SELECTED
+0x27bcec	fn_142754	POST
+0x27bcf4	fn_142754	<FORM METHOD="
+0x27bd08	fn_142754	" ACTION="
+0x27bd14	fn_142754	http://
+0x27bd1c	fn_142754	https://
+0x27bd2c	fn_142754, fn_1432e0	/US/
+0x27bd98	fn_142bec	TEXT"
+0x27bda0	fn_142bec	PASSWORD"
+0x27bdac	fn_142bec	HIDDEN"
+0x27beb8	fn_14232a, fn_142d68	<OPTION SELECTED>
+0x27becc	fn_142754	<FORM ENCTYPE="multipart/form-data" METHOD="
+0x27bf74	fn_143d5c, fn_144674	Content-Type: 
+0x27bf8c	fn_143e82	Date: 
+0x27bf94	fn_143e82	Expires: 
+0x27bfa0	fn_144022	Set-Cookie: C
+0x27bfb4	fn_144022	; path=/
+0x27bfc0	fn_1440ea, fn_144740	Connection: 
+0x27bfd0	fn_1440ea	Keep-Alive
+0x27bfe0	fn_1442ae	HTTP/1.1
+0x27bfec	fn_144302	Allow:
+0x27bff4	fn_14435e, fn_1443a6, fn_144574, fn_144584, fn_1445a4	 200 OK\r\n
+0x27c000	fn_1444a2	 302 Found\r\n
+0x27c010	fn_1444a2	Location: 
+0x27c01c	fn_1444a2	https://
+0x27c028	fn_1444a2	http://
+0x27c030	fn_1444a2	/US/
+0x27c03c	fn_144674	text/html
+0x27c048	fn_144740	close
+0x27c164	fn_143d5c	Content-Disposition: attachment; filename="
+0x27c190	fn_143e82	Last-Modified: 
+0x27c1a0	fn_143e82	Cache-Control: no-cache\r\n
+0x27c1bc	fn_143e82	Pragma: no-cache\r\n
+0x27c1d0	fn_144144, fn_1445ee, fn_14461c, fn_14464e	Content-Length: 
+0x27c1e4	fn_144144, fn_144674	Transfer-Encoding: chunked\r\n
+0x27c204	fn_144302	 405 Method Not Allowed\r\n
+0x27c220	fn_14432e	 400 Bad Request\r\n
+0x27c234	fn_14433e	 501 Not Implemented\r\n
+0x27c24c	fn_14434e	 412 Precondition Failed\r\n
+0x27c268	fn_14436e	 403 Forbidden\r\n
+0x27c27c	fn_14437e	 413 Request Entity Too Large\r\n
+0x27c29c	fn_1443d0, fn_14440c	 401 Unauthorized\r\n
+0x27c2b0	fn_1443d0, fn_14440c	WWW-Authenticate: Basic realm="
+0x27c2d0	fn_144440	 404 Not Found\r\n
+0x27c2e4	fn_144472, fn_144564	 500 Internal Server Error\r\n
+0x27c304	fn_144482	 304 Not Modified\r\n
+0x27c318	fn_144492	 204 NoContent\r\n
+0x27c32c	fn_1444a2	 303 See Other\r\n
+0x27c340	fn_144740	Server: Allegro-Software-RomPager/4.32\r\n
+0x27c370	fn_1447c2	Refresh: 
+0x27c380	fn_1447c2	URL=
+0x27c388	fn_1447c2	http://
+0x27c390	fn_1447c2	/US/
+0x27c3a0	fn_144880	name
+0x27c3a8	fn_144880	filename
+0x27c3b4	fn_1448dc, fn_144936	content-type
+0x27c3c4	fn_144936	GET 
+0x27c3cc	fn_144936	POST 
+0x27c3d4	fn_144936	HEAD 
+0x27c3dc	fn_144936	content-length
+0x27c3ec	fn_144936	referer
+0x27c3f4	fn_144936	host
+0x27c3fc	fn_144936	authorization
+0x27c40c	fn_144936	connection
+0x27c418	fn_144936	cookie:
+0x27c420	fn_144936	M-POST 
+0x27c428	fn_144936	soapaction
+0x27c434	fn_144936	callback
+0x27c440	fn_144936	SUBSCRIBE 
+0x27c44c	fn_144936	UNSUBSCRIBE 
+0x27c460	fn_144936	NOTIFY 
+0x27c470	fn_144936	timeout
+0x27c47c	fn_144e34	boundary
+0x27c488	fn_1448dc	content-disposition
+0x27c49c	fn_144936	if-modified-since
+0x27c4b0	fn_144936	transfer-encoding
+0x27c4c4	fn_144e34	multipart/form-data
+0x27c4d8	fn_1451d0	close
+0x27c4e0	fn_1451d0	keep-alive
+0x27c4ec	fn_145282	chunked
+0x27c4f4	fn_145382	upnp:event
+0x27c500	fn_1453f2	infinite
+0x27c50c	fn_1453f2	second-
+0x27c514	fn_14549c	upnp:propchange
+0x27c5c8	fn_146d24	<s:Envelope\r\n
+0x27c5d8	fn_146d24	 xmlns:s=
+0x27c5e4	fn_146d24	envelope/"\r\n
+0x27c5f4	fn_146d24	encoding/">\r\n
+0x27c604	fn_146d24	<s:Body>
+0x27c610	fn_146daa	</detail>\r\n
+0x27c61c	fn_146daa	</s:Fault>\r\n
+0x27c62c	fn_146daa	</s:Body>\r\n
+0x27c638	fn_146e98	<s:Fault>\r\n
+0x27c644	fn_146e98	<detail>
+0x27c650	fn_147030, fn_1471fa	Invalid Args
+0x27c660	fn_147030	Invalid Action
+0x27c690	fn_146d24	"http://schemas.xmlsoap.org/soap/
+0x27c6b4	fn_146d24	s:encodingStyle=
+0x27c6c8	fn_146daa	</s:Envelope>\r\n
+0x27c6d8	fn_146e98	<faultcode>s:Client</faultcode>\r\n
+0x27c6fc	fn_146e98	<faultstring>UPnPError</faultstring>\r\n
+0x27c724	fn_147030	QueryStateVariable is not supported.
+0x27c798	fn_147920	Realm1
+0x27c7a0	fn_147920	Realm2
+0x27c7a8	fn_147920	Realm3
+0x27c7b0	fn_147920	Realm4
+0x27c7b8	fn_147920	Realm5
+0x27c7c0	fn_147920	Realm6
+0x27c7c8	fn_147920	Realm7
+0x27c7d0	fn_147920	Realm8
+0x27c7d8	fn_147920	User
+0x27c7e0	fn_147920	Password
+0x27c7ec	fn_147920	User2
+0x27c7f4	fn_147920	Password2
+0x27c800	fn_147920	User3
+0x27c808	fn_147920	Password3
+0x27c814	fn_147920	Fourth User
+0x27c820	fn_147920	Password4
+0x27c82c	fn_147920	User5
+0x27c834	fn_147920	Password5
+0x27c840	fn_147920	User6
+0x27c848	fn_147920	Password6
+0x27c854	fn_147920	RomPager server
+0x27cb38	fn_147b7a	host:
+0x27cb44	fn_147b7a	man:
+0x27cb50	fn_147b7a	m-search
+0x27cb5c	fn_147b7a	notify
+0x27cb68	fn_148230	Location: 
+0x27cb74	fn_148230	http://
+0x27cb80	fn_148338	HTTP/1.1
+0x27cb8c	fn_148338	 200 OK\r\n
+0x27cb98	fn_148338	NOTIFY * 
+0x27cba4	fn_148338	Ext:\r\n
+0x27cbac	fn_148338	Date: 
+0x27cbbc	fn_148338, fn_148e30	uuid:
+0x27cbc4	fn_148338, fn_148e30	urn:
+0x27cbcc	fn_148338	NTS: ssdp:
+0x27cbd8	fn_148338	alive
+0x27cbe0	fn_148338	byebye
+0x27cbe8	fn_148338	USN:
+0x27cbf4	fn_148338	RomPlug4.32
+0x27cc00	fn_148d84	http/1.1
+0x27cc0c	fn_148e30	ssdp:all
+0x27cc18	fn_148e30	device:
+0x27cc20	fn_148e30	service:
+0x27cc2c	fn_148fc2	ssdp:discover
+0x27cc3c	fn_147dec	/DeviceDescription.xml
+0x27cc54	fn_148338	 412 Precondition Failed\r\n
+0x27cc70	fn_148338	Host: 239.255.255.250:1900\r\n
+0x27cc90	fn_148338, fn_148e30	upnp:rootdevice
+0x27cca0	fn_148338	Cache-Control: max-age=
+0x27ccb8	fn_148338	Server: Allegro-Software-RomPlug/4.32 UPnP/1.0 
+0x27cce8	fn_148338	Content-Length: 0\r\n
+0x27ccfc	fn_148e30	urn:schemas-upnp-org:device:
+0x27cd1c	fn_148e30	urn:schemas-upnp-org:service:
+0x27cd3c	fn_148fc2	"ssdp:discover"
+0x27cd4c	fn_149028	239.255.255.250
+0x27cd64	fn_149c12, fn_14a310	SID: uuid:
+0x27cd78	fn_149c12	Timeout: 
+0x27cd84	fn_149c12	infinite\r\n
+0x27cd90	fn_149c12	Second-
+0x27cda4	fn_14a070	xmlns:e=
+0x27cdb0	fn_14a070	<e:property>\r\n
+0x27cdc0	fn_14a310	SEQ: 
+0x27cdc8	fn_14aa66	 200 OK\r\n
+0x27cdd4	fn_14aa66	Content-Type: 
+0x27cde4	fn_14aa66	text/xml
+0x27cdf0	fn_14aa66	Date: 
+0x27ce14	fn_14a070	<?xml version="1.0" encoding="utf-8"?>\r\n<e:propertyset 
+0x27ce4c	fn_14a070	"urn:schemas-upnp-org:event-1-0">\r\n
+0x27ce70	fn_14a070	</e:property>\r\n
+0x27ce80	fn_14a070	</e:propertyset>\r\n
+0x27ce94	fn_14a310	NT: upnp:event\r\n
+0x27cea8	fn_14a310	NTS: upnp:propchange\r\n
+0x27cec0	fn_14a882	urn:schemas-upnp-org:control-1-0#
+0x27cee4	fn_14a882	QueryStateVariable
+0x27cef8	fn_14aa66	 500 Internal Server Error\r\n
+0x27cf18	fn_14aa66	; charset="utf-8"\r\n
+0x27cf30	fn_14ac50, fn_14b014	&lt;
+0x27cf38	fn_14ac50, fn_14b014	&quot;
+0x27cf40	fn_14ac50, fn_14b014	&amp;
+0x27cf48	fn_14afc0	index
+0x27cf50	fn_14b3cc	true
+0x27cf58	fn_14b3cc	false
+0x27cfc0	fn_14baf8	xmlns
+0x27d0bc	fn_14d31a	CDATA[
+0x27d0f4	fn_14dd8a, fn_14e7a4	xmlns
+0x27d154	fn_14e7a4	index
+0x27d15c	fn_14e7a4	xmlns:
+0x27d230	fn_14fc9a	Range: bytes=
+0x27d278	fn_1511fe	GET 
+0x27d280	fn_15120e	POST 
+0x27d288	fn_15121e	HEAD 
+0x27d290	fn_15122e	PUT 
+0x27d298	fn_15123e	OPTIONS 
+0x27d2a4	fn_15124e	NOTIFY 
+0x27d2ac	fn_15125e	SUBSCRIBE 
+0x27d2b8	fn_15126e	UNSUBSCRIBE 
+0x27d2c8	fn_15127e	TRACE 
+0x27d2d0	fn_15127e	http://
+0x27d2dc	fn_15127e	 HTTP/1.1\r\n
+0x27d2e8	fn_15127e	 HTTP/1.0\r\n
+0x27d2f4	fn_15127e	Host: 
+0x27d300	fn_15127e	Connection: 
+0x27d310	fn_15127e	close
+0x27d318	fn_15127e	Keep-Alive
+0x27d324	fn_15127e	User-Agent: 
+0x27d334	fn_15127e	Accept: */*\r\n
+0x27d348	fn_15127e	Content-Type: 
+0x27d37c	fn_151854	0\r\n\r\n
+0x27d448	fn_15127e	If-Modified-Since: 
+0x27d45c	fn_15127e	Allegro-Software-WebClient/4.32
+0x27d47c	fn_15127e	Authorization: Basic 
+0x27d494	fn_15127e	Content-Length: 
+0x27d4a8	fn_15127e	Transfer-Encoding: chunked\r\n
+0x27d4c8	fn_152bf8	HTTP/1.1
+0x27d4d4	fn_152bf8	content-type
+0x27d4e4	fn_152bf8	content-length
+0x27d4f4	fn_152bf8	date
+0x27d4fc	fn_152bf8	expires
+0x27d504	fn_152bf8	last-modified
+0x27d514	fn_152bf8	location
+0x27d520	fn_152bf8	connection
+0x27d530	fn_152bf8	timeout
+0x27d538	fn_153202	close
+0x27d540	fn_153202	Keep-Alive
+0x27d54c	fn_1532a4	chunked
+0x27d554	fn_152bf8	www-authenticate
+0x27d568	fn_152bf8	transfer-encoding
+0x27d584	fn_154240	 id=&quot;
+0x27d590	fn_154240	&quot;
+0x27d59c	fn_154050	&lt;res 
+0x27d5a8	fn_154240	&quot; 
+0x27d5b4	fn_154222	x-ms-wma
+0x27d5c4	fn_15422c	x-aiff
+0x27d5d0	fn_154200	mpeg
+0x27d5dc	fn_154050	&quot;&gt;
+0x27d5e8	fn_154050	&lt;/res&gt;
+0x27d62c	fn_154474, fn_154c14	netControl
+0x27d638	fn_154474, fn_154c14	friendlyName
+0x27d648	fn_154474	ZMP Inc.
+0x27d654	fn_154474	ZMP 
+0x27d65c	fn_154474	SR_MODEL_NAME
+0x27d66c	fn_154474	/Status.html
+0x27d67c	fn_154474	Roku
+0x27d684	fn_154474	Roku 
+0x27d690	fn_154afc	http
+0x27d698	fn_154afc	path
+0x27d848	fn_153ac4	NOT_IMPLEMENTED
+0x27d858	fn_154050	&lt;DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/"\nxmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"\nxmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"&gt;\n&lt;item
+0x27d90c	fn_154050	&gt;&lt;upnp:class&gt;object.item.audioItem.
+0x27d93c	fn_154050	audioBroadcast&lt;/upnp:class&gt;
+0x27d960	fn_154050	musicTrack&lt;/upnp:class&gt;
+0x27d980	fn_154240	&lt;dc:title&gt;
+0x27d994	fn_154240	&lt;/dc:title&gt;
+0x27d9a8	fn_154240	&lt;upnp:artist&gt;
+0x27d9bc	fn_154240	&lt;/upnp:artist&gt;
+0x27d9d4	fn_154240	&lt;upnp:album&gt;
+0x27d9e8	fn_154240	&lt;/upnp:album&gt;
+0x27d9fc	fn_154240	&lt;upnp:originalTrackNumber&gt;
+0x27da20	fn_154240	&lt;/upnp:originalTrackNumber&gt;
+0x27da44	fn_154240	&lt;upnp:author role=&quot;Composer&quot;&gt;
+0x27da74	fn_154240	&lt;/upnp:author&gt;
+0x27da8c	fn_154240	&lt;upnp:genre&gt;
+0x27daa0	fn_154240	&lt;/upnp:genre&gt;
+0x27dab4	fn_154240	size=&quot;%lu&quot; 
+0x27dacc	fn_154240	bitrate=&quot;%lu&quot; 
+0x27dae8	fn_154240	bitsPerSample=&quot;%lu&quot; 
+0x27db08	fn_154240	nrAudioChannels=&quot;%lu&quot; 
+0x27db2c	fn_154240	sampleFrequency=&quot;%lu&quot; 
+0x27db50	fn_154240	duration=&quot;
+0x27db60	fn_154240	protection=&quot;Microsoft WM DRM&quot; 
+0x27db8c	fn_154050	protocolInfo=&quot;
+0x27dba0	fn_154240	real.com-rhapsody-http-1-0:*:audio/x-rhap-radio
+0x27dbd0	fn_154050	real.com-rhapsody-http-1-0:*:audio/x-ms-wma
+0x27dbfc	fn_154050	http-get:*:audio/
+0x27dc10	fn_154050	&lt;/item&gt;&lt;/DIDL-Lite&gt;
+0x27dc30	fn_154474	SR_PRODUCT_NAME
+0x27dc40	fn_154474	http://www.zmp.co.jp
+0x27dc58	fn_154474	Music Innovation based on Utility Robot technology
+0x27dc8c	fn_154474	http://www.miuro.com
+0x27dca4	fn_154474	http://www.rokulabs.com
+0x27dcbc	fn_154474	Roku SoundBridge Radio Wi-Fi Music System
+0x27dce8	fn_154474	Roku SoundBridge network music player
+0x27dd10	fn_154474	http://www.rokulabs.com/products/soundbridge/SoundbridgeRadio
+0x27dd50	fn_154474	http://www.rokulabs.com/products/soundbridge
+0x27dd80	fn_154474	/SoundBridge.html
+0x27dd94	fn_154474	526F6B75-536F-756E-6442-
+0x27ddb0	fn_154474	%02X%02X%02X%02X%02X%02X
+0x27ddcc	fn_154d46	SR_IT_UPNP_SONG
+0x27dde0	fn_1552f4	panic:
+0x27dde8	fn_1552f4	code=
+0x27ddf0	fn_1552f4	, error=
+0x27ddfc	fn_1552f4	, value=
+0x27de08	fn_1552f4	:stack=
+0x27de10	fn_1552f4, fn_15552a	trace=
+0x27de1c	fn_15552a	Kind=
+0x27de24	fn_15552a	,EXCAUSE=
+0x27de30	fn_15552a	,HWERRCAUSE=
+0x27de40	fn_15552a	,Addr=
+0x27de48	fn_15552a	,Status=
+0x27de54	fn_15552a	,stack=
+0x27de68	fn_15552a	 fp=
+0x27de70	fn_15552a	 astat=
+0x27de78	fn_15552a	BadRegs 
+0x27de84	fn_155798	emulation:
+0x27de90	fn_1558b4	nmi:
+0x27de98	fn_156496	exception:
+0x27dea4	fn_1559c8	reserved:
+0x27deb0	fn_155ae4	hardware:
+0x27debc	fn_155c00	interrupt 7:
+0x27decc	fn_155d1c	interrupt 8:
+0x27dedc	fn_155e38	interrupt 9:
+0x27deec	fn_155f54	interrupt 10:
+0x27defc	fn_156070	interrupt 11:
+0x27df0c	fn_15618c	interrupt 12:
+0x27df1c	fn_1562a8	interrupt 13:
+0x27df2c	fn_1563c4	interrupt 15:
+0x27df3c	fn_1552f4	PANIC: PC=%p, code=%u, error=%u, value=%u\n
+0x27df68	fn_15552a	INTERRUPT: %s, PC=%p\n
+0x27df84	fn_156a7e	netControl
+0x27df90	fn_156a7e	friendlyName
+0x27dfa0	sbKadak	sbKadak: %s
+0x27dfac	sbKadak	Multicast IP checksum error: %04x instead of %04x \n
+0x27dfe0	sbKadak	Multicast invalid udp datagram length 0x%04x\n
+0x27e010	sbKadak	Multicast UDP checksum error: %04x instead of %04x\n
+0x27e044	sbKadak	recv buffer full, dropping packet!\n\n
+0x27e06c	sbKadak_SendMulticastUDP	sbKadak_SendMulticastUDP: PACKET TOO BIG - %d\n\n
+0x27e09c	sbKadak_SendMulticastUDP	sbKadak_SendMulticastUDP: No raw packets available.  Dropping send!\n\n
+0x27e0e4	fn_157948	ETH: WARNING, no ethernet hardware found.  Enabling Loopback Interface.\n
+0x27e138	fn_157e44	Probe
+0x27e164	fn_157e44	IPv4LL: ERROR!  No raw packets available.  SendArpPacket(%s) failed!\n
+0x27e1ac	fn_157e44	IPv4LL: ERROR!  SendArpPacket(%s) failed!\n
+0x27e1d8	fn_158494	IPv4LL: Setting IP address FAILED!\n
+0x27e1fc	fn_15847a	IPv4LL: Catastrophic Link Local Address Conflict!  Rebooting...\n
+0x27e240	fn_1589e6	mDNSResponder
+0x27e250	fn_158eaa	SoundBridge
+0x27e25c	fn_158eaa	M500
+0x27e264	fn_158eaa	M1000
+0x27e26c	fn_158eaa	M2000
+0x27e274	fn_158eaa	Radio
+0x27e27c	sbRendezvous	sbRendezvous: UDP channel creation failure on interface %d\n
+0x27e2b8	sbRendezvous	sbRendezvous: UDP channel bind error on interface %d\n
+0x27e2f0	sbRendezvous	sbRendezvous: failed to register interface %d\n
+0x27e320	fn_158eaa	Roku SoundBridge %s
+0x27e334	fn_158eaa	Roku SoundBridge OS 1.0
+0x27e350	fn_1596e6	Oscilloscope
+0x27e360	fn_1596e6	SR_VIZ_SCOPE
+0x27e378	fn_15bc18	SR_CZ_SETTINGS_OK
+0x27e390	ScrollWidget::Draw	couldn't lock
+0x27e3a0	ScrollWidget::Draw	display is null
+0x27e3b0	ScrollWidget::Draw	ScrollWidget::Draw failed because %s\n
+0x27e3d8	fn_15c7b0	Failed to read from address %x\n
+0x27e3f8	fn_15c7b0	Header invalid %08x\n
+0x27e410	fn_15c7b0	Found the filesystem at FLASH ROM address %x\n
+0x27e440	fn_15c7b0	WARNING: FAILED TO FIND FILESYSTEM IN FLASH!!!\n
+0x27e474	serviceType, fn_15e77a	daap
+0x27e480	serviceType	Machine Name
+0x27e4bc	fn_15e77a	cf:/
+0x27e4c4	fn_15e77a	sd:/
+0x27e4cc	fn_15e77a	serial:/
+0x27e4d8	fn_15e77a	nand:/
+0x27e4e0	fn_15e77a	chooser
+0x27e4e8	fn_15e77a	demoLib
+0x27e4f0	fn_15e77a	ServerListMan
+0x27e500	serviceType	serviceType: %s
+0x27e510	fn_15cf4c, fn_15e77a	urn:schemas-upnp-org:device:MediaServer:1
+0x27e53c	fn_15d532, fn_15dc8a	schemas-upnp-org:device:MediaServer:1
+0x27e564	fn_15d532	Device Type: %s
+0x27e574	fn_15e77a, fn_15f4fe	SR_SERVER_FLASH_CARD
+0x27e58c	fn_15e77a	SR_SERVER_INTERNAL
+0x27e67c	fn_160776	chooser
+0x27e684	fn_160776	lang
+0x27e68c	fn_160846, fn_1608f2, fn_1609fe, fn_161798	SB_SETTINGS
+0x27e698	fn_160b26	tunerPresets
+0x27e6a8	fn_160b26	tunerRgn
+0x27e6b4	fn_161798	SetupWizzerApp
+0x27e6c4	fn_161798	SB_FONT_ID
+0x27e6d0	fn_161e9a, fn_162056, fn_1623c8	SR_SW_OK
+0x27e6dc	fn_162056	SR_SW_TZ_INSTR
+0x27e710	fn_160846, fn_1608f2, fn_1609fe	SB_SETUP_COMPLETE
+0x27e724	fn_161da6	SR_SW_TZ_INSTR_BRIEF
+0x27e73c	fn_161da6	SR_SW_REG_INSTR_BRIEF
+0x27e754	fn_161e9a	SR_SW_REG_INSTR
+0x27e764	fn_162240	SR_SOFTUP_TITLE_TOS
+0x27e778	fn_162240	SR_SOFTUP_TOS_ACCEPT
+0x27e790	fn_162240	SR_SOFTUP_TOS_DECLINE
+0x27e7a8	fn_162314	SR_SW_TOS_REJECT
+0x27e7bc	fn_162314	SR_SW_TOS_REJECT_GO_BACK
+0x27e7d8	fn_1623c8	SR_SW_SETUP_DONE
+0x27e7ec	fn_162976	SR_SW_SETUP_COMPLETE
+0x27e8a0	help	help: '
+0x27e8a8	shell_clear	usage: clear\n
+0x27e8b8	shell_clear	%c[H%c[2J
+0x27e8c4	shell_stty	echo
+0x27e8cc	shell_stty	crlf
+0x27e8dc	shell_stty	stty: echo is 
+0x27e8ec	shell_stty	; crlf is 
+0x27e8f8	shell_stty	stty: 
+0x27e900	shell_stty	echo is 
+0x27e90c	shell_stty	now 
+0x27e914	shell_stty	crlf is 
+0x27e920	shell_exit	usage: exit\n
+0x27e930	fn_16666a	SoundBridge> 
+0x27e9f4	fn_165c58	\n\nWelcome to the SoundBridge Shell version 3.0.44 Release\n
+0x27ea30	fn_165c58	Type '?' for help or 'help <command>' for help on <command>.\n\n
+0x27ea70	help	Valid commands are:\n
+0x27ea88	help	': unknown command\n
+0x27ea9c	help	help: No help for 
+0x27eab0	shell_stty	usage: stty [echo|crlf] [on|off]\n
+0x27ead4	consoleprint	consoleprint: consoleprint is %s%s\n
+0x27eaf8	consoleprint	usage: consoleprint [on|off]\n
+0x27eb18	shell_version	version: software version  3.0.44 Release\n
+0x27eb44	shell_version	         blackfin revision %d\n
+0x27eb64	fn_1665b4	: command not found\n\n
+0x27ec28	mfg_unlock_hidden_commands	807d3307ec30ccc55c7d3f0ef52bcb68
+0x27ec4c	mfg_unlock_hidden_commands	all tests passed\n
+0x27ec60	consoleredirect	usage: consoleredirect <on|off>
+0x27ec80	consoleredirect	consoleredirect: consoleprint is redirected to this shell\n
+0x27ecbc	consoleredirect	consoleredirect: failed to redirect consoleprint to this shell\n
+0x27ecfc	consoleredirect	consoleredirect: consoleprint disconnected from this shell\n
+0x27ed38	fn_1670e2	ShellPlayer
+0x27ed48	fn_1674a6	.mp3
+0x27ed80	ShellPlayer::PlayHTTPStream, fn_1674a6	AIFF
+0x27ed88	ShellPlayer::PlayHTTPStream	ShellPlayer::PlayHTTPStream() - Queuing\n
+0x27edb4	ShellPlayer::OnDisplayStolen	ShellPlayer::OnDisplayStolen()\n
+0x27edd4	ShellPlayer::OnDisplayReturned	ShellPlayer::OnDisplayReturned()\n
+0x27edf8	ShellPlayer::OnKeyDownInactive	ShellPlayer::OnKeyDownInactive(%d)\n
+0x27ee1c	fn_167744	-OnAudioDecodeBegin(%u) - duration %u\n
+0x27ee44	fn_1677aa	-OnAudioPlaybackBegin(%u)\n
+0x27ee60	fn_1677aa	Time: 00:00, Fullness: 000/000 
+0x27ee80	fn_1677aa	Frequency Analyzer
+0x27ee94	fn_16788c	-OnAudioDecodeEnd(%u) - result %d\n
+0x27eeb8	fn_1678f8	-OnAudioPlaybackEnd(%u) - result %d\n
+0x27eee0	fn_1679b4	ShellPlayer - Idle.
+0x27eef4	fn_1679b4	Buffering: %03u/%03u - %03u%%
+0x27ef14	fn_1679b4	Time: %02d:%02d, Fullness: %04d/%04d
+0x27ef40	fn_167d10	ShellTelnet %d
+0x27ef50	fn_167ec2	Shell
+0x27ef5c	ShellTelnetListener	netControl
+0x27ef68	ShellTelnetListener	friendlyName
+0x27ef78	ShellTelnetListener	SoundBridge
+0x27ef84	ShellTelnetListener	telnet
+0x27ef8c	ShellTelnetListener	roku-rcp
+0x27ef98	ShellTelnetListener	ncEnable
+0x27efa4	ShellTelnetListener	Disabled\n
+0x27efb0	ShellTelnetListener	shell
+0x27efbc	fn_167ec2	%sTelnetListener:%d
+0x27efd0	ShellTelnetListener	ShellTelnetListener: Failed to register rendezvous service\n
+0x27f00c	ShellTelnetListener	%s: incoming connection on socket %d from %s:%d\n
+0x27f040	fn_1684d8	ShellTelnetRCP %d
+0x27f0bc	fn_169c12	help
+0x27f0c8	fn_169c12	rect
+0x27f0ec	fn_169c12	framerect
+0x27f104	fn_169c12	point
+0x27f154	fn_169c12	font
+0x27f178	fn_169c12	text
+0x27f180	fn_169c12	marquee
+0x27f188	fn_169c12	encoding
+0x27f194	fn_169c12	clear
+0x27f1ac	fn_169c12	erase
+0x27f1b4	fn_169c12	quit
+0x27f1d0	fn_169c12	exit
+0x27f1d8	fn_169c12	sketch
+0x27f1e0	fn_16a802	Commands:\n
+0x27f1ec	fn_16a802	  %s%s- %s\n
+0x27f1f8	fn_16a802	%s%s\n
+0x27f200	fn_16a9b4	utf8
+0x27f208	fn_16a9b4	latin1
+0x27f210	fn_16aa22	list
+0x27f218	fn_16aa22	  %d - %s\n
+0x27f224	fn_16ab1e	-stop
+0x27f22c	fn_16ab1e	-start
+0x27f234	fn_16b296	usage: %s\n
+0x27f240	fn_16b296	       %s\n
+0x27f250	fn_16b580	sketch> 
+0x27f25c	fn_16b580	input too long
+0x27f26c	fn_16b580	too many args
+0x27f27c	fn_16b580	illegal escape
+0x27f2d0	fn_1692f8	usage: sketch\nOR\nusage: sketch -c <sketch-command>\n       Sketch is an interactive command for drawing on the SoundBridge display.\n       To use it, type "sketch" to enter the sketch sub-shell, and then enter\n       commands one at a time to draw text or shapes on the display.  Type\n       "help" or "?" to get a list of commands.  Sketch can also be\n       initiated in non-interactive mode by using the -c parameter, which will\n       allow you to send sketch commands to the screen but will leave you at\n       the SoundBridge prompt to enter other SoundBridge shell commands.  When\n       you are finished using the display you can type "sketch -c quit" from\n       the SoundBridge shell prompt to end non-interactive mode.\n
+0x27f5c0	fn_169c12	framerect x y w h
+0x27f5d4	fn_169c12	line x1 y1 x2 y2
+0x27f5e8	fn_169c12	blit x1 y1 x y w h
+0x27f5fc	fn_169c12	blits from (x,y,w,h) to (x1,y1)
+0x27f61c	fn_169c12	slides the display x pixels n times
+0x27f640	fn_169c12	chooses a font by number
+0x27f65c	fn_169c12	"font list" to list fonts
+0x27f678	fn_169c12	chooses pen color (0 or 1)
+0x27f694	fn_169c12	text x y "text"
+0x27f6a4	fn_169c12	draws text at point (x, y)
+0x27f6c0	fn_169c12	use 'c' as x or y to center
+0x27f6dc	fn_169c12	marquee -stop|[-start] "text"
+0x27f6fc	fn_169c12	slides text across the display
+0x27f71c	fn_169c12	encoding utf8|latin1
+0x27f734	fn_169c12	selects utf8 or latin1 as character encoding
+0x27f764	fn_16b580	usage: %s [-c command]\n  -c        execute command and quit\ntype "help %s" for more\n
+0x27f7bc	fn_16b580	welcome to sketch (? for help)\n
+0x27f7dc	fn_16b370	unmatched quote
+0x27f7ec	fn_16b4a4	unknown command\n
+0x27f804	fn_16b8f2, fn_16bbf4	SR_AL_SLEEP_HELP
+0x27f818	fn_16bbf4	SR_AL_SLEEP_1_FMT
+0x27f82c	fn_16bbf4	SR_AL_SLEEP_FMT
+0x27f83c	fn_16bbf4	SR_AL_SLEEP_OFF
+0x27f860	fn_16c56e	album
+0x27f868	fn_16c5b0	artist
+0x27f870	fn_16c5f2	title
+0x27f880	fn_16c634	mixer volume
+0x27f890	fn_16c7fa	play
+0x27f8a8	fn_16c838	stop
+0x27f8b0	fn_16c06a	%02x:%02x:%02x:%02x:%02x:%02x
+0x27f8d0	fn_16c6d6	playerpref powerOnBrightness
+0x27f8f0	fn_16c876	playlist repeat 0
+0x27f904	fn_16c876	playlist repeat 1
+0x27f918	fn_16c876	playlist repeat 2
+0x27f92c	fn_16c8f4	playlist shuffle 0
+0x27f940	fn_16c8f4	playlist shuffle 1
+0x27f954	fn_16c8f4	playlist shuffle 2
+0x27f968	fn_16c972	mixer volume %d
+0x27f978	fn_16cbe6	SlimDiscoMan
+0x27f988	fn_16ce26	SlimServer %s
+0x27f998	SlimDiscoMan::BroadcastDiscover	SlimDiscoMan::BroadcastDiscover failed to broadcast on iface %d!\n
+0x27f9e4	fn_16d810	AAAA
+0x27f9f0	fn_16d3d0	ID_BITMAP_LARGE_ROKUSPLASH
+0x27fa0c	fn_16d3d0	ID_BITMAP_SMALL_ROKUSPLASH
+0x27fa50	fn_16ef92	SlimVolume
+0x27fa5c	fn_16f122, fn_16f240	SR_IT_VOLUME
+0x27fa6c	fn_16f122, fn_16f240	%d%%
+0x27faa4	fn_16f83c	%ld.%ld
+0x27fab0	fn_16f926	%lu.%03lu
+0x27fac0	fn_16fc30	%+d%%
+0x27fac8	fn_16f61a	%d:%s%d:%s%d.%lu
+0x27fadc	fn_16f6f8	SR_IT_SONG_INFO_OF
+0x27faf0	fn_16f83c	SR_IT_SONG_INFO_MB
+0x27fb04	fn_16f83c	SR_IT_SONG_INFO_KB
+0x27fb18	fn_16f83c	SR_IT_SONG_INFO_BYTES
+0x27fb30	fn_16f926, fn_16fc30	SR_IT_SONG_INFO_KHZ
+0x27fb44	fn_16faa0	SR_IT_SONG_INFO_LOADING
+0x27fb5c	fn_16fc30	SR_IT_SONG_INFO_TITLE
+0x27fb74	fn_16fc30	SR_IT_SONG_INFO_ARTIST
+0x27fb8c	fn_16fc30	SR_IT_SONG_INFO_COMPOSER
+0x27fba8	fn_16fc30	SR_IT_SONG_INFO_ALBUM
+0x27fbc0	fn_16fc30	SR_IT_SONG_INFO_YEAR
+0x27fbd8	fn_16fc30	SR_IT_SONG_INFO_DURATION
+0x27fbf4	fn_16fc30	SR_IT_SONG_INFO_GENRE
+0x27fc0c	fn_16fc30	SR_IT_SONG_INFO_RATING
+0x27fc24	fn_16fc30	SR_IT_SONG_INFO_TRACK
+0x27fc3c	fn_16fc30	SR_IT_SONG_INFO_DISC
+0x27fc54	fn_16fc30	SR_IT_SONG_INFO_KIND
+0x27fc6c	fn_16fc30	SR_IT_SONG_INFO_DESC
+0x27fc84	fn_16fc30	SR_IT_SONG_INFO_REGION
+0x27fc9c	fn_16fc30	SR_IT_SONG_INFO_LANG
+0x27fcb4	fn_16fc30	SR_IT_SONG_INFO_KBPS
+0x27fccc	fn_16fc30	SR_IT_SONG_INFO_BITRATE
+0x27fce4	fn_16fc30	SR_IT_SONG_INFO_SAMPLE_RATE
+0x27fd00	fn_16fc30	SR_IT_SONG_INFO_SIZE
+0x27fd18	fn_16fc30	SR_IT_SONG_INFO_BPM
+0x27fd2c	fn_16fc30	SR_IT_SONG_INFO_VOL_ADJ
+0x27fd44	fn_16fc30	SR_IT_SONG_INFO_START
+0x27fd5c	fn_16fc30	SR_IT_SONG_INFO_END
+0x27fd70	fn_16fc30	SR_IT_SONG_INFO_URL
+0x27fd84	fn_16fc30	SR_IT_SONG_INFO_MHZ
+0x27fd98	fn_16fc30	SR_IT_SONG_INFO_FREQ
+0x27fdb0	fn_16fc30, fn_170e26	SR_IT_SONG_INFO_FAILED
+0x27fe30	fn_1710a6	SR_IT_STATION
+0x27fe40	fn_1710a6	SR_IT_STREAM
+0x27fe50	fn_1710a6	SR_IT_SONG
+0x27fe5c	fn_1712c8	SR_IT_SM_STOP
+0x27fe6c	fn_171728	SR_IT_ONLY_TOP
+0x27fe7c	fn_170f3a	SR_IT_CANT_PLAY_PROTECTED
+0x27fe98	fn_170e26	SR_IT_UNSUPPORTED_FORMAT
+0x27feb4	fn_1712c8	SR_IT_SM_NP_INFO
+0x27fec8	fn_1712c8	SR_IT_SM_PRESETS
+0x27fedc	fn_1712c8	SR_IT_SM_SAVE_PRESET
+0x27fef4	fn_1712c8	SR_IT_SM_REM_FROM_FAVE
+0x27ff0c	fn_1712c8	SR_IT_SM_ADD_TO_FAVE
+0x27ff24	fn_1712c8	SR_IT_SM_CLEAR_QUEUE
+0x27ff3c	fn_1712c8	SR_IT_BLANK_SCREEN
+0x27ff50	fn_171728	SR_IT_REFINE_GENRE
+0x27ff64	fn_171728	SR_IT_REFINE_LOC
+0x27ff78	fn_171728	SR_IT_REFINE_LANG
+0x27ff8c	fn_171728	SR_IT_ONLY_FAVE
+0x2800a0	fn_171c24, assert_failed, fn_171dd0	assert:
+0x2800ac	fn_171c24, assert_failed, fn_171dd0	trace=
+0x2800b8	fn_171c24	VDSP:stack=
+0x2800c4	assert_failed	:stack=
+0x2800cc	fn_171dd0	: stack=
+0x2800d8	fn_171c24	WARNING: assert failed at address %08x: %s\n
+0x280104	assert_failed, fn_171dd0	WARNING: assert failed at address %08x\n
+0x280850	shell_ping	Pinging %s...\n
+0x280860	fn_17286c	kadak_ipstack
+0x280874	fn_17309e, fn_17336e	netEnet
+0x28087c	fn_173e12, fn_173fd8, fn_17423e, fn_1742ba	netWlan
+0x280884	fn_17309e, fn_17336e	config
+0x28088c	fn_17309e, fn_17336e	manual
+0x280898	fn_17309e, fn_17336e	subnet
+0x2808a0	fn_17309e, fn_17336e	gateway
+0x2808a8	fn_17309e, fn_17336e	dns1
+0x2808b0	fn_17309e, fn_17336e	dns2
+0x2808b8	fn_17309e	auto
+0x2808c0	SoundBridgeNet	kadak
+0x2808c8	SoundBridgeNet	firstipport
+0x2808d4	shell_ipset	Ethernet
+0x2808ec	fn_173e12, fn_173fd8	auth
+0x2808f4	fn_173e12, fn_173fd8	ssid
+0x2808fc	fn_173e12, fn_173fd8	password
+0x280908	fn_17423e, fn_1742ba	wlanRegion
+0x280914	fn_17448e	%d.%d.%d.%d
+0x280920	fn_174718	kUnknown
+0x28092c	fn_174718	kLoopback
+0x280938	fn_174718	kEthernet
+0x280944	fn_1744f4	kWireless
+0x280950	fn_17455a	is disabled
+0x28095c	fn_17455a	  IP Address: 
+0x280988	shell_ifconfig	ifconfig:\n
+0x2809ec	fn_172518, shell_ping	Woodward Rules!
+0x2809fc	shell_ping	usage: ping <ipaddress> <count>\n
+0x280a20	shell_ping	ping: bad ip address\n
+0x280a38	shell_ping	ping: ping already in use by another thread\n
+0x280a68	shell_ping	ping: failed to create ping semaphore\n
+0x280a90	shell_ping	ping: ping error\n
+0x280aa4	shell_ping	ping: malformed packet received\n
+0x280ac8	shell_ping	ping: no reply from %s\n
+0x280ae0	shell_ping	ping: received corrupt echo response\n
+0x280b08	shell_ping	ping: reply from %s: time=<1ms\n
+0x280b28	shell_ping	ping: reply from %s: time=%dms\n
+0x280b48	shell_ping	ping: ping failed\n
+0x280b5c	fn_17282c	kadak_timertask
+0x280b6c	SoundBridgeNet	ID_BROADCOM_MICROCODE
+0x280b84	SoundBridgeNet	SoundBridgeNet: failed to start cascade_sntpd\n
+0x280bb4	shell_ipset	ipset: no interfaces found\n
+0x280bd0	shell_ipset	ipset: no configurable interfaces found\n
+0x280bfc	shell_ipset	ipset: configure (1) %s or (2) %s (1/2)? 
+0x280c28	shell_ipset	ipset: Changing configuration for %s interface\n\n
+0x280c5c	shell_ipset	ipset: (A)utomatic or (M)anual Configuration (A/M)? 
+0x280c94	shell_ipset	ipset: (M)anual Configuration\n\n
+0x280cb4	shell_ipset	ipset:      IP Address? 
+0x280cd0	shell_ipset	ipset:     Subnet Mask? 
+0x280cec	shell_ipset	ipset: Default Gateway? 
+0x280d08	shell_ipset	ipset:    DNS Server 1? 
+0x280d24	shell_ipset	ipset:    DNS Server 2? 
+0x280d40	shell_ipset	\nipset: Invalid IP Address or Subnet Mask\n
+0x280d6c	shell_ipset	\nipset: configuration failed.  Bad address?\n
+0x280d9c	shell_ipset	ipset: (A)utomatic Configuration\n
+0x280dc0	shell_ipset	\nipset: configuration failed\n
+0x280de0	shell_ipset	\nipset: configuration succeeded and will take effect on next boot\n
+0x280e24	fn_174718	has no connection (link)
+0x280e40	fn_17470e	has a manually configured address
+0x280e64	fn_174704	is probing for a DHCP/LinkLocal address
+0x280e8c	fn_1746fa	has a dhcp assigned address
+0x280ea8	fn_1746f0	has a link local address
+0x280ec4	fn_17455a	   Interface: %u (%s) %s\n
+0x280ee0	fn_17455a	 MAC Address: %02X:%02X:%02X:%02X:%02X:%02X\n
+0x280f10	fn_17455a	     WARNING: MAC address is not a ROKU address!\n
+0x280f44	fn_17455a	\n     Netmask: 
+0x280f54	fn_17455a	\n     Gateway: 
+0x280f64	fn_17455a	\n       DNS 1: 
+0x280f74	fn_17455a	\n       DNS 2: 
+0x280f84	shell_ifconfig	ifconfig: No interfaces found.\n
+0x280fa4	shell_ifconfig	ifconfig: failed to get configuration for interface %d\n
+0x280fe0	fn_174a3e	trace=
+0x280fec	fn_174a3e	%08x:alloc:of %d, %d free, %d max, %d allocs, stack=
+0x281024	fn_174a3e	****ALLOC FAIL: %d bytes by %08x. %d free, %d max block\n
+0x28120c	fn_174f2e	3.0.44
+0x281214	fn_1750c6	header-oem.gif
+0x281258	fn_175252	Play
+0x281260	fn_175252	Pause
+0x281268	fn_175252	Stop
+0x281270	fn_175252	Next
+0x281278	fn_175252	Prev
+0x281280	fn_175252	RptOff
+0x281288	fn_175252	RptAll
+0x281290	fn_175252	RptOne
+0x281298	fn_175252	ShufOff
+0x2812a0	fn_175252	ShufOn
+0x2812a8	fn_1754cc, fn_1756d8, fn_175c28, fn_175ece, fn_175f3c, fn_175f7c, fn_17605e, fn_1762ca, fn_176348, fn_176492, fn_1767cc, fn_176ec6, fn_177dda, fn_177f1a	/Disabled.html
+0x2812b8	fn_1754cc	netControl
+0x2812c4	fn_1754cc	friendlyName
+0x2812d4	fn_1754cc	RokuDemoLib
+0x2812e0	fn_1754cc	chooser
+0x2812e8	fn_1754cc	demoLib
+0x2812f0	fn_1756d8	SR_WC_DHCP
+0x2812fc	fn_1756d8	SR_WC_AUTOIP
+0x28130c	fn_1756d8	SR_WC_MANUAL
+0x28131c	fn_1756d8	SR_WC_UNKNOWN
+0x28132c	fn_1756d8	SR_WC_ETHERNET
+0x28133c	fn_1756d8	SR_WC_WIFI
+0x281348	fn_175b4e, fn_175b82	SR_WP_URL
+0x281354	fn_175ada	SR_WP_STATION
+0x281364	fn_175b2e	SR_WP_PLAYLIST
+0x281374	fn_175b1e	SR_WP_QUERY
+0x281380	fn_175b3e	SR_WP_SD
+0x28138c	fn_175b4e	unused
+0x281394	fn_175b4e	SR_WP_EMPTY
+0x2813d4	fn_1767cc, fn_1778d0	SB_SETTINGS
+0x2813e0	fn_1768a0	Error
+0x2813ec	fn_176952	Support
+0x2813f8	fn_176952	Manual
+0x281400	fn_176952	Forums
+0x281408	fn_176b6c	command=
+0x281414	fn_176c42	http://
+0x28141c	fn_176c42	<a href="
+0x281428	fn_176c42	</a>
+0x28143c	fn_1778d0	%u:%02u%s
+0x281448	fn_1778d0	%02u-%02u-%4u
+0x281458	fn_1750c6	header-radio.gif
+0x28146c	fn_175252, fn_175470, fn_176c42	/DisabledNP.html
+0x281480	fn_175b0e	SR_WP_CONTAINER
+0x281490	fn_175c28, fn_176492, fn_176ec6	SR_WP_ERROR_TITLE
+0x2814a4	fn_175c28	SR_WP_ERROR_BAD_FILE
+0x2814bc	fn_175c28	SR_WP_ERROR_LANG
+0x2814d0	fn_176492	SR_WP_ERROR_TIME_SET
+0x2814e8	fn_1767cc, fn_1778d0	SB_WMA_TRANS_BR
+0x2814f8	fn_1768c6	An error occurred.
+0x28150c	fn_1768f4	[Failed to load string resource: 
+0x281530	fn_176952	http://www.rokulabs.com/redirects/sbrsupport.php
+0x281564	fn_176952	http://www.rokulabs.com/redirects/sbsupport.php
+0x281594	fn_176952	http://www.rokulabs.com/redirects/sbrfaq.php
+0x2815c4	fn_176952	http://www.rokulabs.com/redirects/sbfaq.php
+0x2815f0	fn_176952	http://www.rokulabs.com/redirects/sbrmanual.php
+0x281620	fn_176952	http://www.rokulabs.com/redirects/sbmanual.php
+0x281650	fn_176952	http://www.rokulabs.com/redirects/forums.php
+0x281680	fn_176952	http://www.rokulabs.com
+0x281698	fn_176aa4	telnet://%u.%u.%u.%u:4444
+0x2816b4	fn_176c42	" target="_blank">
+0x2816c8	fn_176ec6	SR_RF_RADIO_TITLE
+0x2816dc	fn_176ec6	SR_WP_ERROR_ALARM
+0x2816f0	fn_1778d0	SR_WP_DATE_MENU_ITEMS
+0x281708	fn_1778d0	SR_WP_TIME_MENU_ITEMS
+0x281720	fn_1778d0	SR_WP_STANDBY_MENU_ITEMS
+0x28173c	fn_1778d0	SR_WP_BOOT_MENU_ITEMS
+0x28192c	fn_1790be	Failed to read index header\n
+0x28194c	fn_1790be	Invalid header tag for index %08x instead of %08x\n
+0x281980	fn_1790be	Invalid version tag for index %08x instead of %08x\n
+0x2819b4	fn_1790be	%d resources in index\n
+0x2819cc	fn_1790be	Failed to read resource index\n
+0x2819ec	fn_1792a0	Failed to read from address %x\n
+0x281a0c	fn_1792a0	Header invalid %08x\n
+0x281a24	fn_1792a0	Found the resources at FLASH ROM address %x\n
+0x281a54	fn_1792a0	WARNING: FAILED TO FIND RESOURCES IN FLASH!!!\n
+0x281a84	resource_find	Error reading %d bytes from FLASH ROM at address 08x\n
+0x281dac	fn_179e46	SB_SETTINGS
+0x281db8	fn_179e46	SB_FONT_ID
+0x281dc4	fn_17b08c	_SHORT
+0x281dcc	fn_17a11a	SR_MODEL_NAME
+0x281e1c	fn_17a5be, fn_17a73c, fn_17a8cc	chooser
+0x281e24	fn_17a5be, fn_17a73c, fn_17a8cc	lang
+0x281e2c	fn_17b08c	$product
+0x281e38	fn_179fc4, fn_17a2d8, fn_17a464	IDR_SOUNDBRIDGE_STRINGS
+0x281e50	fn_179fc4	SR_PRODUCT_NAME_SOUNDBRIDGE
+0x281e6c	fn_17a264	SR_PRODUCT_NAME_SB_RADIO
+0x281e88	fn_179fc4	SR_PRODUCT_NAME_WMM
+0x281e9c	fn_17a05e	SR_PRODUCT_NAME_EVESHAM
+0x281eb4	fn_17a05e	SR_PRODUCT_NAME_MIURO
+0x281ecc	fn_17a05e	SR_PRODUCT_NAME
+0x281edc	fn_17a05e	SR_MODEL_NAME_M500
+0x281ef0	fn_17a1c2	SR_MODEL_NAME_M1000
+0x281f04	fn_17a1b8	SR_MODEL_NAME_M2000
+0x281f18	fn_17a1ae	SR_MODEL_NAME_M1001
+0x281f2c	fn_17a1a4	SR_MODEL_NAME_S100
+0x281f40	fn_17a19a	SR_MODEL_NAME_TINY
+0x281f54	fn_17a05e	SR_MODEL_NAME_WMM
+0x281f68	fn_17a11a	SR_MODEL_NAME_MIURO
+0x281f7c	fn_17a2ac, fn_17a2d8	archive/SoundBridgeStrings.txt
+0x282094	fn_17c466	HELO
+0x28209c	fn_17c554	IR  
+0x2820a4	fn_17c788	STAT
+0x2820ac	fn_17c96c	BYE!
+0x2820e4	fn_17d2e8	strm
+0x2820ec	fn_17d2e8	i2cc
+0x2820f4	fn_17d2e8	vfdc
+0x2820fc	fn_17d4ca	SB_SETTINGS
+0x282108	fn_17d4ca	STMu
+0x282110	fn_17dc3c	SqueezeClient
+0x282120	fn_17c394	SR_SLIM_LOST_FORMAT
+0x282134	fn_17c394	SR_SLIM_NO_CONTACT_FORMAT
+0x282150	fn_17cffa	PCM:%d:%d:%d:%s:%s:%s:%d
+0x28216c	fn_17d4ca	SLIM_SQUEEZE_REV
+0x282180	fn_17d4ca	SR_SLIM_NO_CONNECT_FORMAT
+0x28219c	fn_17d4ca	SR_SLIM_VERSION5
+0x2821cc	fn_17e468	GET 
+0x2821d4	fn_17e468	%d.%d.%d.%d
+0x2821e0	fn_17e468	http://
+0x2821f4	fn_17e72c	No SRB found\n
+0x282204	fn_17e72c	            Roku
+0x282218	fn_17e72c	           M1001
+0x28222c	fn_17e72c	          BIGBEN
+0x282240	fn_17e72c	            S100
+0x282254	fn_17e72c	           R1000
+0x282268	fn_17e72c	             ZMP
+0x28227c	fn_17e72c	          Kohler
+0x282290	fn_17e72c	Failed to read SrbStore ROM\n
+0x2822b0	fn_17e72c, fn_17ebb4	Flash ROM returned incorrect number of sectors\n
+0x2822e0	fn_17ebb4	ROM is write protected cannot write SRB to it.\n
+0x282310	fn_17ebb4	Failed to write SrbStore ROM\n
+0x282330	fn_17ebb4	Failed to read bytes back from rom 0\n
+0x282358	fn_17ebb4	SRB verify failed\n
+0x28236c	fn_17ee02	SRC guarded free failure: usable_bytes=%d
+0x282398	fn_17ee02	%s: pre=%08x post=%08x
+0x2823b0	fn_17f402	SRC_Grow gpsaLeftIn
+0x2823c4	fn_17f402	SRC_Grow gpsaRightIn
+0x2823dc	fn_17f402	SRC_Grow gpsaLeftOut
+0x2823f4	fn_17f402	SRC_Grow gpsaRightOut
+0x28240c	fn_17f402	SRC_Grow gpsaLeftX2
+0x282420	fn_17f402	SRC_Grow gpsaRightX2
+0x282438	fn_17f7b8	SRC_Close gpsaCoeff
+0x28244c	fn_17f7b8	SRC_Close gpsaDelay1L
+0x282464	fn_17f7b8	SRC_Close gpsaDelay1R
+0x28247c	fn_17f7b8	SRC_Close gpsaDelay2L
+0x282494	fn_17f7b8	SRC_Close gpsaDelay2R
+0x2824ac	fn_17f7b8	SRC_Close gpsaLeftIn
+0x2824c4	fn_17f7b8	SRC_Close gpsaRightIn
+0x2824dc	fn_17f7b8	SRC_Close gpsaLeftX2
+0x2824f4	fn_17f7b8	SRC_Close gpsaRightX2
+0x28250c	fn_17f7b8	SRC_Close gpsaLeftOut
+0x282524	fn_17f7b8	SRC_Close gpsaRightOut
+0x282544	fn_17f902, fn_17f96e, fn_17fad2, fn_17fc72, fn_180e28, fn_1811fa, fn_181db6, fn_1820d0	standbyMode
+0x282550	fn_17fad2, fn_17fc72, fn_180bc0, fn_180f16	empty
+0x282560	fn_17fad2, fn_180e28	dateFmt
+0x282568	fn_17fc72, fn_1811fa	timeFmt
+0x282570	fn_17fe56, fn_17feaa, fn_181db6	showClock
+0x28257c	fn_17fee6, fn_181db6, fn_1820d0	dispMode
+0x28258c	fn_180012, fn_180028, fn_18003e, fn_18006a, fn_1802c4, fn_1802f8	%02d
+0x2825dc	fn_1803c8, fn_181db6, fn_1821e8	SB_SETTINGS
+0x2825e8	fn_1803c8, fn_1821e8	SB_POWER_ST
+0x2825f4	fn_180448	--:--
+0x2825fc	fn_180448	    
+0x282604	fn_180e28	SR_SM_DATE_FMT
+0x282614	fn_1811fa	SR_SM_TIME_FMT
+0x282624	fn_181aa2	SR_SB_STANDBY
+0x282650	fn_181db6	SB_BRIGHTNESS
+0x282660	fn_181db6	SB_LIGHTIMPACT
+0x282670	fn_181db6, fn_1820d0	brightness
+0x28267c	fn_181db6, fn_1820d0	impact
+0x282684	fn_181db6, fn_1820d0	instrShown
+0x282690	fn_1824cc	StandbyApp
+0x2826d4	fn_1800d2	SR_SM_SHORT_DAY_TOKENS
+0x2826ec	fn_1800d2	SR_SM_LONG_DAY_TOKENS
+0x282704	fn_1800d2	SR_SM_SHORT_MONTH_TOKENS
+0x282720	fn_1800d2	SR_SM_LONG_MONTH_TOKENS
+0x282738	fn_180448	SR_SM_CONTACTING
+0x28274c	fn_180e28	empty~, ~ ~, ~empty~1~3~7~9
+0x282768	fn_1811fa	:~empty~empty~empty~1~5~7~0~ AM~ PM
+0x28278c	fn_182f24	stcp socket call failed
+0x2827a4	fn_182f24	setsockopt call failed
+0x2827bc	fn_182f24	bind call failed
+0x2827d0	fn_182f24	listen call failed
+0x2827e4	fn_183068	accept call call failed with %d
+0x282804	fn_183068	stcp: can't set non-blocking for socket %d\n
+0x282830	fn_183068	setsockopt call failed with %d
+0x282850	fn_183068	setsockopt call 2 failed with %d
+0x282874	fn_183068	getsockname call failed
+0x28288c	fn_183068	stcp: that which shouldn't happen did
+0x2828b8	fn_1847ee	(DEFAULT) 
+0x2828c4	fn_1847ee, fn_1849c6	NONE 
+0x2828cc	fn_1847ee	CCMP 
+0x2828d4	fn_1847ee	TKIP 
+0x2828dc	fn_1847ee	WEP40 
+0x2828e4	fn_1847ee	WEP104 
+0x2828ec	fn_1849c6	PSK 
+0x2828f4	fn_184ac0	OPEN 
+0x2828fc	fn_184ac0	SHARED 
+0x282904	fn_184ac0	LEAP 
+0x28293c	fn_184fb8	wpa_supplicant
+0x28294c	shell_wifiinfo, fn_185554	INVALID
+0x282954	fn_185554	No card
+0x28295c	fn_185882	Not Configured
+0x28296c	fn_185878	Connecting
+0x282978	fn_18586e	Auth Failed
+0x282984	fn_185864	Connected
+0x282990	fn_185554	Unknown
+0x282998	fn_185554	Clear
+0x2829a0	fn_185554	WEP 40bit
+0x2829ac	fn_185554	WEP 104bit
+0x2829b8	fn_185554	TKIP
+0x2829c0	fn_185554	CCMP (AES)
+0x2829cc	fn_185554	Auto
+0x2829d4	fn_185554	OpenSystem
+0x2829e0	fn_185554	SharedKey
+0x2829ec	fn_185554	Leap
+0x2829fc	fn_185554	\x%02x
+0x282a1c	fn_1858ac	%s   (%lddBm)\n
+0x282a70	fn_185882	Usage: wifiinfo\n
+0x282a84	fn_18585a	Lost Connection
+0x282a94	fn_185554	SSID(escaped):  %s\n
+0x282aa8	fn_185554	Status:         %s\n
+0x282abc	fn_185554	Cipher:         %s\n
+0x282ad0	fn_185554	Authentication: %s\n
+0x282ae4	fn_185554	Quality:        %u\n
+0x282af8	fn_185554	Signal:         %d\n
+0x282b0c	fn_185554	Noise:          %d\n
+0x282b20	shell_wifiscan	Wireless network scanning...\n
+0x282b8c	fn_186ab8	Open
+0x282b94	fn_186c3a	pairwise
+0x282c18	fn_1868ee	CTRL-EVENT-CONNECTED 
+0x282c30	fn_1868ee	Wireless network connected.\n
+0x282c50	fn_1868ee	CTRL-EVENT-DISCONNECTED 
+0x282c6c	fn_1868ee	Wireless network disconnected.\n
+0x282c8c	fn_1868ee	WPA: 4-Way Handshake failed
+0x282ca8	fn_1868ee	Authentication failure.\n
+0x282cc4	fn_186c3a	MICHAEL MIC FAILURE (%s)\n
+0x282ce0	fn_1882ec	SwitchMon
+0x282db8	fn_18b9f8	SR_LOC_TE_KBD
+0x282e7c	fn_189bc6	SR_IT_TE_HELP_TEXT
+0x282e90	fn_189fea	ID_BITMAP_UP_DOWN_LCD
+0x282ea8	fn_18b034	ID_BITMAP_IT_LCD_NAV_LEFT
+0x282ec4	fn_18b034	ID_BITMAP_IT_LCD_NAV_RIGHT
+0x282ee0	fn_18b034	ID_BITMAP_IT_LCD_TEXT_ENTRY
+0x282efc	fn_18b034	ID_BITMAP_IT_2LCC_NAV_LEFT
+0x282f18	fn_18b034	ID_BITMAP_IT_2LCC_NAV_RIGHT
+0x282f34	fn_18b034	ID_BITMAP_IT_2LCC_TEXT_ENTRY
+0x282f54	fn_18bd36	SR_IT_TEXT_ENTRY_SPACE
+0x282f6c	fn_18bd36	SR_IT_TEXT_ENTRY_DEL
+0x282f84	fn_18bd36	SR_IT_TEXT_ENTRY_OK
+0x282f98	fn_18bd36	TextEntryWidget help idle thread
+0x282fc8	fn_18c634	    
+0x282fd0	fn_18dffe	%p: 
+0x282fd8	fn_18dffe	%02x 
+0x283a64	fn_19176a	Tuner Dump\n
+0x283a70	fn_19176a	----------\n
+0x283a7c	fn_19176a	Write: 
+0x283a84	fn_19176a	%02x 
+0x283a8c	fn_19176a	\nRead:  
+0x283a9c	fn_190282	Calibration requires either 2 or 3 frequencies
+0x283acc	fn_190282	Calibration frequencies must go from low to high\n
+0x283b00	fn_190282	Enter next frequency (0 to end calibration): 
+0x283b30	fn_190282	Frequencies must go from low to high.
+0x283b58	fn_190282	\nFrequency %d, peak signal %d%% at cbank of %d\n
+0x283b88	fn_190282	\nWARNING: Frequency %d no peak found - using defaults\n
+0x283bc0	fn_19088e	WARNING: No AM calibration data present, using defaults\n
+0x283bfc	fn_19176a	Failed to read from tuner\n
+0x283c18	fn_19176a	\nm_ForceMono                   = %d (mono)\n
+0x283c44	fn_19176a	m_BlendOff                    = %d (blend)\n
+0x283c70	fn_19176a	m_StereoOff                   = %d (stereo)\n
+0x283ca0	fn_19176a	m_FastRfAgc                   = %d (fastrf)\n
+0x283cd0	fn_19176a	m_FastIfAgc                   = %d (fastif)\n
+0x283d00	fn_19176a	m_HighLnaGain                 = %d (highlna)\n
+0x283d30	fn_19176a	m_DisableFSMCounter           = %d (fsm)\n
+0x283d5c	fn_19176a	m_LongAmDelay                 = %d (amdelay)\n
+0x283d8c	fn_19176a	m_IFCEnable                   = %d (ifc)\n
+0x283db8	fn_19176a	m_BigIfWindow                 = %d (bigif)\n
+0x283de4	fn_19176a	m_AgcAveragePeakMode          = %d (agcavg)\n
+0x283e14	fn_19176a	m_LargeSmallChargePumpCurrent = %d (cpump)\n\n
+0x283e44	fn_19176a	Capacitor Align               = %d\n
+0x283e68	fn_19176a	Capacitor Bank                = %d\n
+0x283e8c	fn_19176a	AM calibration data\n
+0x283ea4	fn_19176a	\t%dkHz   cbank = %d\n
+0x283ec0	fn_1922ac	1.2.2
+0x283ed0	fn_192560	%02X
+0x283edc	fn_192560	mymac
+0x283eec	fn_192560	3.0.44
+0x283ef8	fn_192560	Versionnumber
+0x283f08	fn_192560	Md5sum
+0x283f10	fn_192560	Bytesize
+0x283f1c	fn_192856	UPDATE.ROK
+0x283f28	fn_192c92, fn_192d0a	ExecuteUpgrade
+0x283f38	fn_193274	upgraded
+0x283f44	fn_192560	http://soundbridgeupgrade.rokulabs.com/cgi-bin/check-for-upgrades
+0x283f88	fn_192560	%02X:%02X:%02X:%02X:%02X:%02X
+0x283fa8	fn_192b7a	CheckNetUpgrade
+0x283fb8	fn_193274	softwareupgrade
+0x283fe0	fn_194b10	netControl
+0x283fec	fn_194b10	ncEnable
+0x283ff8	fn_194cdc	netControl
+0x284004	fn_194cdc	ncEnable
+0x284020	fn_194f3a	&apos;
+0x284028	fn_194f3a	&amp;
+0x284030	fn_194f3a	&gt;
+0x284038	fn_194f3a	&lt;
+0x284040	fn_194f3a	&quot;
+0x284048	fn_195050	#EXTINF:
+0x284054	fn_1952b2	Microsoft
+0x284060	fn_1952b2	Windows Media
+0x284074	fn_19553a	+dc:title
+0x284080	fn_19566e	BrowseMetadata
+0x284090	fn_19566e, fn_196600	dc:title
+0x28409c	fn_19566e, fn_196600	upnp:class
+0x2840a8	fn_19566e, fn_195f74, fn_196600	@refID
+0x2840b4	fn_19566e	res@size
+0x2840c0	fn_19566e	res@duration
+0x2840d0	fn_19566e	res@bitrate
+0x2840dc	fn_19566e, fn_195f74, fn_1961fc, fn_196600	res@protection
+0x2840ec	fn_19566e	upnp:artist
+0x2840f8	fn_19566e, fn_1961fc	upnp:album
+0x284104	fn_19566e	upnp:genre
+0x284110	fn_19566e, fn_1967c0	upnp:author
+0x28411c	fn_19566e	SR_UP_AUTH
+0x284128	fn_19566e	SR_UP_UNAUTH
+0x284138	fn_195a50, fn_195c70	rhap:
+0x284150	fn_1961fc	contains "
+0x284160	fn_1961fc	 and dc:title 
+0x284174	fn_1967c0, fn_19690e	 = "
+0x284188	fn_19690e	 and dc:title
+0x284198	fn_19553a	upnp:class = "object.container.playlistContainer"
+0x2841cc	fn_19553a	upnp:class = "object.container.playlistContainer" and @refID exists false
+0x284218	fn_19566e, fn_195f74, fn_1961fc, fn_196600	res@protocolInfo
+0x28422c	fn_19566e	res@bitsPerSample
+0x284240	fn_19566e	res@nrAudioChannels
+0x284254	fn_19566e	res@sampleFrequency
+0x284268	fn_19566e, fn_1961fc	upnp:originalTrackNumber
+0x284284	fn_195f74	BrowseDirectChildren
+0x28429c	fn_1961fc	upnp:class derivedfrom "object.item.audioItem" and @refID exists false
+0x2842e4	fn_1961fc	 and upnp:genre 
+0x2842f8	fn_1961fc	 and upnp:artist 
+0x28430c	fn_1961fc	 and upnp:album 
+0x284320	fn_1961fc	 and upnp:author 
+0x284334	fn_1961fc	 and (dc:title contains "
+0x284350	fn_1961fc	" or upnp:artist contains "
+0x28436c	fn_1961fc	" or upnp:album contains "
+0x284388	fn_1961fc	" or upnp:author contains "
+0x2843a4	fn_1967c0	upnp:class derivedfrom "object.item.audioItem" and upnp:author@role = "Composer" and @refID exists false
+0x284410	fn_1967c0, fn_19690e	 and upnp:author
+0x284424	fn_19690e	upnp:class = "object.container.
+0x284444	fn_19690e	album.musicAlbum"
+0x284458	fn_19690e	person.musicArtist"
+0x28446c	fn_19690e	genre.musicGenre"
+0x284480	fn_19690e	 and upnp:genre
+0x284490	fn_19690e	 and upnp:artist
+0x2844a4	fn_19690e	 and upnp:album
+0x2844b4	fn_19690e	 and @refID exists false
+0x284520	fn_1971b6, fn_1971d8, fn_1972cc	SR_UP_WMA_PROT
+0x284530	fn_197102, fn_1972cc	SR_UP_STREAM
+0x284544	fn_1972cc	SR_UP_MP3
+0x284554	fn_197204, fn_197226	SR_UP_WMA
+0x284564	fn_197266	SR_UP_AIF
+0x284574	fn_197288	SR_UP_WAV
+0x284584	fn_1972aa	SR_UP_AAC
+0x284590	fn_197172	SR_UP_ALAC
+0x28459c	fn_197194	lpcm
+0x2845a4	fn_197194	SR_UP_PCM
+0x2845b4	fn_197102	SR_UP_FILE
+0x284614	fn_1976e0	SB_SETTINGS
+0x284620	fn_197d50	Composer
+0x284634	fn_1983b0	dc:title
+0x284640	fn_1983b0	@refID
+0x284648	fn_1983b0	upnp:class
+0x284654	fn_1983b0	upnp:genre
+0x284660	fn_1983b0	upnp:album
+0x28466c	fn_1983b0	upnp:artist
+0x284678	fn_1983b0	upnp:author
+0x284688	fn_196ee4	object.item.audioItem.audioBroadcast
+0x2846b0	fn_1972cc	real.com-rhapsody-http-1-0:*:audio/x-rhap-radio
+0x2846e0	fn_1972cc	http-get:*:audio/mpeg:
+0x2846f8	fn_1972cc	http-get:*:audio/x-ms-wma:
+0x284714	fn_1972cc	Microsoft WM DRM
+0x284728	fn_1972cc	http-get:*:audio/x-aiff:
+0x284744	fn_1972cc	http-get:*:audio/aiff:
+0x28475c	fn_1972cc	http-get:*:audio/wav:
+0x284774	fn_1972cc	http-get:*:audio/mp4:
+0x28478c	fn_1972cc	http-get:*:audio/m4a:
+0x2847a4	fn_1972cc	real.com-rhapsody-http-1-0:*:audio/x-ms-wma:
+0x2847d4	fn_1972cc	http-get:*:audio/L16:
+0x2847ec	fn_1972cc	http-get:*:audio/lpcm:
+0x284804	fn_1972cc	http-get:*:audio/L16;
+0x28481c	fn_1972cc	http-get:*:audio/x-ms-asx:
+0x284838	fn_1976e0	SB_WMA_TRANS_BR
+0x284848	fn_1983b0	upnp:author@role
+0x284878	fn_198f16	kGenesisThread
+0x284888	fn_198f16	kUserThread
+0x284894	fn_198f16	ConsoleShell
+0x2848a4	fn_199068	error:
+0x2848ac	fn_199068	error=
+0x2848b4	fn_199068	, value=
+0x2848c0	fn_199068	, thread=
+0x2848d0	fn_199068	) stack=
+0x2848dc	fn_199068	threads=
+0x2848e8	fn_199068	 memmin=
+0x284924	fn_199386	THREAD NAME
+0x284954	fn_199386	-----------
+0x284960	fn_199386	Unknown
+0x284968	fn_199584	Ready
+0x284970	fn_199614	EventBlocked
+0x284980	fn_1995e2	Sleeping
+0x28498c	fn_1995d8	MessageBlocked
+0x28499c	fn_199386, fn_1b9852	prio
+0x2849d0	threadstack	\t0x%06X%s\n
+0x284a18	fn_199386	----------------
+0x284a2c	fn_19961e	SemaphoreBlocked
+0x284a40	fn_199600	SemBlocked w/Timeout
+0x284a58	fn_1995f6	EventBlocked w/Timeout
+0x284a70	fn_19960a	DeviceFlagBlocked
+0x284a84	fn_1995ec	DevFlagBlocked w/Timeout
+0x284aa0	fn_1995ce	MessageBlocked w/Timeout
+0x284abc	fn_199386	ps: valid priorities range from 1 to 30\n
+0x284ae8	fn_199386	ps: changed thread %d from priority %d to %d\n
+0x284b18	fn_199386	usage: ps [threadID prio N]\n
+0x284b38	threadstack	usage: threadstack [threadID|all]\n
+0x284b5c	threadstack	threadstack: no thread with id %d\n
+0x284b80	threadstack	threadstack: callstack for thread %d (%s), context(%d)\n
+0x284bb8	threadstack, fn_19cc44	 - invalid stack pointer!
+0x284bd8	fn_1999f4	UtilityTimer
+0x284be8	fn_1999f4	%s -- %d elapsed ms\n
+0x284c40	fn_19c4f6	SR_VIZ_VERT_VU
+0x284c50	fn_19c4f6	Vertical VU-Meter
+0x284c68	fn_19c93a	SR_VIZ_VERT_VU
+0x284c78	fn_19c93a	Vertical VU-Meter
+0x284cbc	fn_19ddda, fn_19efa0	SB_SETTINGS
+0x284da0	fn_19d03a	SR_IT_BLANK_MSG
+0x284db0	fn_19d790, fn_19d9e4, fn_19dc52	ID_BITMAP_IT_LCD_CHECK
+0x284dc8	fn_19d790, fn_19d9e4, fn_19dc52	ID_BITMAP_IT_HUGE_CHECK
+0x284de0	fn_19d790, fn_19d9e4, fn_19dc52	ID_BITMAP_IT_LARGE_CHECK
+0x284dfc	fn_19d790, fn_19d9e4, fn_19dc52	ID_BITMAP_IT_SMALL_CHECK
+0x284e18	fn_19da9a, fn_19ddda, fn_19ef2e, fn_19efa0	SB_IT_PREFS_BITS
+0x284e2c	fn_19ddda, fn_19efa0	SB_MULTICHANNEL
+0x284e3c	fn_19e7c2	SR_IT_STAT_NAME_TE_LABEL
+0x284e58	fn_19e7c2	SR_IT_SONG_TITLE_TE_LABEL
+0x284e74	fn_19e4f6, fn_19e6a0, fn_19e7c2	SR_IT_2_CHAR_MIN
+0x284e88	fn_19e6a0	SR_IT_ALBUM_TITLE_TE_LABEL
+0x284ea4	fn_19e6a0	SR_IT_ARTIST_TE_LABEL
+0x284ebc	fn_19e6a0	SR_IT_COMPOSER_TE_LABEL
+0x284ed4	fn_19e4f6	SR_IT_SEARCH_FOR_TE_LABEL
+0x284ef0	fn_19e344	Unexpected command value %lu\n
+0x284f10	fn_19e13c	Invalid selection index returned by list\n
+0x284f5c	fn_1a05be	VizThreadTimer
+0x284f70	fn_1a09fa, fn_1a0dc6	full
+0x284f78	fn_1a09fa, fn_1a0dc6	partial
+0x284f84	fn_1a09fa, fn_1a0dc6	mode
+0x284f8c	fn_1a0b42, fn_1a0dc6	visualizer
+0x284f98	fn_1a0cae	Clock
+0x284fd0	fn_1a0dc6	SB_IT_SETTINGS
+0x284fe0	fn_1a0dc6	SB_IT_VIZ_NAME
+0x284ff0	fn_1a0dc6	SB_IT_VIZ_BITS
+0x285000	fn_1a1050	VizManager
+0x28500c	fn_1a0d50	Frequency Analyzer
+0x285020	fn_1a0d66, fn_1a0dc6	Vertical VU-Meter
+0x285034	fn_1a0dc6	Vertical VU-Meter 
+0x285048	fn_1a1428	Voice Print
+0x285054	fn_1a1428	SR_VIZ_VOICEPRINT
+0x285074	fn_1a2428	ID_BITMAP_HORZ_LIST_SELECTION_ONE_LINE_LEFT
+0x2850a0	fn_1a2428	ID_BITMAP_HORZ_LIST_SELECTION_ONE_LINE_RIGHT
+0x2850d0	fn_1a2428	ID_BITMAP_HORZ_LIST_SELECTION_TWO_LINE_LEFT
+0x2850fc	fn_1a2428	ID_BITMAP_HORZ_LIST_SELECTION_TWO_LINE_RIGHT
+0x28513c	fn_1a34ec, fn_1a3936	WLAN
+0x28514c	fn_1a34ec	bLeAcH94061
+0x285158	fn_1a3758	WVLAN
+0x285168	fn_1a3a90	Not Ready
+0x285198	fn_1a3a90, fn_1a3c98	Agere adapter to KADAK model
+0x2851b8	fn_1a34ec	%d:%d:*:any:%s:%d:%d:%s:*:*:*:0:*:%d
+0x2851e0	fn_1a34ec	AGERE INIT: %s\n
+0x2851f0	fn_1a3936	wlan: no packet buffers available %u\n
+0x285218	fn_1a3936	wlan: no large enough packet buffers available %u\n
+0x28524c	fn_1a3a90	%s, Unit #%d (%4s) statistics\n
+0x28526c	fn_1a3a90	  Ethernet address: %02X%02X %02X%02X %02X%02X   Device is: %s\n
+0x2852ac	fn_1a3a90	  speed: %ld   IRQ id: %d\n
+0x2852c8	fn_1a3a90	  I/O base: 0x%lx\n
+0x2852dc	fn_1a3a90	  transmit buffer holds %d packets\n
+0x285300	fn_1a3a90	  packets sent: %ld   packets received: %ld\n
+0x285330	fn_1a3a90	  send errors: %ld   receive errors: %ld   collisions: %ld\n
+0x28536c	fn_1a3cca	Rendezvous: wlan.c: raw ed_send FAILURE in kn_wlan_start2!\n
+0x2853a8	fn_1a3cca	OTHERMAY UCKERFAY!  WLAN SEND FAILURE IN KN_WLAN_START2!\n
+0x2853ec	fn_1a413c	<!--
+0x2853fc	fn_1a4392	&lt;
+0x285404	fn_1a4392	&gt;
+0x28540c	fn_1a4392	&amp;
+0x285414	fn_1a4392	&apos;
+0x28541c	fn_1a4392	&quot;
+0x285424	fn_1a4566	ssid
+0x28542c	fn_1a4566	encryption
+0x285438	fn_1a4566	networkKey
+0x28544c	fn_1a54dc, fn_1a5d92	sd:/SMRTNTKY/WSETTING.WFC
+0x285468	fn_1a54dc, fn_1a5d92	win1:/SMRTNTKY/WSETTING.WFC
+0x285484	fn_1a4566	wirelessProfile
+0x285494	fn_1a4566	ssid:       *%s*\n
+0x2854a8	fn_1a4566	password:   *%s*\n
+0x2854bc	fn_1a4566	encryption: *%s*\n
+0x2854d0	fn_1a47cc	SR_CZ_WLAN_NONE_FOUND_LIST_ITEM
+0x2854f0	fn_1a47cc	SR_CZ_WLAN_SPECIFY_NETWORK_SHORT
+0x285514	fn_1a47cc	SR_CZ_WLAN_SPECIFY_NETWORK
+0x285530	fn_1a5d92	SR_CZ_LOCAL_NETWORK_CONFIG_PRESENT
+0x285554	fn_1a4fde, fn_1a50bc, fn_1a5d92	SR_CZ_SETTINGS_YES
+0x285568	fn_1a4fde, fn_1a50bc, fn_1a5d92	SR_CZ_SETTINGS_NO
+0x28557c	fn_1a54dc, fn_1a5d92	SR_CZ_BOOTUP_LOOKING_ANY_WIFI
+0x28559c	fn_1a4ea0	SR_CZ_WLAN_PROMPT_SSID
+0x2855b4	fn_1a50bc	SR_CZ_WLAN_ENTER_SSID
+0x2855cc	fn_1a50bc, fn_1a54dc, fn_1a5762, fn_1a5a1c	SR_CZ_SETTINGS_OK
+0x2855e0	fn_1a4fde, fn_1a50bc	SR_CZ_WLAN_REQUIRE_PASSWORD_SHORT
+0x285604	fn_1a4fde, fn_1a50bc	SR_CZ_WLAN_REQUIRE_PASSWORD
+0x285620	fn_1a5762	SR_CZ_WLAN_ENTER_WPA_WEP_KEY
+0x285640	fn_1a5762	SR_CZ_WLAN_ENTER_WEP_KEY
+0x28565c	fn_1a5762	SR_CZ_WLAN_ENTER_KEY
+0x285674	fn_1a5762	SR_CZ_WLAN_MORE_INFO
+0x28568c	fn_1a5344	SR_CZ_WLAN_WPA_HEX_OR_ASCII
+0x2856a8	fn_1a5344	SR_CZ_WLAN_HEX_OR_ASCII
+0x2856c0	fn_1a5344, fn_1a5762	SR_CZ_WLAN_PROMPT_PASSWORD
+0x2856dc	fn_1a5344, fn_1a5762	SR_CZ_WLAN_PROMPT_WEP_KEY
+0x2856f8	fn_1a54dc, fn_1a5762, fn_1a5a1c	SR_CZ_WLAN_CONNECT_SHORT
+0x285714	fn_1a54dc, fn_1a5762, fn_1a5a1c	SR_CZ_WLAN_CONNECT_FORMAT
+0x285730	fn_1a5a1c	SR_CZ_WLAN_INVALID_KEY
+0x285748	fn_1a5d92	SR_CZ_WLAN_NO_CARD
+0x28575c	fn_1a5d92	SR_CZ_WLAN_CANCEL
+0x285770	fn_1a5d92	SR_CZ_WLAN_WPA_NOT_SUPPORTED_CARD
+0x285794	fn_1a5d92	SR_CZ_WLAN_WIFI_DISABLED
+0x2857b0	fn_1a621a	SR_SOFTUP_TITLE_REBOOTING
+0x285844	fn_1a681c	realtime
+0x285850	fn_1a681c, fn_1a7f22	true
+0x285858	fn_1a6a50	mms://
+0x285860	fn_1a6a50	http
+0x285878	fn_1a6b40	no-cache
+0x285884	fn_1a6b40	rate=1.000000
+0x285894	fn_1a6b40	stream-time=0
+0x2858a4	fn_1a6b40	Pragma
+0x2858b8	fn_1a6b40	Close
+0x2858c0	fn_1a6b40	max-duration=0
+0x2858d4	fn_1a6b40	xPlayStrm=1
+0x2858e0	fn_1a6b40, fn_1a7d74	LinkBW=1024000
+0x2858f0	fn_1a6b40	AccelBW=512000
+0x285900	fn_1a7316	codec
+0x285908	fn_1a7316	WMA voice
+0x285918	fn_1a7316	WMA lossless
+0x285928	fn_1a7316	Unknown
+0x285930	fn_1a7086	bitrate
+0x285950	fn_1a75a4, fn_1a7a50	title
+0x28595c	fn_1a7a50	artist
+0x285964	fn_1a7a50	album
+0x28596c	fn_1a7982, fn_1a7a50	author
+0x285aac	fn_1a6b40	com.microsoft.wm.srvppair
+0x285ac8	fn_1a6b40	com.microsoft.wm.predstrm
+0x285ae4	fn_1a6b40	stream-offset=0:0
+0x285af8	fn_1a6b40	packet-pair-experiment=1
+0x285b14	fn_1a6b40	xClientGUID={EB399CDE-AEF4-4d7a-BE79-D17A6EF85EAF}
+0x285b48	fn_1a6b40	request-context=
+0x285b5c	fn_1a6b40	stream-switch-count=1
+0x285b74	fn_1a6b40	stream-switch-entry=ffff:1:0
+0x285b94	fn_1a6b40	AccelDuration=10000
+0x285ba8	fn_1a7316	WMA professional
+0x285bbc	fn_1a7f22	changenotification
+0x285cac	fn_1ab748	IP4:
+0x285cb4	fn_1abd66	WMDRMNDSession
+0x285cc4	fn_1ac17c	PLAY
+0x285ccc	fn_1ac17c	%s:%d
+0x285cd4	fn_1abfaa	WMDRM-ND: SessionId="
+0x285cec	fn_1ac17c	application/vnd.ms-wmdrm-license-request
+0x285d1c	fn_1ac7e6	SessionID="
+0x285d2c	fn_1ac7e6	Accept
+0x285d38	fn_1ac7e6	Supported
+0x285d44	fn_1ac7e6	WMDRM-ND
+0x285e20	fn_1ac7e6	com.microsoft.wmdrm-nd
+0x285e3c	fn_1ae4f8	IsAuthorized
+0x285e4c	fn_1ae5da	IsValidated
+0x285e58	fn_1ae6bc	RegisterDevice
+0x285e68	fn_1ae30e, fn_1ae358	urn:microsoft.com:serviceId:X_MS_MediaReceiverRegistrar
+0x285f58	fn_1aeec6	WPA2-PSK
+0x285f6c	fn_1aeebc, fn_1aef44	NONE
+0x285f74	fn_1aeea8, fn_1aef0c	UNKNOWN
+0x285f9c	fn_1aef3a	WEP-40
+0x285fa4	fn_1aef30	WEP-104
+0x285fac	fn_1aef26	TKIP
+0x285fb4	fn_1aef0c	CCMP
+0x285ffc	fn_1aeed8	WPA2/IEEE 802.1X/EAP
+0x286014	fn_1aeed8	WPA/IEEE 802.1X/EAP
+0x286028	fn_1aeeb2	IEEE 802.1X (no WPA)
+0x286040	fn_1af4ce	Pairwise key expansion
+0x286058	fn_1af9bc	WPA: Failed to get random data for SNonce
+0x286084	fn_1afbe0	WPA: Key negotiation completed with %02x:%02x:%02x:%02x:%02x:%02x [PTK=%s GTK=%s]
+0x2860d8	fn_1aff30	WPA: %s (src=%02x:%02x:%02x:%02x:%02x:%02x)
+0x286104	fn_1aff9e	IE in 3/4 msg does not match with IE in Beacon/ProbeResp (no IE?)
+0x286148	fn_1aff9e	IE in 3/4 msg does not match with IE in Beacon/ProbeResp
+0x286184	fn_1aff9e	Possible downgrade attack detected - RSN was enabled and RSN IE was in msg 3/4, but not in Beacon/ProbeResp
+0x2861f0	fn_1b063e	WPA: Group rekeying completed with %02x:%02x:%02x:%02x:%02x:%02x [GTK=%s]
+0x28623c	fn_1b0b7e	WPA: Failed to get master session key from EAPOL state machines
+0x28627c	fn_1b0b7e	WPA: Key handshake aborted
+0x286298	fn_1b0d64	WPA: Invalid EAPOL-Key frame - key_data overflow (%d > %lu)
+0x2862e0	fn_1b402e	DISCONNECTED
+0x2862f0	fn_1b4074	INACTIVE
+0x2862fc	fn_1b406a	SCANNING
+0x286308	fn_1b4060	ASSOCIATING
+0x286314	fn_1b4056	ASSOCIATED
+0x286320	fn_1b404c	4WAY_HANDSHAKE
+0x286330	fn_1b4038	COMPLETED
+0x28633c	fn_1b4074	UNKNOWN
+0x286370	fn_1b4590, fn_1b467c	wired
+0x286378	fn_1b49b0	(reauth)
+0x2864fc	fn_1b4042	GROUP_HANDSHAKE
+0x28650c	fn_1b44ee	Setting scan request: %d sec %d usec
+0x286534	fn_1b4558	Cancelling scan request
+0x28654c	fn_1b4590	Setting authentication timeout: %d sec %d usec
+0x28657c	fn_1b4638	Cancelling authentication timeout
+0x2865a0	fn_1b49b0	CTRL-EVENT-CONNECTED - Connection to %02x:%02x:%02x:%02x:%02x:%02x completed %s
+0x2865f0	fn_1b4a60	WPA: Failed to parse WPA IE from association info
+0x286624	fn_1b4a60	WPA: Driver used disabled group cipher 0x%x (mask 0x%x) - reject
+0x286668	fn_1b4a60	WPA: Driver used disabled pairwise cipher 0x%x (mask 0x%x) - reject
+0x2866ac	fn_1b4a60	WPA: Driver used disabled key management 0x%x (mask 0x%x) - reject
+0x2866f0	fn_1b4b42	RSN: using IEEE 802.11i/D9.0
+0x286710	fn_1b4b42	WPA: using IEEE 802.11i/D3.0
+0x286730	fn_1b4b42	WPA: Failed to select WPA/RSN
+0x286750	fn_1b4b42	WPA: using GTK CCMP
+0x286764	fn_1b4b42	WPA: using GTK TKIP
+0x286778	fn_1b4b42	WPA: using GTK WEP104
+0x286790	fn_1b4b42	WPA: using GTK WEP40
+0x2867a8	fn_1b4b42	WPA: using PTK CCMP
+0x2867bc	fn_1b4b42	WPA: using PTK TKIP
+0x2867d0	fn_1b4b42	WPA: using PTK NONE
+0x2867e4	fn_1b4b42	WPA: using KEY_MGMT 802.1X
+0x286800	fn_1b4b42	WPA: using KEY_MGMT WPA-PSK
+0x28681c	fn_1b4b42	WPA: using KEY_MGMT WPA-NONE
+0x28683c	fn_1b4e8c	Trying to associate with %02x:%02x:%02x:%02x:%02x:%02x (SSID='%s' freq=%d MHz)
+0x28688c	fn_1b4e8c	Trying to associate with SSID '%s'
+0x2868b0	fn_1b4e8c	Association request to the driver failed
+0x2868dc	fn_1b53d8	Authentication with %02x:%02x:%02x:%02x:%02x:%02x timed out.
+0x28691c	fn_1b5ada	Unsupported driver '%s'.\n
+0x286938	fn_1b5bb4	Waiting for interface..\n
+0x286954	fn_1b5da4	Failed to read read or parse configuration '%s'.\n
+0x286988	fn_1b5da4	\nNo configuration found.\n
+0x2869a4	fn_1b5da4	\nInterface name is required.\n
+0x2869c4	fn_1b5da4	Too long interface name '%s'.\n
+0x2869e4	fn_1b5eec	Failed to allocate WPA context.\n
+0x286a08	fn_1b63e4	wvlan
+0x286d70	fn_1b783e	1k-426
+0x2870bc	fn_1b9b68	%02X
+0x2873b8	fn_1babd2	wvlan
+0x2873c0	fn_1b8e26, fn_1b8f46	ID_AGERE_MICROCODE_1
+0x2873d8	fn_1b8f46	ID_AGERE_MICROCODE_2
+0x2873f0	fn_1b8f46	ID_AGERE_MICROCODE_3
+0x287408	fn_1b8f46	ID_AGERE_MICROCODE_4
+0x287420	fn_1babd2	Agere Systems WaveLAN 802.11 END Driver v1.1.0 
+0x287558	fn_1bf890	Idle Thread
+0x287564	fn_1c04ac	0123456789ABCDEF
+0x287578	fn_1c04ac	0123456789abcdef
+0x287598	fn_1c0528	0123456789ABCDEF
+0x2875ac	fn_1c0528	0123456789abcdef
+0x2875c4	fn_1c066c	diouxX
+0x2875cc	fn_1c0ad0	0123456789ABCDEF
+0x2875e0	fn_1c0ad0	0123456789abcdef
+0x287694	fn_1c172c	(null)
+0x287774	fn_1c2014	cn[%
+0x287800	fn_1c231c	hlLjzt
+0x287b10	fn_1c47f8	0123456789abcdefghijklmnopqrstuvwxyz
+0x287b60	fn_1c4a28	0123456789abcdefghijklmnopqrstuvwxyz
+0x28802c	fn_1c56b6	unknown
+0x288034	fn_1c579a	string too long
+0x288044	fn_1c5838	invalid string position
+0x2a406c	fn_1d0314	WM/AlbumTitle

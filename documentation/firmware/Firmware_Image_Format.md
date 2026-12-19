@@ -165,17 +165,45 @@ None of these has been tried on a unit. The firmware may fail if a resource it l
 
 ## Not yet known
 
-- What the resources chunk is used for at install time, and where it ends up on the unit.
-- What field 1 of the main program header (0x2ce014) really is.
-- What `ID_FONT_HANFORD_LCD_BITMAP` (608 bytes) and `ID_FONT_EXTENTS_ZURICH_32` (119 bytes) are. They do not follow the font layout.
-- What the two small values at offsets 2 and 3 of a font header are, and the value at offset 48.
-- What the extra bytes after the pixel columns in 40 of the bitmaps are, and how `ID_BITMAP_PROGRESS_ANIM`, `ID_FONT_HANFORD_LCD_BITMAP` and `ID_FONT_EXTENTS_ZURICH_32` are packed.
-- How the 22 embedded GIFs in the main program are stored, and whether there are other embedded pictures.
-- Whether Korean, or any other script outside the list above, displays at all.
-- What happens if a resource is missing or changed (nothing of the kind has been tried).
+*Revised 19 December 2026.* Questions answered since this list was first written are listed after it, with where each answer is.
+
+**Contents not identified**
+
+- `ID_FONT_HANFORD_LCD_BITMAP` (608 bytes) and `ID_DECODER_MICROCODE` (1,760 bytes): near-random contents, and the code never looks them up by these plain names. They may be among the resource names the protected routine stores scrambled ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 4).
+- What the protected routine does with the three resources it collects (`ID_FONT_EXTENTS_ZURICH_32`, `ID_BITMAP_PROGRESS_ANIM`, `ID_BROADCOM_MICROCODE`). It looks like key handling, probably for the DRM certificates, and was deliberately not followed.
+- The extra 1 to 14 bytes after the pixel columns in 40 of the bitmaps.
+- Font header offsets 48 to 51 (for example `78 00 ff ff`). No font code reads them; 0x78 = 120 may be a design size in tenths of a point (a guess).
+- Several data areas inside the main program: the small table just after the code, about 118 KB of constant tables after the website, 16 KB of binary data, 168 KB of data tables, and the last 9.5 KB ([Firmware_Map.html](Firmware_Map.html) shows where).
+- The message groups `SR_PS_`, `SR_UP_`, `SR_SW_` and `SR_SM_` are not yet tied to a screen ([Firmware_Strings.md](Firmware_Strings.md)).
+
+**Format fields not explained**
+
+- Field 1 of the main program header (`0x2ce014`). It equals the end of the program in memory (the end of record 45), but whether it means a size, an end address or a memory requirement is not known ([MAIN-IMAGE.md](MAIN-IMAGE.md)).
+- In the first header, the `0x0010` value at offset 8 and the `0x00FF0000` value at offset `0x16` ([UPDATE-HEADER.md](UPDATE-HEADER.md)).
+- In the loader, the `Evesham` label, the `1.2.2` version string and exactly how safe mode is chosen ([LOADER-IMAGE.md](LOADER-IMAGE.md)).
+
+**Behaviour not yet traced** (the code is now readable: [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md))
+
+- What the 20 callers of `resource_find` do with an empty result when a resource other than a font is missing. The lookup itself is now known to fail safely ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 3); the callers' handling is what decides whether a trimmed image could work.
+- Which screens use which font family.
+
+**Needs a unit or another file**
+
+- What the resources chunk is used for at install time and where it ends up on the unit, and so how the M2000's firmware fits in its 2 MB flash.
 - Whether the M1000 and M1001 accept this same image and what their size limits are.
 - Whether the image on the unit's chips matches this file byte for byte. A hardware read of the flash chips is the only way to check.
-- The behaviour of the update code itself (RAM or storage buffering, what `checklocal` reads). This needs a Blackfin disassembler.
+- Whether the unit checks anything beyond the MD5 before flashing.
+
+### Answered since this list was first written
+
+- **The 22 embedded GIFs:** stored in chunks of up to 496 bytes; all decode ([Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 2).
+- **Font header bytes 2 and 3:** the widest character, and the width of the box drawn for a missing character. Offsets 12 and 14 are also known: the script code and the number of table entries ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 2).
+- **`ID_FONT_EXTENTS_ZURICH_32`:** not a font or size data. Its bytes are only collected for the protected routine, as are those of `ID_BITMAP_PROGRESS_ANIM` and `ID_BROADCOM_MICROCODE` (section 4 of the same document).
+- **Korean and other scripts:** no font covers them. The M2000 shows an empty box, and the code draws one for any character no font in the family has (section 1 of the same document, and [Firmware_Notes.md](Firmware_Notes.md)).
+- **Missing fonts:** a missing font resource is left empty and start-up carries on (section 3 of the same document).
+- **The update code:** traced in [UPDATER-FINDINGS.md](UPDATER-FINDINGS.md). `checklocal` only looks for a file named `UPDATE.ROK` in the root of each mounted volume; the copy, footer and MD5 checks come later. The whole program is now disassembled, so the rest can be read in context.
+- **The main font is a user setting.** The Display Settings "Text Size" menu writes `SB_FONT_ID` and `SB_TWO_LINE_FONT_ID` and applies the choice through `font_copy_into_family_2`, so the main display font can be changed from the unit's own menu, offered as fonts 10, 11, 12 and 14 ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 1).
+- **The hidden shell commands** are unlocked by the `mfg` command, which checks the MD5 of its argument against a stored digest and then registers the separate command list. They are compiled into this build, not left out ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 5).
 
 ## Method
 
