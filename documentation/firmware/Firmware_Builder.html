@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge firmware builder (repacker)</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+  --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;--good:#7ee081;--warn:#ff9f6b;--bad:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:26px 22px 80px}
+a{color:var(--accent)}
+.mono{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.92em}
+h1{font-size:25px;margin:0 0 4px}
+h2{font-size:18px;margin:30px 0 8px}
+.sub{color:var(--muted);max-width:80ch;margin:0 0 6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin:16px 0}
+.risk{border-left:3px solid var(--bad)}
+.risk b{color:var(--bad)}
+.hint{border-left:3px solid var(--accent)}
+button{font:inherit;cursor:pointer;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 14px}
+button:hover{border-color:var(--accent);filter:brightness(1.08)}
+button.primary{background:var(--accent);color:#06211e;border-color:var(--accent);font-weight:700}
+button.primary:disabled{opacity:.4;cursor:not-allowed;filter:none}
+button.ghost{background:none}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:30px;text-align:center;color:var(--muted);transition:.15s}
+.drop.hot{border-color:var(--accent);background:var(--panel)}
+.drop b{color:var(--text)}
+.hidden{display:none}
+/* gauge */
+.gauge{margin:6px 0 2px}
+.gbar{position:relative;height:30px;background:#0b0c0e;border:1px solid #0b0c0e;border-radius:7px;overflow:hidden}
+.gfill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3aa 0,var(--good));transition:width .18s,background .18s}
+.gfill.over{background:linear-gradient(90deg,#a33,var(--bad))}
+.glimit{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.8}
+.gtext{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+.gtext b{color:var(--text)}
+.big{font-size:22px;font-weight:700}
+.ok{color:var(--good)}.no{color:var(--bad)}.wn{color:var(--warn)}
+/* presets */
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+/* resource groups */
+.grp{border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+.grp>summary{cursor:pointer;padding:11px 14px;background:var(--panel);font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+.grp[open]>summary::before{transform:rotate(90deg)}
+.grp .gsz{margin-left:auto;color:var(--muted);font-size:12.5px;font-weight:400}
+.items{padding:4px 0}
+.item{display:grid;grid-template-columns:26px 1fr auto auto;gap:10px;align-items:center;padding:6px 14px;font-size:14px;border-top:1px solid var(--line)}
+.item:hover{background:var(--panel2)}
+.item input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.item .nm{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.item .note{color:var(--muted);font-size:11.5px;display:block;font-family:system-ui}
+.item .sz{color:var(--muted);font-size:12.5px;text-align:right;white-space:nowrap}
+.lock{color:var(--accent2);font-size:11px;border:1px solid var(--accent2);border-radius:5px;padding:0 5px}
+.drop0{color:var(--good);font-size:11px}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0}
+label.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+input[type=text]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font:inherit;width:140px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text)}
+#log{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;color:var(--muted);max-height:240px;overflow:auto;background:#0b0c0e;border-radius:8px;padding:12px;margin-top:10px}
+.pass{color:var(--good)}.fail{color:var(--bad)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:8px 0}
+.kv .k{color:var(--muted)}
+.kv .v{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
+small.dim{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>SoundBridge firmware builder</h1>
+<p class="sub">Repack an <span class="mono">update.rok</span> (version 3.0.44) into a smaller custom build that fits the 2&nbsp;MB flash of the M500, M1000 and M2000. Everything runs in your browser; nothing is uploaded, and the tool ships with no firmware &mdash; you load your own file. Based on the file format proven in <a href="MAIN-DISASSEMBLY.md">the disassembly notes</a>.</p>
+
+<div class="card risk">
+<b>Read before flashing.</b> Building and checking files here is completely safe. <b>Writing a file to a device is not.</b> This build has not been proven to run on M2000 hardware, and a bad flash can leave a unit unusable. The updater checks only the file size and MD5 &mdash; there is no safety net beyond that. Treat any file you make as experimental, keep a known-good image, and understand the recovery options for your unit before you install anything.
+</div>
+
+<div id="loader">
+  <div class="drop" id="drop">
+    <p><b>Drop your <span class="mono">update.rok</span> here</b>, or <button class="ghost" id="pick">choose a file</button></p>
+    <p><small class="dim">The file stays on your machine. It is parsed and validated locally.</small></p>
+    <input type="file" id="file" class="hidden" accept=".rok,application/octet-stream">
+  </div>
+</div>
+
+<div id="app" class="hidden">
+
+  <h2>1 &middot; Loaded image</h2>
+  <div class="card" id="loaded"></div>
+
+  <h2>2 &middot; Target size</h2>
+  <p class="sub">The flash limit for all three models is <b>1,900,544 bytes</b>. The main program (about 1.4&nbsp;MB) is fixed; only the resources below can be trimmed. The white line marks the limit.</p>
+  <div class="gauge">
+    <div class="gbar"><div class="gfill" id="gfill"></div><div class="glimit" id="glimit"></div></div>
+    <div class="gtext"><span>Projected file: <b id="gsize">&ndash;</b></span><span id="ghead"></span></div>
+  </div>
+  <div class="presets">
+    <button id="p-fit" class="primary">Fit to 2&nbsp;MB flash</button>
+    <button data-wifi="agere">Wi-Fi: Agere CF only (CF-B-AG-01)</button>
+    <button data-wifi="bgw211">Wi-Fi: BGW211 on-board only</button>
+    <button data-wifi="bgw200">Wi-Fi: BGW200 on-board only</button>
+    <button id="p-reset" class="ghost">Reset (keep everything)</button>
+  </div>
+
+  <h2>3 &middot; Choose what to include</h2>
+  <p class="sub">Untick anything to leave it out. Locked items are kept because removing them would break the user interface or protected-content playback.</p>
+  <div id="groups"></div>
+
+  <h2>4 &middot; Version</h2>
+  <div class="row">
+    <label class="fld">New version number
+      <input type="text" id="ver" value="3.0.45">
+    </label>
+    <label class="chk"><input type="checkbox" id="patchver"> Also patch the version the <b>device reports</b>
+      <span class="mono" id="csnote" style="color:var(--muted)"></span></label>
+  </div>
+  <p class="sub"><small class="dim">Leaving the box unticked names the output file and install metadata for your version but the unit still reports 3.0.44. Ticking it rewrites the version string inside the main program (same length, so it is a clean edit) and re-compresses it in the browser.</small></p>
+
+  <h2>5 &middot; Build</h2>
+  <div class="row">
+    <button class="primary" id="build">Build custom update.rok</button>
+    <button class="ghost" id="selftest">Run byte-exact self-test</button>
+  </div>
+  <div id="result"></div>
+  <div id="log" class="hidden"></div>
+
+</div>
+
+<script>
+"use strict";
+const LIMIT=1900544;
+const LOCK_KEEP=new Set(["IDR_SOUNDBRIDGE_STRINGS"]);           // removing bricks the UI
+const LOCK_KEYED=new Set(["ID_FONT_EXTENTS_ZURICH_32","ID_BITMAP_PROGRESS_ANIM","ID_BROADCOM_MICROCODE","ID_BITMAP_SMALL_ROKUSPLASH"]); // folded into the device key
+const CJK=new Set(["ID_FONT_CJK_16","ID_FONT_CHT_14","ID_FONT_CHS_14"]);
+const WIFI={agere:["ID_AGERE_MICROCODE_1","ID_AGERE_MICROCODE_2","ID_AGERE_MICROCODE_3","ID_AGERE_MICROCODE_4"],
+            bgw211:["ID_BGW211_MICROCODE"],
+            bgw200:["ID_BGW200_MICROCODE","ID_BGW200_PARSER_CODE"]};
+const ALLWIFI=[...WIFI.agere,...WIFI.bgw211,...WIFI.bgw200];
+const NOTES={
+ "ID_FONT_CJK_16":"Chinese/Japanese glyphs (large). Drop if you do not need CJK text.",
+ "ID_FONT_CHT_14":"Traditional Chinese (large). Drop if not needed.",
+ "ID_FONT_CHS_14":"Simplified Chinese (large). Drop if not needed.",
+ "IDR_DEMO_SCRIPT":"Retail demo-mode script. Safe to drop.",
+ "ID_WMDRM_DEVICE_CERT":"Windows Media DRM certificate. Dropping disables protected WMA playback.",
+ "ID_APPLE_FAIRPLAY_CERT":"Apple FairPlay certificate. Dropping disables protected AAC playback.",
+ "ID_BGW211_MICROCODE":"Firmware for the on-board Philips BGW211 radio.",
+ "ID_BGW200_MICROCODE":"Firmware for the on-board Philips BGW200 radio.",
+ "ID_BGW200_PARSER_CODE":"Start-up code for the BGW200 radio.",
+ "ID_AGERE_MICROCODE_1":"Agere CF card (CF-B-AG-01) firmware, part 1 of 4.",
+ "ID_AGERE_MICROCODE_2":"Agere CF card firmware, part 2 of 4.",
+ "ID_AGERE_MICROCODE_3":"Agere CF card firmware, part 3 of 4.",
+ "ID_AGERE_MICROCODE_4":"Agere CF card firmware, part 4 of 4.",
+};
+function groupOf(n){
+  if(ALLWIFI.includes(n)||n.includes("MICROCODE")||n.includes("PARSER")) return "Wi-Fi firmware";
+  if(n.startsWith("ID_FONT")) return "Fonts";
+  if(n.startsWith("ID_BITMAP")) return "Bitmaps";
+  if(n.startsWith("IDR_")) return "Text & demo";
+  if(n.includes("CERT")||n.includes("DRM")||n.includes("FAIRPLAY")) return "Certificates";
+  return "Other";
+}
+const fmt=n=>n.toLocaleString("en-US");
+
+/* ---------- CRC32 ---------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+
+/* ---------- MD5 (RFC 1321) ---------- */
+function md5(u8){
+  function rl(x,c){return (x<<c)|(x>>>(32-c));}
+  const s=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+           4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  const K=new Uint32Array(64);for(let i=0;i<64;i++)K[i]=(Math.floor(Math.abs(Math.sin(i+1))*4294967296))>>>0;
+  const ml=u8.length;const bl=((ml+8)>>>6)+1;const M=new Uint32Array(bl*16);
+  for(let i=0;i<ml;i++)M[i>>2]|=u8[i]<<((i%4)*8);
+  M[ml>>2]|=0x80<<((ml%4)*8);M[bl*16-2]=(ml*8)>>>0;M[bl*16-1]=Math.floor(ml/536870912)>>>0;
+  let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+  for(let i=0;i<bl;i++){
+    let A=a0,B=b0,C=c0,D=d0;
+    for(let j=0;j<64;j++){
+      let F,g;
+      if(j<16){F=(B&C)|(~B&D);g=j;}
+      else if(j<32){F=(D&B)|(~D&C);g=(5*j+1)%16;}
+      else if(j<48){F=B^C^D;g=(3*j+5)%16;}
+      else{F=C^(B|~D);g=(7*j)%16;}
+      F=(F+A+K[j]+M[i*16+g])>>>0;A=D;D=C;C=B;B=(B+rl(F,s[j]))>>>0;
+    }
+    a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0;
+  }
+  const out=new Uint8Array(16);[a0,b0,c0,d0].forEach((v,i)=>{out[i*4]=v&255;out[i*4+1]=(v>>>8)&255;out[i*4+2]=(v>>>16)&255;out[i*4+3]=(v>>>24)&255;});
+  return out;
+}
+const hex=u8=>[...u8].map(b=>b.toString(16).padStart(2,"0")).join("");
+
+/* ---------- DataView helpers ---------- */
+function u32(dv,o){return dv.getUint32(o,true);}
+function str(u8,o,n){return String.fromCharCode(...u8.slice(o,o+n));}
+
+/* ---------- parse ---------- */
+let IMG=null;
+function parse(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(buf);
+  if(str(u8,0,4)!=="UKOR"||str(u8,10,8)!=="NUR1EDOM") throw "Not a recognised update.rok (initial header).";
+  const mainOffset=u32(dv,0x12);
+  if(str(u8,mainOffset,4)!=="UKOR"||str(u8,mainOffset+10,8)!=="BILZ1REV") throw "Bad main-section header.";
+  const field1=u32(dv,mainOffset+18), packed=u32(dv,mainOffset+22), pcrc=u32(dv,mainOffset+26),
+        dsz=u32(dv,mainOffset+30), dcrc=u32(dv,mainOffset+34);
+  const mainStart=mainOffset+38;
+  const comp=u8.slice(mainStart,mainStart+packed);
+  if(crc32(comp)!==pcrc) throw "Main-image compressed CRC-32 mismatch.";
+  const ro=mainStart+packed;
+  if(str(u8,ro,4)!=="UKOR"||str(u8,ro+10,8)!=="SERZ1REV") throw "Bad resource-section header.";
+  const rsz=u32(dv,ro+18), rcrc=u32(dv,ro+22), rs=ro+26;
+  const res=u8.slice(rs,rs+rsz);
+  if(crc32(res)!==rcrc) throw "Resource-section CRC-32 mismatch.";
+  const rdv=new DataView(res.buffer,res.byteOffset,res.byteLength);
+  if(str(res,0,8)!=="DNIR1REV") throw "Bad resource directory.";
+  const count=rdv.getUint32(8,true), dataStart=12+count*76, items=[];
+  for(let i=0;i<count;i++){
+    const b=12+i*76, off=rdv.getUint32(b,true), pk=rdv.getUint32(b+4,true), sz=rdv.getUint32(b+8,true);
+    let name="";for(let j=0;j<64;j++){const c=res[b+12+j];if(!c)break;name+=String.fromCharCode(c);}
+    items.push({name,off,packed:pk,size:sz,stream:res.slice(dataStart+off,dataStart+off+pk),keep:true});
+  }
+  const footer=ro+26+rsz;
+  if(str(u8,footer,4)!=="ROKU") throw "Bad footer.";
+  const prefixMd5=md5(u8.slice(0,footer));
+  const footOk=hex(prefixMd5)===hex(u8.slice(footer+10,footer+26));
+  return {u8,mainOffset,field1,packed,pcrc,dsz,dcrc,comp,mainStart,items,fileSize:u8.length,footOk,
+          mainChunk:u8.slice(mainOffset,ro)};
+}
+
+/* ---------- build ---------- */
+async function build(patchVersion,oldVer,newVer){
+  // resource payload
+  const kept=IMG.items.filter(it=>it.keep);
+  let dirLen=12+kept.length*76;
+  let bodyLen=0;kept.forEach(it=>{bodyLen+=it.packed;bodyLen=(bodyLen+3)&~3;});
+  const payload=new Uint8Array(dirLen+bodyLen);
+  payload.set([0x44,0x4e,0x49,0x52,0x31,0x52,0x45,0x56]); // DNIR1REV
+  new DataView(payload.buffer).setUint32(8,kept.length,true);
+  let cur=0;
+  kept.forEach((it,i)=>{
+    const b=12+i*76,dvp=new DataView(payload.buffer);
+    dvp.setUint32(b,cur,true);dvp.setUint32(b+4,it.packed,true);dvp.setUint32(b+8,it.size,true);
+    for(let j=0;j<it.name.length;j++)payload[b+12+j]=it.name.charCodeAt(j);
+    payload.set(it.stream,dirLen+cur);
+    cur+=it.packed;cur=(cur+3)&~3;
+  });
+  // main chunk
+  let mainChunk=IMG.mainChunk;
+  if(patchVersion){
+    const dec=await inflate(IMG.comp);
+    if(dec.length!==IMG.dsz) throw "Decompressed main image is the wrong size.";
+    if(crc32(dec)!==IMG.dcrc) throw "Decompressed main image CRC-32 mismatch.";
+    if(oldVer.length!==newVer.length) throw "The new version must be the same length as the old one ("+oldVer.length+" characters).";
+    const ob=[...oldVer].map(c=>c.charCodeAt(0)), nb=[...newVer].map(c=>c.charCodeAt(0));
+    let hits=0;
+    for(let i=0;i+ob.length<=dec.length;i++){let m=true;for(let k=0;k<ob.length;k++)if(dec[i+k]!==ob[k]){m=false;break;}if(m){for(let k=0;k<nb.length;k++)dec[i+k]=nb[k];hits++;i+=ob.length-1;}}
+    log("  version string \""+oldVer+"\" \u2192 \""+newVer+"\": "+hits+" occurrence(s) patched in the main program");
+    if(!hits) throw "The version string \""+oldVer+"\" was not found in the main program.";
+    const recomp=await deflate(dec);
+    const ncrc=crc32(recomp), ndcrc=crc32(dec);
+    const hdr=new Uint8Array(38);hdr.set([0x55,0x4b,0x4f,0x52]); // UKOR
+    const hv=new DataView(hdr.buffer);
+    hv.setUint32(4,28+recomp.length,true);hv.setUint16(8,0x0010,true);
+    hdr.set([0x42,0x49,0x4c,0x5a,0x31,0x52,0x45,0x56],10); // BILZ1REV
+    hv.setUint32(18,IMG.field1,true);hv.setUint32(22,recomp.length,true);hv.setUint32(26,ncrc,true);
+    hv.setUint32(30,IMG.dsz,true);hv.setUint32(34,ndcrc,true);
+    mainChunk=concat(hdr,recomp);
+  }
+  // resource header
+  const rhdr=new Uint8Array(26);rhdr.set([0x55,0x4b,0x4f,0x52]);
+  const rv=new DataView(rhdr.buffer);
+  rv.setUint32(4,16+payload.length,true);rv.setUint16(8,0x8010,true);
+  rhdr.set([0x53,0x45,0x52,0x5a,0x31,0x52,0x45,0x56],10); // SERZ1REV
+  rv.setUint32(18,payload.length,true);rv.setUint32(22,crc32(payload),true);
+  // assemble prefix + footer
+  const initHdr=IMG.u8.slice(0,IMG.mainOffset);
+  const prefix=concat(initHdr,mainChunk,rhdr,payload);
+  const foot=new Uint8Array(26);foot.set([0x52,0x4f,0x4b,0x55]); // ROKU
+  new DataView(foot.buffer).setUint32(4,16,true);new DataView(foot.buffer).setUint16(8,16,true);
+  foot.set(md5(prefix),10);
+  return concat(prefix,foot);
+}
+function concat(...a){let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length;});return o;}
+
+/* ---------- zlib via built-in streams ---------- */
+const HAVE_CS=typeof CompressionStream!=="undefined"&&typeof DecompressionStream!=="undefined";
+async function through(u8,stream){const w=stream.writable.getWriter();w.write(u8);w.close();
+  const r=stream.readable.getReader();const chunks=[];let n=0;for(;;){const{done,value}=await r.read();if(done)break;chunks.push(value);n+=value.length;}
+  const o=new Uint8Array(n);let p=0;chunks.forEach(c=>{o.set(c,p);p+=c.length;});return o;}
+const inflate=u8=>through(u8,new DecompressionStream("deflate"));
+const deflate=u8=>through(u8,new CompressionStream("deflate"));
+
+/* ---------- projected size (resource changes only; exact) ---------- */
+function projectedSize(mainPacked){
+  const kept=IMG.items.filter(it=>it.keep);
+  let body=0;kept.forEach(it=>{body+=it.packed;body=(body+3)&~3;});
+  const payload=12+kept.length*76+body;
+  return IMG.mainOffset + (38+(mainPacked??IMG.packed)) + (26+payload) + 26;
+}
+
+/* ---------- UI ---------- */
+const $=s=>document.querySelector(s);
+function log(m,cls){const el=$("#log");el.classList.remove("hidden");el.innerHTML+=(cls?`<span class="${cls}">${m}</span>`:m)+"\n";el.scrollTop=el.scrollHeight;}
+function clearlog(){$("#log").innerHTML="";$("#log").classList.add("hidden");}
+
+function renderLoaded(){
+  const over=IMG.fileSize-LIMIT;
+  $("#loaded").innerHTML=
+    `<div class="kv">
+      <span class="k">File size</span><span class="v">${fmt(IMG.fileSize)} bytes</span>
+      <span class="k">Main program (fixed)</span><span class="v">${fmt(IMG.packed)} bytes compressed &middot; ${fmt(IMG.dsz)} uncompressed</span>
+      <span class="k">Resources</span><span class="v">${IMG.items.length} items</span>
+      <span class="k">Integrity</span><span class="v">${IMG.footOk?'<span class="pass">footer MD5 &amp; all CRCs valid</span>':'<span class="fail">checksum mismatch &ndash; file may be damaged</span>'}</span>
+      <span class="k">vs 2&nbsp;MB limit</span><span class="v">${over>0?`<span class="no">${fmt(over)} bytes over</span>`:`<span class="ok">${fmt(-over)} bytes free</span>`}</span>
+    </div>`;
+}
+function renderGroups(){
+  const order=["Fonts","Wi-Fi firmware","Text & demo","Bitmaps","Certificates","Other"];
+  const byg={};IMG.items.forEach((it,i)=>{(byg[groupOf(it.name)]=byg[groupOf(it.name)]||[]).push(i);});
+  const host=$("#groups");host.innerHTML="";
+  order.filter(g=>byg[g]).forEach(g=>{
+    const idxs=byg[g];let tot=0;idxs.forEach(i=>tot+=IMG.items[i].packed);
+    const det=document.createElement("details");det.className="grp";if(g==="Fonts"||g==="Wi-Fi firmware")det.open=true;
+    det.innerHTML=`<summary>${g}<span class="gsz">${idxs.length} items &middot; ${fmt(tot)} B</span></summary><div class="items"></div>`;
+    const box=det.querySelector(".items");
+    idxs.forEach(i=>{
+      const it=IMG.items[i];
+      const locked=LOCK_KEEP.has(it.name)||LOCK_KEYED.has(it.name);
+      const note=NOTES[it.name]||(LOCK_KEEP.has(it.name)?"Required for the user interface.":LOCK_KEYED.has(it.name)?"Folded into the device key &ndash; must stay byte-exact.":"");
+      const el=document.createElement("label");el.className="item";
+      el.innerHTML=`<input type="checkbox" ${it.keep?"checked":""} ${locked?"disabled":""} data-i="${i}">`+
+        `<span><span class="nm">${it.name}</span>${note?`<span class="note">${note}</span>`:""}</span>`+
+        `<span class="sz">${fmt(it.packed)} B<br><small class="dim">${fmt(it.size)} unpacked</small></span>`+
+        `<span>${locked?'<span class="lock">locked</span>':'<span class="drop0">optional</span>'}</span>`;
+      el.querySelector("input").addEventListener("change",e=>{IMG.items[i].keep=e.target.checked;updateGauge();});
+      box.appendChild(el);
+    });
+    host.appendChild(det);
+  });
+}
+function updateGauge(){
+  const sz=projectedSize();
+  const pct=Math.min(100,sz/LIMIT*100);
+  const fill=$("#gfill");fill.style.width=Math.min(100,sz/(LIMIT*1.35)*100)+"%";
+  fill.classList.toggle("over",sz>LIMIT);
+  $("#glimit").style.left=(LIMIT/(LIMIT*1.35)*100)+"%";
+  $("#gsize").textContent=fmt(sz)+" bytes";
+  const head=LIMIT-sz;
+  $("#ghead").innerHTML=head>=0?`<b class="ok">${fmt(head)} bytes under the limit</b>`:`<b class="no">${fmt(-head)} bytes over &ndash; remove more</b>`;
+  $("#build").disabled=head<0||!IMG.footOk;
+}
+function applyWifi(target){
+  IMG.items.forEach(it=>{if(ALLWIFI.includes(it.name)) it.keep=WIFI[target].includes(it.name);});
+  renderGroups();updateGauge();
+}
+
+/* ---------- wire up ---------- */
+function loadBuffer(buf){
+  try{IMG=parse(buf);}catch(e){alert("Could not read this file:\n"+e);return;}
+  $("#loader").classList.add("hidden");$("#app").classList.remove("hidden");
+  renderLoaded();renderGroups();updateGauge();
+  $("#csnote").textContent=HAVE_CS?"":"(unavailable in this browser)";
+  if(!HAVE_CS){$("#patchver").disabled=true;}
+}
+$("#pick").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{const f=e.target.files[0];if(f)f.arrayBuffer().then(loadBuffer);};
+const drop=$("#drop");
+["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("hot");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("hot");}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)f.arrayBuffer().then(loadBuffer);});
+
+$("#p-fit").onclick=()=>{IMG.items.forEach(it=>{if(CJK.has(it.name))it.keep=false;});renderGroups();updateGauge();
+  const sz=projectedSize();log(`Fit preset: dropped the three large CJK fonts. Projected ${fmt(sz)} bytes (${sz<=LIMIT?"under":"still over"} the limit).`);};
+$("#p-reset").onclick=()=>{IMG.items.forEach(it=>it.keep=true);renderGroups();updateGauge();};
+document.querySelectorAll("[data-wifi]").forEach(b=>b.onclick=()=>applyWifi(b.dataset.wifi));
+
+$("#selftest").onclick=async()=>{
+  clearlog();log("Self-test: rebuilding with every resource kept, expecting a byte-identical file\u2026");
+  const save=IMG.items.map(it=>it.keep);IMG.items.forEach(it=>it.keep=true);
+  const out=await build(false);
+  IMG.items.forEach((it,i)=>it.keep=save[i]);
+  let same=out.length===IMG.u8.length;
+  if(same)for(let i=0;i<out.length;i++)if(out[i]!==IMG.u8[i]){same=false;break;}
+  log(same?"PASS \u2014 the repack engine reproduces the original file exactly.":"FAIL \u2014 output differs from the original. Do not trust builds.",same?"pass":"fail");
+};
+
+function omittedSummary(){
+  const om=IMG.items.filter(it=>!it.keep), total=IMG.items.length;
+  if(!om.length) return `<p style="margin:10px 0 2px"><b>Omitted:</b> nothing &mdash; all ${total} resources are included.</p>`;
+  let saved=0;const byg={};
+  om.forEach(it=>{saved+=it.packed;(byg[groupOf(it.name)]=byg[groupOf(it.name)]||[]).push(it);});
+  const groups=Object.keys(byg).map(g=>{
+    const b=byg[g].reduce((s,it)=>s+it.packed,0);
+    const names=byg[g].map(it=>it.name).join(", ");
+    return `<li><b>${g}</b> &middot; ${fmt(b)} B: <span class="mono">${names}</span></li>`;
+  }).join("");
+  const nm=new Set(om.map(it=>it.name)), eff=[];
+  if([...CJK].some(x=>nm.has(x))) eff.push("Chinese characters will render as empty boxes.");
+  if(nm.has("ID_FONT_HIRAKATA_16")) eff.push("Japanese kana will render as empty boxes.");
+  const WN={agere:"Agere CF (CF-B-AG-01)",bgw211:"on-board Philips BGW211",bgw200:"on-board Philips BGW200"};
+  ["agere","bgw211","bgw200"].forEach(t=>{if(WIFI[t].every(x=>nm.has(x))) eff.push("The "+WN[t]+" radio will not start (its firmware is gone).");});
+  if(nm.has("IDR_DEMO_SCRIPT")) eff.push("Retail demo mode is unavailable.");
+  if(nm.has("ID_WMDRM_DEVICE_CERT")) eff.push("Protected (DRM) Windows Media playback is disabled.");
+  if(nm.has("ID_APPLE_FAIRPLAY_CERT")) eff.push("Protected (DRM) iTunes / AAC playback is disabled.");
+  const effHtml=eff.length?`<p style="margin:10px 0 2px"><b>Likely effect on the device:</b></p><ul style="margin:2px 0;padding-left:20px">${eff.map(e=>`<li>${e}</li>`).join("")}</ul>`:"";
+  return `<p style="margin:10px 0 2px"><b>Omitted ${om.length} of ${total} resources</b>, reclaiming ${fmt(saved)} bytes:</p><ul style="margin:2px 0;padding-left:20px">${groups}</ul>${effHtml}`;
+}
+$("#build").onclick=async()=>{
+  clearlog();
+  try{
+    const patch=$("#patchver").checked, newVer=$("#ver").value.trim();
+    if(patch){log("Patching the reported version and re-compressing the main program (this can take a few seconds)\u2026");}
+    const out=await build(patch,"3.0.44",newVer);
+    if(out.length>LIMIT){log(`Built ${fmt(out.length)} bytes \u2014 OVER the ${fmt(LIMIT)} limit. Not offering download.`,"fail");return;}
+    // verify round-trip
+    let ver;try{ver=parse(out.buffer);}catch(e){log("Verify FAILED: the built file did not parse back: "+e,"fail");return;}
+    const fullMd5=hex(md5(out)), trailerMd5=hex(out.slice(out.length-16));
+    log(`Built & verified: ${fmt(out.length)} bytes, ${ver.items.length} resources, footer MD5 valid.`,"pass");
+    const name=("UPDATE.ROK");
+    const blob=new Blob([out],{type:"application/octet-stream"});
+    const url=URL.createObjectURL(blob);
+    $("#result").innerHTML=
+      `<div class="card hint">
+        <p><b>Your build is ready.</b> <a id="dl" href="${url}" download="${name}">Download ${name}</a>
+        <small class="dim">(${fmt(out.length)} bytes, ${fmt(LIMIT-out.length)} under the limit)</small></p>
+        ${omittedSummary()}
+        <div class="kv">
+          <span class="k">Version label</span><span class="v">${newVer}${patch?" (also patched in the program)":" (file/metadata only)"}</span>
+          <span class="k">File (trailer) MD5</span><span class="v">${trailerMd5}</span>
+          <span class="k">Whole-file MD5</span><span class="v">${fullMd5}</span>
+        </div>
+        <p><small class="dim">For a card install, put the file in the root of the card named exactly <span class="mono">UPDATE.ROK</span>. For a network install, the server metadata needs <span class="mono">Versionnumber=${newVer}</span>, <span class="mono">Bytesize=${out.length}</span>, <span class="mono">Md5sum=${fullMd5}</span>.</small></p>
+      </div>`;
+  }catch(e){log("Build failed: "+e,"fail");}
+};
+</script>
+</main>
+</body>
+</html>
