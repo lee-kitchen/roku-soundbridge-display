@@ -70,12 +70,43 @@ All found as text strings. How each behaves in practice was not tested.
 | **UPnP AV** (the unit as a media renderer and a client) | `AvTransport.xml`, `ConnMgr.xml`, `RenderCtl.xml`, `DeviceDescription.xml`, `ConnectionManager`, DIDL-Lite |
 | **iTunes sharing (DAAP)** | `Client-DAAP-Version`, `Client-DAAP-Validation`, `DAAP-Server`, `meta=dmap.itemid,...,daap.song...` queries, the `daap:` path |
 | **Internet radio streams** | `Icy-Metadata`, `icy-metaint`, `icy-name`, `icy-br` (Shoutcast style metadata), `mms://`, `audio/mpeg`, `audio/x-ms-wma`, `audio/x-ms-wax`, `audio/x-realaudio`, `application/x-mms-framed`, `http-get:*:audio/...` lists |
-| **SlimServer** (Squeezebox server mode) | `SlimServer %s`, `SlimDiscoMan`, `playlist shuffle`, `mixer volume`, and the `SR_SLIM_*` messages (limited to 40 characters) |
+| **SlimServer / Squeezebox** (a full client) | slimproto on TCP **3483**, UDP server discovery (`SlimDiscoMan`), the `HELO`/`STAT`/`strm`/`vfdc`/`i2cc` tags, `SqueezeClient`, `SlimVolume`, and server-driven firmware upgrade. Detailed in [section 5a](#5a-slimserver--squeezebox-client-in-detail-20-december-2026). |
 | **Service discovery** | `mDNS_Execute` (Bonjour style) |
 | **Shell over telnet** | `TelnetListener` (port 4444 on the M2000, from Firmware_Notes.md) |
 | **Remote control (RCP)** | `CheckSoftwareUpgrade`, `ExecuteSoftwareUpgrade` and the other commands; see Roku-RCP-commands.md |
 | **FTP radio recording** | "FTP Radio recording ON" and "OFF" messages, and the hidden commands `ftpsettings` and `ftpaudiorec` (not available on the M2000 tested) |
 | **Model names** | `M400`, `M500`, `M1000`, `M1001`, `M2000`, `R1000` and `MR100`, each with its own icon file (`/M1000icon.gif` and so on) |
+
+### 5a. SlimServer / Squeezebox client, in detail (20 December 2026)
+
+The SoundBridge contains a complete SlimServer client &mdash; the software that was later renamed SqueezeCenter, then Squeezebox Server, and today **Logitech Media Server (LMS)**. In firmware 3.0.44 it is a first-class music source, not a leftover. All of the following is read from the code and the message table.
+
+- **A live source type.** `slim` is one of the enumerated playback sources, parsed in `fn_11a0ba` alongside `daap` (iTunes sharing), `upnp`, `radio`, `flash` and `linein`, each mapped to its own capability bit (`daap`=1, `upnp`=2, `slim`=4, `radio`=8&nbsp;&hellip;). It has its own name-lookup function (`fn_118508`) like every other source. Nothing marks it deprecated, unsupported or disabled.
+- **Discovery.** `SlimDiscoMan` ("Slim discovery manager") broadcasts a UDP request to find servers on the LAN (`SlimDiscoMan::BroadcastDiscover`); a found server is shown as `SlimServer %s`.
+- **Protocol: slimproto on TCP port 3483.** The port `0xd9b` (3483) is loaded right next to the connect code. The protocol command tags present as strings are **`HELO`** (player&rarr;server hello), **`STAT`** (player status), **`strm`** (the server's stream command), **`vfdc`** (server-pushed display frames &mdash; the unit can render the server's own display output, as a Squeezebox does) and **`i2cc`** (the classic Squeezebox volume/I2C control). This is a genuine player implementation, not a token stub.
+- **The client.** A `SqueezeClient` object drives the session; `SlimVolume` syncs the server's `mixer volume`, and `playlist shuffle` is handled. Connection state is surfaced to the user with `SR_SLIM_NO_CONTACT_FORMAT` ("Trying to contact %s"), `SR_SLIM_NO_CONNECT_FORMAT` ("Couldn't connect to %s!") and `SR_SLIM_LOST_FORMAT` ("Lost connection to %s").
+- **Chosen server is remembered.** The `SB_SETTINGS` keys `SLIM_SQUEEZE_REV` and a companion value persist the selected server/revision across reboots (`fn_17d4ca`).
+- **Minimum server version 5.** On connection trouble the unit shows `SR_SLIM_VERSION5`: **"Verify server is version 5 or greater."** This is a *floor*, not a ceiling &mdash; see the compatibility note below.
+- **Server-driven firmware upgrade (`FakeSlimUpgrader`).** A dedicated sub-feature handles the Squeezebox firmware-upgrade handshake. It is detailed in [section 5b](#5b-the-fakeslimupgrader-20-december-2026) below.
+
+### 5b. The `FakeSlimUpgrader` (20 December 2026)
+
+This is one of the more interesting corners of the Slim client. It is a small C++ class &mdash; a constructor, `fn_0828d8`, and a UI/state machine, `fn_082a36` (the largest function in the cluster, 1,532 bytes) &mdash; reachable from exactly one place, `fn_17c656`, on the Slim client path. The constructor stores the literal tag `"FakeSlimUpgrader"` into the object (the usual Roku logging/RTTI pattern).
+
+**What `fn_082a36` does, from the disassembly ([main-annotated.txt:220718](disasm/main-annotated.txt#L220718)):**
+
+1. Reads a stored connection/capability value (`fn_073a94`); when it equals `4` &mdash; the **`slim` capability bit** &mdash; it enters this mode. So the screen only appears on the Slim path.
+2. Shows the two-line prompt from `SR_SLIM_UP_BEGIN_L1`/`L2`: *"If the Slim Server is requiring a software upgrade, press SELECT now."*
+3. Offers the choice (`SR_SLIM_UP_AUTO_L1`/`L2`): *"Press PLAY to start an automatic upgrade or SEARCH to enter a revision manually."*
+4. In manual mode it shows `SR_SLIM_UP_REV_PROMPT_FORMAT` &mdash; *"revision: %2d (arrow keys to change)"* &mdash; so the user **dials a revision number up and down**, then presses PLAY (`SR_SLIM_UP_REV_USE`).
+5. It then runs a **poll loop**: a ~10,000&nbsp;ms timeout (literal `0x2710`) checked about every 100&nbsp;ms (`0x64`), waiting for an internal state to reach one of two enum values (`0x1000b` / `0x10022`), while displaying `SR_SLIM_UP_RECONNECTING_FORMAT` *"Re-connecting at revision %d&hellip;"* and `SR_SLIM_UP_REV_FORMAT` *"(trying rev %d)"*.
+6. It ends on `SR_SLIM_UP_SUCCEEDED` *"Upgrade succeeded!"*, `SR_SLIM_UP_FAILED` *"Upgrade failed."*, or `SR_SLIM_UP_CANCELLED` / `SR_SLIM_UP_CANCEL`.
+
+**Why "Fake" (inference).** In the real Squeezebox world, SlimServer *pushes firmware to its players*: a Squeezebox reports its firmware revision in the `HELO`, and if the server has a newer image for that hardware it reflashes the player over slimproto &mdash; and a server may refuse to play to a player it considers stale. The SoundBridge is **not** a Squeezebox; it is a Roku running its own firmware and must never accept a Squeezebox image (that would brick it). The most plausible reading is therefore that the `FakeSlimUpgrader` **participates in the upgrade handshake so the server is satisfied, but never reflashes the unit** &mdash; the user-dialable "revision" being the number the device *claims* to the server, stepped manually until the server accepts the connection ("Re-connecting at revision %d…"). On that reading "Upgrade succeeded!" means the handshake was accepted, not that any Roku firmware changed.
+
+The name, the UI, and the gating on the `slim` capability bit are **proven from the file**; the specific claim that it spoofs a revision without reflashing is an **inference** &mdash; confirming it would require tracing the actual slimproto bytes the class emits, which has not been done. If the inference holds, this is a compatibility *aid* rather than a limitation: it exists so a SoundBridge keeps working against servers that expect upgradeable players, which reinforces the conclusion below that 3.0.44 is built to get along with the SlimServer/LMS family, not to shed it.
+
+**On compatibility, and "support was dropped in later firmware".** Everything above is for the single version in hand, **3.0.44**. Within it, SlimServer support is complete and enabled, and the only version requirement is a *minimum* of server&nbsp;5. Modern Logitech Media Server is version 7&ndash;9, i.e. far above that floor and a direct lineal descendant of SlimServer, so **nothing in this image indicates incompatibility with a current LMS** &mdash; the stated requirement is comfortably met, and slimproto stayed broadly backward-compatible. What this file *cannot* show is whether a **later** SoundBridge firmware removed the feature: only 3.0.44 is available here, so reports that Slim support was dropped in a later build can be neither confirmed nor denied from this image. They would describe a different build, or possibly refer to the separate online "SqueezeNetwork" service rather than a local server. (**Note:** actually connecting a SoundBridge to a current LMS has not been tested here; this is an assessment of the firmware, not a live interoperability check.)
 
 ## 6. The unit's built-in web server
 
