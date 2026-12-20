@@ -1,12 +1,16 @@
 # SoundBridge Wi-Fi hardware research
 
 These are historical manufacturer statements, not hardware inspections.
-The exact chip, card manufacturer and part number have not been established.
 
 *Update 17 December 2026:* the firmware carries Wi-Fi firmware for the Philips
 BGW200 and BGW211 modules and for Agere Hermes II chips (used in CompactFlash
 Wi-Fi cards); see [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 5. That shows what the
 software supports, not which chip a given unit or card has.
+
+*Update 20 December 2026:* the bundled CompactFlash card has now been identified
+from external sources as the **USI CF-B-AG-01**, an Agere Hermes-II 802.11b card.
+This closes the gap between the firmware's `ID_AGERE_MICROCODE` resources and the
+physical hardware. See [The CompactFlash Wi-Fi card](#the-compactflash-wi-fi-card-usi-cf-b-ag-01) below.
 
 ## Physical hardware
 
@@ -25,6 +29,51 @@ software supports, not which chip a given unit or card has.
   identify a chipset or establish the radio's physical implementation.
 - **M400/M400PX:** no manufacturer source identifying the Wi-Fi hardware
   was established in this search.
+
+## The CompactFlash Wi-Fi card: USI CF-B-AG-01
+
+The CompactFlash Wi-Fi card that shipped with the M500, M1000 and M2000 is
+marked **CF-B-AG-01**. External sources identify it as follows (web research,
+20 December 2026; these are third-party listings and regulatory filings, not a
+hardware inspection of our own card):
+
+- **Manufacturer:** Universal Scientific Industrial (USI). Retail and parts
+  listings give the part number as "USI CF-B-AG-01" and associate it with Roku
+  SoundBridge model number SB1001.
+- **Chipset:** **Agere Hermes-II**, 802.11b, 11 Mbps, in a CompactFlash Type-I
+  form factor. The FCC filing names the product the "USI WLAN **H2** CF Card" —
+  "H2" being Hermes-II. [HPC:Factor](https://www.hpcfactor.com/hcl/detail.asp?hcdid=609)
+  independently lists the Roku SoundBridge CF card as using an Agere chipset.
+- **FCC ID:** `IXMCF-B-AG-01`. The FCC test report (applicant Universal
+  Scientific Industrial Co., Ltd.) is dated 25 June 2003, with testing earlier
+  that month — consistent with the mid-2000s SoundBridge era.
+- **Reading the part code:** `CF` CompactFlash · `B` 802.11b · `AG` Agere ·
+  `01` revision. The sibling `CF-B-AG-02` is a later revision of the same design
+  (also used in Psion handhelds).
+- **Capabilities (period sources):** 802.11b only, backward-compatible with
+  802.11g networks. Early reviews note no 802.11g and no encryption beyond WEP
+  on the card itself; WPA on SoundBridge came later and depended on software
+  version (see below). Approved for use in the USA and Canada.
+- **Fitting (from the user manual):** insert into the CF slot on the left side,
+  Roku label and the two status lights facing away from the user, with gentle
+  pressure. Use either the Wi-Fi card **or** wired Ethernet, never both at once.
+
+**Why this matters for the firmware.** This is the physical counterpart of the
+`ID_AGERE_MICROCODE_1`–`_4` resources. The firmware holds a four-part Agere
+"Hermes II" image containing the string `HERMES 2` and the driver banner
+"Agere Systems WaveLAN 802.11 END Driver v1.1.0" ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md),
+section 8). On start-up the main program detects an Agere CF card, feeds it that
+image once, and frees it. So a unit using the CF-B-AG-01 runs the Agere microcode
+from `update.rok`; the built-in Philips BGW200/BGW211 paths are for units with an
+on-board radio instead of the CF card.
+
+Sources (third-party, for reference): the card's
+[HPC:Factor hardware entry](https://www.hpcfactor.com/hcl/detail.asp?hcdid=609),
+a [techinfodepot wiki page for USI CF-B-AG-01](https://techinfodepot.shoutwiki.com/wiki/USI_CF-B-AG-01),
+the [FCC filing for IXMCF-B-AG-01](https://fcc.report/FCC-ID/IXMCF-B-AG-01/349110.pdf),
+and the [SoundBridge Wikipedia article](https://en.wikipedia.org/wiki/SoundBridge)
+for the 802.11b/g note. Listings (eBay, retailers) corroborate the SB1001
+association but are not durable references.
 
 ## Security qualifications
 
