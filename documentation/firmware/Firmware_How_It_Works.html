@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the SoundBridge firmware works (3.0.44)</title>
+<style>
+:root{
+  --bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+  --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;--good:#7ee081;--warn:#ff9f6b;--bad:#ff7a8a;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.mono{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.92em}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1400px;margin:0 auto;min-height:100vh}
+/* nav */
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:24px 14px 40px;border-right:1px solid var(--line)}
+nav .brand{font-weight:700;font-size:15px;letter-spacing:.2px;margin:0 0 2px}
+nav .ver{color:var(--muted);font-size:12px;margin:0 0 18px}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px;font-size:13.5px;border-left:2px solid transparent}
+nav a:hover{color:var(--text);background:var(--panel)}
+nav a.on{color:var(--text);background:var(--panel);border-left-color:var(--accent)}
+nav .grp{color:#5f6775;font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin:16px 0 4px 10px}
+main{padding:30px 34px 90px;max-width:980px}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:.2px}
+h2{font-size:21px;margin:46px 0 8px;padding-top:8px;scroll-margin-top:14px}
+h3{font-size:16px;margin:24px 0 6px}
+.lede{color:var(--muted);max-width:74ch;font-size:16px}
+p{max-width:74ch}
+section{border-top:1px solid var(--line);margin-top:30px}
+section:first-of-type{border-top:0;margin-top:22px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:13px 16px;margin:16px 0;max-width:74ch}
+.note.warn{border-left-color:var(--accent2)}
+.note.key{border-left-color:var(--good)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;vertical-align:middle;margin-left:6px}
+.tag.c{background:rgba(126,224,129,.16);color:var(--good)}
+.tag.i{background:rgba(255,207,107,.16);color:var(--accent2)}
+.tag.x{background:rgba(255,122,138,.16);color:var(--bad)}
+.legendrow{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.legendrow b{color:var(--text)}
+/* file bar */
+.filebar{display:flex;height:52px;border-radius:8px;overflow:hidden;border:1px solid #0b0c0e;background:#0b0c0e;gap:1px;margin:16px 0 6px}
+.filebar button{border:0;margin:0;padding:0 8px;color:#0b0c0e;font:600 12px/1.1 system-ui;cursor:pointer;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
+.filebar button small{font-weight:500;opacity:.8;font-size:10.5px}
+.filebar button:hover{filter:brightness(1.15)}
+.filebar button.sel{box-shadow:inset 0 0 0 3px #fff}
+/* flow */
+.flow{display:flex;flex-direction:column;gap:0;margin:18px 0 0}
+.step{position:relative;padding-left:46px;padding-bottom:18px}
+.step:not(:last-child)::before{content:"";position:absolute;left:17px;top:30px;bottom:-4px;width:2px;background:var(--line)}
+.dot{position:absolute;left:6px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--panel2);border:2px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;z-index:1}
+.step.decision .dot{border-color:var(--accent2);color:var(--accent2);border-radius:5px;transform:rotate(45deg)}
+.step.decision .dot span{transform:rotate(-45deg)}
+.stepcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stephead{width:100%;text-align:left;border:0;background:none;color:var(--text);cursor:pointer;padding:12px 15px;display:flex;align-items:center;gap:10px;font:inherit}
+.stephead:hover{background:var(--panel2)}
+.stephead .ti{font-weight:600;font-size:15px;flex:1}
+.stephead .ch{color:var(--muted);transition:transform .15s;font-size:13px}
+.stepcard.open .ch{transform:rotate(90deg)}
+.stepbody{display:none;padding:2px 15px 15px;border-top:1px solid var(--line);color:var(--muted)}
+.stepcard.open .stepbody{display:block}
+.stepbody p{margin:10px 0}
+.stepbody b{color:var(--text)}
+.branch{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
+.branch .b{flex:1 1 200px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13.5px}
+.branch .b .h{color:var(--accent2);font-weight:600;font-size:12px;margin-bottom:3px}
+/* explorer */
+.explorer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.ctrl label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px;text-transform:uppercase;letter-spacing:.4px}
+.ctrl select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;cursor:pointer}
+.ctrl select:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.out{margin:18px 0 0;display:grid;gap:10px}
+.outrow{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 14px}
+.outrow .k{color:var(--muted);font-size:13px}
+.outrow .v{font-size:14px}
+.outrow .v b{color:var(--accent)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line);margin:2px 4px 2px 0}
+.pill.on{border-color:var(--good);color:var(--good)}
+.pill.off{opacity:.5;text-decoration:line-through}
+.v .why{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+/* reference / accordion */
+.acc{border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden;background:var(--panel)}
+.acc>summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+.acc[open]>summary::before{transform:rotate(90deg)}
+.acc>summary:hover{background:var(--panel2)}
+.accbody{padding:4px 18px 16px;color:var(--muted)}
+.accbody b{color:var(--text)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+td b{color:var(--text)}
+ul{max-width:74ch}
+li{margin:4px 0}
+.foot{margin-top:50px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px 70px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav id="toc">
+  <p class="brand">SoundBridge Firmware</p>
+  <p class="ver">update.rok · version 3.0.44 · explained</p>
+  <div class="grp">Start here</div>
+  <a href="#intro">Overview</a>
+  <a href="#file">What is in the file</a>
+  <div class="grp">Interactive</div>
+  <a href="#boot">How it boots</a>
+  <a href="#decide">What it decides to show</a>
+  <a href="#update">How an update is installed</a>
+  <div class="grp">Reference</div>
+  <a href="#resources">The 137 resources</a>
+  <a href="#fonts">Fonts &amp; the display</a>
+  <a href="#audio">Audio decoders</a>
+  <a href="#wifi">Wi-Fi firmware</a>
+  <a href="#memory">Memory map</a>
+  <a href="#drm">Copy protection</a>
+  <a href="#known">Known &amp; unknown</a>
+  <a href="#m2000">The M2000 question</a>
+</nav>
+
+<main>
+<h1>How the SoundBridge firmware works</h1>
+<p class="lede">A plain-language tour of <span class="mono">update.rok</span> version 3.0.44 &mdash; the single file that holds everything a Roku SoundBridge needs to run. It covers what the file contains, how the device boots from it, how it decides what to put on screen, and how a software update is installed. Everything here was read from the file itself; nothing was run on a unit.</p>
+
+<div class="note">
+This page is a companion to the detailed notes in the same folder (for example <span class="mono">MAIN-DISASSEMBLY.md</span>, <span class="mono">UPDATER-FINDINGS.md</span> and <span class="mono">LOADER-IMAGE.md</span>) and to the storage map <a href="Firmware_Map.html">Firmware_Map.html</a>. Where a finding is proven from the code it is marked <span class="tag c">confirmed</span>; where it is a reasoned deduction it is marked <span class="tag i">inferred</span>.
+</div>
+
+<section id="intro">
+<h2>Overview</h2>
+<p>A SoundBridge is a small network music player from the mid-2000s. Its entire program lives in flash memory, and the whole thing is shipped as one file, <span class="mono">update.rok</span>. That file is not a simple program image: it is a small container holding several parts &mdash; a tiny start-up <b>loader</b>, the compressed <b>main program</b>, a bundle of <b>resources</b> (fonts, pictures, text, Wi-Fi firmware), and a checksum at the very end.</p>
+<p>When you install an update, the device checks the file, erases its flash chip and writes the new copy in. When you switch the device on, a loader unpacks the main program into memory and starts it. The main program then reaches into the resource bundle by name for whatever it needs &mdash; a font for your language, the right start-up logo, the firmware for whichever Wi-Fi chip is fitted.</p>
+<p>The three interactive sections below walk through those processes. The reference sections underneath go part by part.</p>
+</section>
+
+<section id="file">
+<h2>What is in the file</h2>
+<p>The file is a sequence of chunks. Each chunk starts with a 10-byte header. Click a block to see what it holds. (For the exact byte offsets and a to-scale picture, see <a href="Firmware_Map.html">Firmware_Map.html</a>.)</p>
+<div class="filebar" id="filebar" role="tablist" aria-label="File layout"></div>
+<div class="legendrow"><span><b>Tip:</b> the widths here are schematic, not to scale.</span></div>
+<div class="stepcard open" style="margin-top:14px"><div class="stepbody" id="fileinfo" style="display:block;border-top:0;padding-top:12px"></div></div>
+</section>
+
+<section id="boot">
+<h2>How it boots <span class="tag c">from the code</span></h2>
+<p>From power-on to a usable screen. Diamonds <span style="color:var(--accent2)">◆</span> are decision points. Click any step for detail.</p>
+<div class="flow" id="bootflow"></div>
+</section>
+
+<section id="decide">
+<h2>What it decides to show</h2>
+<p>Much of what appears on screen is chosen at run time from a few conditions. Change the settings below to see what the firmware would do. These rules are read directly from the program code.</p>
+<div class="explorer">
+  <div class="ctrls">
+    <div class="ctrl"><label for="e-lang">Menu language</label>
+      <select id="e-lang">
+        <option value="en">English</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="es">Spanish</option>
+        <option value="it">Italian</option>
+        <option value="nl">Dutch</option>
+        <option value="jpn">Japanese</option>
+        <option value="chs">Chinese (Simplified)</option>
+        <option value="cht">Chinese (Traditional)</option>
+        <option value="kor">Korean</option>
+      </select></div>
+    <div class="ctrl"><label for="e-disp">Display height</label>
+      <select id="e-disp">
+        <option value="16">Short (16 px, one text line)</option>
+        <option value="32">Tall (32 px, e.g. M2000)</option>
+      </select></div>
+    <div class="ctrl"><label for="e-oem">Brand</label>
+      <select id="e-oem">
+        <option value="roku">Roku</option>
+        <option value="evesham">Evesham (M-bridge)</option>
+      </select></div>
+    <div class="ctrl"><label for="e-wifi">Wi-Fi hardware</label>
+      <select id="e-wifi">
+        <option value="bgw211">Philips BGW211 (built-in)</option>
+        <option value="bgw200">Philips BGW200 (built-in)</option>
+        <option value="agere">Agere CompactFlash card</option>
+        <option value="atmel">Atmel CompactFlash card</option>
+        <option value="none">None detected</option>
+      </select></div>
+  </div>
+  <div class="out" id="e-out"></div>
+</div>
+<div class="note">The language and display rules decide only which choices the <b>Text Size</b> menu offers and which characters can be drawn. The font actually in use is a saved user setting, applied while the firmware runs, so a full screen-by-screen table cannot be read from the file.</div>
+</section>
+
+<section id="update">
+<h2>How an update is installed <span class="tag c">from the code</span></h2>
+<p>What happens between finding a new <span class="mono">update.rok</span> and the device rebooting on it. The pre-flight checks run in order; each has its own on-screen error if it fails.</p>
+<div class="flow" id="updateflow"></div>
+<div class="note warn"><b>Only two things are really checked before the flash is erased:</b> the file is not too big (at most 1,900,544 bytes) and its MD5 checksum matches. There is <b>no check of model, hardware, version number or internal structure</b>. The version number carried alongside the file is never compared, and the "a newer upgrade is available" state is never used. This matters for putting a chosen image onto a unit &mdash; the firmware will accept any correctly-sized, correctly-hashed file.</div>
+</section>
+
+<section id="resources">
+<h2>The 137 resources</h2>
+<p>After the main program, the file carries a named archive: an index (<span class="mono">DNIR</span>) of 137 entries, each naming one resource and pointing at its data, and each resource compressed on its own. The program asks for them by name, such as <span class="mono">ID_FONT_CJK_16</span>.</p>
+<details class="acc"><summary>Fonts &mdash; 16 bitmap fonts</summary><div class="accbody">
+<p>Including Latin (Zurich at several sizes, a fixed 8-pixel font), Japanese (Hirakata), and large Chinese fonts. The three CJK fonts alone (<span class="mono">CJK_16</span>, <span class="mono">CHT_14</span>, <span class="mono">CHS_14</span>) are 580,908 bytes &mdash; about a third of the whole image. The font format is fully decoded in <span class="mono">Firmware_Fonts.md</span>.</p></div></details>
+<details class="acc"><summary>Bitmaps &mdash; 105 pictures</summary><div class="accbody">
+<p>Logos, icons and the progress animation, all 1-bit black-and-white. Each stores its width rounded up to a whole number of 8-pixel columns; the spare columns are zero padding the firmware never reads. All decoded pictures are in <span class="mono">Firmware_Graphics.md</span>.</p></div></details>
+<details class="acc"><summary>Text &mdash; 764 messages in 11 languages</summary><div class="accbody">
+<p>Every on-screen string, grouped by area (presets, the track-detail line, the first-run setup wizard, the standby clock, and so on). Korean is not among the covered scripts, so Korean characters show as empty boxes. Full detail in <span class="mono">Firmware_Strings.md</span>.</p></div></details>
+<details class="acc"><summary>Wi-Fi firmware &mdash; microcode for several radios</summary><div class="accbody">
+<p>Philips BGW200 (build 7.14.05.26.06, 26 May 2006) and BGW211 modules, and a four-part Agere "Hermes II" image for CompactFlash cards. See <a href="#wifi">Wi-Fi firmware</a> below.</p></div></details>
+<details class="acc"><summary>Other &mdash; demo script, certificates, protected items</summary><div class="accbody">
+<p>A text script for retail demo units; Apple and Windows Media certificates; and a handful of resources whose contents are deliberately scrambled or encrypted (see <a href="#drm">Copy protection</a>).</p></div></details>
+</section>
+
+<section id="fonts">
+<h2>Fonts &amp; the display</h2>
+<p>Fonts are grouped into <b>families</b>. The main display font is a user setting (the <b>Text Size</b> menu), which writes <span class="mono">SB_FONT_ID</span> and <span class="mono">SB_TWO_LINE_FONT_ID</span>. The menu always offers four fonts and adds two more only under certain conditions:</p>
+<ul>
+<li><b>The 8-pixel fixed font</b> is offered only for Western (non-CJK) menu languages, because it has no Japanese or Chinese characters. <span class="tag c">confirmed</span></li>
+<li><b>The 32-pixel font</b> is offered only on displays tall enough to show it &mdash; a height value of 4 rows (32 pixels), which fits a tall display like the M2000's. <span class="tag i">inferred</span></li>
+<li><b>Icons follow the chosen font:</b> a small, large or huge icon set is picked to match the measured font height.</li>
+<li><b>Any character no font in the family covers</b> (Korean, for instance) is drawn as an empty box.</li>
+</ul>
+<p>Use the <a href="#decide">explorer</a> above to see these rules in action.</p>
+</section>
+
+<section id="audio">
+<h2>Audio decoders</h2>
+<p>The program decodes several audio formats in software. Their lookup tables were matched against the published standards.</p>
+<details class="acc"><summary>MP3 <span class="tag c">confirmed against the MPEG standard</span></summary><div class="accbody">
+<p>A full Layer III decoder. Its 32 Huffman code tables, the scale-factor bands for all nine sample rates (including the 8&ndash;12 kHz "MPEG-2.5" rates), the n<sup>4/3</sup> requantisation table, the inverse-MDCT windows for all four block types, and the synthesis filter window all match the standard exactly.</p></div></details>
+<details class="acc"><summary>AAC <span class="tag c">confirmed against the AAC standard</span></summary><div class="accbody">
+<p>Found at the very start of the program. Its per-sample-rate band tables, the scale-factor band edges and the TNS filter coefficients match ISO 14496-3.</p></div></details>
+<details class="acc"><summary>WMA <span class="tag i">partly matched</span></summary><div class="accbody">
+<p>The critical-band frequencies, the LSP codebook, the sine/cosine tables and the 15 ASF object GUIDs (the markers used to navigate a <span class="mono">.wma</span> file, including the Content Encryption object) are identified. The Huffman tables are stored in a form unlike the public FFmpeg tables, so this is probably Microsoft's own decoder.</p></div></details>
+<details class="acc"><summary>Sample-rate converter <span class="tag c">confirmed</span></summary><div class="accbody">
+<p>Ten coefficient blocks, one for each supported input rate from 8 kHz to 96 kHz (about 97 KB in total). The code picks a block by input rate; the output rate can be anything. Any other input rate stops with an assertion.</p></div></details>
+</section>
+
+<section id="wifi">
+<h2>Wi-Fi firmware</h2>
+<p>The SoundBridge can use one of several wireless parts, and the file carries firmware for each. On start-up the program works out which is fitted and loads the matching firmware; if that firmware is missing, only that radio stays off and the rest of the device carries on.</p>
+<table>
+<tr><th>Hardware</th><th>What is loaded</th><th>How</th></tr>
+<tr><td><b>Philips BGW211</b></td><td>235 KB ARM image, a chain of 63 load records (each with a length, type and load address)</td><td>Over the chip's SPI port; the program then waits for the module to report its firmware is running</td></tr>
+<tr><td><b>Philips BGW200</b></td><td>A small ARM start-up program (the "parser") then the 112 KB main image (build dated 26 May 2006)</td><td>Over SPI; the parser's bytes are sent in swapped pairs first</td></tr>
+<tr><td><b>Agere CF card</b><br><span class="mono" style="font-size:.85em;color:var(--muted)">USI CF-B-AG-01</span></td><td>One Agere "Hermes II" image split into four resources &mdash; the firmware counterpart of the 802.11b CompactFlash card bundled with the M500/M1000/M2000</td><td>Through the Agere driver, sent once then freed</td></tr>
+<tr><td><b>Atmel CF card</b></td><td>Nothing &mdash; the card carries its own firmware</td><td>Recognised but not loaded from this file</td></tr>
+</table>
+<p>The program tells a BGW211 from a BGW200 by reading one of the module's registers.</p>
+</section>
+
+<section id="memory">
+<h2>Memory map of the main program</h2>
+<p>Once unpacked, the main program fills a known layout. Every region has now been identified.</p>
+<table>
+<tr><th>What</th><th>Contents</th></tr>
+<tr><td><b>Code</b></td><td>The program itself, fully disassembled</td></tr>
+<tr><td><b>Global data</b></td><td>The program's variables and C++ method tables</td></tr>
+<tr><td><b>Decoder tables</b></td><td>The MP3, AAC and WMA tables and the sample-rate-converter coefficients described above</td></tr>
+<tr><td><b>Encryption tables</b></td><td>Standard AES tables, belonging to the copy-protection code</td></tr>
+<tr><td><b>Zeroed data</b></td><td>A block of variables that start at zero, stored in full</td></tr>
+<tr><td><b>On-chip code</b></td><td>3.4 KB copied into the processor's fast on-chip memory</td></tr>
+</table>
+</section>
+
+<section id="drm">
+<h2>Copy protection <span class="tag i">mechanism only</span></h2>
+<p>The firmware contains content-protection code for playing protected iTunes (AAC) and Windows Media (WMA) music. How it is wired is documented; the keys themselves were deliberately <b>not</b> recovered, because that would be defeating the protection rather than understanding it.</p>
+<p>In outline: the bytes of three ordinary-looking resources are quietly collected into one buffer during normal start-up. A single routine on the music-playback path later reads that buffer back, together with a resource whose name is stored scrambled, and assembles a device key or certificate from the scattered pieces &mdash; so that no single part of the file holds it in the clear. A separate manufacturing password gates the hidden engineering commands; the program stores only the password's checksum, not the password. In both cases the mechanism is known and the secret is not, and the secret is withheld by design.</p>
+<div class="note">None of this copy-protection code has anything to do with installing firmware or fitting it into flash. It all runs at music-playback time.</div>
+</section>
+
+<section id="known">
+<h2>What is known, and what is not</h2>
+<h3>Settled from the file</h3>
+<ul>
+<li>The complete file layout and every chunk header.</li>
+<li>The whole main program, disassembled and annotated, with every data region identified.</li>
+<li>All 137 resources: fonts, bitmaps, text, Wi-Fi firmware, decoders.</li>
+<li>The boot sequence, the OEM-logo choice, and the font/display decisions.</li>
+<li>The update checks: only size and MD5 are verified before the flash is erased.</li>
+</ul>
+<h3>Left alone on purpose</h3>
+<ul>
+<li>The copy-protection keys, the scrambled resource names, the AES key material and the manufacturing password &mdash; mechanism documented, secrets not recovered.</li>
+</ul>
+<h3>Cannot be answered from this file</h3>
+<ul>
+<li>Which C++ class each method table belongs to (the program stores no class names).</li>
+<li>A full screen-by-screen font table (the font in use is chosen while the firmware runs).</li>
+<li>What writes the "safe mode" marker (that lives on a separate 512 KB boot chip, not in this file).</li>
+</ul>
+</section>
+
+<section id="m2000">
+<h2>The M2000 question</h2>
+<p>The practical goal behind this work is getting a newer image onto an M2000, which has a 2 MB flash chip. Two findings bear on it directly:</p>
+<ul>
+<li><b>The updater is permissive.</b> It checks only size and MD5 &mdash; no model or version gate &mdash; so a correctly-built, correctly-sized file would be accepted.</li>
+<li><b>But this file is too big.</b> At its full size it is about 492,932 bytes over the 1,900,544-byte limit. Dropping the large CJK fonts would bring it to roughly 1,812,600 bytes, under the limit &mdash; and every resource loader was shown to cope cleanly when a resource is missing.</li>
+</ul>
+<p>What this file alone cannot settle is where the resource bundle ends up on the unit, and whether this build runs on M2000 hardware at all. Those need either an older update file built for the M2000 to compare against, or a direct read of an M2000's flash. That remains the real next step.</p>
+<div class="note warn">This is a description of what the firmware does, not a recommendation to flash any particular file to a device. Writing the wrong image to flash can leave a unit unusable.</div>
+</section>
+
+<p class="foot">Generated from the reverse-engineering notes in this folder, SoundBridge firmware 3.0.44. All findings read from <span class="mono">update.rok</span>; nothing was run on hardware. Open this file in any browser &mdash; it needs no internet connection.</p>
+</main>
+</div>
+
+<script>
+/* ---------- file layout bar ---------- */
+const FILE=[
+ {n:"Header",c:"#62f2e0",s:"first 10 bytes + fields",d:"<b>The first chunk header.</b> It points at where the main program chunk begins and records the top of memory the loader is allowed to use. Tagged <span class='mono'>MODE1RUN</span> (the Roku tags are written back-to-front in the file)."},
+ {n:"Loader",c:"#8fb4ff",s:"tiny start-up program",d:"<b>The loader.</b> A small program that runs first at power-on. It unpacks the main program into memory, draws the start-up logo and then hands over. It is the part that chooses the Roku or Evesham logo."},
+ {n:"Main program",c:"#ffcf6b",s:"compressed, ~1.6 MB",d:"<b>The firmware itself</b>, stored compressed (zlib). The header records its size and two checksums (of the compressed and the uncompressed forms). This is everything the device runs once it is up."},
+ {n:"Resources",c:"#7ee081",s:"137 named items",d:"<b>The resource bundle:</b> an index of 137 named entries followed by each resource compressed on its own &mdash; fonts, pictures, text, Wi-Fi firmware and more. The program fetches these by name."},
+ {n:"MD5",c:"#ff9f6b",s:"26-byte trailer",d:"<b>The checksum trailer.</b> A short record ending in an MD5 digest. The updater uses it (or a whole-file MD5) to confirm the file arrived intact before erasing the flash."},
+];
+const fb=document.getElementById('filebar'),fi=document.getElementById('fileinfo');
+const widths=[7,11,48,30,4];
+FILE.forEach((b,i)=>{
+  const el=document.createElement('button');
+  el.style.background=b.c;el.style.flex=widths[i]+" 1 0";el.setAttribute('role','tab');
+  el.innerHTML="<span>"+b.n+"</span><small>"+b.s+"</small>";
+  el.onclick=()=>{document.querySelectorAll('#filebar button').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');fi.innerHTML=b.d;};
+  fb.appendChild(el);
+});
+document.querySelector('#filebar button').click();
+
+/* ---------- boot flow ---------- */
+const BOOT=[
+ {t:"Power on",d:"<p>The SoundBridge has <b>two</b> flash chips: a small 512 KB boot chip and the 2 MB main flash that holds this firmware. The boot chip (which also provides a 'safe mode' fallback) is not part of <span class='mono'>update.rok</span>. Control passes to the loader held at the front of the main image.</p>"},
+ {t:"The loader sets up memory",d:"<p>The loader reserves a working area high in memory to unpack into, and notes where the compressed main program sits. It checks that the unpacking area starts above where the finished program will end, so the two never overlap.</p>"},
+ {t:"Choose the start-up logo",dec:true,d:"<p>The loader reads the last 256 bytes of flash &mdash; a small settings block &mdash; into memory and looks for an OEM brand name.</p>",branch:[{h:'Brand is \u201cEvesham\u201d',t:"Show the 492-byte \u201cM-bridge\u201d logo (Evesham Technology's badge of the SoundBridge)."},{h:'Anything else',t:"Show the standard 254-byte Roku logo."}]},
+ {t:"Unpack the main program",d:"<p>The loader decompresses the main program from flash into memory and verifies it against two stored checksums &mdash; one for the compressed data and one for the result. A mismatch means a corrupt image and the device will not start normally.</p>"},
+ {t:"Copy the program into place",d:"<p>The unpacked image is a chain of small records in the processor's standard boot format. Each record says <i>put this many bytes at this address</i>, with flags for 'skip this one' and 'this is the last'. The loader copies program code and its starting data into memory, blanks a region of variables, and loads a small piece of code into the processor's fast on-chip memory. Then it jumps to the program's entry point.</p>"},
+ {t:"The main program starts",d:"<p>The real firmware is now running. One of its first jobs is to open the resource bundle &mdash; the named archive at the end of the file &mdash; so it can fetch fonts, pictures and text on demand.</p>"},
+ {t:"Load fonts, pictures and text",d:"<p>Fonts are read into their families, the bitmaps and the 764 text strings are made available. If any one font resource is missing it is simply left out of its family and start-up carries on &mdash; the firmware is tolerant of missing resources.</p>"},
+ {t:"Detect the Wi-Fi hardware",dec:true,d:"<p>The program works out which wireless part is fitted and loads its firmware (see the <a href='#wifi'>Wi-Fi</a> section). If the matching firmware is absent, only that radio stays off.</p>",branch:[{h:"Built-in Philips module",t:"Reads a module register to tell a BGW211 from a BGW200, then sends the right firmware over SPI."},{h:"CompactFlash card",t:"An Agere card is fed its four-part image; an Atmel card already has its own firmware."}]},
+ {t:"Decide what to display",dec:true,d:"<p>With everything loaded, the firmware settles what to put on screen &mdash; the right fonts for the language, icons sized to the font, and the saved user settings. Use the <a href='#decide'>explorer</a> to see these rules.</p>"},
+ {t:"Ready",d:"<p>The home screen appears and the device is usable.</p>"},
+];
+const bf=document.getElementById('bootflow');
+BOOT.forEach((s,i)=>{
+  const step=document.createElement('div');step.className="step"+(s.dec?" decision":"");
+  let branch="";
+  if(s.branch){branch="<div class='branch'>"+s.branch.map(b=>"<div class='b'><div class='h'>"+b.h+"</div>"+b.t+"</div>").join("")+"</div>";}
+  step.innerHTML="<div class='dot'><span>"+(s.dec?"?":(i+1))+"</span></div>"+
+    "<div class='stepcard'><button class='stephead'><span class='ti'>"+s.t+"</span><span class='ch'>&#9654;</span></button>"+
+    "<div class='stepbody'>"+s.d+branch+"</div></div>";
+  bf.appendChild(step);
+  const card=step.querySelector('.stepcard');
+  step.querySelector('.stephead').onclick=()=>card.classList.toggle('open');
+});
+bf.querySelector('.stepcard').classList.add('open');
+
+/* ---------- update flow ---------- */
+const UPDATE=[
+ {t:"Find a new file",d:"<p>The device looks for an update in two ways: it scans each mounted storage volume (SD, CompactFlash, internal) for a file named <span class='mono'>UPDATE.ROK</span> in the root, or it fetches one over the network using details from the update server (address, version, checksum, size).</p>"},
+ {t:"Setup complete?",dec:true,d:"<p>If the one-time initial setup has not been done, the update is refused with <i>\u201cinitial setup required\u201d</i>.</p>"},
+ {t:"Nothing else in progress?",dec:true,d:"<p>Refused if an upgrade is already running, or if the device is waiting to reboot after one, or if a music server is currently connected.</p>"},
+ {t:"Details present? (network only)",dec:true,d:"<p>For a network update the address, checksum and size must all be present. The <b>version number is carried but never compared.</b></p>"},
+ {t:"Small enough?",dec:true,d:"<p>The file must be at most <b>1,900,544 bytes</b>. Otherwise the update fails here.</p>"},
+ {t:"Checksum matches?",dec:true,d:"<p>The file's MD5 is compared with the expected value (a whole-file MD5 for a network update, or the digest in the file's own trailer for a card update). This is the last gate before anything is erased.</p>"},
+ {t:"Erase the flash",d:"<p>With the checks passed, the main flash chip is erased. From here the old firmware is gone.</p>"},
+ {t:"Write the new image",d:"<p>The new file is written into flash (\u201cburning\u201d).</p>"},
+ {t:"Verify the flash",d:"<p>The written data is read back and checked.</p>"},
+ {t:"Save extra data & reboot",d:"<p>Any additional data is saved, the update reports success, and the device restarts on the new firmware.</p>"},
+];
+const uf=document.getElementById('updateflow');
+UPDATE.forEach((s,i)=>{
+  const step=document.createElement('div');step.className="step"+(s.dec?" decision":"");
+  step.innerHTML="<div class='dot'><span>"+(s.dec?"?":(i+1))+"</span></div>"+
+    "<div class='stepcard'><button class='stephead'><span class='ti'>"+s.t+"</span><span class='ch'>&#9654;</span></button>"+
+    "<div class='stepbody'>"+s.d+"</div></div>";
+  uf.appendChild(step);
+  const card=step.querySelector('.stepcard');
+  step.querySelector('.stephead').onclick=()=>card.classList.toggle('open');
+});
+uf.querySelector('.stepcard').classList.add('open');
+
+/* ---------- decision explorer ---------- */
+const WESTERN=['en','fr','de','es','it','nl'];
+const LANGNAME={en:"English",fr:"French",de:"German",es:"Spanish",it:"Italian",nl:"Dutch",jpn:"Japanese",chs:"Chinese (Simplified)",cht:"Chinese (Traditional)",kor:"Korean"};
+function row(k,v){return "<div class='outrow'><div class='k'>"+k+"</div><div class='v'>"+v+"</div></div>";}
+function pill(label,on){return "<span class='pill "+(on?'on':'off')+"'>"+label+"</span>";}
+function updateExplorer(){
+  const lang=document.getElementById('e-lang').value;
+  const disp=document.getElementById('e-disp').value;
+  const oem=document.getElementById('e-oem').value;
+  const wifi=document.getElementById('e-wifi').value;
+  const western=WESTERN.includes(lang);
+  const out=[];
+
+  // logo
+  out.push(row("Start-up logo", oem==='evesham'
+    ? "<b>M-bridge logo</b> (492-byte Evesham badge)<span class='why'>The loader found the \u201cEvesham\u201d brand in the settings block.</span>"
+    : "<b>Roku logo</b> (254-byte standard logo)<span class='why'>No OEM brand set, so the default is used.</span>"));
+
+  // text size menu
+  let fonts = pill("Font 10",true)+pill("Font 11",true)+pill("Font 12",true)+pill("Font 14",true)
+    + pill("8-px fixed", western) + pill("32-px large", disp==='32');
+  let whyFonts = [];
+  whyFonts.push(western?"8-pixel font offered (Western language).":"8-pixel font hidden (no CJK glyphs, and this is a CJK language).");
+  whyFonts.push(disp==='32'?"32-pixel font offered (display is tall enough).":"32-pixel font hidden (display too short).");
+  out.push(row("Text Size menu", fonts+"<span class='why'>"+whyFonts.join(" ")+"</span>"));
+
+  // script coverage
+  let script;
+  if(lang==='kor') script="<b>Empty boxes for Korean</b><span class='why'>No font in the build covers Korean, so each character is drawn as an empty box.</span>";
+  else if(['jpn','chs','cht'].includes(lang)) script="<b>Large CJK font used</b><span class='why'>"+LANGNAME[lang]+" is drawn from the big CJK fonts (a third of the whole image).</span>";
+  else script="<b>Fully covered</b><span class='why'>"+LANGNAME[lang]+" uses the Latin fonts; every character has a glyph.</span>";
+  out.push(row("Script coverage", script));
+
+  // icons
+  out.push(row("Icons", (disp==='32'?"<b>Large/huge icon set</b>":"<b>Small icon set</b>")+"<span class='why'>The icon size follows the measured height of the chosen font.</span>"));
+
+  // wifi
+  const WIFI={
+    bgw211:"<b>BGW211 firmware</b> loaded over SPI<span class='why'>235 KB ARM image sent as 63 records; the device waits for the module to confirm it is running.</span>",
+    bgw200:"<b>BGW200 firmware</b> loaded over SPI<span class='why'>A small ARM \u201cparser\u201d (bytes swapped in pairs) then the 112 KB main image.</span>",
+    agere:"<b>Agere Hermes II</b> image sent<span class='why'>Four resources combined and fed once to the CompactFlash card (the USI CF-B-AG-01 that shipped with the M500/M1000/M2000).</span>",
+    atmel:"<b>Nothing loaded from this file</b><span class='why'>The Atmel card is recognised but carries its own firmware.</span>",
+    none:"<b>No radio started</b><span class='why'>Wired/other use only; the matching loader simply reports its firmware was not found and the rest of the device carries on.</span>"
+  };
+  out.push(row("Wi-Fi", WIFI[wifi]));
+
+  document.getElementById('e-out').innerHTML=out.join("");
+}
+['e-lang','e-disp','e-oem','e-wifi'].forEach(id=>document.getElementById(id).addEventListener('change',updateExplorer));
+updateExplorer();
+
+/* ---------- TOC active-section highlight ---------- */
+const links=[...document.querySelectorAll('#toc a')];
+const map={};links.forEach(a=>map[a.getAttribute('href').slice(1)]=a);
+const obs=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));const a=map[e.target.id];if(a)a.classList.add('on');}});
+},{rootMargin:"-10% 0px -80% 0px"});
+document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

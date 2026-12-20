@@ -117,6 +117,7 @@ The original `update.rok` was left unchanged.
 
 A second, independent analysis of the same file sits alongside the findings above. It decodes the fonts, bitmaps, message text and embedded services, and ends in an interactive map:
 
+- `Firmware_How_It_Works.html` — a plain-language guide to the whole image for a general reader, with an interactive boot flow, a "what it decides to show" explorer (language, display height, brand, Wi-Fi hardware) and the update/flash process. Self-contained; open it in a browser, no internet needed.
 - `Firmware_Map.html` — an interactive storage map of the update file: hover or click each block, open the main program and the 137 resources, see every resource by type with its picture, and compare the file with the flash limit. Open it in a browser (it uses `images/` and `bitmaps/` in this folder).
 - `Firmware_Notes.md` — the update process: shell commands, the update check, the size limit that rejects this file on the M2000.
 - `Firmware_Image_Format.md` — file layout, checksums, load address, sizes.
