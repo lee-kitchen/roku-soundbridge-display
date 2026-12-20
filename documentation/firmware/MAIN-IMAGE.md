@@ -97,7 +97,11 @@ The initializer also assigns model-specific fields through a second table,
 but their meanings have not been verified.
 
 Profile values 0 and 7 take another conditional path and both select `WMM`
-as the later label; what `WMM` means is unknown. A stored initial zero in the
+as the later label. *Answered 19 December 2026:* `WMM` is the **Wi-Fi Media
+Module**. The text resource has `SR_PRODUCT_NAME_WMM` = "Wi-Fi Media Module"
+and an empty `SR_MODEL_NAME_WMM`, alongside the other products (SoundBridge,
+SoundBridge Radio, miuro, and Evesham's "M-bridge"). It is presumably Roku's
+module for building into other makers' products. A stored initial zero in the
 image does not establish a device's runtime profile. No exact `M400PX` label
 or connection from this model-selection path to update acceptance has been
 found. In particular, this trace does not establish firmware compatibility,

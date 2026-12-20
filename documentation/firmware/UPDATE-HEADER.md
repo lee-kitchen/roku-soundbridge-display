@@ -18,11 +18,11 @@ Offset  Bytes
 | --- | --- | --- | --- |
 | `0x00–0x03` | `55 4b 4f 52` | ASCII `UKOR`; the main and resource sections begin with the same four bytes. | Directly observed |
 | `0x04–0x07` | `10 00 00 00` | Little-endian `0x10` (16). The loader reads 16 bytes after the 10-byte record header. | Supported by loader trace |
-| `0x08–0x09` | `10 00` | Little-endian `0x0010`; the main section has the same value at the corresponding position, while the resource section has `0x8010`. | Directly observed; purpose unknown |
+| `0x08–0x09` | `10 00` | Little-endian `0x0010`; the main section has the same value at the corresponding position, while the resource section has `0x8010`. *19 December 2026:* bit 15 marks the **last chunk**: the main program's chunk walker (`0x1792a0`) stops and reports "FAILED TO FIND RESOURCES IN FLASH" when it reaches a chunk with bit 15 set that is not the resources. The loader requires this first header's value to be exactly `0x0010` and the main chunk's to have bit 4 set (`0xFF1012`, `0xFF1100`). These are the Blackfin boot-stream flags: `0x0010` is **ignore this block** and `0x8000` **final block**. Every `UKOR` header is laid out as an ignored boot block, so a processor booting from offset 0 skips it ([LOADER-IMAGE.md](LOADER-IMAGE.md), "Evesham, 1.2.2 and the boot flags"). | Read from code; the boot-ROM reading is inferred from the format |
 | `0x0A–0x0D` | `4e 55 52 31` | ASCII `NUR1`; reversing these four bytes gives `1RUN`. | Directly observed |
 | `0x0E–0x11` | `45 44 4f 4d` | ASCII `EDOM`; reversing these four bytes gives `MODE`. Together with the preceding word this gives `1RUNMODE`. | Directly observed; tag semantics unknown |
 | `0x12–0x15` | `2e 80 00 00` | Little-endian `0x0000802E`. The loader uses this value as the offset for a subsequent flash read; it matches the next `UKOR` in this file. | Supported by loader trace and file bytes |
-| `0x16–0x19` | `00 00 ff 00` | Little-endian `0x00FF0000`. The loader uses it in bounds and memory-space calculations; its complete meaning remains unknown. | Supported by loader trace |
+| `0x16–0x19` | `00 00 ff 00` | Little-endian `0x00FF0000`. *19 December 2026:* the **top of the memory the loader may use to unpack the main program**, which is also the loader's own load address. It must be non-zero and at most 16 MB; the inflated program is staged just below it and the compressed data below that ([LOADER-IMAGE.md](LOADER-IMAGE.md), "What the loader checks at start-up"). | Read from the loader code |
 
 The existing extracted loader slice begins at `0x18`, **inside** the
 four-byte field at `0x16–0x19`. Candidate loader records begin at `0x1A`.

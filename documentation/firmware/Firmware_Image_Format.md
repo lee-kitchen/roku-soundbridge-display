@@ -43,7 +43,7 @@ After the tag come five 32-bit fields, then the zlib stream:
 
 | Field | Value | Meaning |
 |---|---|---|
-| 1 | 0x2ce014 = 2,940,948 | Most likely the program's memory footprint (**inferred**). It is 129,238 bytes more than the inflated size |
+| 1 | 0x2ce014 = 2,940,948 | End address of the program once loaded, code plus zeroed data. It is 129,238 bytes more than the inflated size. The loader keeps its unpacking area above it (**confirmed** from the loader code, [LOADER-IMAGE.md](LOADER-IMAGE.md)) |
 | 2 | 0x157e70 = 1,408,624 | Length of the zlib stream |
 | 3 | 0xbe074263 | CRC32 of the zlib stream (**confirmed**) |
 | 4 | 0x2ae73e = 2,811,710 | Inflated size |
@@ -121,7 +121,9 @@ All 137 resources, the loader and the main program are also saved as files in `d
 
 - **`IDR_DEMO_SCRIPT`** (6,755 bytes inflated): a UTF-8 text script for demo mode on retail demo units, with sections per model (`begin M500`, `begin M1000`, and so on).
 - **`ID_BGW200_PARSER_CODE`** (4,428 bytes inflated): starts with a repeating `40 f1 9f e5` pattern. That is the ARM instruction `ldr pc, [pc, #0x140]`, repeated like a vector table, so this looks like ARM code for the BGW200 Wi-Fi chip rather than Blackfin code (**inferred**).
+  - *Update 20 December 2026:* **confirmed** as a small ARM start-up program that runs at `0x26000` on the BGW200. The main program byte-swaps it and sends it over SPI before the microcode ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 8).
 - **Microcode resources** (`ID_*_MICROCODE`): not looked at beyond their sizes.
+  - *Update 20 December 2026:* how each is loaded, the Agere part headers and the BGW211 start-up handshake are in [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 8.
   - *Update 17 December 2026:* identified: Philips BGW200 build 7.14.05.26.06 (26 May 2006), BGW211 (11 July 2006), and Agere Hermes II images for CF Wi-Fi cards. `ID_BROADCOM_MICROCODE` and `ID_DECODER_MICROCODE` are packed. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), sections 4 and 5.
 
 ## What the main program contains
@@ -171,28 +173,20 @@ None of these has been tried on a unit. The firmware may fail if a resource it l
 
 - `ID_FONT_HANFORD_LCD_BITMAP` (608 bytes) and `ID_DECODER_MICROCODE` (1,760 bytes): near-random contents, and the code never looks them up by these plain names. They may be among the resource names the protected routine stores scrambled ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 4).
 - What the protected routine does with the three resources it collects (`ID_FONT_EXTENTS_ZURICH_32`, `ID_BITMAP_PROGRESS_ANIM`, `ID_BROADCOM_MICROCODE`). It looks like key handling, probably for the DRM certificates, and was deliberately not followed.
-- The extra 1 to 14 bytes after the pixel columns in 40 of the bitmaps.
-- Font header offsets 48 to 51 (for example `78 00 ff ff`). No font code reads them; 0x78 = 120 may be a design size in tenths of a point (a guess).
-- Several data areas inside the main program: the small table just after the code, about 118 KB of constant tables after the website, 16 KB of binary data, 168 KB of data tables, and the last 9.5 KB ([Firmware_Map.html](Firmware_Map.html) shows where).
-- The message groups `SR_PS_`, `SR_UP_`, `SR_SW_` and `SR_SM_` are not yet tied to a screen ([Firmware_Strings.md](Firmware_Strings.md)).
+- A few tables not matched to any standard: WMA's Huffman decoding tables (stored in a form unlike FFmpeg's), three WMA gain-style tables, two sparse AAC tables, the exact filter layout of the sample-rate converter blocks, and six random-looking WMA records left alone as possible DRM data ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 10). Which C++ class each method table belongs to cannot be found from this file, because the program stores no class names (section 8).
 
-**Format fields not explained**
+**Behaviour not fully traced** (the code is now readable: [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md))
 
-- Field 1 of the main program header (`0x2ce014`). It equals the end of the program in memory (the end of record 45), but whether it means a size, an end address or a memory requirement is not known ([MAIN-IMAGE.md](MAIN-IMAGE.md)).
-- In the first header, the `0x0010` value at offset 8 and the `0x00FF0000` value at offset `0x16` ([UPDATE-HEADER.md](UPDATE-HEADER.md)).
-- In the loader, the `Evesham` label, the `1.2.2` version string and exactly how safe mode is chosen ([LOADER-IMAGE.md](LOADER-IMAGE.md)).
-
-**Behaviour not yet traced** (the code is now readable: [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md))
-
-- What the 20 callers of `resource_find` do with an empty result when a resource other than a font is missing. The lookup itself is now known to fail safely ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 3); the callers' handling is what decides whether a trimmed image could work.
-- Which screens use which font family.
+- A complete table of which screen uses which font family. Font choices are stored on display objects at run time, often through virtual calls; what the code shows directly, including when families 1 and 3 are offered, is in section 1.
 
 **Needs a unit or another file**
+
+- What writes the safe-mode marker. Nothing in `update.rok` does; it is probably the 512 KB safe-mode boot chip, which is not in this file ([LOADER-IMAGE.md](LOADER-IMAGE.md)).
 
 - What the resources chunk is used for at install time and where it ends up on the unit, and so how the M2000's firmware fits in its 2 MB flash.
 - Whether the M1000 and M1001 accept this same image and what their size limits are.
 - Whether the image on the unit's chips matches this file byte for byte. A hardware read of the flash chips is the only way to check.
-- Whether the unit checks anything beyond the MD5 before flashing.
+- Whether the updater installed on a unit is the same code as the one in this file (the checks below are read from this file's code).
 
 ### Answered since this list was first written
 
@@ -200,7 +194,22 @@ None of these has been tried on a unit. The firmware may fail if a resource it l
 - **Font header bytes 2 and 3:** the widest character, and the width of the box drawn for a missing character. Offsets 12 and 14 are also known: the script code and the number of table entries ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 2).
 - **`ID_FONT_EXTENTS_ZURICH_32`:** not a font or size data. Its bytes are only collected for the protected routine, as are those of `ID_BITMAP_PROGRESS_ANIM` and `ID_BROADCOM_MICROCODE` (section 4 of the same document).
 - **Korean and other scripts:** no font covers them. The M2000 shows an empty box, and the code draws one for any character no font in the family has (section 1 of the same document, and [Firmware_Notes.md](Firmware_Notes.md)).
-- **Missing fonts:** a missing font resource is left empty and start-up carries on (section 3 of the same document).
+- **Missing fonts:** a missing font resource is left out of its family and start-up carries on (sections 3 and 3a of the same document).
+- **Missing resources of every kind** (19 December 2026): every caller of `resource_find` and of the bitmap loader was read. A missing bitmap is not drawn, a missing font is left out, a missing Wi-Fi microcode stops only that Wi-Fi module, and a missing certificate turns off its feature; only `IDR_SOUNDBRIDGE_STRINGS` is essential. Bitmaps total 3.4 KB, so only dropping the three CJK fonts (581 KB) would bring the file under the 2 MB chip's limit ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 3a).
+- **What checks a rebuilt resources chunk** (19 December 2026): not the loader, which reads only the first header and the main chunk (tags, sizes, memory bounds, both CRC32s). The main program finds the resources by walking the chunk headers and checks only the tags, the index's tag, version and count, and each resource's inflated size (a wrong size is an assertion failure). The resources chunk's CRC32 is never checked on the unit ([LOADER-IMAGE.md](LOADER-IMAGE.md), "What the loader checks at start-up"; [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 3b).
+- **Header fields** (19 December 2026): field 1 of the main header (`0x2ce014`) is the end of the loaded program; the loader keeps its unpacking area above it. `0x00FF0000` in the first header is the top of the memory the loader may use. Bit 15 of a chunk's control value marks the last chunk ([UPDATE-HEADER.md](UPDATE-HEADER.md)).
+- **The `SR_` message groups** (19 December 2026): `SR_PS_` presets, `SR_UP_` the format line of a track's details, `SR_SW_` the first-run setup wizard, `SR_SM_` the standby clock ([Firmware_Strings.md](Firmware_Strings.md)).
+- **Loader labels and flags** (19 December 2026): `Evesham` picks an OEM start-up logo from the brand text in the last 256 bytes of flash. `1.2.2` is the zlib version. Control bit 4 is the Blackfin boot-stream "ignore block" flag and bit 15 "final block", which is why every `UKOR` header is skipped when booting ([LOADER-IMAGE.md](LOADER-IMAGE.md), "Evesham, 1.2.2 and the boot flags").
+- **`WMM`** is the Wi-Fi Media Module, one of the products in the text resource ([MAIN-IMAGE.md](MAIN-IMAGE.md)).
+- **Font header bytes 48–51**: a source size in tenths of a point and a small adjustment, not read by the firmware (inferred; [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 2).
+- **The extra bytes after 40 of the bitmaps** are zero padding: every bitmap stores its columns rounded up to a multiple of 8, and the firmware never reads the padding ([Firmware_Graphics.md](Firmware_Graphics.md)).
+- **The five unidentified data areas** (19 December 2026). The first is the start of the program's global variables. The 118 KB area holds the C++ method tables and module data, plus AES encryption tables at its end. The 16 KB area is the MP3 decoder's tables. The 168 KB area holds C library data, about 97 KB of sample-rate-converter coefficients, WMA decoder tables and scheduler data. The "last 9.5 KB" is zeroed variables followed by the 3.4 KB of code that runs from on-chip memory ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 7).
+- **The MP3 decoder's tables** (20 December 2026): all matched to the MPEG audio standards. They are the 32 Huffman code tables and their linbits, the scale-factor bands for all nine sample rates including MPEG-2.5, n^(4/3), pretab, slen, intensity-stereo ratios, and the sample-rate, bitrate and frame-size tables. Only the decoder at `0xec3e2`–`0xf4d70` uses them ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 9).
+- **The other audio tables** (20 December 2026). The AAC decoder (code at the start of the program) and its tables are matched to the AAC standard, including the sample-rate rows, band edges and TNS coefficients. WMA's critical bands, LSP codebook, sine/cosine and other number tables and 15 ASF object GUIDs are identified. The sample-rate converter has ten coefficient blocks (about 97 KB, not 67 KB), one per input rate from 8 to 96 kHz ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 10).
+- **The MP3 IMDCT and synthesis windows** are confirmed against the standard's formulas and table (section 9 of the same document).
+- **The `ID_BGW211_MICROCODE` header**: the file is a chain of 63 ARM load records, each with a length, a type and a load address (section 8).
+- **When the Text Size menu offers families 1 and 3**: `FIXED_8` only for Western menu languages, `ZURICH_32` only on displays 32 pixels tall (inferred; [MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 1).
+- **What the updater checks before flashing** (19 December 2026): setup done, no update already running or awaiting reboot, no music server connected, size, and MD5 (plus the trailer's first ten bytes on the card route). No model, version, signature or structure check before the chip is erased ([UPDATER-FINDINGS.md](UPDATER-FINDINGS.md), "What the updater checks before it erases the flash").
 - **The update code:** traced in [UPDATER-FINDINGS.md](UPDATER-FINDINGS.md). `checklocal` only looks for a file named `UPDATE.ROK` in the root of each mounted volume; the copy, footer and MD5 checks come later. The whole program is now disassembled, so the rest can be read in context.
 - **The main font is a user setting.** The Display Settings "Text Size" menu writes `SB_FONT_ID` and `SB_TWO_LINE_FONT_ID` and applies the choice through `font_copy_into_family_2`, so the main display font can be changed from the unit's own menu, offered as fonts 10, 11, 12 and 14 ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 1).
 - **The hidden shell commands** are unlocked by the `mfg` command, which checks the MD5 of its argument against a stored digest and then registers the separate command list. They are compiled into this build, not left out ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 5).

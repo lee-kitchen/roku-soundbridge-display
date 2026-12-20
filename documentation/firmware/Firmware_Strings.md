@@ -51,10 +51,13 @@ The text uses 1,275 distinct non-ASCII characters. **This is what the CJK fonts 
 | `SR_CZ_` | 120 | Settings and configuration screens (network, wireless, passwords) |
 | `SR_WP_` | 116 | The unit's built-in web pages |
 | `SR_SOFTUP_` | 47 | Software update messages, including the terms-of-service prompt |
-| `SR_PS_` | 33 | Not identified |
+| `SR_PS_` | 33 | **Presets** (identified 19 December 2026): preset names and banks ("Unnamed Preset", "AM Radio", "Preset Bank"), errors ("Cannot save this as a Preset", "Preset tuning disabled in demo mode") and the descriptions of saved library searches ("Tracks on %2 by %3"). Used by the preset code at `0x10ab00`–`0x10ff5e` |
 | `SR_AL_` | 31 | Alarms (the comments name a bell icon and alarm names) |
 | `SR_SLIM_` | 17 | The Slim (Squeezebox-style) server mode, 40 characters at most |
-| `SR_UP_`, `SR_SW_`, `SR_SM_`, `SR_DS_` | 13, 11, 10, 10 | Not identified, except `SR_DS_` which is display text (`SR_DS_LCD_INST_1` is "SELECT accepts") |
+| `SR_UP_` | 13 | **The format line of a track's details** ("MPEG audio file", "Protected WMA audio [not authorized to play]"). Used by the Roku Server (RSP) client at `0x12d198`–`0x12d2a2` and the UPnP media-server client at `0x19566e`–`0x1972cc` |
+| `SR_SW_` | 11 | **The first-run setup wizard** (`SetupWizzerApp`, `0x161da6`–`0x162976`): country, time zone, terms of service, "Initial setup is complete" |
+| `SR_SM_` | 10 | **Standby mode**, the clock shown when the unit is off: date and time formats, day and month names, "Trying to set time…" (`0x1800d2`–`0x1811fa`) |
+| `SR_DS_` | 10 | Display text (`SR_DS_LCD_INST_1` is "SELECT accepts") |
 | `SR_RESETFD_` | 10 | Probably reset to factory defaults |
 | `SR_MODEL_`, `SR_PRODUCT_`, `SR_TU_`, `SR_WC_`, `SR_VIZ_` | 8, 6, 7, 6, 6 | Product and model names, tuner, wireless, visualisers |
 | the rest | 11 | Welcome message, byline, location, server and so on |

@@ -379,6 +379,53 @@ The update check sends a MAC-derived parameter and can send `srb`, so a
 server might use information unavailable in the `mymac` or `srb` names alone;
 server-side selection has not been observed.
 
+### What the updater checks before it erases the flash (19 December 2026)
+
+*Added from the full disassembly ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md)).
+Addresses are memory addresses in `disasm/main-annotated.txt`; they agree
+with the candidate addresses above. Read from the code, not tested on a unit.*
+
+The execution worker `0x193274` (with its two parts `0x192e2a`, card, and
+`0x192fa4`, network, which the function finder splits off) was read from
+start to the erase call. Each update state number was matched to its name
+through the jump table at `0x245330` (state 0 `CheckingUpgradeAvailability`
+up to state 27 `Success`). Every check on the way, in order. What the
+first four helpers test is **inferred** from the error each one leads to;
+the branches and error numbers themselves are read directly.
+
+| Step | Code | Fails with |
+| --- | --- | --- |
+| Initial setup has been done (`fn_160846`, which reads `SB_SETTINGS`) | `0x1932d0` | 8 `ErrorInitialSetupRequired` |
+| Not already waiting for the reboot after an update (`fn_19240e`) | `0x1932e4` | 15 `ErrorAwaitingPostUpgradeReboot` |
+| No other update running (`fn_1929a8`) | `0x1932f6` | 16 `ErrorUpgradeInProgress` |
+| Not connected to a music server (`fn_15fd2e`) | `0x193312` | 17 `ErrorCantRunWithServerConnected` |
+| **Network only:** the update check (`0x192560`) must return 27. It returns 27 whenever the reply has `Url`, `Versionnumber`, `Md5sum` and `Bytesize` headers, and 14 `NoUpgradeAvailable` when `Url` is missing. `Versionnumber` is read and kept but **never compared** with the running version | `0x192ffc` | the check's own state |
+| **Card only:** `UPDATE.ROK` found in the root of a mounted volume and opened | `0x192e6c`–`0x192ec8` | 21 `ErrorFileNotFound`, 22 `ErrorFileReadError` |
+| Size no larger than chip size minus three sectors | `0x192eca` card, `0x193010` network | 19 `ErrorUpgradeTooLarge` |
+| One memory buffer of that size can be allocated; the whole file is read into it | `0x192ece` / `0x193018` | 13 `ErrorOutOfMemory`, 20 `ErrorTimeoutReceivingData`, 22, 12 `ErrorHTTPResult` |
+| **Card only:** the last 26 bytes start `ROKU 10 00 00 00 10 00` (`0x193192`) | `0x193360` | 23 `ErrorMD5VerificationFailed` |
+| MD5 matches (whole file against `Md5sum`; or file without trailer against the trailer) | `0x1933dc` | 23 `ErrorMD5VerificationFailed` |
+
+After that the worker calls `fn_179bb8` (an empty routine: a single `RTS`),
+sets a flag in the resource table descriptor at `0x21c648` (`fn_17908a`; this
+appears to mark the in-flash resources as no longer usable, since the flash
+is about to change), reports `ErasingFlash` and erases the chip.
+
+**So nothing about the file's contents is checked beyond the MD5** (and, for
+the card route, the trailer's first ten bytes). There is no model check, no
+version check, no signature, and no check of the `ROKU` headers, the chunk
+CRC32 or the boot records before the erase. A file with a correct MD5 is
+written whatever it holds, and any check of its structure happens only at
+the next start-up, in the loader ([LOADER-IMAGE.md](LOADER-IMAGE.md)). This
+is why the size limit is the only thing that stopped the M2000 trial, and
+it is also the main risk: a wrong but well-checksummed file would be flashed
+and found bad only on reboot. **Confirmed** for this image's code; whether
+the updater installed on a given unit is the same code is not established
+(see above).
+
+`ErrorNewerUpgradeAvailable` (18) is never set by this worker; no caller
+that sets it was found.
+
 The supplied file describes its own updater, not necessarily the updater
 currently running on the device. To narrow that uncertainty without flashing,
 record the firmware version displayed by the device and, if already

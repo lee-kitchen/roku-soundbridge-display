@@ -13,7 +13,7 @@ Part of the firmware documentation: [Firmware_Image_Format.md](Firmware_Image_Fo
 - A 4-byte header: width in pixels (16-bit), then the height in bytes (16-bit), so the height in pixels is that number times 8.
 - Then the pixels as **columns**, left to right. Each column is that many bytes, with the top pixel in the highest bit of the first byte and 1 meaning lit.
 - Example: `ID_BITMAP_SMALL_PLAY` is 36 bytes: the header `10 00 02 00` (16 wide, 2 bytes = 16 tall) followed by 16 columns of 2 bytes.
-- 40 of the 104 decoded bitmaps have a few **extra bytes after the columns** (1 to 14 bytes, and 3 on most of the `IT_LCD` ones). What they hold is not known.
+- 40 of the 104 decoded bitmaps have a few **extra bytes after the columns** (1 to 14 bytes, and 3 on most of the `IT_LCD` ones). **They are zero padding** (checked 19 December 2026): every one of the 104 bitmaps stores its columns rounded up to a multiple of 8, and the extra columns are all zero. A 5-wide `IT_LCD` icon holds 8 columns, and the 103-wide `LARGE_ROKUSPLASH` holds 104. The 64 bitmaps without extra bytes are already a multiple of 8 wide. **The firmware never reads the padding.** The loader `0x78be2` keeps only a pointer to the pixels (header + 4), the width (bytes 0–1) and the height (bytes 2–3 × 8). Every routine that draws or copies a bitmap stays within width × height, and none looks at the resource's length. So they can be dropped or left as they are in a replacement bitmap ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 3a).
 
 **Sizes:** heights are 8, 16 or 32 pixels. Widths run from 4 to 103 pixels. The biggest is `ID_BITMAP_LARGE_ROKUSPLASH` at 103 by 32.
 

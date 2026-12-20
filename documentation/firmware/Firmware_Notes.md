@@ -66,7 +66,7 @@ The manuals say Safe Mode starts if the software is corrupted, or by powering on
 
 ## Result of the first real try (13 December 2026)
 
-With the DNS server and update trial running, the unit's `softwareupgrade checknet` returned "upgrade available: 3.0.99" (the trial's offer). `softwareupgrade net` then stopped with **ErrorUpgradeTooLarge** before it asked for the file. Nothing was downloaded or written and the unit stayed on 3.0.44. Offered size: 2,393,476 bytes, which is 296,324 bytes over 2 MiB (the size of Rom 1). What the limit really is has not been found.
+With the DNS server and update trial running, the unit's `softwareupgrade checknet` returned "upgrade available: 3.0.99" (the trial's offer). `softwareupgrade net` then stopped with **ErrorUpgradeTooLarge** before it asked for the file. Nothing was downloaded or written and the unit stayed on 3.0.44. Offered size: 2,393,476 bytes, which is 296,324 bytes over 2 MiB (the size of Rom 1). *Answered later:* the limit is 1,900,544 bytes on this unit's 2 MB chip (see "The update limit depends on the flash chip" below).
 
 The unit's request carries its identity: `mymac=<MAC>&myver=3.0.44`. It also posts a usage report to `/cgi-bin/debug4` first.
 
@@ -85,16 +85,17 @@ All 2,393,476 bytes are accounted for. Chunks start with the bytes `UKOR` (ROKU 
 | 0x24856a | Trailer: `ROKU`, length 16, then an MD5 | 26 |
 
 - The chunk header for the main program holds the compressed size, the inflated size (0x2ae73e = 2,811,710) and the CRC32 of the inflated image (0x10ab0e01, confirmed).
-- **The trailer MD5 (`d9c9d422ea215745528de598c4c56121`) is the MD5 of everything before the trailer, and it matches.** So the file is complete and undamaged. The MD5 of the whole file is `1d6c6bb1bdc055b2026bb72a834c6960`. Which of the two the unit compares with the server's `Md5sum` header is unknown.
-- No signature was found anywhere: only these checksums.
+- **The trailer MD5 (`d9c9d422ea215745528de598c4c56121`) is the MD5 of everything before the trailer, and it matches.** So the file is complete and undamaged. The MD5 of the whole file is `1d6c6bb1bdc055b2026bb72a834c6960`. *Answered later:* the network route compares the server's `Md5sum` header with the MD5 of the **whole file**; the card route compares the trailer value with the MD5 of everything before the trailer (see "Update code trace" below).
+- No signature was found anywhere: only these checksums. The updater also checks no model, version or header field before it erases the flash ([UPDATER-FINDINGS.md](UPDATER-FINDINGS.md), "What the updater checks before it erases the flash").
 - The resources include `ID_WMDRM_DEVICE_CERT`, `ID_APPLE_ITUNES_CERT` and `ID_APPLE_FAIRPLAY_CERT`. Keep the file private.
-- The header field 0x2ce014 (2,940,948) is in the main program's chunk header. It is 129,238 bytes more than the inflated size, so it is most likely the program's memory footprint (code plus zeroed data), not a flash size. See "Format of update.rok, fully decoded" below.
+- The header field 0x2ce014 (2,940,948) is in the main program's chunk header. It is 129,238 bytes more than the inflated size, so it is most likely the program's memory footprint (code plus zeroed data), not a flash size. *Confirmed 19 December 2026:* the loader uses it as the end of the loaded program and keeps its unpacking area above it ([LOADER-IMAGE.md](LOADER-IMAGE.md)). See "Format of update.rok, fully decoded" below.
 
 ## What is still unknown
 
 - **Confirmed by the owner (17 December 2026):** the only known successful use of this `update.rok` is on an M1001, where it installed. Whether this build would run on an M2000 is not determined: the M2000's update check refuses a file of this size before downloading (see "Finding the size limit"), so it has never been tried there, and it is larger than the M2000's whole 2 MB chip.
 - Why other people could flash an M1001 with this file (see "Why the file is over the limit" below). Whether the M1001's limit is higher than the M2000's has not been tested.
-- Whether the unit compares the header MD5 with the whole file or with the trailer value.
+
+*Revised 19 December 2026.* Which MD5 the unit checks, where `checklocal` looks and what the size limit is have since been answered from the code: see "Update code trace" and "The update limit depends on the flash chip" below.
 
 ## Getting the firmware out of the unit
 
@@ -158,7 +159,7 @@ Offline only: strings in `documentation/firmware/main.bin` and the model notes i
 
 - The file name `UPDATE.ROK` is a literal at 0x23197e, in the same data as the network check's fields (`mymac`, `myver`, `Url`, `Versionnumber`, `Md5sum`, `Bytesize`, `PromptUrl`). This supports the guess that `softwareupgrade local` and `checklocal` look for that file name. The folder or drive it looks in is not shown by the strings, so it is still unknown.
 - Three storage prefixes exist in the firmware: `sd:/`, `cf:/` and `nand:/`. `cf://` is also used when browsing songs, so the unit does read files from a CF card.
-- The messages for the local route are the same ones as for the network route (`CheckingUpgradeAvailability`, `CopyingUpgrade`, `ErrorUpgradeTooLarge` and so on), so it probably shares the same size check. Not confirmed.
+- The messages for the local route are the same ones as for the network route (`CheckingUpgradeAvailability`, `CopyingUpgrade`, `ErrorUpgradeTooLarge` and so on), so it probably shares the same size check. *Confirmed later from the code* ("Update code trace" below).
 
 **The `Roku Update Authorization.txt` route is not the main firmware**
 
@@ -168,7 +169,7 @@ The strings around it (`sd:/demojuicer.bin`, `cf:/rokudemo.lib`, `sd:/rokudemo.l
 
 **Still unknown**
 
-- Which drive and folder `checklocal` and `local` read (the update code suggests the root of a mounted volume, and it does apply the same size check).
+- Which physical card or drive `checklocal` and `local` read. *Partly answered:* the code looks for `UPDATE.ROK` in the root of each mounted volume and applies the same size check ("Update code trace" below); which device each volume is has not been seen.
 - Whether the M2000 mounts an ordinary CF storage card (a Wi-Fi card is a CF I/O card). The firmware reads `cf://` music, which suggests it can.
 - What the card must hold: probably FAT, with `UPDATE.ROK` at the top level.
 - Whether any of this works on the M1001: it has no slot, so the card route does not exist for it.
@@ -190,8 +191,8 @@ Goal: find out whether the unit keeps a downloaded update in RAM or writes it so
 
 **What is not known**
 
-- Whether the download is held whole in RAM, and what `CopyingUpgrade` copies from and to. The step order (download, copy, MD5 check, erase, burn, verify) and the memory figures suggest RAM, but that is not confirmed.
-- Which drive and folder `checklocal` and `local` read.
+- Whether the download is held whole in RAM, and what `CopyingUpgrade` copies from and to. *Answered 19 December 2026 from the code:* both routes allocate one memory buffer the size of the file (`0x192ece` card, `0x193018` network, after the size check) and read the whole file into it; the MD5 check, burn and verify all work from that buffer. Nothing is written anywhere before the erase.
+- Which drive and folder `checklocal` and `local` read. *Answered:* the root of each mounted volume (see below).
 
 **To continue**
 
@@ -270,7 +271,9 @@ This supports the working assumption: the M1001 (second generation) has more fla
 - **The unit exposes fewer shell commands than the image contains.** The image registers well over 60 (for example `flashburn`, `flashverify`, `flashprotect`, `httpget`, `md5`, `htplay`, `ftpsetup`, `mediadir`, `mediacopy`, `idnand`, `checkcfmemcard`, `netstat`, `allpixelson`, `threadstack`, `setessid`, `setwirelessregion`, `srbset`, `srbdump`, `srbdecode`, and the BGW200 commands `phreset`, `phstats` and others). The M2000 lists 29, and `help` for the others answers "unknown command" (`help mfg` answers "No help for mfg"). Two readings, not yet told apart: (1) the same build hides them at run time (a release setting or an unrun `mfg` mode), or (2) the unit's build was compiled without them, which would make it a different build from this file. `srbmod` is the only `srb` command the unit lists.
 - **The word "Release" is in the image** (`0x246e78`), so the "Release" the unit reports does not by itself separate the two builds.
 
-**Still open:** how the shell registers its commands (a gate that hides some of them would settle reading 1 or 2), and which parts a 2 MB build left out. Do not run `mfg` on the unit to find out: its effect is unknown.
+**How the shell registers its commands: answered 19 December 2026.** The gate exists. In this image the hidden commands are compiled in but kept in a separate list, and the `mfg` command registers them only when the MD5 of its argument matches a digest stored in the image (a factory password); otherwise it does nothing ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 5). Reading 1 therefore fits. It does not prove that the unit's own build is this file: the size limit says it cannot be.
+
+**Still open:** which parts a 2 MB build left out. Running `mfg` on the unit would not answer that, and the password is not in the image, so there is no reason to try it.
 
 *Update 17 December 2026:* the hidden commands are compiled into this image. Each command table is handed to the shell in slices: every command the M2000 lists goes through one registration routine, and every hidden one through another that keeps it in a separate list. That fits reading 1 (hidden at run time). What makes the shell use the separate list was deliberately not traced. See [Firmware_Further_Findings.md](Firmware_Further_Findings.md), section 3.
 

@@ -30,7 +30,7 @@ to `loader.bin`, not the original update:
 
 | Loader offset | Observed text or category | What it suggests |
 | --- | --- | --- |
-| `0x2974` | `Evesham` | Readable label; its purpose is unknown. |
+| `0x2974` | `Evesham` | A brand check for the start-up logo (answered 19 December 2026; see "Evesham, 1.2.2 and the boot flags" below). |
 | `0x2C94` | `loader: bootsplash` | A message associated with a bootsplash. |
 | `0x4CA8–0x4F20` | Decompression error messages | Invalid compressed data, headers and checks are among the reported errors. |
 | `0x4CFC`, `0x509C` | `1.2.2` | A version-like string near decompression diagnostics; its exact meaning remains unverified. |
@@ -131,6 +131,51 @@ CRC-32 values `0xBE074263` and `0x10AB0E01`, matching those respective
 header fields. The instruction sequence therefore strongly supports their
 use as boot-time integrity checks, not merely coincidental header values.
 These are not cryptographic authentication checks.
+
+## What the loader checks at start-up, and what it ignores (19 December 2026)
+
+*Read from the run path in [loader-disassembly.txt](loader-disassembly.txt) (`0xFF0EE0` onwards), not tested on a unit. The question was whether a file with a rebuilt, smaller resources chunk would get past the loader.*
+
+Every test the loader makes on the run path, in order (any failure goes to the failure path at `0xFF0F80`):
+
+| What | Test | Code |
+|---|---|---|
+| First header | Tag `UKOR`, length 16, control exactly `0x0010` | `0xFF0FFE`–`0xFF1016` |
+| Its body | `NUR1`, `EDOM`; the main-chunk offset (`0x12`) non-zero; the memory ceiling (`0x16`, `0x00FF0000`) non-zero and no more than 16 MB | `0xFF103C`–`0xFF1072` |
+| Main chunk header | Tag `UKOR`, length more than 28, control bit 4 set | `0xFF10EA`–`0xFF1102` |
+| Its body | `BILZ`, `1REV`; the zlib length fits inside the chunk; inflated size + 8 below the ceiling | `0xFF1122`–`0xFF115A` |
+| Room to unpack | The inflated program is staged at ceiling − inflated size (rounded up to 4), the compressed data just below that. The compressed area must start at least 256 KB (`0x40000`) up, and the staging area must start above **field 1 of the main header** (`0x2ce014`) | `0xFF115C`–`0xFF1190` |
+| Compressed data | CRC32 equals field 3 | `0xFF11F6`–`0xFF1228` |
+| Inflate | Inflated length equals field 4, CRC32 equals field 5 | `0xFF1252`–`0xFF1330` |
+| Boot records | Walks the 49 records of the inflated program: a record with control bit 4 clear is copied to its address by `0xFF0E4E` (a failed copy is a failure); a record with bit 15 set ends the walk and starts the program. What a record with bit 4 set does was not followed | `0xFF1386`–`0xFF141E` |
+
+For this file the staging area runs from `0xD418BC` up to `0xFF0000`, and the compressed data from `0xBE9A44`. That explains two fields that were open:
+
+- **`0x00FF0000` in the first header** is the top of the memory the loader may use, which is also where the loader itself sits ([UPDATE-HEADER.md](UPDATE-HEADER.md)).
+- **Field 1 of the main header (`0x2ce014`)** is the end of the program once loaded, including its zeroed data ([MAIN-IMAGE.md](MAIN-IMAGE.md) found it equals the end of record 45). The loader uses it as the lowest address the staging area may start at, so unpacking cannot overwrite where the program is being copied to. **Confirmed** as how the loader uses it.
+
+**What it does not look at.** The loader never reads past the main chunk. It has no reference to the resources tags (`SERZ`, `DNIR`) and does not read the MD5 trailer. Those tags do not occur in `loader.bin` at all; the only tags it compares are `UKOR`, `NUR1`/`EDOM` and `BILZ`/`1REV`. So **a rebuilt resources chunk cannot stop the loader**, as long as the first header and the main chunk are left byte for byte as they are.
+
+**Where the resources are checked instead: the main program.** The main program finds and reads them itself ([MAIN-DISASSEMBLY.md](MAIN-DISASSEMBLY.md), section 3b). Its checks are lighter still: the chunk tags, the index tag, version and count, and each resource's inflated size. It does not check the resources chunk's CRC32.
+
+## Evesham, 1.2.2 and the boot flags (19 December 2026)
+
+*Read from the loader code and data; not tested on a unit.*
+
+**`Evesham` chooses the start-up logo.** The routine at `0xFF03D6` reads the **last 256 bytes of the flash chip** into memory at address 0 (`0xFF03E6`–`0xFF03FC`). This is the block the main program sends as `srb` and that the shell's `srbset` writes ([UPDATER-FINDINGS.md](UPDATER-FINDINGS.md)). The routine then looks at it:
+
+- If the byte at offset 4 is zero, it copies 16 bytes from offset 5 and searches them for the text `Evesham` (`0xFF044A`–`0xFF0480`, using the substring search at `0xFF037E`).
+- If `Evesham` is found, it uses the 492-byte picture at `0xFF2B34`. Otherwise, and whenever the read fails or byte 4 is not zero, it uses the 254-byte picture at `0xFF2A34` (`0xFF0408`–`0xFF0448`).
+
+The main program's text resource names an Evesham product, `SR_PRODUCT_NAME_EVESHAM` = "M-bridge", and the resources hold an `ID_BITMAP_SMALL_MBRIDGESPLASH` logo. So `Evesham` is an OEM brand: units whose `srb` block names Evesham show the M-bridge start-up logo. (Evesham is probably the UK computer maker Evesham Technology, selling the unit as the M-bridge; that was not checked.) That the two pictures are the Roku and M-bridge logos is **inferred** from this; they were not decoded.
+
+**`1.2.2` is the zlib version.** Both copies sit with zlib's own error messages ("invalid distance code", "invalid literal/length code"), and the inflate routine at `0xFFA12E18` follows zlib's flow. This is zlib 1.2.2 (released October 2004), which fits a 2005 loader. It is the library's version string, not a Roku version.
+
+**Bit 4 and bit 15 of the control value are the Blackfin boot-stream flags.** The loader's record walk (`0xFF1386`–`0xFF141E`) copies a record whose bit 4 is clear, skips one whose bit 4 is set, and stops at bit 15. That is the boot-stream format Analog Devices uses for these processors: a 10-byte header (address, count, flags), where flag `0x0010` means **ignore this block** and `0x8000` means **final block**. Both streams in this file follow its usual pattern: each starts with a 4-byte ignored block for address `0xFF800000` (the loader's record 0, and record 0 of `main.bin`) and ends with a final block.
+
+This also explains the `UKOR` headers. Every chunk header in `update.rok` is laid out as a boot-stream block with the ignore flag. The first header, for example, is address `UKOR`, count 16, flags `0x0010`. So a processor booting from offset 0 of the flash skips these headers and loads the loader records straight after. The resources chunk's `0x8010` adds the final flag. **Confirmed** for the loader's own walk; that the processor's built-in boot ROM reads the flash the same way is **inferred** from the format.
+
+**Safe mode: where the marker comes from.** Safe mode is chosen by the `EFAS` (`SAFE`) marker at address 0 ("Candidate loader trace" below). The full disassembly of the main program (all 49 records, including the on-chip code) has no instruction that builds `0x53414645` or either of its halves, and the bytes `EFAS` and `SAFE` occur nowhere in `main.bin`, `loader.bin` or any resource. The loader builds the value only to compare with it (`0xFF0DF2`, `0xFF14F2`). So **nothing in `update.rok` writes the safe-mode marker.** It must come from code outside this file, most likely the 512 KB boot chip the firmware calls the safe-mode boot ROM ([Firmware_Notes.md](Firmware_Notes.md)). That chip is also where holding a remote button at power-on would be noticed. This is **inferred**: reading that chip is the only way to confirm it.
 
 ## Candidate safe-mode selection
 
