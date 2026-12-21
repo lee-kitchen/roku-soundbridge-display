@@ -9,6 +9,7 @@ import threading
 
 HOST = 'soundbridgeupgrade.rokulabs.com'
 _s = {'sock': None, 'run': False}
+EXTRA = set()          # more names to answer with this PC's address (used by the radio trial in documentation/firmware/radio_trial.py)
 
 
 def _qname(pkt):
@@ -55,10 +56,19 @@ def start(ip, upstream, log):
     """Listen on UDP 53. ip: the address to give for HOST. upstream: the real DNS server. log(who, what). Returns '' or an error text."""
     if _s['sock']:
         return ''
-    try:
-        sk = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sk.bind(('0.0.0.0', 53))
-    except OSError as e:
+    sk = None
+    e = None
+    for where in ((ip, 53), ('0.0.0.0', 53)):      # this PC's own address first: Windows Internet Connection Sharing (SharedAccess) can hold 0.0.0.0:53, but a specific address still binds
+        try:
+            sk = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sk.bind(where)
+            e = None
+            break
+        except OSError as err:
+            e = err
+            sk.close()
+            sk = None
+    if sk is None:
         return f'Could not listen on port 53 for the name lookups: {e.strerror or e}.'
     sk.settimeout(0.5)
     _s.update(sock=sk, run=True)
@@ -66,9 +76,9 @@ def start(ip, upstream, log):
 
     def one(pkt, addr):
         q = _qname(pkt)
-        if q and q[0] == HOST:
+        if q and (q[0] == HOST or q[0] in EXTRA):
             sk.sendto(_answer(pkt, q[1], q[2], ip), addr)
-            log(addr[0], f'asked where {HOST} is (type {q[2]}): answered {ip if q[2] == 1 else "nothing for that type"}')
+            log(addr[0], f'asked where {q[0]} is (type {q[2]}): answered {ip if q[2] == 1 else "nothing for that type"}')
             return
         r = _forward(pkt, upstream)
         count['fwd'] += 1

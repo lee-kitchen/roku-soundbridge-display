@@ -363,7 +363,7 @@ img{max-width:100%;border-radius:8px}
 </table>
 <p><strong>To make the menus honest.</strong> Two options are open: hide the Roku Radio entries in the firmware builder, or supply replacement endpoints for <code>radioroku.com/services/</code> (browse, favourites, presets). Neither is done; the endpoint request and reply formats are not known (Firmware_Servers_and_Presets.md section 8).</p>
 <h2 id="7-where-each-part-is-in-the-emulator">7. Where each part is in the emulator</h2>
-<p><a href="../Firmware_Emulator.html">Firmware_Emulator.html</a> has a <strong>source</strong> switch (Music server / Internet Radio), the Main Menu above, all submenus in sections 3 and 4 with the firmware's own text, and a status line under the display for every item: working, needs a retired server, or unknown. Choosing an item that needs a retired server shows the firmware's real error text.</p>
+<p><a href="../Firmware_Emulator.html">Firmware_Emulator.html</a> has a <strong>source</strong> switch (Music server / Internet Radio), the Main Menu above, all submenus in sections 3 and 4 with the firmware's own text, and a status line under the display for every item: working, needs a retired server, or unknown. Choosing an item that needs a retired server shows the firmware's real error text. The status line also names the Roku address each failing item asks (for example <code>www.radioroku.com/services/favorites.php</code>). The <strong>Pop-up menu</strong> button opens the section 5 item menu for the chosen source: for a station, <em>Add station to My Favorites</em> and <em>Remove station from My Favorites</em> show the Radio Roku account error. Which entries appear for a song versus a station is inferred.</p>
 </main>
 </body>
 </html>

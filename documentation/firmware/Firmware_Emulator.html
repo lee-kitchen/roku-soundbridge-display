@@ -102,6 +102,7 @@ preview; it simulates the <b>documented</b> behaviour and never touches a real u
   <div class="screens">
     <button data-scr="menu">Main Menu</button>
     <button data-scr="np">Now Playing</button>
+    <button data-scr="popup" title="The menu that opens from a highlighted song or station">Pop-up menu</button>
     <button data-scr="viz">Visualizer ▸</button>
     <button data-scr="standby">Standby clock</button>
   </div>
@@ -142,6 +143,8 @@ const VIZ  = ["Clock","Frequency Analyzer","Horizontal VU-Meter","Oscilloscope",
    n(text, status, children|null, note, failMessage[2 lines]) */
 const n=(t,s,k,d,f)=>({t,s:s||"w",k:k||null,d:d||"",f:f||null});
 const RADIO_DEAD="Roku Radio service (radioroku.com) is retired";
+const RU="www.radioroku.com/services/";
+const asks=(u,why)=>"Asks "+u+(why?" ("+why+")":"")+" \u2014 the Roku Radio service is retired, so there is no answer.";
 const PRESETS=n("Play Preset","w",["A1","A2","A3","A4","A5","A6","B1","C1"].map(x=>n("Preset "+x,"w",null,"Presets are stored on the unit and play if their stream URL still works (plain HTTP only).")),"Presets live on the unit, not on the Roku server.");
 const SETTINGS=n("Settings","w",[
   n("Visualizer Settings\u2026","w",[n("No visualization"),n("Partial-screen visualization"),n("Full-screen visualization"),n("Select visualizer\u2026","w",VIZ.map(v=>n(v)))]),
@@ -151,25 +154,25 @@ const SETTINGS=n("Settings","w",[
   n("Skip items un-checked in iTunes"),n("Pass multichannel audio")]);
 const SYSCFG=n("System Configuration","w",[
   n("Software Version","w",null,"",["Software Version","Version: 3.0.44"]),
-  n("Software Upgrade","w",[n("Check for software upgrade","x",null,"soundbridgeupgrade.rokulabs.com no longer exists (confirmed on the unit).",["Failed to contact server","Please try again later"])]),
-  n("Network Configuration","w",[n("Show Wired Ethernet Status","w",null,"",["Ethernet","The ethernet connection is active and connected to a network."]),n("Show Wi-Fi Status"),n("Select Wi-Fi SSID & Password")]),
+  n("Software Upgrade","w",[n("Check for software upgrade","x",null,"Asks soundbridgeupgrade.rokulabs.com/cgi-bin/check-for-upgrades \u2014 that name no longer exists (confirmed on the unit).",["Failed to contact server","Please try again later"])]),
+  n("Network Configuration","w",[n("Show Wired Ethernet Status","w",null,"",["Ethernet","The ethernet connection is active and connected to a network."]),n("Show Wi-Fi Status","w",null,"The text depends on the unit\u2019s state; this is the connected wording.",["Wi-Fi","Connected to a wireless network."]),n("Select Wi-Fi SSID & Password")]),
   n("Network Control","w",[n("Enable","w",null,"",["Network control is now enabled",""]),n("Disable","w",null,"",["Network control is now disabled",""])],"Needed for the app and the web UI."),
-  n("Data Upload","w",[n("Enable"),n("Disable","w",null,"Harmless either way: the report goes to a dead host.",["Data upload is now disabled",""])]),
+  n("Data Upload","w",[n("Enable","w",null,"",["Data upload is now enabled",""]),n("Disable","w",null,"Harmless either way: the report goes to a dead host.",["Data upload is now disabled",""])]),
   n("Restart SoundBridge","w",null,"",["Restarting SoundBridge\u2026",""]),
   n("Reset to Factory Defaults","w",null,"Clears stored preferences on the unit.",["This will clear stored preferences","Do you wish to continue?"]),
   n("Exit")]);
 let SOURCE="music";
 function changeLib(){ return n("Change Library or Configuration","w",[
   n("Play Lyrion  (ds923)","w",null,"Your own LMS server works once its revision is set to 40.","@music"),
-  n("Play Internet Radio","w",null,"The source opens, but its station lists come from the retired Roku Radio service.","@radio"),
+  n("Play Internet Radio","w",null,"The source opens, but its station lists come from the retired Roku Radio service (www.radioroku.com/services/).","@radio"),
   SYSCFG]); }
 function mainMenu(src){
   const SQ=n("Show Song Queue","w",null,"",["No songs selected","Press MENU to choose songs"]), NP=n("Show Now Playing","w",null,"","@np");
   if(src==="radio") return n("Main Menu","w",[
-    n("My Favorites","x",null,RADIO_DEAD+"; it needs a Radio Roku account.",["Failed to load stations.","To edit My Favorites, your SoundBridge must be assigned to a Radio Roku account."]),
-    n("Top Stations","x",null,RADIO_DEAD+".",["Failed to load stations.",""]),
-    n("Browse","x",["Browse Names","Browse Genres","Browse Locations","Browse Languages"].map(t=>n(t,"x",null,RADIO_DEAD+".",["Failed to load browse data.",""])),RADIO_DEAD+": every list fails."),
-    n("Search","x",["Search by Name","Search Station Info"].map(t=>n(t,"x",null,RADIO_DEAD+".",["Search failed.",""])),RADIO_DEAD+"."),
+    n("My Favorites","x",null,asks(RU+"favorites.php","needs a Radio Roku account"),["Failed to load stations.","To edit My Favorites, your SoundBridge must be assigned to a Radio Roku account."]),
+    n("Top Stations","x",null,asks(RU+"browse_stations.php","Top=1"),["Failed to load stations.",""]),
+    n("Browse","x",["Browse Names","Browse Genres","Browse Locations","Browse Languages"].map(t=>n(t,"x",null,asks(RU+"browse.php","Type="+t.slice(7,-1).toLowerCase()),["Failed to load browse data.",""])),asks(RU+"browse.php")+" Every list fails."),
+    n("Search","x",["Search by Name","Search Station Info"].map(t=>n(t,"x",null,asks(RU+"browse_stations.php",t==="Search by Name"?"Name=":"Keyword="),["Search failed.",""])),asks(RU+"browse_stations.php")),
     PRESETS,SQ,NP,SETTINGS,changeLib()]);
   return n("Main Menu","w",[
     n("Playlists","w",null,"From your own server.",["Loading Playlist data\u2026",""]),
@@ -177,6 +180,24 @@ function mainMenu(src){
     n("Search","w",["Search for Albums","Search for Artists","Search for Composers","Search for Titles","Search Keywords"].map(t=>n(t,"w",null,"From your own server.",["Please enter at least 2 characters",""]))),
     PRESETS,SQ,NP,SETTINGS,changeLib()]);
 }
+/* Pop-up item menu (Firmware_Menus.md section 5): wording from SR_IT_SM_*; which entries appear for a station vs a song is inferred. */
+function popupMenu(src){
+  const NO=n("Turn Screen Off","w",null,"",["Screen off","Press any key to restore screen."]);
+  if(src==="radio"){ const S="Retro Mix Radio", acct=["To edit My Favorites, your SoundBridge must be assigned to a Radio Roku account.",""];
+    return n("Station menu","w",[
+      n("Play "+S,"w",null,"","@np"),
+      n("Add station to My Favorites","x",null,asks(RU+"favorites.php","needs a Radio Roku account"),acct),
+      n("Remove station from My Favorites","x",null,asks(RU+"favorites.php","needs a Radio Roku account"),acct),
+      n("Play Preset\u2026","w",["A1","A2","A3","A4","A5","A6","B1","C1"].map(x=>n("Preset "+x,"w",null,"Presets live on the unit.")),"Presets live on the unit."),
+      n("Save Preset: "+S+"\u2026","w",["A1","A2","A3","A4","A5","A6","B1","C1"].map(x=>n("Preset "+x,"w",null,"Saved on the unit.",["Preset saved",""])),"Saved on the unit, not on the Roku server."),
+      NO]); }
+  const S="Brokendate";
+  return n("Song menu","w",[
+    n("Play "+S,"w",null,"","@np"),n("Add "+S+" to Song Queue","w",null,"",["Added to Song Queue",""]),
+    n("Insert "+S+" next in Song Queue","w",null,"",["Inserted in Song Queue",""]),
+    n("Get "+S+" info","w",null,"From your own server.",["Loading info\u2026",""]),
+    n("Play "+S+" next"),n("Remove "+S+" from Song Queue"),n("Stop"),n("Stop and Clear Song Queue"),
+    n("Play Preset\u2026","w",["A1","A2","A3","A4","A5","A6","B1","C1"].map(x=>n("Preset "+x)),"Presets live on the unit."),NO]); }
 let stack=[], msg=null;      // stack of {node, sel}
 function openMain(){ stack=[{node:mainMenu(SOURCE),sel:0}]; msg=null; screen="menu"; }
 const cur=()=>stack[stack.length-1];
@@ -225,7 +246,7 @@ function drawList(title, items, s){
 }
 function drawMenu(){ if(!stack.length) openMain(); const c=cur(); drawList(c.node.t.toUpperCase().slice(0,14), c.node.k.map(x=>x.t), c.sel); }
 function drawMsg(){ clear(); const r=rows(), wait=Date.now()-msg.t0<1000&&msg.wait;
-  const l=wait?["Loading…",""]:msg.l;
+  const l=wait?[msg.wt||"Loading\u2026",""]:msg.l;
   if(BIG()){ T(2,r[0],l[0],2); T(2,r[1],scrollStr(l[1],42),2); }
   else if(M.kind==="lcd"){ T(2,r[0],l[0],1); T(2,r[1],scrollStr(l[1],40),1); }
   else T(2,r[0],scrollStr((l[0]+" "+l[1]).trim(),44),1); }
@@ -322,7 +343,7 @@ function activate(){ const c=cur(), it=c.node.k[c.sel];
   if(it.k){ stack.push({node:it,sel:0}); return; }
   if(typeof it.f==="string"){ if(it.f==="@np"){ screen="np"; return; }
     SOURCE=it.f.slice(1); document.getElementById("source").value=SOURCE; openMain(); return; }
-  if(it.f){ msg={l:it.f,t0:Date.now(),wait:it.s==="x"}; screen="msg"; return; }
+  if(it.f){ msg={l:it.f,t0:Date.now(),wait:it.s==="x",wt:/upgrade/i.test(it.t)?"Contacting Server":""}; screen="msg"; return; }
   screen="np"; }
 function stat(){ const el=document.getElementById("mstat"); let h;
   if(screen==="menu" && stack.length){ const c=cur(), it=c.node.k[c.sel], path=stack.map(x=>x.node.t).join(" \u203A ");
@@ -342,7 +363,7 @@ document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{ const k=b.da
   else { if(k==="left"||k==="sel") openMain(); }
 });
 document.querySelectorAll(".screens button").forEach(b=>b.onclick=()=>{ const s=b.dataset.scr;
-  if(s==="viz"){ if(screen==="viz") vizi=(vizi+1)%VIZ.length; else screen="viz"; } else if(s==="menu") openMain(); else screen=s; });
+  if(s==="viz"){ if(screen==="viz") vizi=(vizi+1)%VIZ.length; else screen="viz"; } else if(s==="menu") openMain(); else if(s==="popup"){ stack=[{node:popupMenu(SOURCE),sel:0}]; msg=null; screen="menu"; } else screen=s; });
 document.getElementById("source").onchange=e=>{ SOURCE=e.target.value; if(screen==="menu"||screen==="msg") openMain(); };
 const modelSel=document.getElementById("model");
 Object.keys(MODELS).forEach(id=>{ const o=document.createElement("option"); o.value=id; o.textContent=MODELS[id].name; modelSel.appendChild(o); });

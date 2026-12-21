@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmware menu clean-up: keep / remove</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#62f2e0;--warn:#ff9f6b;--bad:#ff7a8a;--good:#7ee081;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:26px 22px 80px}
+a{color:var(--accent)}
+h1{font-size:25px;margin:0 0 4px}
+h2{font-size:18px;margin:28px 0 8px}
+.sub{color:var(--muted);max-width:115ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 18px;margin:14px 0}
+.risk{border-left:3px solid var(--bad)}
+.risk b{color:var(--bad)}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px;background:var(--panel2)}
+td.c{text-align:center;width:90px}
+.mono{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em}
+.dead{color:var(--bad)} .ok{color:var(--good)} .unk{color:var(--warn)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+tr.keep td:first-child{box-shadow:inset 3px 0 var(--good)}
+tr.rem td:first-child{box-shadow:inset 3px 0 var(--bad)}
+button{font:inherit;cursor:pointer;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin-right:8px}
+button:hover{border-color:var(--accent)}
+pre{background:#0e1013;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Firmware menu clean-up: keep or remove</h1>
+<p class="sub">Menu items in firmware 3.0.44 that depend on Roku's retired servers. Tick <b>Remove</b> to mark an item for the patch, untick to keep it. Ticks are remembered in this browser. <b>Nothing here changes the unit:</b> this page only records the choice. No firmware has been patched or flashed.</p>
+
+<div class="card risk"><b>Read before using.</b> The code addresses below are from the disassembly of the main image (<span class="mono">disasm/main-annotated.txt</span>) and are exact for where each item is <i>added</i>. What is <i>not</i> yet known is whether the handler that runs when you press SELECT chooses the action by <b>position</b> or by an <b>id stored with the item</b>. If by position, removing a middle item makes the items below it run the wrong action, so the patch would have to be done differently (hide the item but keep its slot, or remove the handler entry as well). That has to be traced before any patch is built. A wrong patch that has a correct checksum would still be flashed by the updater (<a href="UPDATER-FINDINGS.md">UPDATER-FINDINGS.md</a>).</div>
+
+<h2>1. Main menu: Internet Radio source</h2>
+<p class="sub">Built by <span class="mono">fn_0993c6</span> (0x993c6 to 0x996b4). The source type is read from <span class="mono">[P4+0x2c]</span>; type 5 is Internet Radio.</p>
+<table id="t1"><thead><tr><th>Remove</th><th>Item</th><th>Why</th><th>Where it is added</th><th>Confidence</th></tr></thead><tbody>
+<tr data-id="top" data-def="1"><td class="c"><input type="checkbox"></td><td><b>Top Stations</b></td><td class="dead">Needs radioroku.com: "Failed to load stations."</td><td class="mono">fn_0993c6, string at 0x99620 (id 0x2b), call at 0x99634</td><td>High</td></tr>
+<tr data-id="fav" data-def="1"><td class="c"><input type="checkbox"></td><td><b>My Favorites</b></td><td class="dead">Needs a Radio Roku account: "To edit My Favorites, your SoundBridge must be assigned to a Radio Roku account."</td><td class="mono">fn_0993c6, string at 0x99666 (id 0x2a), call at 0x9967a</td><td>High</td></tr>
+<tr data-id="browse" data-def="1"><td class="c"><input type="checkbox"></td><td><b>Browse</b> (Names, Genres, Locations, Languages)</td><td class="dead">Needs browse.php: "Failed to load browse data."</td><td class="mono">fn_0993c6, string at 0x995fe (id 1), call at 0x99616. Shared with the music Browse item, so it must be removed for type 5 only</td><td>Medium (shared code)</td></tr>
+<tr data-id="search" data-def="1"><td class="c"><input type="checkbox"></td><td><b>Search</b> (by Name, Station Info)</td><td class="dead">Needs radioroku.com: "Search failed."</td><td class="mono">fn_0993c6, string at 0x9949e, calls at 0x994ac and 0x99596. Shared with music Search</td><td>Medium (shared code)</td></tr>
+<tr data-id="preset" data-def="0"><td class="c"><input type="checkbox"></td><td><b>Play Preset</b></td><td class="ok">Local presets. Works if the stream still exists.</td><td class="mono">fn_0993c6, string at 0x994b4, call at 0x994c8</td><td>High</td></tr>
+<tr data-id="settingsitem" data-def="0"><td class="c"><input type="checkbox"></td><td><b>Settings</b></td><td class="ok">Local.</td><td class="mono">fn_0993c6, string at 0x994fa, call at 0x9950e</td><td>High</td></tr>
+</tbody></table>
+
+<h2>2. System Configuration menu</h2>
+<p class="sub">Built by <span class="mono">fn_05771e</span> (0x5771e to 0x57864). Each item is added by a call to <span class="mono">fn_15bc52</span>.</p>
+<table id="t2"><thead><tr><th>Remove</th><th>Item</th><th>Why</th><th>Where it is added</th><th>Confidence</th></tr></thead><tbody>
+<tr data-id="upgrade" data-def="1"><td class="c"><input type="checkbox"></td><td><b>Software Upgrade</b></td><td class="dead">update host does not exist (confirmed): "Failed to contact server".<br><span class="unk">Removing it also removes the SD/CF-card upgrade route from the menu (the shell command <span class="mono">softwareupgrade local</span> would still work).</span></td><td class="mono">fn_05771e, strings at 0x57786 and 0x5778e, call at 0x5779a</td><td>High</td></tr>
+<tr data-id="upload" data-def="1"><td class="c"><input type="checkbox"></td><td><b>Data Upload</b></td><td class="dead">Usage report goes to a dead host. Nothing is lost.</td><td class="mono">fn_05771e, string at 0x577de, call at 0x577e6</td><td>High</td></tr>
+<tr data-id="version" data-def="0"><td class="c"><input type="checkbox"></td><td><b>Software Version</b></td><td class="ok">Shows the version.</td><td class="mono">fn_05771e (the first items; string at 0x57ffa is the version text)</td><td>Medium</td></tr>
+<tr data-id="net" data-def="0"><td class="c"><input type="checkbox"></td><td><b>Network Configuration</b></td><td class="ok">Local. Needed for Wi-Fi setup.</td><td class="mono">fn_05771e, string at 0x577a2</td><td>Medium</td></tr>
+<tr data-id="netctl" data-def="0"><td class="c"><input type="checkbox"></td><td><b>Network Control</b></td><td class="ok">Needed for the app and the web UI.</td><td class="mono">fn_05771e, string at 0x577ce</td><td>High</td></tr>
+<tr data-id="reset" data-def="0"><td class="c"><input type="checkbox"></td><td><b>Reset to Factory Defaults</b>, <b>Restart</b>, <b>Exit</b></td><td class="ok">Local.</td><td class="mono">fn_05771e, strings at 0x577ee, 0x577fe, 0x5780e</td><td>High</td></tr>
+</tbody></table>
+
+<h2>3. Other places (not yet traced)</h2>
+<table id="t3"><thead><tr><th>Remove</th><th>Item</th><th>Why</th><th>Where it is added</th><th>Confidence</th></tr></thead><tbody>
+<tr data-id="addfav" data-def="1"><td class="c"><input type="checkbox"></td><td><b>Add / Remove station to My Favorites</b> (pop-up menu on a station)</td><td class="dead">Needs a Radio Roku account.</td><td class="unk">Not located yet. Strings: <span class="mono">SR_IT_SM_ADD_TO_FAVE</span>, <span class="mono">SR_IT_SM_REM_FROM_FAVE</span></td><td>Not traced</td></tr>
+<tr data-id="visit" data-def="1"><td class="c"><input type="checkbox"></td><td><b>"Visit http://radioroku.com..." message</b></td><td class="dead">The link is dead. This is a text edit, not a menu item.</td><td class="unk">Not located yet</td><td>Not traced</td></tr>
+<tr data-id="refine" data-def="1"><td class="c"><input type="checkbox"></td><td><b>Refine a station list</b> (Specify Genre, Country, Language, Show Only Favorites or Top)</td><td class="dead">The list never fills. It goes away with Browse and Search above.</td><td class="unk">Follows from the Browse and Search choice</td><td>Not traced</td></tr>
+</tbody></table>
+
+<h2>Your selection</h2>
+<p><button id="all">Remove all broken</button><button id="none">Keep everything</button><button id="copy">Copy selection</button></p>
+<pre id="out"></pre>
+<p class="sub">Related: <a href="html/Firmware_Menus.html">Firmware_Menus</a> (the full menu tree and what works), <a href="html/Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets</a> (the dead addresses), <a href="html/Firmware_Image_Format.html">Firmware_Image_Format</a> (how an image is checked).</p>
+</main>
+<script>
+(function(){
+  var KEY='menuPatchSel', rows=[].slice.call(document.querySelectorAll('tbody tr[data-id]'));
+  var saved={}; try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  function name(r){return r.cells[1].innerText.replace(/\s+/g,' ').trim()}
+  function paint(){
+    var rem=[],keep=[];
+    rows.forEach(function(r){
+      var on=r.querySelector('input').checked;
+      r.className=on?'rem':'keep';
+      (on?rem:keep).push(name(r));
+    });
+    document.getElementById('out').textContent='REMOVE ('+rem.length+'):\n  '+(rem.join('\n  ')||'none')+'\n\nKEEP ('+keep.length+'):\n  '+(keep.join('\n  ')||'none');
+    var s={}; rows.forEach(function(r){s[r.dataset.id]=r.querySelector('input').checked});
+    try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+  }
+  rows.forEach(function(r){
+    var i=r.querySelector('input'), id=r.dataset.id;
+    i.checked=(id in saved)?saved[id]:r.dataset.def==='1';
+    i.addEventListener('change',paint);
+  });
+  document.getElementById('all').onclick=function(){rows.forEach(function(r){r.querySelector('input').checked=r.dataset.def==='1'});paint()};
+  document.getElementById('none').onclick=function(){rows.forEach(function(r){r.querySelector('input').checked=false});paint()};
+  document.getElementById('copy').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('out').textContent)};
+  paint();
+})();
+</script>
+</body>
+</html>

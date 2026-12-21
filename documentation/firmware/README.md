@@ -127,6 +127,7 @@ A second, independent analysis of the same file sits alongside the findings abov
 - `Firmware_Servers_and_Presets.md` — the servers the firmware names and where radio presets are stored.
 - `Firmware_Display_Layouts.md` — the on-device UI: the home menu, the Now Playing layout controls, the six visualizers, the Settings and Song Info screens, and the Standby clock (21 December 2026).
 - `Firmware_Demo_Mode.md` — how the retail demo mode starts: the `rokudemo.lib` search on CF, SD and NAND, the demo script, and what is unknown (21 December 2026).
+- `Firmware_Radio_Protocol.md` — the Roku Radio replies the unit expects: XML (`response`, `result`, `Stations`, `Station` and so on), gzip-compressed, with every tag the parser checks (21 December 2026); the basis for replacing the dead endpoints.
 - `Firmware_Menus.md` — every on-screen menu with exact text and navigation, and which items work or fail now that Roku's servers are gone (21 December 2026); it is the data source for the emulator.
 - `Firmware_Web_UI.md` — the built-in web UI on port 80, page by page, and how one adaptive UI serves every model (product name, model icons, the standard/OEM/radio header banners, branding), with a per-model matrix (21 December 2026).
 - `Firmware_Further_Findings.md` — second pass (17 December 2026): the web server fully decoded and checked against the M2000, the boot-record address correction, how hidden shell commands are registered, the packed resources and the Wi-Fi firmware versions.

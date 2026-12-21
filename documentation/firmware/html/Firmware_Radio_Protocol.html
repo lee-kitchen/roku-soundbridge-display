@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roku Radio service: what the unit expects back</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:1500px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:115ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Firmware_Radio_Protocol.html</span></div>
+<main>
+<h1 id="roku-radio-service-what-the-unit-expects-back">Roku Radio service: what the unit expects back</h1>
+<p>Goal: work out the reply format of the retired Roku Radio endpoints (<code>radioroku.com</code>) so they can be replaced by our own server. This page is read from the main program (<code>disasm/main-annotated.txt</code>, function names are <code>fn_xxxxxx</code>). Nothing here has been tested against a unit yet.</p>
+<p>Related: <a href="Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets.md</a> (the addresses), <a href="Firmware_Menus.html">Firmware_Menus.md</a> (which menu items need them).</p>
+<p><strong>How sure this is.</strong> The tag names below are <strong>confirmed</strong>: they are string compares in the parser, and the unit prints an error naming the tag it wanted if the reply is wrong. The state table in section 1 is read from the code. The meaning of each field is <strong>inferred</strong> from which handler checks which name. The request method (GET or POST) and the values of <code>Type</code> are <strong>not yet read</strong>.</p>
+<h2 id="1-shape-of-a-reply">1. Shape of a reply</h2>
+<p>The reply is <strong>XML</strong>, sent gzip-compressed (the unit asks with <code>accept-encoding: gzip</code> and checks <code>content-encoding</code>). The parser is a state machine: two tables of handlers, one for start tags (at 0x25a900) and one for end tags (at 0x25a968), indexed by a state number kept in the request object (offset 0x67c). The handlers are <code>fn_12a6b0</code> to <code>fn_12b156</code>.</p>
+<p><strong>Fields are child elements with text, not attributes.</strong> (Corrected 21 December 2026; the first version of this page said attributes.) The start-tag handler for <code>result</code> rejects anything but <code>Count</code> or <code>sort</code> <em>as a tag</em>, and the end-tag handlers read each tag's text. For example a genre is <code>&lt;name&gt;Rock&lt;/name&gt;</code>.</p>
+<h3 id="the-states-read-from-the-start-tag-handlers">The states (read from the start-tag handlers)</h3>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Reached by</th>
+<th>Accepts next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>start</td>
+<td><code>response</code> (state 1)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>inside <code>response</code></td>
+<td><code>result</code> (3), <code>client</code> (2), <code>Presets</code> (6), <code>values</code> (8), <code>Stations</code> (4), <code>Genres</code> / <code>Languages</code> / <code>Countries</code> (10)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>inside <code>result</code></td>
+<td><code>Count</code>, <code>count</code> or <code>sort</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>inside <code>Stations</code></td>
+<td><code>Station</code> only (state 5)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>inside <code>Station</code></td>
+<td>any tag; each closing tag with its text is read by <code>fn_12a072</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>inside <code>Presets</code></td>
+<td><code>Preset</code> only (state 7)</td>
+</tr>
+<tr>
+<td>7, 8</td>
+<td>inside <code>Preset</code>, <code>values</code></td>
+<td>any tag; read by <code>fn_12a2a0</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>inside <code>client</code></td>
+<td>any tag; read by <code>fn_12aeb8</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>inside <code>Genres</code>, <code>Languages</code>, <code>Countries</code></td>
+<td>any tag; only <code>name</code> is kept (<code>fn_12aaa4</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="messages-the-unit-prints-confirmed-strings">Messages the unit prints (confirmed strings)</h3>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>First tag should be 'response' not %s</code></td>
+<td>the document must start with <code>&lt;response&gt;</code></td>
+</tr>
+<tr>
+<td><code>First tag in 'response' should be 'result' not %s</code></td>
+<td>the tag after <code>&lt;response&gt;</code> is not one of the seven in state 1 (the message names only <code>result</code>)</td>
+</tr>
+<tr>
+<td><code>Expecting 'Count' or 'sort' in 'result' but got %s</code></td>
+<td>something else inside <code>&lt;result&gt;</code></td>
+</tr>
+<tr>
+<td><code>In Presets, got %s instead of Preset</code></td>
+<td>a <code>&lt;Presets&gt;</code> list holds only <code>&lt;Preset&gt;</code></td>
+</tr>
+<tr>
+<td><code>Expecting 'Station' not %s</code></td>
+<td>a <code>&lt;Stations&gt;</code> list holds only <code>&lt;Station&gt;</code></td>
+</tr>
+<tr>
+<td><code>Finished, but got %s</code></td>
+<td>extra content after the end</td>
+</tr>
+<tr>
+<td><code>Looking for 'response' not closing %s</code></td>
+<td>the last closing tag must be <code>&lt;/response&gt;</code></td>
+</tr>
+<tr>
+<td><code>UNKNOWN: %s = %s</code></td>
+<td>a tag it does not know inside a Station or Preset (logged, then ignored)</td>
+</tr>
+<tr>
+<td><code>%d items of %d received</code> / <code>%d items received</code></td>
+<td>logged after a list is read; the second number is <code>Count</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-skeleton-inferred">2. Skeleton (inferred)</h2>
+<pre><code class="language-xml">&lt;response&gt;
+  &lt;result&gt;&lt;Count&gt;2&lt;/Count&gt;&lt;sort&gt;alpha&lt;/sort&gt;&lt;/result&gt;
+  &lt;Stations&gt;
+    &lt;Station&gt;
+      &lt;name&gt;Retro Mix Radio&lt;/name&gt;
+      &lt;url&gt;http://example/stream&lt;/url&gt;
+      &lt;Description&gt;80s and 90s hits&lt;/Description&gt;
+      &lt;Genre&gt;80s&lt;/Genre&gt;&lt;Country&gt;UK&lt;/Country&gt;&lt;Language&gt;English&lt;/Language&gt;
+      &lt;id&gt;1234&lt;/id&gt;&lt;Rating&gt;4&lt;/Rating&gt;&lt;favorite&gt;true&lt;/favorite&gt;
+    &lt;/Station&gt;
+  &lt;/Stations&gt;
+&lt;/response&gt;
+</code></pre>
+<p>Not known: whether <code>result</code> must come first or may follow the list, and whether the total <code>Count</code> is read from <code>&lt;result&gt;</code> only. The server puts <code>result</code> first.</p>
+<h2 id="3-pieces">3. Pieces</h2>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Children the unit reads</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>result</code></td>
+<td><code>Count</code> or <code>count</code> (a number, read with <code>atoi</code>), <code>sort</code> (only the value <code>alpha</code> is compared)</td>
+<td><code>fn_12a760</code>, <code>fn_12ae02</code></td>
+</tr>
+<tr>
+<td><code>Station</code></td>
+<td><code>name</code> or <code>Name</code>, <code>url</code>, <code>Description</code>, <code>Genre</code>, <code>Country</code>, <code>Language</code>, <code>id</code> or <code>Id</code>, <code>Rating</code>, <code>favorite</code> (only the value <code>true</code> is compared)</td>
+<td><code>fn_12a072</code>, called from <code>fn_12ac18</code></td>
+</tr>
+<tr>
+<td><code>Genres</code>, <code>Languages</code>, <code>Countries</code></td>
+<td><code>&lt;name&gt;text&lt;/name&gt;</code> entries</td>
+<td><code>fn_12aaa4</code></td>
+</tr>
+<tr>
+<td><code>Presets</code></td>
+<td><code>Preset</code> entries; their children are <code>name</code>, <code>type</code>, <code>preset</code> (a number) and <code>value</code>; <code>type</code> and <code>value</code> are compared with <code>Version1EncodedPreset</code></td>
+<td><code>fn_12ab96</code>, <code>fn_12a2a0</code></td>
+</tr>
+<tr>
+<td><code>values</code></td>
+<td>the same four children (a top-level form of one preset)</td>
+<td><code>fn_12ab6a</code>, <code>fn_12a2a0</code></td>
+</tr>
+<tr>
+<td><code>client</code></td>
+<td><code>mac</code>, <code>update</code>, <code>name</code>, <code>netControl</code>, <code>friendlyName</code>, <code>Read</code></td>
+<td><code>fn_12aeb8</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>client</code> looks like the reply to the presets and favourites sync: it carries the unit's friendly name and whether network control is on, and <code>update</code> is the flag <code>has_update.php</code> answers.</p>
+<h2 id="4-requests-partly-read">4. Requests (partly read)</h2>
+<p><strong>Method (inferred, 21 December 2026).</strong> The firmware has three HTTP wrappers: <code>fn_042918</code> (PUT), <code>fn_04293a</code> (POST) and <code>fn_042960</code> (the default). The POST wrapper is called only by the usage-report and <code>has_update.php</code> code. The browse, station, favourites and presets code uses a different path (<code>fn_042c7c</code>), so those are most likely <strong>plain GET requests with the parameters in the query string</strong>. The helper that adds each parameter (<code>fn_04f48e</code>) URL-encodes it. Not yet confirmed on the wire.</p>
+<ul>
+<li><code>browse.php</code>: sends <code>Type</code> (the values 1, 2 and 3 appear in the code), <code>Start</code> and <code>Count</code> (both <code>%d</code>), plus the unit's MAC (<code>%02X:%02X:%02X:%02X:%02X:%02X</code>). Built in <code>fn_1290d6</code>.</li>
+<li><code>browse_stations.php</code>: sends <code>Name</code>, <code>Genre</code>, <code>Country</code>, <code>Language</code>, <code>Keyword</code>, <code>Start</code>, <code>Count</code>, and the flags <code>Top</code> and <code>Favorites</code> (value <code>true</code>). Built in <code>fn_1294ba</code>.</li>
+<li><code>get_station.php</code>: fetches one station (<code>Id</code>). Built in <code>fn_129aae</code>.</li>
+<li><code>favorites.php</code>: sends <code>delete</code> to remove a favourite. Built in <code>fn_128e8c</code>.</li>
+</ul>
+<h2 id="5-read-on-21-december-2026-second-pass">5. Read on 21 December 2026 (second pass)</h2>
+<ul>
+<li><strong><code>Type</code> in <code>browse.php</code></strong> is one of the strings <code>"1"</code>, <code>"2"</code>, <code>"3"</code> (set in <code>fn_1290d6</code>). It comes from an internal browse kind: kind 5 sends <code>1</code>, kind 0 sends <code>2</code>, kind 4 sends <code>3</code>. Kinds 1, 2 and 3 send no request at all (the code jumps straight to the end), so they are probably served from a cached list. Which kind is Genres, Languages or Locations was <strong>not</strong> traced. The reply tag does not tell the unit anything: <code>Genres</code>, <code>Languages</code> and <code>Countries</code> are parsed identically, so the server has to know what each <code>Type</code> means. The test server has a <code>--typemap</code> option for this.</li>
+<li><strong>Every station field is optional.</strong> When <code>&lt;/Station&gt;</code> arrives the unit builds the station from whatever it collected; a missing field becomes an empty string (<code>fn_12ac18</code>). So a reply with only <code>&lt;name&gt;</code> and <code>&lt;url&gt;</code> is valid.</li>
+<li><strong><code>get_station.php</code></strong> sends <code>Id</code> and the unit's <code>mac</code> (<code>fn_129aae</code>) and its reply goes through the same parser as the others, so it should return a <code>&lt;Stations&gt;</code> list with one <code>&lt;Station&gt;</code>.</li>
+<li><strong>Paging:</strong> <code>Start</code> and <code>Count</code> are sent as decimal numbers (<code>%d</code>). The unit logs <code>%d items of %d received</code>, so the total <code>Count</code> matters for long lists.</li>
+</ul>
+<h2 id="5b-confirmed-on-a-real-unit-21-december-2026">5b. Confirmed on a real unit (21 December 2026)</h2>
+<p>The test server (<a href="../radio_test_server.py">radio_test_server.py</a>) was run on a PC, with the unit's DNS 1 set to that PC (<code>ipset</code>, then a reboot) and <a href="../radio_trial.py">radio_trial.py</a> answering only the <code>radioroku.com</code> names. <strong>The unit accepted the XML replies and showed the stations and lists.</strong> What the unit sent (from the server log):</p>
+<table>
+<thead>
+<tr>
+<th>On the unit</th>
+<th>Request (HTTP/1.0 GET, plain <code>http://</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top Stations</td>
+<td><code>/services/browse_stations.php?Top=true&amp;Start=0&amp;Count=25&amp;lang=eng&amp;loc=GB&amp;Mac=00:0D:4B:03:A5:6F</code></td>
+</tr>
+<tr>
+<td>Browse Names</td>
+<td><code>/services/browse_stations.php?lang=eng&amp;loc=GB&amp;Mac=...</code> (no <code>Start</code> or <code>Count</code>)</td>
+</tr>
+<tr>
+<td>Browse Languages</td>
+<td><code>/services/browse.php?Type=1&amp;lang=eng&amp;loc=GB</code></td>
+</tr>
+<tr>
+<td>Browse Genres</td>
+<td><code>/services/browse.php?Type=2&amp;lang=eng&amp;loc=GB</code></td>
+</tr>
+<tr>
+<td>Browse Locations</td>
+<td><code>/services/browse.php?Type=3&amp;lang=eng&amp;loc=GB</code></td>
+</tr>
+<tr>
+<td>Search by Name</td>
+<td><code>/services/browse_stations.php?Name=%25he%25&amp;lang=eng&amp;loc=GB&amp;Mac=...</code> (the text <code>he</code>, wrapped in <code>%</code> wildcards)</td>
+</tr>
+</tbody>
+</table>
+<p>What this settles:</p>
+<ul>
+<li><strong>Method:</strong> plain GET with a query string, HTTP/1.0. This was inferred before; it is now confirmed.</li>
+<li><strong><code>Type</code>:</strong> 1 = languages, 2 = genres, 3 = locations (countries). (The first guess had 1 and 2 swapped; the unit showed genres under Languages until the mapping was corrected.)</li>
+<li><strong>Extra parameters:</strong> the unit also sends <code>lang</code> (here <code>eng</code>), <code>loc</code> (here <code>GB</code>) and, for station requests, <code>Mac</code>. They come from the unit's own settings; the test server ignores them.</li>
+<li><strong>Search text</strong> arrives wrapped in <code>%</code> characters, SQL style, so a server must strip them before matching.</li>
+<li><strong>The skeleton in section 2 works:</strong> <code>&lt;response&gt;</code>, <code>&lt;result&gt;&lt;Count&gt;..&lt;/Count&gt;&lt;sort&gt;..&lt;/sort&gt;&lt;/result&gt;</code>, then the list. <code>result</code> first was accepted.</li>
+<li><strong>Names</strong> were resolved through the unit's DNS: it asked only for <code>www.radioroku.com</code> (and the update host), not <code>services1.radioroku.com</code>, during these tests.</li>
+<li><strong>Display:</strong> the M2000 shows two lines at a time, so a list of 4 stations shows as 2 until you scroll.</li>
+</ul>
+<p><strong>Playing a station works (confirmed).</strong> Choosing a station makes the unit call <code>/services/get_station.php?Id=&lt;id&gt;&amp;lang=eng&amp;loc=GB&amp;mac=&lt;MAC&gt;</code> (note the lower-case <code>mac</code>), then play the <code>&lt;url&gt;</code> from the reply. With a fake address the unit repeated <code>get_station.php</code> about 28 times (it retries when the stream fails); with a real, playable address it asked once or twice and played. Both searches work: <strong>Search by Name</strong> sends <code>Name=%text%</code>, <strong>Search Station Info</strong> sends <code>Keyword=%text%</code>.</p>
+<p>Not yet tried on the unit: adding or removing a favourite, saving a preset to the account, and the sync calls (<code>presets.php</code>, <code>favorites.php</code>, <code>has_update.php</code>).</p>
+<h2 id="6-not-known-yet">6. Not known yet</h2>
+<ul>
+<li>Whether requests are GET or POST, and how the parameters are encoded (the helper that adds each one is <code>fn_04f48e</code>).</li>
+<li>How the unit gets a station's stream address: <code>Station</code> has a <code>url</code> child, but the unit may call <code>get_station.php</code> for the real one.</li>
+<li>The <code>Presets</code> layout in full, and what <code>favorites.php</code> returns after an add or delete.</li>
+<li>Anything about HTTPS: all addresses are plain <code>http://</code>.</li>
+</ul>
+<h2 id="7-test-server-built-not-yet-used-on-a-unit">7. Test server (built, not yet used on a unit)</h2>
+<p><a href="../radio_test_server.py">radio_test_server.py</a> serves <code>browse.php</code>, <code>browse_stations.php</code>, <code>get_station.php</code>, <code>favorites.php</code>, <code>presets.php</code> and <code>has_update.php</code> as gzip XML on this PC (127.0.0.1, port 8099 by default). It checks every reply against the rules in section 1 before sending, and <code>--selftest</code> builds and checks each reply and confirms the checker rejects bad ones. It does not change DNS and does not touch a unit.</p>
+<p>Guesses in it: <code>Type</code> 1, 2 and 3 return genres, languages and countries; entries in those lists are <code>&lt;name&gt;text&lt;/name&gt;</code>; <code>Count</code> is the total number of matches. <code>favorites.php</code>, <code>presets.php</code> and <code>has_update.php</code> return only a placeholder, because their layouts are not known.</p>
+<h2 id="8-next-steps">8. Next steps</h2>
+<ol>
+<li>Run the unit's own parser against a reply (the only real test of the guesses above); this needs the DNS redirect the update trial uses, so it is a separate decision.</li>
+<li>Read how <code>Type</code>, the <code>Genres</code> entries and <code>get_station.php</code> are used, to replace the guesses.</li>
+<li>Work out <code>favorites.php</code>, <code>presets.php</code> and <code>has_update.php</code>.</li>
+</ol>
+</main>
+</body>
+</html>
