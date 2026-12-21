@@ -1,0 +1,13 @@
+# Build from the repo root:  docker compose -f docker/radio/docker-compose.yml up -d --build
+# On the Synology, put the repo (or just bin/py/roku_radio.py and this folder) anywhere and adjust "context".
+services:
+  rokuradio:
+    build:
+      context: ../..
+      dockerfile: docker/radio/Dockerfile
+    container_name: rokuradio
+    restart: unless-stopped
+    ports:
+      - "8080:8080"          # DSM's reverse proxy sends www.radioroku.com here (port 80 is DSM's own)
+    volumes:
+      - ./data:/data         # put a copy of presetbanks.json here; favourites and presets are saved here too
