@@ -298,6 +298,7 @@ This page is the <b>master viewer</b> over the detailed notes in this folder: th
 <h2>Built-in web server <span class="tag c">from the code</span></h2>
 <p>The unit serves web pages on <b>port 80</b>. Two page sets are present: the configuration/status pages (<span class="mono">Presets.html</span>, <span class="mono">Config.html</span>, <span class="mono">Status.html</span>, with a Now Playing frame) and the UPnP presentation pages (<span class="mono">SoundBridge.html</span>, <span class="mono">SoundBridgeNP.html</span>, <span class="mono">SoundBridgeConfig.html</span>, <span class="mono">SoundBridgePresets.html</span> and their stylesheet/script). The config page exposes the player name, language (with a file upload to replace it), standby/restart options, date &amp; time formats, time zone/NTP server and a bitrate setting.</p>
 <p>Whether the server is on is a setting; <span class="mono">Disabled.html</span> / <span class="mono">DisabledNP.html</span> are the &ldquo;web access turned off&rdquo; replies <span class="tag i">inferred</span>. All pages were turned back into text offline in <span class="mono">webpages/decoded/</span> &mdash; the script and both stylesheets match what the M2000 serves byte for byte (<a href="html/Firmware_Further_Findings.html">Firmware_Further_Findings.md</a> &sect;2).</p>
+<p>It is <b>one adaptive web UI, not a separate site per model</b>: the pages are templates filled in with the product name, a model icon and one of three header banners (standard, OEM, radio). For the page-by-page walk-through, the model icons and banners, and a per-model matrix of what changes, see <a href="html/Firmware_Web_UI.html">Firmware_Web_UI.md</a>.</p>
 </section>
 
 <section id="servers">
@@ -472,6 +473,7 @@ This page is the <b>master viewer</b> over the detailed notes in this folder: th
 <li><a href="html/Firmware_Display_Layouts.html">Firmware_Display_Layouts</a> &mdash; Now Playing, the six visualizers, Settings and Song Info.</li>
 <li><a href="html/Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets</a> &mdash; the servers it speaks (SlimServer, UPnP, DAAP) and where presets live.</li>
 <li><a href="html/Firmware_Further_Findings.html">Firmware_Further_Findings</a> &mdash; second pass: the web server, boot records, shell split, packed resources, Wi-Fi versions.</li>
+<li><a href="html/Firmware_Web_UI.html">Firmware_Web_UI</a> &mdash; the built-in web UI (port 80) page by page, and how it adapts per model (icons, banners, branding).</li>
 <li><a href="html/shell-commands.html">shell-commands</a> &mdash; the 87 maintenance-shell commands (table).</li>
 </ul>
 

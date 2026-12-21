@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The SoundBridge&#x27;s built-in web UI (port 80)</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Firmware_Web_UI.html</span></div>
+<main>
+<h1 id="the-soundbridges-built-in-web-ui-port-80">The SoundBridge's built-in web UI (port 80)</h1>
+<p>Every SoundBridge with <em>network control</em> switched on serves a small website on
+<strong>port 80</strong> (mirrored on <strong>8080</strong>). What it looks like depends on the model — but
+it is <strong>one adaptive user interface, not a separate site per device</strong>. The same
+pages are filled in differently: a model name here, a brand banner there, a
+different icon, and a few features that only some models have.</p>
+<p>This note describes that web UI as the <strong>M2000 firmware 3.0.44</strong> holds it, and
+sets out what changes from model to model. The decoded pages it refers to are in
+<a href="../webpages/decoded"><code>webpages/decoded/</code></a> and can be opened in a browser.</p>
+<blockquote>
+<p><strong>How sure is each claim?</strong>
+<strong>[live]</strong> confirmed by fetching it from the real M2000 · <strong>[fw]</strong> read from
+the firmware image · <strong>[inferred]</strong> reasoned from the firmware's assets, the
+model comparison and the manuals · <strong>[fetch]</strong> not yet confirmed — needs a
+page fetched from a real unit of that model.</p>
+</blockquote>
+<p>Last reviewed: 21 December 2026.</p>
+<hr>
+<h2 id="at-a-glance">At a glance</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Server</strong></td>
+<td>Allegro RomPager 4.32 <strong>[fw]</strong></td>
+</tr>
+<tr>
+<td><strong>Ports</strong></td>
+<td>80, mirrored on 8080 <strong>[live]</strong> (only 80, 4444, 5555 and 8080 answered a scan of 1–10000)</td>
+</tr>
+<tr>
+<td><strong>On / off</strong></td>
+<td>a device setting; the remote's <em>System Configuration</em> menu enables or disables <em>network control</em> <strong>[fw]</strong></td>
+</tr>
+<tr>
+<td><strong>When off</strong></td>
+<td>the pages are replaced by <code>Disabled.html</code> / <code>DisabledNP.html</code> <strong>[fw]</strong></td>
+</tr>
+<tr>
+<td><strong>Files served</strong></td>
+<td>63 in all — 9 HTML pages, a stylesheet, a preset script, the UPnP XML set, 23 pictures <strong>[fw]</strong>; 16 match the M2000 byte-for-byte <strong>[live]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="the-pages-a-user-sees">The pages a user sees</h2>
+<p>All four menu pages share the same frame: a <strong>header banner</strong>, the <strong>player name</strong>,
+a <strong>sub-menu</strong> (<em>Now Playing · Presets · Configuration · Status</em>) and a content area.</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>URL</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Now Playing</strong> (home)</td>
+<td><code>/SoundBridge.html</code></td>
+<td>Frames the status panel below; links out to the user forums, RadioRoku, the user guide, support and the FAQ.</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;↳ status panel</td>
+<td><code>/SoundBridgeNP.html</code></td>
+<td>Shows the transport state (<em>standby / not connected / buffering / playing / paused / stopped / processing</em>), the track lines, the transport buttons (prev, play, pause, stop, next, repeat off/one/all, shuffle off/on) and a volume box (0–100). Auto-refreshes every 10 seconds.</td>
+</tr>
+<tr>
+<td><strong>Presets</strong></td>
+<td><code>/SoundBridgePresets.html</code></td>
+<td>A drag-to-reorder preset editor (JavaScript). Rename presets, edit internet-radio URLs, and change a preset's type to <em>URL</em>. "Update Presets" submits the changes.</td>
+</tr>
+<tr>
+<td><strong>Configuration</strong></td>
+<td><code>/SoundBridgeConfig.html</code></td>
+<td>Player name (the unit <strong>reboots</strong> on change); language (pick one, download the current string file, upload a replacement, or revert to factory); standby and restart behaviour; date and time formats; time zone and network time server; and a bitrate setting.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><code>/SoundBridgeStatus.html</code></td>
+<td>Software version, and network information — connection type, IP address (as a telnet link), address source, and more.</td>
+</tr>
+<tr>
+<td><strong>Disabled</strong></td>
+<td><code>/Disabled.html</code>, <code>/DisabledNP.html</code></td>
+<td>"Network control is disabled. You may enable it by using your remote control…"</td>
+</tr>
+<tr>
+<td><strong>Error</strong></td>
+<td><code>/Error.html</code></td>
+<td>The error reply.</td>
+</tr>
+</tbody>
+</table>
+<p>There is also a second, machine-facing set for the device's <strong>UPnP/DLNA</strong>
+presentation — <code>DeviceDescription.xml</code>, <code>RenderCtl.xml</code>, <code>ConnMgr.xml</code>,
+<code>AvTransport.xml</code> — which name the model (<code>modelName</code>, <code>modelNumber</code>,
+<code>manufacturer</code>, <code>presentationURL</code>, …) and expose the renderer controls. The
+live M2000 reports itself here as <strong>"Roku SoundBridge M2000"</strong>, a <code>MediaRenderer:1</code>
+(<code>DMP-1.00</code>). <strong>[live]</strong></p>
+<p><strong>See the real pages:</strong>
+<a href="../webpages/decoded/SoundBridge.html">Now Playing</a> ·
+<a href="../webpages/decoded/SoundBridgeNP.html">status panel</a> ·
+<a href="../webpages/decoded/SoundBridgePresets.html">Presets</a> ·
+<a href="../webpages/decoded/SoundBridgeConfig.html">Configuration</a> ·
+<a href="../webpages/decoded/SoundBridgeStatus.html">Status</a>
+(these are the decoded templates — live values and buttons show as <code>[value]</code> / <code>[image-button …]</code> placeholders).</p>
+<hr>
+<h2 id="one-ui-many-models-how-it-adapts">One UI, many models — how it adapts</h2>
+<p>The pages are <strong>templates</strong>. The device substitutes values as it serves them, so
+the same files suit every model:</p>
+<ul>
+<li><strong><code>$product</code></strong> — the product's marketing name (it appears 17 times across the
+  pages). On the M2000 this reads as the model's own name.</li>
+<li><strong><code>[value]</code></strong> — live values: the player name, the current track, the software
+  version, the IP address, and so on.</li>
+<li><strong><code>[item5 Forums|Manual|Support|FAQ]</code></strong> — the help links, which can point at the
+  right place for the brand.</li>
+<li><strong>The model icon</strong> — the firmware's picture set holds an icon for every model
+  name (below).</li>
+<li><strong>The header banner</strong> — the stylesheet sets <code>div.Header { background-image:
+  url("header.gif") }</code>, and the picture set also carries <strong><code>header-oem.gif</code></strong> (for
+  OEM builds such as Pinnacle) and <strong><code>header-radio.gif</code></strong> (for the SoundBridge
+  Radio). This M2000 build references the standard <code>header.gif</code>; the OEM and radio
+  banners belong to the sibling builds for those brands. <strong>[fw]</strong></li>
+</ul>
+<h3 id="the-model-icons-in-the-firmware">The model icons in the firmware</h3>
+<table>
+<thead>
+<tr>
+<th>Icon</th>
+<th>Name in firmware</th>
+<th>Served by the live M2000?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="M2000" src="../webpages/decoded/pictures/M2000icon.gif"></td>
+<td><code>M2000icon.gif</code></td>
+<td>Yes — 1,135 bytes <strong>[live]</strong></td>
+</tr>
+<tr>
+<td><img alt="R1000" src="../webpages/decoded/pictures/R1000icon.gif"></td>
+<td><code>R1000icon.gif</code></td>
+<td>Yes — 2,247 bytes <strong>[live]</strong></td>
+</tr>
+<tr>
+<td><img alt="M1000" src="../webpages/decoded/pictures/M1000icon.gif"></td>
+<td><code>M1000icon.gif</code></td>
+<td>Aliased — one shared 1,312-byte file answers for the M1000, M1001, M500 and M400 names <strong>[live]</strong></td>
+</tr>
+<tr>
+<td><img alt="M1001" src="../webpages/decoded/pictures/M1001icon.gif"></td>
+<td><code>M1001icon.gif</code></td>
+<td>Aliased (as above)</td>
+</tr>
+<tr>
+<td><img alt="M500" src="../webpages/decoded/pictures/M500icon.gif"></td>
+<td><code>M500icon.gif</code></td>
+<td>Aliased (as above)</td>
+</tr>
+<tr>
+<td><img alt="M400" src="../webpages/decoded/pictures/M400icon.gif"></td>
+<td><code>M400icon.gif</code></td>
+<td>Aliased (as above)</td>
+</tr>
+<tr>
+<td><img alt="MR100" src="../webpages/decoded/pictures/MR100icon.gif"></td>
+<td><code>MR100icon.gif</code></td>
+<td>Not served — <code>MR1000icon.gif</code> was not returned <strong>[live]</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The live M2000 returns the model icons, but the icons <strong>do not identify the model</strong>:
+several names map to one shared file, so the icon alone cannot tell you which unit
+you are looking at.</p>
+<h3 id="the-header-banners-in-the-firmware">The header banners in the firmware</h3>
+<table>
+<thead>
+<tr>
+<th>Banner</th>
+<th>File</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="standard" src="../webpages/decoded/pictures/header.gif"></td>
+<td><code>header.gif</code></td>
+<td>The standard Roku web UI — the one this M2000 build uses <strong>[fw]</strong></td>
+</tr>
+<tr>
+<td><img alt="oem" src="../webpages/decoded/pictures/header-oem.gif"></td>
+<td><code>header-oem.gif</code></td>
+<td>OEM / re-badged builds (e.g. Pinnacle) <strong>[inferred]</strong></td>
+</tr>
+<tr>
+<td><img alt="radio" src="../webpages/decoded/pictures/header-radio.gif"></td>
+<td><code>header-radio.gif</code></td>
+<td>The SoundBridge Radio (R1000) <strong>[inferred]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="what-changes-from-model-to-model">What changes from model to model</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Name shown (<code>$product</code>)</th>
+<th>Header banner</th>
+<th>Icon</th>
+<th>Radio presets / alarm page</th>
+<th>Display the Now-Playing reflects</th>
+<th>How confirmed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Roku M2000</strong></td>
+<td>Roku SoundBridge M2000</td>
+<td>standard</td>
+<td><code>M2000icon.gif</code></td>
+<td>No</td>
+<td>512 × 32 graphical</td>
+<td><strong>[live]</strong> full page set fetched</td>
+</tr>
+<tr>
+<td><strong>Roku M1000 / M1001</strong></td>
+<td>Roku SoundBridge</td>
+<td>standard</td>
+<td>shared icon</td>
+<td>No</td>
+<td>280 × 16 graphical</td>
+<td><strong>[inferred]</strong> same firmware family</td>
+</tr>
+<tr>
+<td><strong>Roku M500</strong></td>
+<td>Roku SoundBridge</td>
+<td>standard</td>
+<td>shared icon</td>
+<td>No</td>
+<td>2 × 40 <strong>text</strong> LCD</td>
+<td><strong>[fetch]</strong> text model may frame Now Playing differently</td>
+</tr>
+<tr>
+<td><strong>Roku R1000 (Radio)</strong></td>
+<td>Roku SoundBridge Radio</td>
+<td>radio</td>
+<td><code>R1000icon.gif</code></td>
+<td>Likely (built-in radio, alarm)</td>
+<td>280 × 32 graphical</td>
+<td><strong>[fetch]</strong> radio-specific pages not confirmed here</td>
+</tr>
+<tr>
+<td><strong>Pinnacle HomeMusic (M400) / M1001-like</strong></td>
+<td>Pinnacle branding</td>
+<td>OEM</td>
+<td>shared icon</td>
+<td>Varies</td>
+<td>small LCD / VFD</td>
+<td><strong>[fetch]</strong> re-badged; help links and banner differ</td>
+</tr>
+<tr>
+<td><strong>miuro MR100</strong></td>
+<td>OEM branding</td>
+<td>OEM</td>
+<td><code>MR100icon.gif</code> (in set, not served)</td>
+<td>—</td>
+<td>—</td>
+<td><strong>[inferred]</strong> asset present only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What is genuinely the same everywhere:</strong> the page layout, the sub-menu, the forms
+and the preset editor. What varies is <strong>branding</strong> (name, banner, icon, help links),
+whether <strong>radio features</strong> appear, and how the Now-Playing panel suits a <strong>text</strong> vs a
+<strong>graphical</strong> display.</p>
+<p><strong>What we have <em>not</em> proven:</strong> the rows above for anything other than the M2000 are
+reasoned from this one firmware image, the model comparison and the manuals — <strong>not</strong>
+from each model's own firmware. An older firmware line (early M1000, the text M500,
+the Pinnacle units, the MR100) could serve older or different pages entirely.</p>
+<hr>
+<h2 id="see-it-on-your-own-device">See it on your own device</h2>
+<ol>
+<li>Make sure <strong>network control is on</strong> (remote → <em>System Configuration</em>).</li>
+<li>Browse to <strong><code>http://&lt;your-SoundBridge-IP&gt;/</code></strong> (for the M2000 in this project,
+   <code>http://192.168.1.149/</code>). The pages above should appear.</li>
+<li>To document another model, fetch its <code>/SoundBridge.html</code>, <code>/SoundBridgeConfig.html</code>,
+   the header image (<code>/header.gif</code>) and its model icon, and compare them with the
+   M2000's here. Those are read-only requests — nothing on the unit is changed.</li>
+</ol>
+<hr>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="../webpages/decoded"><code>webpages/decoded/</code></a> — the decoded pages, stylesheet, preset
+  script, UPnP XML and the 23 pictures, extracted from <code>main.bin</code>.</li>
+<li><a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a> §2 — the web server
+  fully decoded (RomPager 4.32, the object table, the 63 files, 16 matched against
+  the live M2000).</li>
+<li><a href="Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets.md</a> §6 — the page
+  set, the preset editor and the UPnP presentation names.</li>
+<li><a href="Firmware_Notes.html">Firmware_Notes.md</a> — the open-ports scan and the served model
+  icons.</li>
+<li><a href="../../manuals/Models_Comparison.html">Models_Comparison.md</a> — displays, networking and
+  branding per model.</li>
+</ul>
+</main>
+</body>
+</html>
