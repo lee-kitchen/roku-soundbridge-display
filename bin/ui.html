@@ -2775,6 +2775,7 @@ const REM_MENU_KEYS = new Set(['CK_SOURCE', 'CK_PLAYLISTS', 'CK_NORTH', 'CK_SOUT
 document.querySelector('#rcremote [data-k="CK_PLAYLISTS"]').addEventListener('click', e => { if (!remPaused) { e.stopImmediatePropagation(); remSrcLists(); } }, true);
 document.querySelectorAll('#rcremote .rk[data-k]').forEach(b => b.addEventListener('click', async () => {
   const key = b.dataset.k;
+  if (ARROW_KEYS.has(key) && Date.now() - arrowHoldEnd < 400) return;                    // this click is the tail of a press-and-hold on an arrow: the hold already sent the keys to the Roku
   if (key === 'CK_POWER') {                                                              // the power key: standby (stops what is playing, shows the standby screen) / back on
     const on = !b.classList.contains('off'); b.classList.toggle('off', on); remPwTouched = true;
     const m = $('#rcr-msg'); m.style.color = 'var(--muted)'; m.textContent = on ? 'Going to standby…' : 'Switching on…';
@@ -2825,6 +2826,26 @@ document.querySelectorAll('#rcremote .rk[data-k]').forEach(b => b.addEventListen
   if (REM_MENU_KEYS.has(key) && !remPaused) await remShowRoku();                      // menu keys only show on the Roku's own screen
   try { const res = await rc('s', ['IrDispatchCommand ' + key]); const bad = res.map(r => r.lines.find(l => /Error\b/.test(l))).find(Boolean); if (bad) $('#rcr-msg').textContent = bad.replace(/^\w+: /, ''); } catch (e) { $('#rcr-msg').textContent = String(e.message || e); }
 }));
+/* press-and-hold on the arrow keys: holding sends the key to the Roku over and over (auto-repeat), like holding the button on the real remote. A short tap keeps its normal meaning (choosing the Roku's view); only a deliberate hold talks straight to the Roku, so you can drive its own on-screen menus — e.g. the Slim Server software-update / revision screen, where NORTH / SOUTH change the revision and each tap would otherwise be read by the app as a view change. */
+const ARROW_KEYS = new Set(['CK_NORTH', 'CK_SOUTH', 'CK_WEST', 'CK_EAST']);
+let arrowHoldEnd = 0;
+async function arrowFire(key) { try { await rc('s', ['IrDispatchCommand ' + key]); } catch (e) { $('#rcr-msg').textContent = String(e.message || e); } }
+document.querySelectorAll('#rcremote .rk[data-k]').forEach(b => {
+  const key = b.dataset.k; if (!ARROW_KEYS.has(key)) return;
+  let longTimer = 0, repeat = 0, started = false;
+  const end = () => { clearTimeout(longTimer); longTimer = 0; clearInterval(repeat); repeat = 0; if (started) { arrowHoldEnd = Date.now(); started = false; } };
+  b.addEventListener('pointerdown', () => {
+    if (brS || lyS) return;                                                              // brightness / layout modes keep their own arrow meaning
+    started = false;
+    longTimer = setTimeout(async () => {                                                 // held long enough to be a hold, not a tap
+      started = true;
+      if (!remPaused) { await remShowRoku(); } remMenuOpen = true;                        // drive the Roku's own screen; keep arrows going to the Roku until EXIT
+      arrowFire(key); let n = 0;
+      repeat = setInterval(() => { arrowFire(key); if (++n === 8) { clearInterval(repeat); repeat = setInterval(() => arrowFire(key), 70); } }, 200);
+    }, 350);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, end));
+});
 /* display brightness: the Roku's own menu (Brightness key, then left / right) only shows on its normal screen, so the app pauses its drawing while you adjust */
 let brS = null;
 async function brPause(on) { try { await fetch('/api/pause', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) }); } catch (e) { rcErr(e); } }
