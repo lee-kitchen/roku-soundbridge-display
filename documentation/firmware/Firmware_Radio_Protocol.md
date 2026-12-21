@@ -113,7 +113,28 @@ What this settles:
 
 **Playing a station works (confirmed).** Choosing a station makes the unit call `/services/get_station.php?Id=<id>&lang=eng&loc=GB&mac=<MAC>` (note the lower-case `mac`), then play the `<url>` from the reply. With a fake address the unit repeated `get_station.php` about 28 times (it retries when the stream fails); with a real, playable address it asked once or twice and played. Both searches work: **Search by Name** sends `Name=%text%`, **Search Station Info** sends `Keyword=%text%`.
 
-Not yet tried on the unit: adding or removing a favourite, saving a preset to the account, and the sync calls (`presets.php`, `favorites.php`, `has_update.php`).
+**Favourites: adding works (confirmed).** The unit sends `GET /services/favorites.php?lang=eng&loc=GB&add=<station id>&mac=<MAC>` (a removal uses `delete=<id>` in place of `add`). The reply is **not XML**: the unit reads only the **first character** of the body (`fn_128e8c`). `1` shows "Station added to My Favorites" (or "Station removed from My Favorites"); `0` shows the "must be assigned to a Radio Roku account" message; anything else shows "Unable to change Favorite status because an error occurred." With an XML placeholder the unit did not report success; with a plain `1` it did.
+
+**`has_update.php`** (read from `fn_12722a`, not yet seen on the wire): the unit sends the request with its MAC and compares the answer with the text `true`, which would mean the presets changed on the server. The test server answers `false`.
+
+**My Favorites list and removing: confirmed.** The My Favorites menu sends `browse_stations.php?Favorites=true`, and the stations returned in the normal `<Stations>` list appear (BBC R2 showed after being added). Removing sends `favorites.php?delete=<id>`, answered with `1`, and the unit shows "Station removed from My Favorites". The test server keeps the favourites in memory only, so they are lost when it stops.
+
+**Saving a preset: confirmed.** Saving a station to a preset slot makes the unit **POST its whole preset list** to `/services/presets.php` (`Content-Type: text/xml`, about 3.4 KB for 18 presets). The body is XML of a different shape from the replies, and it shows the element names the unit uses for presets:
+
+```xml
+<request>
+  <client><mac>00:0D:4B:03:A5:6F</mac><update>Overwrite</update></client>
+  <Presets>
+    <Preset><name>BBC R2</name><type>Url</type><id>2</id><preset>A1</preset><value>http://.../radio?u=...</value></Preset>
+    <Preset><name>Heart 80s</name><type>Url</type><id></id><preset>A2</preset><value>http://...</value></Preset>
+    ...
+  </Presets>
+</request>
+```
+
+`<id>` is the station's id when the preset was saved from a station list, and empty for presets that were not. The unit carried on normally after a placeholder reply, so the exact answer to the POST does not matter for saving. The test server stores the posted list (in the temp folder) and returns it for a later `GET presets.php?mac=...` using the element names the unit's reader knows (`name`, `type`, `preset`, `value`; it does not read `<id>`). That GET reply is **not yet seen on the wire**: it is the reader-side format from the code, and should be checked by restarting the unit with a stored list.
+
+Not yet tried on the unit: the start-up sync (a `GET presets.php`, and `has_update.php`).
 
 ## 6. Not known yet
 

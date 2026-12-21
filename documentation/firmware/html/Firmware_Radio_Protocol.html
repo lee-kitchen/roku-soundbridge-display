@@ -275,7 +275,21 @@ img{max-width:100%;border-radius:8px}
 <li><strong>Display:</strong> the M2000 shows two lines at a time, so a list of 4 stations shows as 2 until you scroll.</li>
 </ul>
 <p><strong>Playing a station works (confirmed).</strong> Choosing a station makes the unit call <code>/services/get_station.php?Id=&lt;id&gt;&amp;lang=eng&amp;loc=GB&amp;mac=&lt;MAC&gt;</code> (note the lower-case <code>mac</code>), then play the <code>&lt;url&gt;</code> from the reply. With a fake address the unit repeated <code>get_station.php</code> about 28 times (it retries when the stream fails); with a real, playable address it asked once or twice and played. Both searches work: <strong>Search by Name</strong> sends <code>Name=%text%</code>, <strong>Search Station Info</strong> sends <code>Keyword=%text%</code>.</p>
-<p>Not yet tried on the unit: adding or removing a favourite, saving a preset to the account, and the sync calls (<code>presets.php</code>, <code>favorites.php</code>, <code>has_update.php</code>).</p>
+<p><strong>Favourites: adding works (confirmed).</strong> The unit sends <code>GET /services/favorites.php?lang=eng&amp;loc=GB&amp;add=&lt;station id&gt;&amp;mac=&lt;MAC&gt;</code> (a removal uses <code>delete=&lt;id&gt;</code> in place of <code>add</code>). The reply is <strong>not XML</strong>: the unit reads only the <strong>first character</strong> of the body (<code>fn_128e8c</code>). <code>1</code> shows "Station added to My Favorites" (or "Station removed from My Favorites"); <code>0</code> shows the "must be assigned to a Radio Roku account" message; anything else shows "Unable to change Favorite status because an error occurred." With an XML placeholder the unit did not report success; with a plain <code>1</code> it did.</p>
+<p><strong><code>has_update.php</code></strong> (read from <code>fn_12722a</code>, not yet seen on the wire): the unit sends the request with its MAC and compares the answer with the text <code>true</code>, which would mean the presets changed on the server. The test server answers <code>false</code>.</p>
+<p><strong>My Favorites list and removing: confirmed.</strong> The My Favorites menu sends <code>browse_stations.php?Favorites=true</code>, and the stations returned in the normal <code>&lt;Stations&gt;</code> list appear (BBC R2 showed after being added). Removing sends <code>favorites.php?delete=&lt;id&gt;</code>, answered with <code>1</code>, and the unit shows "Station removed from My Favorites". The test server keeps the favourites in memory only, so they are lost when it stops.</p>
+<p><strong>Saving a preset: confirmed.</strong> Saving a station to a preset slot makes the unit <strong>POST its whole preset list</strong> to <code>/services/presets.php</code> (<code>Content-Type: text/xml</code>, about 3.4 KB for 18 presets). The body is XML of a different shape from the replies, and it shows the element names the unit uses for presets:</p>
+<pre><code class="language-xml">&lt;request&gt;
+  &lt;client&gt;&lt;mac&gt;00:0D:4B:03:A5:6F&lt;/mac&gt;&lt;update&gt;Overwrite&lt;/update&gt;&lt;/client&gt;
+  &lt;Presets&gt;
+    &lt;Preset&gt;&lt;name&gt;BBC R2&lt;/name&gt;&lt;type&gt;Url&lt;/type&gt;&lt;id&gt;2&lt;/id&gt;&lt;preset&gt;A1&lt;/preset&gt;&lt;value&gt;http://.../radio?u=...&lt;/value&gt;&lt;/Preset&gt;
+    &lt;Preset&gt;&lt;name&gt;Heart 80s&lt;/name&gt;&lt;type&gt;Url&lt;/type&gt;&lt;id&gt;&lt;/id&gt;&lt;preset&gt;A2&lt;/preset&gt;&lt;value&gt;http://...&lt;/value&gt;&lt;/Preset&gt;
+    ...
+  &lt;/Presets&gt;
+&lt;/request&gt;
+</code></pre>
+<p><code>&lt;id&gt;</code> is the station's id when the preset was saved from a station list, and empty for presets that were not. The unit carried on normally after a placeholder reply, so the exact answer to the POST does not matter for saving. The test server stores the posted list (in the temp folder) and returns it for a later <code>GET presets.php?mac=...</code> using the element names the unit's reader knows (<code>name</code>, <code>type</code>, <code>preset</code>, <code>value</code>; it does not read <code>&lt;id&gt;</code>). That GET reply is <strong>not yet seen on the wire</strong>: it is the reader-side format from the code, and should be checked by restarting the unit with a stored list.</p>
+<p>Not yet tried on the unit: the start-up sync (a <code>GET presets.php</code>, and <code>has_update.php</code>).</p>
 <h2 id="6-not-known-yet">6. Not known yet</h2>
 <ul>
 <li>Whether requests are GET or POST, and how the parameters are encoded (the helper that adds each one is <code>fn_04f48e</code>).</li>

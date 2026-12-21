@@ -21,7 +21,9 @@ Use
 import argparse
 import gzip
 import io
+import os
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -213,6 +215,57 @@ def reply_station(q):
     return _doc(_result(len(st), None), st)
 
 
+def reply_favorites(q):
+    """favorites.php?add=<id> or ?delete=<id>. NOT XML: the unit reads only the FIRST CHARACTER of the body.
+    '1' = done ('Station added' / 'Station removed'), '0' = 'must be assigned to a Radio Roku account',
+    anything else = 'Unable to change Favorite status'. (fn_128e8c, read from the firmware.)"""
+    if (q.get("add") or [""])[0]:
+        FAVORITES.add(q["add"][0])
+    if (q.get("delete") or [""])[0]:
+        FAVORITES.discard(q["delete"][0])
+    return b"1"
+
+
+def reply_has_update(q):
+    """has_update.php: the unit compares the answer with the text 'true' (presets changed on the server). Say no."""
+    return b"false"
+
+
+PRESET_FILE = os.path.join(tempfile.gettempdir(), "radio_trial_presets.xml")
+
+
+def save_presets(raw):
+    """The unit POSTs its whole preset list (<request><client><mac/><update>Overwrite</update></client><Presets>...).
+    Keep it so presets.php can hand it back."""
+    try:
+        ET.fromstring(raw)
+    except ET.ParseError as e:
+        sys.stderr.write("  preset POST is not well-formed XML: %s\n" % e)
+        return
+    with open(PRESET_FILE, "wb") as f:
+        f.write(raw)
+    sys.stderr.write("  stored the unit's preset list (%d bytes) in %s\n" % (len(raw), PRESET_FILE))
+
+
+def reply_presets(q):
+    """presets.php. A POST is the unit saving its list (answer with a placeholder the unit accepted).
+    A GET returns the stored list in the same element names the unit writes, without the <id> it does not read."""
+    if os.path.exists(PRESET_FILE) and "mac" in {k.lower() for k in q}:
+        try:
+            src = ET.parse(PRESET_FILE).getroot().find("Presets")
+        except ET.ParseError:
+            src = None
+        if src is not None:
+            pres = ET.Element("Presets")
+            for p in src.findall("Preset"):
+                e = ET.SubElement(pres, "Preset")
+                for k in ("name", "type", "preset", "value"):
+                    c = ET.SubElement(e, k)
+                    c.text = (p.findtext(k) or "")
+            return _doc(pres)
+    return reply_empty_client(q)
+
+
 def reply_empty_client(q):
     """favorites.php / presets.php / has_update.php: layout NOT known; this is only a well-formed placeholder."""
     return _doc(_with("client", [("update", "false")]))
@@ -222,9 +275,9 @@ ROUTES = {
     "/services/browse.php": reply_browse,
     "/services/browse_stations.php": reply_stations,
     "/services/get_station.php": reply_station,
-    "/services/favorites.php": reply_empty_client,
-    "/services/presets.php": reply_empty_client,
-    "/has_update.php": reply_empty_client,
+    "/services/favorites.php": reply_favorites,
+    "/services/presets.php": reply_presets,
+    "/has_update.php": reply_has_update,
 }
 
 
@@ -235,19 +288,26 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         n = int(self.headers.get("Content-Length") or 0)
-        if n:
-            q.update(parse_qs(self.rfile.read(n).decode("latin1")))
+        raw = self.rfile.read(n) if n else b""
+        if raw:
+            q.update(parse_qs(raw.decode("latin1")))
+        if u.path in ("/services/favorites.php", "/services/presets.php", "/has_update.php"):
+            # these layouts are not known yet: record exactly what the unit sends
+            sys.stderr.write("  REQUEST %s %s HTTP headers: %s\n  BODY (%d bytes): %r\n" % (self.command, self.path, dict(self.headers.items()), len(raw), raw[:6000]))
+        if u.path == "/services/presets.php" and self.command == "POST" and raw:
+            save_presets(raw)
         fn = ROUTES.get(u.path)
         sys.stderr.write("%s %s -> %s\n" % (self.command, self.path, "handled" if fn else "404"))
         if not fn:
             self.send_error(404)
             return
         body = fn(q)
-        problems = validate(body)
+        is_text = fn in (reply_favorites, reply_has_update)      # plain-text answers, not XML
+        problems = [] if is_text else validate(body)
         if problems:
             sys.stderr.write("  PARSER WOULD COMPLAIN: %s\n" % problems)
-        headers = {"Content-Type": "text/xml"}
-        if "gzip" in (self.headers.get("Accept-Encoding") or "").lower():
+        headers = {"Content-Type": "text/plain" if is_text else "text/xml"}
+        if not is_text and "gzip" in (self.headers.get("Accept-Encoding") or "").lower():
             buf = io.BytesIO()
             with gzip.GzipFile(fileobj=buf, mode="wb") as z:
                 z.write(body)
@@ -276,6 +336,11 @@ def selftest():
         ("get_station Id=2", reply_station, {"Id": ["2"]}),
         ("placeholder client", reply_empty_client, {}),
     ]
+    for q, want in (({"add": ["9"]}, b"1"), ({"delete": ["9"]}, b"1")):
+        got = reply_favorites(q)
+        print(("OK   " if got == want else "FAIL ") + "favorites %s -> %r" % (list(q)[0], got))
+        if got != want:
+            return 1
     ok = True
     for name, fn, q in cases:
         body = fn(q)
