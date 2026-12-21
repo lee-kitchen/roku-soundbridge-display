@@ -4,7 +4,7 @@ Every menu the 3.0.44 firmware shows on the unit's own display, with the exact E
 
 The [firmware emulator](Firmware_Emulator.html) uses this page as its data: its menus, wording and "does it work" notes are the ones below.
 
-Related: [Firmware_Display_Layouts.md](Firmware_Display_Layouts.md) (Now Playing, visualizers, Settings detail), [Firmware_Servers_and_Presets.md](Firmware_Servers_and_Presets.md) (the outside addresses this page refers to as "dead"), [Connect-Roku-SoundBridge-to-LMS.md](../Connect-Roku-SoundBridge-to-LMS.md).
+Related: [Firmware_Display_Layouts.md](Firmware_Display_Layouts.md) (Now Playing, visualizers, Settings detail), [Firmware_Servers_and_Presets.md](Firmware_Servers_and_Presets.md) (the outside addresses this page refers to as "dead"), [Connect-Roku-SoundBridge-to-LMS.md](../guides/Connect-Roku-SoundBridge-to-LMS.md).
 
 **How sure this is.** The wording is read straight from the string table, so it is exact. The *shape* of each menu (which items appear for which source) is read from the code and is solid for what is listed; where the order or the exact condition was not traced it says **inferred**. The "Works?" column is a reading of the URLs in [Firmware_Servers_and_Presets.md](Firmware_Servers_and_Presets.md): nothing was contacted, except where marked **(on the unit)**.
 
@@ -120,7 +120,7 @@ The unit's *local* functions are untouched by the missing servers. What breaks i
 | Menu / feature | Needs | Works? | What you see |
 |---|---|---|---|
 | Music library: Browse, Search, Playlists, Song Queue, Now Playing (iTunes/DAAP, UPnP) | your own server | **Yes** | normal |
-| Lyrion / LMS (SlimServer) | your LMS, revision set to 40 | **Yes** (**on the unit**) | normal once the update loop is cleared ([guide](../Connect-Roku-SoundBridge-to-LMS.md)); display is basic, with a "Software Update" loop until revision 40 is set |
+| Lyrion / LMS (SlimServer) | your LMS, revision set to 40 | **Yes** (**on the unit**) | normal once the update loop is cleared ([guide](../guides/Connect-Roku-SoundBridge-to-LMS.md)); display is basic, with a "Software Update" loop until revision 40 is set |
 | Play Preset (stored on the unit) | the stream itself | **Yes** | plays if the stream URL is plain HTTP MP3/AAC/WMA that still exists. HTTPS streams are not supported by this firmware (**inferred**; see the nginx proxy note in Firmware_Notes.md) |
 | Internet Radio → **Top Stations** | `radioroku.com/services/` | **No** | "Failed to load stations." |
 | Internet Radio → **Browse** Names / Genres / Locations / Languages | `browse.php`, `browse_stations.php` | **No** | "Failed to load browse data." |

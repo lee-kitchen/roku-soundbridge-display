@@ -142,7 +142,7 @@ Once connected, the SoundBridge plays from LMS, but it is a second-class Squeeze
 - **"Connection to Server Failed".** Playing straight from the LMS source in the app sometimes fails with this message. Make the SoundBridge connect first: on the unit, Menu, **Change Library or Configuration**, then choose the LMS server, and only then start playback.
 - **Changing source while LMS is connected can reboot the unit.** Starting playback from another source (for example from the app) while the LMS source is connected has caused a reboot. Change source with the remote instead (in Roku mode): Menu, **Change Library or Configuration**, then pick the new source.
 
-See [Firmware_Menus.md](firmware/Firmware_Menus.md) for the menu names.
+See [Firmware_Menus.md](../firmware/Firmware_Menus.md) for the menu names.
 
 ## Notes
 

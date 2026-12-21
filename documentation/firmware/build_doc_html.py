@@ -7,7 +7,7 @@ Layout:
 - The hand-built pages stay at the firmware root and are NOT touched:
   Firmware_How_It_Works.html, Firmware_Map.html, Firmware_Builder.html
   (and ../manuals/Roku-RCP-commands.html).
-- The Connect guide renders beside its source in documentation/ (a standalone
+- The Connect guide renders beside its source in documentation/guides/ (a standalone
   deliverable), and disasm/shell-commands.tsv renders into html/ as a table.
 
 Links are rewritten path-aware: every reference is resolved against the source
@@ -98,9 +98,9 @@ def build_convert_map():
     for name in sorted(os.listdir(HERE)):
         if name.endswith('.md'):
             m[os.path.join(HERE, name)] = os.path.join(OUT, name[:-3] + '.html')
-    connect = os.path.join(DOCS, 'Connect-Roku-SoundBridge-to-LMS.md')
+    connect = os.path.join(DOCS, 'guides', 'Connect-Roku-SoundBridge-to-LMS.md')
     if os.path.exists(connect):
-        m[connect] = os.path.join(DOCS, 'Connect-Roku-SoundBridge-to-LMS.html')
+        m[connect] = os.path.join(DOCS, 'guides', 'Connect-Roku-SoundBridge-to-LMS.html')
     models = os.path.join(MANUALS, 'Models_Comparison.md')
     if os.path.exists(models):
         m[models] = os.path.join(MANUALS, 'Models_Comparison.html')

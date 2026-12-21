@@ -2,7 +2,7 @@
 
 Reference for the shell command `irman` and the 74 remote-key names (`CK_...`) the firmware accepts. Compiled 21 December 2026 from the unit's own `irman list` and help text (M2000, firmware 3.0.44), the firmware's string table, and how this app and the Lyrion guide use the keys.
 
-Companion pages: [Roku-RCP-commands.md](Roku-RCP-commands.md) (the network control commands, including the one that sends keys), [Firmware_Menus.md](../firmware/Firmware_Menus.md) (what the keys do in each menu), [Connect-Roku-SoundBridge-to-LMS.md](../Connect-Roku-SoundBridge-to-LMS.md) (a worked example).
+Companion pages: [Roku-RCP-commands.md](Roku-RCP-commands.md) (the network control commands, including the one that sends keys), [Firmware_Menus.md](../firmware/Firmware_Menus.md) (what the keys do in each menu), [Connect-Roku-SoundBridge-to-LMS.md](../guides/Connect-Roku-SoundBridge-to-LMS.md) (a worked example).
 
 **How sure this is.** The syntax and the key names are exact: they come from the unit. The *meaning* of a key is taken from its name unless the "Seen" column says it was used on the unit or by the app. Many keys belong to other models that share this firmware (AM/FM, alarm clocks, rotary dial) and were not tried on the M2000.
 
