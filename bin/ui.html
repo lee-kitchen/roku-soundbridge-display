@@ -1629,6 +1629,18 @@
         <div class="np" id="fw-info" style="margin:8px 0 0"></div>
         <pre id="fw-log" style="margin:8px 0 0;max-height:220px;overflow:auto;white-space:pre-wrap;font-size:12px;color:var(--muted)"></pre>
       </div></details>
+      <details class="npgrp g-main"><summary>Roku Radio service <small>make the Roku's internet radio menus work again</small></summary><div class="npbody">
+        <p class="note" style="margin:0 0 8px">Roku's radio service (<b>www.radioroku.com</b>) no longer exists, so Top Stations, Browse, Search and My Favorites fail on the Roku. This switches on a replacement on this PC. It offers the stations from your <b>Radio presets</b>, plays them, and keeps favourites and a copy of the saved presets for each Roku (told apart by its MAC address) in the <code>radio</code> folder next to your settings.</p>
+        <ol class="note" style="margin:0 0 8px;padding-left:20px">
+          <li>Make <b id="rad-names">www.radioroku.com</b> point to <b id="rad-ip">this PC's address</b> in your router's DNS settings, <b>or</b> set the Roku's DNS: on the Roku's shell run <code>ipset</code>, answer <b>M</b>, then its own IP address, subnet mask and gateway unchanged, DNS Server 1 = <b id="rad-ip2">this PC's address</b>, DNS Server 2 = your router, and restart the Roku. This app then answers only the Roku Radio names and passes every other lookup to your router.</li>
+          <li>Switch the service on here and keep this app running. Port 80 on this PC must be free (it is used while the software update server is on, so only one of them can run).</li>
+          <li>On the Roku choose Internet Radio, then Top Stations or Browse.</li>
+        </ol>
+        <p class="rc-msg" style="margin:8px 0 0">To undo the Roku's DNS change: <code>ipset</code>, answer <b>A</b> (automatic), restart it. For an always-on or public service, run <code>roku_radio.py</code> on its own (see its first lines).</p>
+        <div class="linerow"><button type="button" class="btn btn-primary" id="rad-toggle">Switch the radio service on</button> <label class="note" style="margin-left:8px"><input type="checkbox" id="rad-dns" checked> also answer the name lookups (DNS, port 53)</label> <button type="button" class="btn" id="rad-ref">Refresh</button> <span class="rc-msg" id="rad-msg"></span></div>
+        <div class="np" id="rad-info" style="margin:8px 0 0"></div>
+        <pre id="rad-log" style="margin:8px 0 0;max-height:220px;overflow:auto;white-space:pre-wrap;font-size:12px;color:var(--muted)"></pre>
+      </div></details>
       <details class="npgrp g-main"><summary>Back up this app <small>save and restore your settings</small></summary><div class="npbody">
         <p class="note" style="margin:0 0 8px">One file holding your layouts, screens, playlists, short links, standby playlist, pictures, sprites and icons. Keep it somewhere safe. Restoring puts all of those back and keeps a copy of the current settings first (roku-config.before-restore.json).</p>
         <div class="linerow"><a class="btn" id="bk-get" href="/api/backup" download>Download a backup</a> <button type="button" class="btn" id="bk-put">Restore from a backup&hellip;</button><input type="file" id="bk-file" accept=".json,application/json" style="display:none"> <span class="rc-msg" id="bk-msg"></span></div>
@@ -4687,7 +4699,7 @@ addEventListener('resize', () => setTimeout(edAlign, 50));
 (() => {
   const IC = { 'Screen Template': 'screen-template', 'Main Typeface': 'typeface', 'Line 1': 'text-line', 'Line 2': 'text-line', 'Line 3': 'text-line', 'Line 4': 'text-line', 'Time': 'clock', 'Day': 'calendar', 'Date': 'calendar-days', 'Artist': 'artist', 'Title': 'music-note', 'Library': 'library',
     'Feed': 'feed', 'Options': 'options', 'Station': 'station', 'What to show': 'show', 'Where to look': 'location', 'Extra details': 'extra', 'Topic': 'topic', 'Value': 'value', 'Alignment': 'align', 'Character': 'character', 'Animation': 'animation', 'Sprite library': 'sprites',
-    'Connection': 'connection', 'Device': 'device', 'Network': 'network', 'Power and standby': 'power', 'Language': 'language', 'Clock': 'clock', 'About this Roku': 'about', 'Restart': 'restart', 'Software update': 'update', 'Back up this app': 'backup',
+    'Connection': 'connection', 'Device': 'device', 'Network': 'network', 'Power and standby': 'power', 'Language': 'language', 'Clock': 'clock', 'About this Roku': 'about', 'Restart': 'restart', 'Software update': 'update', 'Roku Radio service': 'radio', 'Back up this app': 'backup',
     'Playlists': 'playlists', 'Songs from the music folder': 'folder', 'Media server': 'server', 'Weather': 'weather', 'Home Assistant': 'home', 'MQTT broker': 'mqtt', 'Lyrion Music Server': 'lyrion', 'National Rail (Trains)': 'train' };
   document.querySelectorAll('details.npgrp > summary').forEach(sm => {
     if (sm.querySelector('.sic')) return;
@@ -5166,7 +5178,7 @@ async function rsLoad() {
     m.textContent = '';
   } catch (e) { m.style.color = 'var(--bad)'; m.textContent = 'Could not read the Roku: ' + (e.message || e); }
   const tick = () => { const n = rsPcNow(); $('#rs-ptime').textContent = n.t; $('#rs-pdate').textContent = n.d; };
-  netLoad(); fwLoad();
+  netLoad(); fwLoad(); radLoad();
   tick(); clearInterval(rsTick); rsTick = setInterval(() => { if (mode === 'rokuset') tick(); else { clearInterval(rsTick); rsTick = null; } }, 1000);
 }
 $('#rs-refresh').addEventListener('click', rsLoad);
@@ -5190,6 +5202,23 @@ async function fwLoad(set) {
 }
 $('#fw-toggle').addEventListener('click', async () => { const on = $('#fw-toggle').textContent.includes('on'); if (on && !await uiConfirm('Switch on the software update?\n\nThis is a REAL update: a Roku that asks this PC for its update will download the firmware file, erase its flash and write it. If power fails or the file is wrong, the unit may not start. The app first reads the unit\'s own flash size and refuses if the file does not fit. It listens on port 80 (update) and port 53 (DNS) of this PC for up to 30 minutes.')) return; fwLoad(on); });
 $('#fw-ref').addEventListener('click', () => fwLoad());
+
+/* Roku Radio replacement service (radioserver.py): the Roku's radio menus without Roku's servers */
+let radTimer = null;
+async function radLoad(set, dns) {
+  try {
+    const r = await fetch('/api/radiosvc', set === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on: set, dns: dns }) }), j = await r.json();
+    $('#rad-toggle').textContent = j.on ? 'Switch the radio service off' : 'Switch the radio service on';
+    $('#rad-names').textContent = (j.names || []).join(', '); $('#rad-ip').textContent = $('#rad-ip2').textContent = j.ip || "this PC's address";
+    const m = $('#rad-msg'); m.style.color = j.error ? 'var(--bad)' : 'var(--muted)';
+    m.textContent = j.error || (j.on ? 'On: listening on port ' + j.port + (j.dns ? ' and DNS on port 53' : '') : 'Off');
+    $('#rad-info').textContent = j.on ? j.stations + ' stations offered; ' + j.units + ' Roku' + (j.units === 1 ? '' : 's') + ' with saved favourites or presets.' : '';
+    $('#rad-log').textContent = j.log && j.log.length ? j.log.slice().reverse().map(l => l.at + '  ' + l.ip + '  ' + l.what).join('\n') : 'Nothing yet.';
+    clearInterval(radTimer); radTimer = j.on ? setInterval(() => { if (mode === 'rokuset') radLoad(); else { clearInterval(radTimer); radTimer = null; } }, 3000) : null;
+  } catch (e) { $('#rad-msg').textContent = String(e.message || e); }
+}
+$('#rad-toggle').addEventListener('click', () => { const on = $('#rad-toggle').textContent.includes('on'); radLoad(on, $('#rad-dns').checked); });
+$('#rad-ref').addEventListener('click', () => radLoad());
 
 /* Demo: a showcase on the Roku's display with sound (see demo.py) */
 let demoPoll = null;

@@ -90,7 +90,7 @@ Not known: whether `result` must come first or may follow the list, and whether 
 
 ## 5b. Confirmed on a real unit (21 December 2026)
 
-The test server ([radio_test_server.py](radio_test_server.py)) was run on a PC, with the unit's DNS 1 set to that PC (`ipset`, then a reboot) and [radio_trial.py](radio_trial.py) answering only the `radioroku.com` names. **The unit accepted the XML replies and showed the stations and lists.** What the unit sent (from the server log):
+The test server ([roku_radio.py](../../bin/py/roku_radio.py)) was run on a PC, with the unit's DNS 1 set to that PC (`ipset`, then a reboot) and [radio_trial.py](radio_trial.py) answering only the `radioroku.com` names. **The unit accepted the XML replies and showed the stations and lists.** What the unit sent (from the server log):
 
 | On the unit | Request (HTTP/1.0 GET, plain `http://`) |
 |---|---|
@@ -134,7 +134,9 @@ What this settles:
 
 `<id>` is the station's id when the preset was saved from a station list, and empty for presets that were not. The unit carried on normally after a placeholder reply, so the exact answer to the POST does not matter for saving. The test server stores the posted list (in the temp folder) and returns it for a later `GET presets.php?mac=...` using the element names the unit's reader knows (`name`, `type`, `preset`, `value`; it does not read `<id>`). That GET reply is **not yet seen on the wire**: it is the reader-side format from the code, and should be checked by restarting the unit with a stored list.
 
-Not yet tried on the unit: the start-up sync (a `GET presets.php`, and `has_update.php`).
+**What the unit asks at start-up (confirmed, 21 December 2026).** After a reboot with the test server running the unit asked for: `GET /cgi-bin/debug4?...` (the usage report) and `GET /cgi-bin/check-for-upgrades?mymac=...&myver=3.0.44` (both for `soundbridgeupgrade.rokulabs.com`, answered 404 by the radio server), and `GET /services/get_station.php?Id=<last station>&mac=...`, which is how it resumed the radio station that was playing. It made **no** `presets.php` or `has_update.php` request. So the unit does not pull presets from the server at start-up; it only sends them (the POST above) when a preset is saved. The consequence for a permanent server: it must keep answering `get_station.php` for every station id it has ever given out, because the unit remembers the id, not the address.
+
+Not yet seen on the wire: a `GET presets.php` and `has_update.php` (they may only be used when an account is assigned).
 
 ## 6. Not known yet
 
@@ -145,7 +147,7 @@ Not yet tried on the unit: the start-up sync (a `GET presets.php`, and `has_upda
 
 ## 7. Test server (built, not yet used on a unit)
 
-[radio_test_server.py](radio_test_server.py) serves `browse.php`, `browse_stations.php`, `get_station.php`, `favorites.php`, `presets.php` and `has_update.php` as gzip XML on this PC (127.0.0.1, port 8099 by default). It checks every reply against the rules in section 1 before sending, and `--selftest` builds and checks each reply and confirms the checker rejects bad ones. It does not change DNS and does not touch a unit.
+[roku_radio.py](../../bin/py/roku_radio.py) serves `browse.php`, `browse_stations.php`, `get_station.php`, `favorites.php`, `presets.php` and `has_update.php` as gzip XML on this PC (127.0.0.1, port 8099 by default). The Roku UI app can run the same code from its Roku settings ("Roku Radio service", [radioserver.py](../../bin/py/radioserver.py)), keeping favourites and the saved preset list per MAC address. For a public or NAS service run it alone: `python roku_radio.py --host 0.0.0.0 --port 80 --data <folder> --presets <file>`. Quiet endpoints (url_playtitle, url_performance, check-for-upgrades, debug4) get an empty 200 reply; an empty 200 from check-for-upgrades makes `softwareupgrade checknet` answer `NoUpgradeAvailable` (confirmed on a unit). It checks every reply against the rules in section 1 before sending, and `--selftest` builds and checks each reply and confirms the checker rejects bad ones. It does not change DNS and does not touch a unit.
 
 Guesses in it: `Type` 1, 2 and 3 return genres, languages and countries; entries in those lists are `<name>text</name>`; `Count` is the total number of matches. `favorites.php`, `presets.php` and `has_update.php` return only a placeholder, because their layouts are not known.
 

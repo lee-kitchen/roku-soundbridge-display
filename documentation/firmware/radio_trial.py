@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Radio endpoint TRIAL: lets a real SoundBridge talk to radio_test_server.py.
+"""Radio endpoint TRIAL: lets a real SoundBridge talk to bin/py/roku_radio.py.
 
 What it starts (and stops when it ends or after --minutes):
   * a DNS server on UDP 53 (bin/py/fwdns.py) that answers ONLY the Roku Radio names
     (www.radioroku.com, radioroku.com, services1.radioroku.com) with this PC's address and passes every other
     question to your router, so the unit keeps working;
-  * the test web server (radio_test_server.py) on TCP 80.
+  * the test web server (bin/py/roku_radio.py) on TCP 80.
 It only answers read-style requests, never writes to the unit, and never touches firmware.
 
 The unit must use this PC as DNS 1 (shell: ipset; it was set this way for the update trial, see Firmware_Notes.md).
@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "bin", "py")))
 sys.path.insert(0, HERE)
 import fwdns  # noqa: E402
-import radio_test_server as rts  # noqa: E402
+import roku_radio as rts  # noqa: E402
 
 NAMES = {"www.radioroku.com", "radioroku.com", "services1.radioroku.com"}
 

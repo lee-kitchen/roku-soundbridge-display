@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Small TEST server for the Roku Radio endpoints (radioroku.com/services/).
+"""Replacement for the retired Roku Radio service (radioroku.com/services/).
 
-Status: EXPERIMENT. Nothing here has been tried on a unit. The reply format is
-read from the firmware (see Firmware_Radio_Protocol.md); fields are child
-elements with text, not attributes. The meaning of some of them is inferred.
+Proven on a real M2000 (21 December 2026): Top Stations, Browse, Search, play, favourites and saving presets all work.
+The reply formats are in documentation/firmware/Firmware_Radio_Protocol.md.
+
+Two ways to run it, one code base:
+  * inside the Roku UI app (radioserver.py starts it on port 80 for home use), or
+  * on its own, e.g. on a NAS or a hosted server:  python roku_radio.py --host 0.0.0.0 --port 80 --data /srv/radio --presets stations.json
+Each unit (identified by the MAC address it sends) keeps its own favourites and preset list. The MAC is not proof of identity.
 
 What it does
   * serves browse.php, browse_stations.php, get_station.php, favorites.php,
@@ -14,14 +18,16 @@ What it does
   * does NOT change DNS, does NOT touch a unit, binds to 127.0.0.1 by default.
 
 Use
-  python radio_test_server.py --selftest        # build and validate every reply
-  python radio_test_server.py --port 8099       # serve on this PC only
-  python radio_test_server.py --port 8099 --host 0.0.0.0   # reachable on the LAN
+  python roku_radio.py --selftest        # build and validate every reply
+  python roku_radio.py --port 8099       # serve on this PC only
+  python roku_radio.py --port 8099 --host 0.0.0.0   # reachable on the LAN
 """
 import argparse
 import gzip
 import io
+import json
 import os
+import re
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -53,12 +59,52 @@ def load_presets(path):
         STATIONS[:] = rows
         TOP.clear()
         TOP.update(r["id"] for r in rows[:5])
-        FAVORITES.clear()
     return len(rows)
 
 
-FAVORITES = {"1"}
 TOP = {"3", "1"}
+
+# ---- per-unit storage, keyed by the unit's MAC address ---------------------
+# The unit sends its MAC on every call that matters (favorites.php, get_station.php, browse_stations.php,
+# the presets.php POST). The MAC is NOT proof of identity (anyone can send any MAC); it only separates users.
+DATA_DIR = os.path.join(tempfile.gettempdir(), "radio_trial_data")
+LOG = None          # optional hook: LOG(client address, text). The app sets it to show requests in its page.
+MAC_RE = re.compile(r"^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$")
+
+
+def norm_mac(s):
+    """The MAC in upper case with colons, or None. Strict, because it becomes part of a file name."""
+    s = (s or "").strip()
+    return s.upper() if MAC_RE.match(s) else None
+
+
+def _user_file(mac, ext):
+    return os.path.join(DATA_DIR, mac.replace(":", "-") + ext)
+
+
+def get_favs(mac):
+    if not mac:
+        return set()
+    try:
+        with open(_user_file(mac, ".favorites.json"), encoding="utf-8") as f:
+            return set(str(x) for x in json.load(f))
+    except (OSError, ValueError):
+        return set()
+
+
+def set_favs(mac, favs):
+    os.makedirs(DATA_DIR, exist_ok=True)
+    tmp = _user_file(mac, ".favorites.json") + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(sorted(favs), f)
+    os.replace(tmp, _user_file(mac, ".favorites.json"))
+
+
+def mac_of(q):
+    for k in ("mac", "Mac"):
+        if q.get(k):
+            return norm_mac(q[k][0])
+    return None
 
 # ---- what the firmware parser accepts (Firmware_Radio_Protocol.md) ---------
 # The parser is a state machine: the tag that follows <response> picks the state.
@@ -154,10 +200,10 @@ def _result(count, sort="alpha"):
     return _with("result", pairs)
 
 
-def station_el(s):
+def station_el(s, favs=()):
     order = ["name", "url", "Description", "Genre", "Country", "Language", "id", "Rating"]
     pairs = [(k, s[k]) for k in order if k in s]
-    if s["id"] in FAVORITES:
+    if s["id"] in favs:
         pairs.append(("favorite", "true"))
     return _with("Station", pairs)
 
@@ -183,6 +229,8 @@ def reply_browse(q):
 
 def reply_stations(q):
     """browse_stations.php?Name=&Genre=&Country=&Language=&Keyword=&Top=true&Favorites=true&Start=&Count="""
+    favs = get_favs(mac_of(q))
+
     def one(k):
         v = q.get(k)
         return v[0].replace("%", "").strip().lower() if v and v[0] else ""   # the unit wraps search text in % wildcards, e.g. Name=%he%
@@ -197,21 +245,22 @@ def reply_stations(q):
     if one("Top") == "true":
         rows = [s for s in rows if s["id"] in TOP]
     if one("Favorites") == "true":
-        rows = [s for s in rows if s["id"] in FAVORITES]
+        rows = [s for s in rows if s["id"] in favs]
     rows = sorted(rows, key=lambda s: s["name"].lower())
     start, count = _page(q)
     st = ET.Element("Stations")
     for s in rows[start:start + count]:
-        st.append(station_el(s))
+        st.append(station_el(s, favs))
     return _doc(_result(len(rows)), st)
 
 
 def reply_station(q):
     sid = (q.get("Id") or q.get("id") or [""])[0]
+    favs = get_favs(mac_of(q))
     st = ET.Element("Stations")
     for s in STATIONS:
         if s["id"] == sid:
-            st.append(station_el(s))
+            st.append(station_el(s, favs))
     return _doc(_result(len(st), None), st)
 
 
@@ -219,11 +268,22 @@ def reply_favorites(q):
     """favorites.php?add=<id> or ?delete=<id>. NOT XML: the unit reads only the FIRST CHARACTER of the body.
     '1' = done ('Station added' / 'Station removed'), '0' = 'must be assigned to a Radio Roku account',
     anything else = 'Unable to change Favorite status'. (fn_128e8c, read from the firmware.)"""
+    mac = mac_of(q)
+    if not mac:
+        return b"0"                      # no valid MAC: the unit shows the 'must be assigned to an account' message
+    favs = get_favs(mac)
     if (q.get("add") or [""])[0]:
-        FAVORITES.add(q["add"][0])
+        favs.add(q["add"][0])
     if (q.get("delete") or [""])[0]:
-        FAVORITES.discard(q["delete"][0])
+        favs.discard(q["delete"][0])
+    set_favs(mac, favs)
     return b"1"
+
+
+def reply_nothing(q):
+    """Reports the unit sends and nothing needs: url_playtitle.php, url_performance.php, debug4, and the update check
+    (no Url/Versionnumber headers = no update on offer; to be confirmed on a unit)."""
+    return b""
 
 
 def reply_has_update(q):
@@ -231,28 +291,31 @@ def reply_has_update(q):
     return b"false"
 
 
-PRESET_FILE = os.path.join(tempfile.gettempdir(), "radio_trial_presets.xml")
-
-
 def save_presets(raw):
     """The unit POSTs its whole preset list (<request><client><mac/><update>Overwrite</update></client><Presets>...).
-    Keep it so presets.php can hand it back."""
+    Keep one copy per MAC so presets.php can hand it back."""
     try:
-        ET.fromstring(raw)
+        root = ET.fromstring(raw)
     except ET.ParseError as e:
         sys.stderr.write("  preset POST is not well-formed XML: %s\n" % e)
         return
-    with open(PRESET_FILE, "wb") as f:
+    mac = norm_mac(root.findtext("client/mac"))
+    if not mac:
+        sys.stderr.write("  preset POST has no valid MAC; not stored\n")
+        return
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(_user_file(mac, ".presets.xml"), "wb") as f:
         f.write(raw)
-    sys.stderr.write("  stored the unit's preset list (%d bytes) in %s\n" % (len(raw), PRESET_FILE))
+    sys.stderr.write("  stored the preset list for %s (%d bytes)\n" % (mac, len(raw)))
 
 
 def reply_presets(q):
     """presets.php. A POST is the unit saving its list (answer with a placeholder the unit accepted).
-    A GET returns the stored list in the same element names the unit writes, without the <id> it does not read."""
-    if os.path.exists(PRESET_FILE) and "mac" in {k.lower() for k in q}:
+    A GET returns that unit's stored list in the same element names the unit writes, without the <id> it does not read."""
+    mac = mac_of(q)
+    if mac and os.path.exists(_user_file(mac, ".presets.xml")):
         try:
-            src = ET.parse(PRESET_FILE).getroot().find("Presets")
+            src = ET.parse(_user_file(mac, ".presets.xml")).getroot().find("Presets")
         except ET.ParseError:
             src = None
         if src is not None:
@@ -278,11 +341,15 @@ ROUTES = {
     "/services/favorites.php": reply_favorites,
     "/services/presets.php": reply_presets,
     "/has_update.php": reply_has_update,
+    "/services/url_playtitle.php": reply_nothing,
+    "/services/url_performance.php": reply_nothing,
+    "/cgi-bin/debug4": reply_nothing,
+    "/cgi-bin/check-for-upgrades": reply_nothing,
 }
 
 
 class H(BaseHTTPRequestHandler):
-    server_version = "RadioTest/0.1"
+    server_version = "RokuRadio/1.0"
 
     def _go(self):
         u = urlparse(self.path)
@@ -291,18 +358,20 @@ class H(BaseHTTPRequestHandler):
         raw = self.rfile.read(n) if n else b""
         if raw:
             q.update(parse_qs(raw.decode("latin1")))
-        if u.path in ("/services/favorites.php", "/services/presets.php", "/has_update.php"):
+        if u.path in ("/services/favorites.php", "/services/presets.php", "/has_update.php", "/services/url_playtitle.php", "/services/url_performance.php"):
             # these layouts are not known yet: record exactly what the unit sends
             sys.stderr.write("  REQUEST %s %s HTTP headers: %s\n  BODY (%d bytes): %r\n" % (self.command, self.path, dict(self.headers.items()), len(raw), raw[:6000]))
         if u.path == "/services/presets.php" and self.command == "POST" and raw:
             save_presets(raw)
         fn = ROUTES.get(u.path)
         sys.stderr.write("%s %s -> %s\n" % (self.command, self.path, "handled" if fn else "404"))
+        if LOG:
+            LOG(self.client_address[0], "%s %s%s" % (self.command, u.path, ("  mac " + (mac_of(q) or "none")) if u.path.startswith("/services/") else ""))
         if not fn:
             self.send_error(404)
             return
         body = fn(q)
-        is_text = fn in (reply_favorites, reply_has_update)      # plain-text answers, not XML
+        is_text = fn in (reply_favorites, reply_has_update, reply_nothing)      # plain-text answers, not XML
         problems = [] if is_text else validate(body)
         if problems:
             sys.stderr.write("  PARSER WOULD COMPLAIN: %s\n" % problems)
@@ -336,12 +405,20 @@ def selftest():
         ("get_station Id=2", reply_station, {"Id": ["2"]}),
         ("placeholder client", reply_empty_client, {}),
     ]
-    for q, want in (({"add": ["9"]}, b"1"), ({"delete": ["9"]}, b"1")):
+    for q, want in (({"add": ["9"], "mac": ["00:0D:4B:00:00:01"]}, b"1"), ({"delete": ["9"], "mac": ["00:0D:4B:00:00:01"]}, b"1")):
         got = reply_favorites(q)
         print(("OK   " if got == want else "FAIL ") + "favorites %s -> %r" % (list(q)[0], got))
         if got != want:
             return 1
     ok = True
+    global DATA_DIR
+    old, DATA_DIR = DATA_DIR, tempfile.mkdtemp(prefix="radio_selftest_")
+    a_, b_ = "00:0D:4B:00:00:01", "00:0D:4B:00:00:02"
+    reply_favorites({"mac": [a_], "add": ["5"]})
+    reply_favorites({"mac": [b_], "add": ["6"]})
+    iso = get_favs(a_) == {"5"} and get_favs(b_) == {"6"} and reply_favorites({"add": ["7"]}) == b"0" and reply_favorites({"mac": ["../x"], "add": ["7"]}) == b"0"
+    print(("OK   " if iso else "FAIL ") + "per-MAC favourites are separate; a missing or bad MAC is refused")
+    ok = ok and iso
     for name, fn, q in cases:
         body = fn(q)
         p = validate(body)
@@ -359,6 +436,9 @@ def selftest():
         rejected = bool(validate(xml))
         print(("OK   " if rejected else "FAIL ") + "rejects: " + name)
         ok = ok and rejected
+    import shutil
+    shutil.rmtree(DATA_DIR, ignore_errors=True)
+    DATA_DIR = old
     print("SELFTEST", "PASSED" if ok else "FAILED")
     return 0 if ok else 1
 
@@ -368,9 +448,12 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8099)
+    ap.add_argument("--data", help="folder for the per-unit files (favourites and presets, one set per MAC)")
     ap.add_argument("--presets", help="path to the app's presetbanks.json: serve those stations")
     ap.add_argument("--typemap", help="e.g. 1=Language,2=Genre,3=Country (what browse.php Type=N returns)")
     a = ap.parse_args()
+    if a.data:
+        globals()["DATA_DIR"] = a.data
     if a.presets:
         print("loaded %d stations from %s" % (load_presets(a.presets), a.presets))
     if a.typemap:

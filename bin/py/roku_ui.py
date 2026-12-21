@@ -15,6 +15,7 @@ import atexit
 import ipaddress
 import base64
 import fwserver
+import radioserver
 import json
 import os
 import re
@@ -380,6 +381,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(json.dumps(diag.status()))
             elif p == '/api/fwtrial':                       # the update-check trial: its state and what the Roku has asked
                 self._send(json.dumps(fwserver.status()))
+            elif p == '/api/radiosvc':                      # the Roku Radio replacement: its state and what the Roku has asked
+                self._send(json.dumps(radioserver.status()))
             elif p == '/api/fontglyphs':                        # the real pixels of the Roku's built-in fonts (made by /api/fontcapture)
                 try:
                     with open(os.path.join(APP, 'fontglyphs.json'), 'rb') as fh:
@@ -767,6 +770,8 @@ class Handler(BaseHTTPRequestHandler):
                         elif filesize > rc['limit']:
                             blocked = (f"This model cannot be updated as we do not yet have a local working firmware update file. "
                                        f"Its own 'romcheck' reports a flash limit of {rc['limit']:,} bytes, and this firmware file is {filesize:,} bytes.")
+                        elif radioserver.R['on']:
+                            blocked = 'The radio service is on and is using port 80. Switch it off first.'
                         else:
                             fwserver.start()
                 elif 'on' not in d:
@@ -774,6 +779,13 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     fwserver.stop()
                 self._send(json.dumps(dict(fwserver.status(), blocked=blocked)))
+            elif p == '/api/radiosvc':                    # switch the Roku Radio replacement on or off: {on: true|false, dns: true|false}
+                d = json.loads(raw.decode('utf-8-sig'))
+                if d.get('on'):
+                    radioserver.start(with_dns=bool(d.get('dns', True)))
+                elif 'on' in d:
+                    radioserver.stop()
+                self._send(json.dumps(radioserver.status()))
             elif p == '/api/fonttest':                    # character-set pages of the Roku's built-in fonts, to photograph: {page: n} shows page n, {off: true} ends it
                 try:
                     d = json.loads(raw.decode('utf-8-sig'))
