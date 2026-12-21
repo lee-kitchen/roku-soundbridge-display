@@ -118,7 +118,7 @@ The decoded firmware image contains a diagnostic naming a BF531; an
 [exploratory code trace](../firmware/LOADER-IMAGE.md#processor-clue)
 connects it to a hardware-register read, but the name is a fixed string and
 the trace does not verify the chip on a specific unit. The tested M2000's
-[`version` output](Firmware_Notes.md#what-the-unit-reports) reported
+[`version` output](../firmware/Firmware_Notes.md#what-the-unit-reports) reported
 `blackfin revision 3`, but does not establish the exact processor part.
 
 ## ROM and update capacity
@@ -131,7 +131,7 @@ establish that split for every model:
 
 | Model | Evidence for ROM capacity |
 |---|---|
-| M2000 | One unit running 3.0.44 reported Rom 0 = 512 KiB and Rom 1 = **2 MiB** (32 sectors of 64 KiB) via `romcheck`. This is a device report, not a physical chip inspection. See [recorded device results](Firmware_Notes.md#what-the-unit-reports). |
+| M2000 | One unit running 3.0.44 reported Rom 0 = 512 KiB and Rom 1 = **2 MiB** (32 sectors of 64 KiB) via `romcheck`. This is a device report, not a physical chip inspection. See [recorded device results](../firmware/Firmware_Notes.md#what-the-unit-reports). |
 | M500, original M1000 | Capacity not measured in the available records. Do not assume either is identical to the M2000. |
 | M1001, R1000, M400PX and other variants | Capacity not measured in the available records. A **4 MiB** Rom 1 is a hypothesis, not a confirmed specification for any of these models. |
 
@@ -396,7 +396,7 @@ None of the guides name a typeface, or give a font height in pixels, or say what
 
 ### Local device and firmware evidence
 
-- [M2000 firmware and upgrade notes](Firmware_Notes.md#what-the-unit-reports) — device-reported ROM sizes and recorded update tests.
+- [M2000 firmware and upgrade notes](../firmware/Firmware_Notes.md#what-the-unit-reports) — device-reported ROM sizes and recorded update tests.
 - [What a connected M2000 reports](#what-a-connected-m2000-reports) — readings from this app's Diagnostics page, one unit, 16 December 2026.
 - [Firmware extraction overview](../firmware/README.md) — supplied image identity and inspection limitations.
 - [Decoded interface strings](../firmware/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt) and [demo script](../firmware/rom-map/resources/IDR_DEMO_SCRIPT.txt) — embedded names, languages and demo selectors.
