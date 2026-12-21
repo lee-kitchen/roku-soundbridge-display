@@ -54,7 +54,7 @@ This is the *source switcher*, and the way to everything else. It lists:
 
 While it connects the unit says "Looking for", "Connecting to", "Connected to"; on failure "Connection to server failed", "Too many users already connected", "Connection to server refused", "Incorrect password", or for a Lyrion/Slim server "Trying to contact %s" / "Couldn't connect to %s!" / "Lost connection to %s" / "Verify server is version 5 or greater.".
 
-> Changing source while a Lyrion/Slim source is connected can reboot the unit. Change source from this menu, with the remote, rather than by starting other playback ([ToDo.txt](../../ToDo.txt) notes).
+> Changing source while a Lyrion/Slim source is connected can reboot the unit. Change source from this menu, with the remote, rather than by starting other playback.
 
 ## 3. The submenus
 
@@ -136,7 +136,7 @@ The unit's *local* functions are untouched by the missing servers. What breaks i
 | Help links on the unit's web pages | `rokulabs.com/redirects/...` | **Unknown** | not tested |
 | Settings, Display, Visualizers, Standby clock, Alarms | local | **Yes** | normal |
 
-**To make the menus honest.** Two options are open (see [ToDo.txt](../../ToDo.txt)): hide the Roku Radio entries in the firmware builder, or supply replacement endpoints for `radioroku.com/services/` (browse, favourites, presets). Neither is done; the endpoint request and reply formats are not known (Firmware_Servers_and_Presets.md section 8).
+**To make the menus honest.** Two options are open: hide the Roku Radio entries in the firmware builder, or supply replacement endpoints for `radioroku.com/services/` (browse, favourites, presets). Neither is done; the endpoint request and reply formats are not known (Firmware_Servers_and_Presets.md section 8).
 
 ## 7. Where each part is in the emulator
 
