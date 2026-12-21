@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge firmware and software upgrade notes</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Firmware_Notes.html</span></div>
+<main>
+<h1 id="soundbridge-firmware-and-software-upgrade-notes">SoundBridge firmware and software upgrade notes</h1>
+<p>Unit tested: SoundBridge M2000, software 3.0.44 Release, Blackfin revision 3, 12 December 2026.
+For what is inside the firmware image itself see <a href="Firmware_Image_Format.html">Firmware_Image_Format.md</a>, with the fonts, graphics and text in <a href="Firmware_Fonts.html">Firmware_Fonts.md</a>, <a href="Firmware_Graphics.html">Firmware_Graphics.md</a> and <a href="Firmware_Strings.html">Firmware_Strings.md</a>. For the servers the firmware names and where presets are stored, see <a href="Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets.md</a>. This file is about the update process.</p>
+<p>Sources: the unit's own shell (port 4444, read-only commands only) and strings read from <code>documentation/firmware/main.bin</code> and <code>firmware/update.rok</code>. Nothing was flashed.</p>
+<h2 id="summary-does-one-updaterok-fit-every-model-15-december-2026">Summary: does one update.rok fit every model? (15 December 2026)</h2>
+<p>Short answer: <strong>no, the working assumption is that there are multiple ROM builds, sized to the flash chip fitted, and this file is one of them, not a universal one.</strong></p>
+<p>What is established, in order of confidence:</p>
+<ol>
+<li><strong>The flash chip sets the limit, not the model name.</strong> The update code reads the chip's ID at start-up and looks up its capacity in a table; the accepted size is that capacity minus three 64 KB sectors. Confirmed against the M2000 (chip ID 0x14, 2 MB, limit 1,900,544 bytes, matching the unit's own refusal point). The code lists further entries for 4 MB, 1 MB and 512 KB chips (see "The update limit depends on the flash chip" below); those are read from the code, not tested on other hardware.</li>
+<li><strong>This <code>update.rok</code> (2,393,476 bytes) does not fit the M2000's chip</strong>, and cannot be the file the M2000 installed, because the owner updated this unit years ago from Roku's live server and it still runs 3.0.44 today.</li>
+<li><strong>This file is almost certainly the M1001 build.</strong> The owner got it from the archive.org copy the Lyrion write-up points to, and an M1001 was flashed from that exact copy. Combined with point 1, that makes it the build for whatever chip size the M1001 has (probably 4 MB, by elimination against the M2000's 2 MB and the 1,900,544-byte line).</li>
+<li><strong>A third-party article (Andrew B. Powers, 2020)</strong> says the second generation (including the M1001) "had a larger flash ROM" than the first generation (M500, M1000, M2000), with no figure given. This is consistent with 1 to 3 but is a magazine summary, not a Roku specification.</li>
+<li><strong>The image itself is built to run on several hardware variants</strong>, not just one model: it carries drivers for five display types, two Ethernet chips, and several Wi-Fi paths (Agere/Atmel CompactFlash cards and the Philips BGW200/BGW211), and it reads the hardware at start-up to decide which to use. This supports a "union build per chip size" picture rather than one universal build: a bigger chip can hold the superset of code and resources; a smaller one needs a trimmed build.</li>
+<li><strong>Revised twice. The Chinese-specific fonts look genuinely absent; the Wi-Fi microcode is now unclear.</strong> The M2000 draws Han characters correctly, but <code>RCP ListLanguages</code> shows it offers Japanese as a menu language and not Chinese, so the earlier drawing test could not actually prove the Chinese fonts are present; this part is a solid, direct read of the unit. Removing <code>ID_FONT_CHS_14</code> and <code>ID_FONT_CHT_14</code> (315,836 bytes) alone still leaves the file 177,096 bytes over the M2000's limit; removing the 9 Wi-Fi/decoder microcode resources as well (217,960 bytes) brings it to 1,859,680 bytes, 40,864 bytes under the limit — the first combination found that fits. But this unit has a CompactFlash Wi-Fi card that simply was not fitted when <code>ifconfig</code> and <code>ps</code> were read, so "no Wi-Fi interface, no Wi-Fi thread" says nothing about whether the microcode is actually present; it would look the same either way. Reading the unit again with the card inserted would test the Wi-Fi half directly; the font half does not depend on it.</li>
+<li><strong>Not settled:</strong> what exactly differs in a 2 MB-sized build (main program size against resource placement); whether the M1001's chip has actually been read with <code>romcheck</code>; and whether the shell commands the M2000 doesn't expose (<code>flashburn</code>, <code>httpget</code>, <code>srbset</code>, the Wi-Fi and BGW commands, and others) are compiled out of a smaller build or only hidden at run time on every build alike. That last thread was not pursued further.</li>
+</ol>
+<p>See the dated sections below for the evidence behind each point.</p>
+<h2 id="what-the-unit-reports">What the unit reports</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td>3.0.44 Release, blackfin revision 3</td>
+</tr>
+<tr>
+<td><code>romcheck</code></td>
+<td>Rom 0: 512 KB (8 sectors of 64 KB). Rom 1: 2 MB (32 sectors of 64 KB)</td>
+</tr>
+<tr>
+<td><code>memstat</code></td>
+<td>13,343 KB total, 5,207 KB used</td>
+</tr>
+<tr>
+<td><code>ifconfig</code></td>
+<td>DHCP, DNS 1 = the router (192.168.1.1), DNS 2 = none</td>
+</tr>
+<tr>
+<td><code>softwareupgrade checklocal</code></td>
+<td>"upgrade not available" (no card, nothing to find)</td>
+</tr>
+<tr>
+<td><code>softwareupgrade checknet</code></td>
+<td><strong>ErrorDNSFailed</strong></td>
+</tr>
+<tr>
+<td><code>nslookup soundbridgeupgrade.rokulabs.com</code></td>
+<td>Non-existent domain, so the Roku update site is gone</td>
+</tr>
+</tbody>
+</table>
+<h2 id="softwareupgrade-shell-port-4444">softwareupgrade (shell, port 4444)</h2>
+<p><code>softwareupgrade net|checknet|local|checklocal</code>. It takes no URL or file name. There is no login on the shell.</p>
+<ul>
+<li><code>checknet</code> and <code>net</code> ask <code>http://soundbridgeupgrade.rokulabs.com/cgi-bin/check-for-upgrades</code> (plain HTTP, hard-coded in the firmware). The answer is in HTTP headers: <code>Url</code>, <code>Versionnumber</code>, <code>Md5sum</code>, <code>Bytesize</code>, <code>PromptUrl</code>.</li>
+<li>The unit then downloads whatever <code>Url</code> says, so the file can come from any address.</li>
+<li>Order of steps: downloading, copying, <strong>verifying the MD5</strong>, erasing flash, burning, verifying, reboot. A wrong MD5 stops it before the erase.</li>
+<li>Errors in the firmware: DNS failed, HTTP result, timeout, out of memory, upgrade too large, newer upgrade available, MD5 verification failed, flash erase / burn / verify failed, can't run with a server connected, upgrade in progress, awaiting post-upgrade reboot.</li>
+<li>The same code is behind the RCP commands <code>CheckSoftwareUpgrade</code> and <code>ExecuteSoftwareUpgrade</code> (port 5555).</li>
+<li>No signature or key check was found. The only integrity check is the MD5 the server supplies. (The "header crc mismatch" message is the loader checking the file format.)</li>
+<li><code>local</code> / <code>checklocal</code> look on local storage (CF card). The file name is probably <code>UPDATE.ROK</code>, but that is a guess from the strings. There is also a separate card route using <code>sd:/Roku Update Authorization.txt</code>, which writes the internal NAND. (Corrected 15 December: that route is for a retail demo unit's NAND, not the main firmware. See "The CF card route, what the firmware says" below.)</li>
+</ul>
+<h2 id="the-files-in-the-firmware-folder">The files in the firmware folder</h2>
+<ul>
+<li><code>update.rok</code>: 2,393,476 bytes, MD5 <code>1d6c6bb1bdc055b2026bb72a834c6960</code>. Compressed (it barely shrinks further). Contains the version string 3.0.44, the same as the unit now runs. It has a ROKU header and a trailer.</li>
+<li><code>x/main.bin</code>: 2,811,710 bytes. Appears to be an unpacked image. How it was made is not recorded.</li>
+</ul>
+<h2 id="what-stops-a-local-upgrade-today">What stops a local upgrade today</h2>
+<ol>
+<li><code>soundbridgeupgrade.rokulabs.com</code> does not resolve, and the router (a Vodafone Ultra Hub) has no known way to override a DNS name. The unit's only DNS server is the router.</li>
+<li><code>py/fwserver.py</code> deliberately sends a wrong MD5, so the unit stops before it writes.</li>
+</ol>
+<h2 id="ways-round-it-without-flashing">Ways round it, without flashing</h2>
+<ul>
+<li><strong>DNS route:</strong> run a small DNS server on this PC that answers only that one name, and point the unit at it with <code>ipset</code> (this changes the unit's network settings). Then the existing dry run in <code>fwserver.py</code> can be tested end to end: the unit asks, downloads and rejects the file. Port 80 is free on this PC.</li>
+<li><strong>Card route:</strong> put <code>UPDATE.ROK</code> on a CF card and run <code>checklocal</code>. This needs a CF card and reader, and the exact file name is unconfirmed.</li>
+</ul>
+<h2 id="recovery">Recovery</h2>
+<p>The manuals say Safe Mode starts if the software is corrupted, or by powering on while holding any remote button. Its menu offers software update, network setup and factory defaults.</p>
+<h2 id="result-of-the-first-real-try-13-december-2026">Result of the first real try (13 December 2026)</h2>
+<p>With the DNS server and update trial running, the unit's <code>softwareupgrade checknet</code> returned "upgrade available: 3.0.99" (the trial's offer). <code>softwareupgrade net</code> then stopped with <strong>ErrorUpgradeTooLarge</strong> before it asked for the file. Nothing was downloaded or written and the unit stayed on 3.0.44. Offered size: 2,393,476 bytes, which is 296,324 bytes over 2 MiB (the size of Rom 1). <em>Answered later:</em> the limit is 1,900,544 bytes on this unit's 2 MB chip (see "The update limit depends on the flash chip" below).</p>
+<p>The unit's request carries its identity: <code>mymac=&lt;MAC&gt;&amp;myver=3.0.44</code>. It also posts a usage report to <code>/cgi-bin/debug4</code> first.</p>
+<p>The unit is now set to a manual address (192.168.1.149, DNS 1 = the PC, DNS 2 = the router). To undo: <code>ipset</code>, choose A (automatic), reboot.</p>
+<h2 id="inside-updaterok-read-only-analysis-no-unit-involved">Inside update.rok (read-only analysis, no unit involved)</h2>
+<p>All 2,393,476 bytes are accounted for. Chunks start with the bytes <code>UKOR</code> (ROKU spelled backwards) and a 4-byte little-endian length. Tags are stored backwards too.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>What</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x0</td>
+<td>Header record, tag <code>MODE1RUN</code>, points at 0x802e</td>
+<td>24</td>
+</tr>
+<tr>
+<td>0x18</td>
+<td>Blackfin boot stream: the loader. Contains zlib inflate code and "loader: bootsplash"</td>
+<td>32,790</td>
+</tr>
+<tr>
+<td>0x802e</td>
+<td><code>VER1ZLIB</code> chunk: the main program, zlib-compressed. Inflates to exactly <code>x/main.bin</code> (2,811,710 bytes, MD5 79a91ca7...)</td>
+<td>1,408,652</td>
+</tr>
+<tr>
+<td>0x15fec4</td>
+<td><code>VER1ZRES</code> chunk: resources (bitmaps, language text and certificates, listed as <code>ID_...</code>)</td>
+<td>951,964</td>
+</tr>
+<tr>
+<td>0x24856a</td>
+<td>Trailer: <code>ROKU</code>, length 16, then an MD5</td>
+<td>26</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The chunk header for the main program holds the compressed size, the inflated size (0x2ae73e = 2,811,710) and the CRC32 of the inflated image (0x10ab0e01, confirmed).</li>
+<li><strong>The trailer MD5 (<code>d9c9d422ea215745528de598c4c56121</code>) is the MD5 of everything before the trailer, and it matches.</strong> So the file is complete and undamaged. The MD5 of the whole file is <code>1d6c6bb1bdc055b2026bb72a834c6960</code>. <em>Answered later:</em> the network route compares the server's <code>Md5sum</code> header with the MD5 of the <strong>whole file</strong>; the card route compares the trailer value with the MD5 of everything before the trailer (see "Update code trace" below).</li>
+<li>No signature was found anywhere: only these checksums. The updater also checks no model, version or header field before it erases the flash (<a href="UPDATER-FINDINGS.html">UPDATER-FINDINGS.md</a>, "What the updater checks before it erases the flash").</li>
+<li>The resources include <code>ID_WMDRM_DEVICE_CERT</code>, <code>ID_APPLE_ITUNES_CERT</code> and <code>ID_APPLE_FAIRPLAY_CERT</code>. Keep the file private.</li>
+<li>The header field 0x2ce014 (2,940,948) is in the main program's chunk header. It is 129,238 bytes more than the inflated size, so it is most likely the program's memory footprint (code plus zeroed data), not a flash size. <em>Confirmed 19 December 2026:</em> the loader uses it as the end of the loaded program and keeps its unpacking area above it (<a href="LOADER-IMAGE.html">LOADER-IMAGE.md</a>). See "Format of update.rok, fully decoded" below.</li>
+</ul>
+<h2 id="what-is-still-unknown">What is still unknown</h2>
+<ul>
+<li><strong>Confirmed by the owner (17 December 2026):</strong> the only known successful use of this <code>update.rok</code> is on an M1001, where it installed. Whether this build would run on an M2000 is not determined: the M2000's update check refuses a file of this size before downloading (see "Finding the size limit"), so it has never been tried there, and it is larger than the M2000's whole 2 MB chip.</li>
+<li>Why other people could flash an M1001 with this file (see "Why the file is over the limit" below). Whether the M1001's limit is higher than the M2000's has not been tested.</li>
+</ul>
+<p><em>Revised 19 December 2026.</em> Which MD5 the unit checks, where <code>checklocal</code> looks and what the size limit is have since been answered from the code: see "Update code trace" and "The update limit depends on the flash chip" below.</p>
+<h2 id="getting-the-firmware-out-of-the-unit">Getting the firmware out of the unit</h2>
+<ul>
+<li><strong>No built-in way.</strong> The shell (33 commands) and RCP (149 commands) have nothing that reads out or dumps flash or memory. <code>romcheck</code> only prints the ROM sizes.</li>
+<li><strong>Hidden commands exist but are not available.</strong> The firmware contains <code>flashburn</code> (bulk erase and write), <code>flashverify</code> (compare ROM with a buffer), <code>flashprotect</code> (write protection of the M25P40 safe-mode boot ROM), <code>httpget</code>, <code>md5</code>, <code>ftpsettings</code>, <code>ftpaudiorec</code> and <code>mediadir</code>/<code>mediacopy</code>. On this unit each one answers "command not found". Nothing here switches them on, and none of them reads flash out: they write it or compare it. <code>flashverify</code> is read-only, but it needs <code>httpget</code> to load a buffer first.</li>
+<li><strong>Chips.</strong> Rom 0 (512 KB) is an ST M25P40 serial flash and is the "safe mode" boot ROM. Rom 1 is 2 MB. Settings live in a second flash ("CascadeSettings").</li>
+<li><strong>A hardware read</strong> is the only real way: an SPI programmer and a SOIC clip on the chips with the unit powered off (for example flashrom). That needs the case opened.</li>
+<li><strong>Software image.</strong> <code>update.rok</code> is the shipped 3.0.44 image and <code>x/main.bin</code> is its unpacked main program. Both match the running version, but nothing proves they match the chips byte for byte.</li>
+</ul>
+<h2 id="finding-the-size-limit-13-december-2026">Finding the size limit (13 December 2026)</h2>
+<p>The trial now has a test mode (<code>advertise</code>, <code>cut</code> in <code>/api/fwtrial</code>): it claims a size and hangs up after <code>cut</code> bytes, so a download can never complete. The unit then stops with <code>ErrorTimeoutReceivingData</code> after "DownloadingUpgrade 0%". It never reaches the copy, MD5 or erase steps, so nothing could be written. Each try was <code>softwareupgrade net</code> from the shell.</p>
+<table>
+<thead>
+<tr>
+<th>Advertised size</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2,393,476 and 2,000,000</td>
+<td>ErrorUpgradeTooLarge (before any download)</td>
+</tr>
+<tr>
+<td>1,937,500, 1,906,250, 1,902,343, 1,901,366</td>
+<td>ErrorUpgradeTooLarge</td>
+</tr>
+<tr>
+<td>1,900,390 and below (1.5 MB tried)</td>
+<td>Download started, then ErrorTimeoutReceivingData</td>
+</tr>
+</tbody>
+</table>
+<p>The limit is between 1,900,390 and 1,901,366 bytes, which fits <strong>29 sectors of 64 KB = 1,900,544 bytes</strong>. Rom 1 has 32 sectors, so 3 are probably kept back. The check uses the size the server advertises, before any download.</p>
+<p>So <code>update.rok</code> (2,393,476 bytes) is about 493 KB too big. The loader plus the main program is only about 1.44 MB, so the resources chunk (952 KB) is probably stored somewhere other than Rom 1, or the file is a different packaging. That is not confirmed.</p>
+<h2 id="unit-set-back-to-normal-13-december-2026">Unit set back to normal (13 December 2026)</h2>
+<p><code>ipset</code> with A (automatic), then a reboot. The unit again has a DHCP address (192.168.1.149) with the router as its only DNS server. The update trial on the PC is switched off, so nothing depends on the PC any more.</p>
+<h2 id="format-of-updaterok-fully-decoded-15-december-2026">Format of update.rok, fully decoded (15 December 2026)</h2>
+<p>Moved to its own document: <a href="Firmware_Image_Format.html">Firmware_Image_Format.md</a>. It covers the chunk layout, every checksum, the resource index and the rebuild rules. The short version: the resources header checksum (<code>0x342b02b5</code>) is a plain CRC32 of the resource payload, and a file rebuilt from its parts is byte-identical to the original.</p>
+<h2 id="why-the-file-is-over-the-limit-inference-15-december-2026">Why the file is over the limit (inference, 15 December 2026)</h2>
+<p>The limit found on the M2000 is 1,900,544 bytes (29 sectors of 64 KB). Sizes of <code>update.rok</code> with parts taken out, built in memory only and not saved:</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Size</th>
+<th>Against the limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>As shipped</td>
+<td>2,393,476</td>
+<td>492,932 over</td>
+</tr>
+<tr>
+<td>Without the three CJK fonts (<code>ID_FONT_CJK_16</code>, <code>ID_FONT_CHT_14</code>, <code>ID_FONT_CHS_14</code>)</td>
+<td>1,812,336</td>
+<td>88,208 under</td>
+</tr>
+<tr>
+<td>Also without <code>ID_BGW200_MICROCODE</code>, <code>ID_AGERE_MICROCODE_3</code>, <code>ID_AGERE_MICROCODE_4</code></td>
+<td>1,719,340</td>
+<td>181,204 under</td>
+</tr>
+</tbody>
+</table>
+<p>The three CJK fonts alone are 580,908 bytes, which is more than the 492,932 the file is over by. So this looks like the full international image, including the Japanese and Chinese fonts. The likely explanations for other people flashing an M1001 with it are either that the M1001 has more room than the M2000, or that they flashed a build without those fonts. The first would only be proved by testing an M1001's limit; the second by seeing their file. <strong>Neither has been confirmed.</strong></p>
+<p>Cautions:</p>
+<ul>
+<li>A file with resources removed has <strong>not</strong> been tried on any unit. The firmware may fail or crash if it looks up a font or microcode that is missing (the Wi-Fi microcode is chosen by the radio chip, so removing the wrong one could break Wi-Fi). Do not flash a trimmed file to a unit that cannot be recovered. Safe Mode is the only way back (see Recovery).</li>
+<li>The size check happens before any download, using the advertised <code>Bytesize</code>, so a trimmed file can be tested against the limit with the existing no-write trial first. That still writes nothing.</li>
+<li>The file contains the WMDRM device certificate and the Apple iTunes and FairPlay certificates. Keep it, and anything rebuilt from it, private.</li>
+</ul>
+<h2 id="the-cf-card-route-what-the-firmware-says-15-december-2026">The CF card route, what the firmware says (15 December 2026)</h2>
+<p>Offline only: strings in <code>documentation/firmware/main.bin</code> and the model notes in <code>documentation/manuals/Models_Comparison.md</code>. No unit was touched and no card was tried.</p>
+<p><strong>Does the unit have a card slot?</strong></p>
+<ul>
+<li><strong>M1000 and M2000:</strong> a CompactFlash slot on the left side. Its documented use is the 802.11b Wi-Fi card.</li>
+<li><strong>M1001:</strong> no card slot (the v2.5 guide), because Wi-Fi is built in.</li>
+<li><strong>So the card route cannot be used on an M1001.</strong> Anyone who flashed an M1001 must have used the network route (the shell's <code>softwareupgrade net</code>, or the RCP <code>ExecuteSoftwareUpgrade</code>), most likely with their own server in place of the dead Roku one. That is the route this project already uses, so the size limit applies to it and to the M1001's own limit, which has not been measured.</li>
+</ul>
+<p><strong>What the firmware contains for the local route</strong></p>
+<ul>
+<li>The file name <code>UPDATE.ROK</code> is a literal at 0x23197e, in the same data as the network check's fields (<code>mymac</code>, <code>myver</code>, <code>Url</code>, <code>Versionnumber</code>, <code>Md5sum</code>, <code>Bytesize</code>, <code>PromptUrl</code>). This supports the guess that <code>softwareupgrade local</code> and <code>checklocal</code> look for that file name. The folder or drive it looks in is not shown by the strings, so it is still unknown.</li>
+<li>Three storage prefixes exist in the firmware: <code>sd:/</code>, <code>cf:/</code> and <code>nand:/</code>. <code>cf://</code> is also used when browsing songs, so the unit does read files from a CF card.</li>
+<li>The messages for the local route are the same ones as for the network route (<code>CheckingUpgradeAvailability</code>, <code>CopyingUpgrade</code>, <code>ErrorUpgradeTooLarge</code> and so on), so it probably shares the same size check. <em>Confirmed later from the code</em> ("Update code trace" below).</li>
+</ul>
+<p><strong>The <code>Roku Update Authorization.txt</code> route is not the main firmware</strong></p>
+<p>The strings around it (<code>sd:/demojuicer.bin</code>, <code>cf:/rokudemo.lib</code>, <code>sd:/rokudemo.lib</code>, <code>nand:/rokudemo.lib</code>, "Beginning Internal Nand Flash Update...", "Updating internal demo nand...", "internal nand not detected", "juicer file too small", "juicer file too large", "Remove Card and Re-Power.") describe loading demo content into the internal NAND of a retail demo unit. It is not a way to flash the main software, and it should be left alone.</p>
+<p><strong>Shell commands that mention the NAND</strong> (strings only; availability on this unit not checked): <code>idnand</code> ("read the chip ID back from the NAND FLASH"), <code>nandimage</code> and <code>nandverify</code> ("Copy an image from a URL to the NAND", "Verify an image from a URL to the NAND"). The earlier check found the other hidden commands answered "command not found", so these probably do too.</p>
+<p><strong>Still unknown</strong></p>
+<ul>
+<li>Which physical card or drive <code>checklocal</code> and <code>local</code> read. <em>Partly answered:</em> the code looks for <code>UPDATE.ROK</code> in the root of each mounted volume and applies the same size check ("Update code trace" below); which device each volume is has not been seen.</li>
+<li>Whether the M2000 mounts an ordinary CF storage card (a Wi-Fi card is a CF I/O card). The firmware reads <code>cf://</code> music, which suggests it can.</li>
+<li>What the card must hold: probably FAT, with <code>UPDATE.ROK</code> at the top level.</li>
+<li>Whether any of this works on the M1001: it has no slot, so the card route does not exist for it.</li>
+</ul>
+<p><strong>Next, if a card is available:</strong> put a harmless file named <code>UPDATE.ROK</code> (not the real firmware) on a FAT-formatted CF card and run the read-only <code>checklocal</code> from the shell, to see whether the unit finds a file and what it says about it. <code>checklocal</code> only checks; it does not write.</p>
+<h2 id="reading-the-update-code-in-mainbin-where-it-stands-15-december-2026">Reading the update code in main.bin: where it stands (15 December 2026)</h2>
+<p>Goal: find out whether the unit keeps a downloaded update in RAM or writes it somewhere before applying it, and what <code>checklocal</code> reads from a card. Not finished. Parked at the time; a later disassembly (see the update code trace below) answers part of it. Originally parked until a Blackfin disassembler was available.</p>
+<p><strong>What is known</strong></p>
+<ul>
+<li><code>documentation/firmware/main.bin</code> is Blackfin code, little-endian, <strong>loaded at address <code>0x114d0</code></strong> (file offset + 0x114d0 = memory address). Found by matching the 32-bit address loads (<code>Rn.L</code> / <code>Rn.H</code> pairs) in the code to the positions of strings; 754 of them line up.</li>
+<li><em>Correction 17 December 2026:</em> <code>main.bin</code> is 49 boot records, and the offset-to-address sum changes by 10 at every record header. <code>0x114d0</code> is exact only in record 37 (where the strings are). For the update code (record 5), memory address = file offset − 4, so the offsets below are very nearly the memory addresses already. See <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 1.</li>
+<li>The update code, as file offsets (add 0x114d0 for the address):</li>
+<li><code>0x57fcc</code> to <code>0x59cf8</code>: the checker and downloader. It uses the strings <code>mymac</code>, <code>myver</code>, <code>Url</code>, <code>Versionnumber</code>, <code>Md5sum</code>, <code>Bytesize</code> and <code>PromptUrl</code>, and names <code>UPDATE.ROK</code> (reference at <code>0x585f8</code>).</li>
+<li><code>0x5f7f6</code> to <code>0x60040</code>: the update steps and error names (<code>CheckingUpgradeAvailability</code>, <code>DownloadingUpgrade</code>, <code>CopyingUpgrade</code>, <code>ErrorUpgradeTooLarge</code>, <code>EraseFailed</code>, <code>BurnFailed</code>, <code>VerifyFailed</code> and others). This block of references repeats several times, probably one copy for the shell, one for RCP and so on.</li>
+<li>The shell help text for <code>softwareupgrade</code> is referenced from about <code>0x5f790</code>.</li>
+</ul>
+<p><strong>What is not known</strong></p>
+<ul>
+<li>Whether the download is held whole in RAM, and what <code>CopyingUpgrade</code> copies from and to. <em>Answered 19 December 2026 from the code:</em> both routes allocate one memory buffer the size of the file (<code>0x192ece</code> card, <code>0x193018</code> network, after the size check) and read the whole file into it; the MD5 check, burn and verify all work from that buffer. Nothing is written anywhere before the erase.</li>
+<li>Which drive and folder <code>checklocal</code> and <code>local</code> read. <em>Answered:</em> the root of each mounted volume (see below).</li>
+</ul>
+<p><strong>To continue</strong></p>
+<ul>
+<li><strong>Disassembler:</strong> needs a Blackfin one. The standard is <code>bfin-elf-objdump</code> from GNU binutils (the old Analog Devices Blackfin toolchain had Windows installers). IDA Pro also supports Blackfin. This PC has no C compiler, so building binutils here is not practical. Command: <code>bfin-elf-objdump -D -b binary -m bfin --adjust-vma=0x114d0 main.bin</code>.</li>
+<li><em>Correction 17 December 2026:</em> <code>main.bin</code> is a boot-record stream, so a single <code>--adjust-vma</code> cannot give correct addresses for the whole file. Disassemble one record's payload at a time, at that record's own address (see <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 1).</li>
+<li><strong>Alternative with no code reading:</strong> run the no-write update trial with an advertised size under the limit (about 1.5 MB) and a download that never completes, and read the shell's <code>memstat</code> during the download to see whether used memory grows by about the file size. This needs the same DNS and <code>ipset</code> change as before, which is undone afterwards (see "Unit set back to normal").</li>
+</ul>
+<h2 id="update-code-trace-from-a-disassembly-15-december-2026">Update code trace (from a disassembly, 15 December 2026)</h2>
+<p>A separate static analysis of the same file, with a Blackfin disassembly of the update code, is in <a href="UPDATER-FINDINGS.html">UPDATER-FINDINGS.md</a> (see also <a href="MAIN-IMAGE.html">MAIN-IMAGE.md</a> and <a href="LOADER-IMAGE.html">LOADER-IMAGE.md</a>). It is a reading of the code, not a test on a unit. Points that bear on this document:</p>
+<ul>
+<li><strong>The size limit is worked out in the code:</strong> the maximum is the flash size minus three erase sectors. For the 2 MB chip (the image names an <code>M25P16</code>) that is 2,097,152 &minus; 3 &times; 65,536 = <strong>1,900,544 bytes</strong>, the same figure found by testing the M2000. So the three held-back sectors are no longer just a guess from the number.</li>
+<li><strong>The card route has the same check.</strong> The local path compares the file size with the same maximum and reports <code>ErrorUpgradeTooLarge</code>, so putting <code>update.rok</code> on a card would not get round the limit.</li>
+<li><strong><code>checklocal</code> only looks for a file called <code>UPDATE.ROK</code></strong> in the root of a mounted volume. It does not check the file's contents.</li>
+<li><strong>Two different checksums.</strong> The card route checks the MD5 stored in the 26-byte trailer (over everything before it). The network route checks the <code>Md5sum</code> header against the MD5 of the whole download, trailer included.</li>
+<li><strong>What an update does:</strong> erase the flash (a bulk erase of the chip), write the whole file from offset zero, then read it back and compare. It reports <code>ErasingFlash</code>, <code>BurningFlash</code> and <code>VerifyingFlash</code> as it goes.</li>
+<li><strong>No redirects are followed</strong> on the update check or the download, and no signature check was found.</li>
+</ul>
+<h2 id="the-update-limit-depends-on-the-flash-chip-15-december-2026">The update limit depends on the flash chip (15 December 2026)</h2>
+<p>The size limit is not fixed per model. At start-up the firmware reads the flash chip's ID code and fills in a table entry for it; the most an update may be is the chip's capacity minus three 64 KB sectors. The sector counts were read from the instructions in <code>main.bin</code> (stores to the table entry at offset 4, near <code>0x8894a</code> to <code>0x88aaa</code>); the chip names are the strings <code>M25P32 (4 Mb)</code>, <code>M25P16 (2 Mb)</code>, <code>M25P80 (1 Mb)</code>, <code>M25P40 (512 Kb)</code> and <code>M25P20 (256 Kb)</code> at <code>0x23a2c6</code> onwards.</p>
+<table>
+<thead>
+<tr>
+<th>Chip ID code</th>
+<th>Chip named</th>
+<th style="text-align: right;">Sectors</th>
+<th>Flash</th>
+<th style="text-align: right;">Update limit</th>
+<th><code>update.rok</code> (2,393,476 bytes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x15</td>
+<td>M25P32</td>
+<td style="text-align: right;">64</td>
+<td>4 MB</td>
+<td style="text-align: right;">3,997,696</td>
+<td>fits</td>
+</tr>
+<tr>
+<td>0x14</td>
+<td>M25P16</td>
+<td style="text-align: right;">32</td>
+<td>2 MB</td>
+<td style="text-align: right;">1,900,544</td>
+<td>too large by 492,932</td>
+</tr>
+<tr>
+<td>0x13</td>
+<td>M25P80</td>
+<td style="text-align: right;">16</td>
+<td>1 MB</td>
+<td style="text-align: right;">851,968</td>
+<td>too large</td>
+</tr>
+<tr>
+<td>0x12</td>
+<td>M25P40</td>
+<td style="text-align: right;">8</td>
+<td>512 KB</td>
+<td style="text-align: right;">327,680</td>
+<td>too large</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Confirmed on the unit:</strong> the M2000 reports Rom 1 as 32 sectors of 64 KB, which is the 0x14 row, and its refusal point (1,900,390 to 1,901,366 bytes) brackets 1,900,544.</li>
+<li><strong>Inferred, not tested:</strong> the other rows. The pairing of ID code to chip name is by order and sector count. Code 0x11 uses a different instruction form and was not decoded (probably a 256 KB chip).</li>
+<li><strong>What it suggests:</strong> this one file can only be accepted where Rom 1 is the 4 MB chip. If the M1001 has one, that would explain why others could flash it with <code>update.rok</code> while the M2000 refuses it. Nothing found online confirms or refutes this (searched 15 December 2026).</li>
+<li><strong>Does not prove backwards compatibility.</strong> The size check is one of several; the image also names models (M400, M500, M1000, M2000, M1001, R1000), but no source says it has been run on all of them.</li>
+</ul>
+<h2 id="what-the-m2000-tells-us-about-its-own-update-15-december-2026">What the M2000 tells us about its own update (15 December 2026)</h2>
+<p><strong>Facts from the owner and from tests on the unit</strong></p>
+<ul>
+<li><strong>The unit was updated from Roku's server.</strong> The owner updated this M2000 years ago, while the update server was still running. It now reports software 3.0.44 Release. So the server sent this unit a 3.0.44 build that fitted its flash.</li>
+<li><strong>Its flash is 2 MB.</strong> <code>romcheck</code> (15 December 2026): Rom 0 = 524,288 bytes, 8 sectors; Rom 1 = 2,097,152 bytes, 32 sectors; 65,536 bytes per sector. The update code writes the downloaded file from offset zero for its whole length, so the file this unit received was at most 1,900,544 bytes (the update limit) and in any case under 2,097,152.</li>
+<li><strong>The <code>update.rok</code> in this repository is 2,393,476 bytes (identical copies at <code>firmware/update.rok</code> and <code>firmware/FlashCardUpdate/update.rok</code>). It cannot be the file this M2000 installed.</strong> It is 492,932 bytes over the limit and 296,324 over the whole chip.</li>
+<li><strong>It draws Han characters, but that does not by itself mean it has the Chinese fonts.</strong> <code>cjk_display_test.py</code> drew <code>A 日本語 中文 漢字 한</code> on the display with six of the unit's fonts and read the screen back. With the Zurich fonts (font numbers 2 and 3) the Japanese and Chinese test characters drew correctly; Hangul showed an empty box. The other fonts showed boxes for every non-Western character. See <img alt="the display read back" src="../images/firmware-unit-cjk-display-test.png">. <strong>At the time this was read as the unit having both Japanese and Chinese fonts, but the test cannot tell them apart:</strong> <code>中文</code> and <code>漢字</code> use Han ideographs that <code>ID_FONT_CJK_16</code> (the Japanese-style font) also covers, so the drawing says nothing about whether <code>ID_FONT_CHS_14</code>/<code>ID_FONT_CHT_14</code> (Chinese-specific) are present. The later check below (<code>ListLanguages</code>) points the other way: Japanese is offered, Chinese is not.</li>
+</ul>
+<p><strong>Where our file came from.</strong> The owner downloaded this <code>update.rok</code> from archive.org, the copy the Lyrion write-up points to (the owner's account; the hash was not compared with a second copy). So it is the file the M1001 owners flashed (one M1001 went from 2.4.4 to 3.0.44 with it). That makes it a build known to install on an M1001, and, by the size rule, probably one for a unit with a 4 MB flash chip. This is inferred: the M1001's chip has not been read.</p>
+<p><strong>What follows (inferred)</strong></p>
+<ul>
+<li><strong>The trimmed-fonts idea does not fit.</strong> Earlier in this document, removing <code>CJK_16</code>, <code>CHT_14</code> and <code>CHS_14</code> (580,908 bytes) brings <code>update.rok</code> to 1,812,336 bytes, under the limit. This was read as meaning the unit, which got a file under the limit, still draws CJK so its build did not simply leave those fonts out; a later check (<code>ListLanguages</code>, see below) suggests it is the two Chinese-specific fonts that are left out, while the Japanese one stays, which does fit the size once the Wi-Fi microcode is removed too.</li>
+<li><strong>The M2000 build was a different file.</strong> Either its main program was smaller (for instance without some of the Wi-Fi code blocks), or its resources are stored somewhere other than Rom 1. Which is not known.</li>
+<li><strong>Our file is probably the M1001 build</strong> (see where it came from, above), and so probably for a 4 MB flash chip. This is the working assumption: builds differ by hardware, and the server chose which to send. It does not yet explain how a 2 MB unit holds CJK fonts.</li>
+<li><strong>The server could send a different file to each unit.</strong> The check sends <code>mymac</code> and <code>myver</code>, and can send <code>srb</code> (256 bytes read from flash; very probably holds the model and serial, since <code>srbset</code> writes them). The reply carries its own <code>Url</code>, <code>Md5sum</code> and <code>Bytesize</code>. No Roku server code survives, so its rules are unknown. The model names inside <code>update.rok</code> (M400, M500, M1000, M2000, M1001, R1000) may simply be a shared header.</li>
+</ul>
+<p><strong>Online search (15 December 2026)</strong></p>
+<p>Nothing found confirms which file went to which model, or the flash chip of any model. No Roku release notes or compatibility list for 3.0.44 survive. Forum posts only show owners treating 3.0.44 as the newest version they have seen; a tester ran 3.0.44 and 3.0.52 on R1000s, M1001s and newer M1000s, and had no M500s, older M1000s or M2000s. Roku's download pages are gone.</p>
+<p><strong>Article by Andrew B. Powers (read 15 December 2026)</strong></p>
+<p><a href="https://www.andrewbpowers.com/stories/2020/12/8/roku-soundbridge-saving-a-timeless-network-music-player-with-nginx-proxy">Roku SoundBridge: saving a timeless network music player with nginx proxy</a> (8 December 2020) is about an nginx proxy for HTTPS radio streams, not about updating firmware. Its relevant statements, in its own words:</p>
+<ul>
+<li>The first generation is the M500, M1000 and M2000. The second generation includes "the M1001 as the successor to the M1000".</li>
+<li>"The second-generation SoundBridge models, including the M1001, were based on a different audio architecture than the first-generation M500, M1000, and M2000."</li>
+<li>The second generation "had a larger flash ROM, and Wi-Fi was built in." No size is given.</li>
+<li>It does not mention the R1000, ROM sizes in numbers, a firmware file or an update method.</li>
+</ul>
+<p>This supports the working assumption: the M1001 (second generation) has more flash than the M2000 (first generation), and the two generations may need different builds. It is a magazine-style summary by a third party, not a Roku specification, so it gives no figures.</p>
+<h2 id="comparing-the-m2000-with-the-image-and-what-the-image-supports-15-december-2026">Comparing the M2000 with the image, and what the image supports (15 December 2026)</h2>
+<p><strong>On the unit (read-only commands, port 4444):</strong> <code>version</code> 3.0.44 Release (Blackfin revision 3); <code>displaytype</code> Large VFD; <code>ifconfig</code> shows a single Ethernet interface (<code>ENET</code>, MAC in the Roku range 00:0D:4B), no Wi-Fi interface; <code>romcheck</code> 2 MB and 512 KB; <code>memstat</code> about 13.3 MB of RAM. The unit's shell lists 29 commands (saved in <code>unit-shell-m2000-3.0.44.txt</code>).</p>
+<p><strong>In the image (strings in <code>main.bin</code>)</strong></p>
+<ul>
+<li><strong>One image supports many hardware variants, chosen at start-up.</strong> It names the models M400, M500, M1000, M2000, M1001 and R1000 (MR1000 in one place), each with its own web-page icon (<code>/M2000icon.gif</code> and so on). It has display drivers for a 16x2 LCD, small VFD, large VFD, small direct VFD and small-and-tall direct VFD, and the <code>displaytype</code> command reports which one it found. It has two Ethernet drivers (D-Link DE-220 and Davicom DM9000AE) and several Wi-Fi paths: Agere and Atmel CompactFlash cards, and the Philips BGW200 and BGW211 adapters (with their microcode in the resources). It also names CompactFlash and NAND storage commands.</li>
+<li><strong>This is evidence for a union build.</strong> The code looks up what hardware it is on rather than being built per model. So a file with all of it in is plausible for a larger chip, and a build for a 2 MB chip would have had to leave much of it out.</li>
+<li><strong>The unit exposes fewer shell commands than the image contains.</strong> The image registers well over 60 (for example <code>flashburn</code>, <code>flashverify</code>, <code>flashprotect</code>, <code>httpget</code>, <code>md5</code>, <code>htplay</code>, <code>ftpsetup</code>, <code>mediadir</code>, <code>mediacopy</code>, <code>idnand</code>, <code>checkcfmemcard</code>, <code>netstat</code>, <code>allpixelson</code>, <code>threadstack</code>, <code>setessid</code>, <code>setwirelessregion</code>, <code>srbset</code>, <code>srbdump</code>, <code>srbdecode</code>, and the BGW200 commands <code>phreset</code>, <code>phstats</code> and others). The M2000 lists 29, and <code>help</code> for the others answers "unknown command" (<code>help mfg</code> answers "No help for mfg"). Two readings, not yet told apart: (1) the same build hides them at run time (a release setting or an unrun <code>mfg</code> mode), or (2) the unit's build was compiled without them, which would make it a different build from this file. <code>srbmod</code> is the only <code>srb</code> command the unit lists.</li>
+<li><strong>The word "Release" is in the image</strong> (<code>0x246e78</code>), so the "Release" the unit reports does not by itself separate the two builds.</li>
+</ul>
+<p><strong>How the shell registers its commands: answered 19 December 2026.</strong> The gate exists. In this image the hidden commands are compiled in but kept in a separate list, and the <code>mfg</code> command registers them only when the MD5 of its argument matches a digest stored in the image (a factory password); otherwise it does nothing (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 5). Reading 1 therefore fits. It does not prove that the unit's own build is this file: the size limit says it cannot be.</p>
+<p><strong>Still open:</strong> which parts a 2 MB build left out. Running <code>mfg</code> on the unit would not answer that, and the password is not in the image, so there is no reason to try it.</p>
+<p><em>Update 17 December 2026:</em> the hidden commands are compiled into this image. Each command table is handed to the shell in slices: every command the M2000 lists goes through one registration routine, and every hidden one through another that keeps it in a separate list. That fits reading 1 (hidden at run time). What makes the shell use the separate list was deliberately not traced. See <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 3.</p>
+<h2 id="checked-the-unit-again-menu-languages-and-running-threads-15-december-2026">Checked the unit again: menu languages and running threads (15 December 2026)</h2>
+<p>Two more read-only checks on the M2000, both from its documented, working commands.</p>
+<p><strong><code>ps</code> (shell, port 4444):</strong> 21 threads. Alongside the expected ones (<code>ConsoleShell</code>, <code>CascadeSettings</code>, <code>kadak_ipstack</code>, <code>cascade_sntpd</code>, <code>mDNSResponder</code>, <code>UPnPMan</code>, <code>MusicServerMan</code>, <code>SlimDiscoMan</code>, <code>RokuRadioThread</code>, the telnet listeners) there is a <code>cf_mon</code> thread (watches the CompactFlash slot), but <strong>no Wi-Fi-specific thread</strong> (no <code>WifiTask</code>, no BGW-named thread, no Agere-named thread). <strong>This unit does have a CompactFlash Wi-Fi card; it was simply not fitted when this was read (15 December 2026).</strong> So this result says nothing about whether the Wi-Fi/decoder microcode resources are present in this unit's build: with no card inserted, those threads would not start either way. A read-only check with the card fitted (<code>ifconfig</code>, <code>ps</code>, RCP <code>ListWiFiNetworks</code>/<code>GetWiFiSignalQuality</code>) would actually test it: if Wi-Fi comes up normally, the microcode is present after all, and the Wi-Fi-microcode part of the fit below is wrong; the Chinese-fonts finding is unaffected either way, since it came from <code>ListLanguages</code>, not from the Wi-Fi state.</p>
+<p><strong>RCP <code>ListLanguages</code> (port 5555):</strong> returns 9 menu languages: English, Deutsch, Español, Français, Français canadien, Italiano, Nederlands, Svenska, 日本語 (Japanese). <strong>Neither Chinese option is offered</strong> (<code>IDR_SOUNDBRIDGE_STRINGS</code> in <code>update.rok</code> has 11 languages, including both Simplified and Traditional Chinese). <code>RCP GetLanguage</code> reports English in use; <code>ListVisualizers</code> lists all 6 visualisers; <code>GetBootMode</code> repeats "Release".</p>
+<p><strong>This corrects an earlier reading in this document.</strong> The CJK display test below drew Han characters correctly and was read as "the unit has CJK fonts", stated as going against a trimmed-fonts build. That test used characters shared between <code>ID_FONT_CJK_16</code> (Han ideographs, used for the Japanese menu) and the Chinese-specific <code>ID_FONT_CHS_14</code>/<code>ID_FONT_CHT_14</code> fonts, so it could not tell them apart. <code>ListLanguages</code> can: Japanese is offered and draws correctly; Chinese is not offered at all. The simplest reading is that <strong>this unit's installed build has <code>ID_FONT_CJK_16</code> but not <code>ID_FONT_CHS_14</code> or <code>ID_FONT_CHT_14</code>.</strong></p>
+<p><strong>Does a trimmed build like that actually fit?</strong> Removing just the two Chinese fonts (209,284 + 106,552 = 315,836 bytes) brings <code>update.rok</code> to 2,077,640 bytes, still 177,096 bytes over the M2000's 1,900,544-byte limit. Removing the 9 Wi-Fi and decoder microcode resources as well (217,960 bytes: <code>ID_DECODER_MICROCODE</code>, <code>ID_BGW200_MICROCODE</code>, <code>ID_BGW200_PARSER_CODE</code>, <code>ID_BGW211_MICROCODE</code>, the four Agere blocks, <code>ID_BROADCOM_MICROCODE</code>) brings it to <strong>1,859,680 bytes, 40,864 bytes under the limit.</strong> That is the first combination found that actually fits, but it is now the weaker half of the two: the unit has a CompactFlash Wi-Fi card that was simply not inserted when <code>ps</code> and <code>ifconfig</code> were read, so those results do not show the microcode is actually missing, only that no card was in use at the time. Fitting the card and reading <code>ifconfig</code>/<code>ps</code>/RCP Wi-Fi commands again would settle whether the microcode half of this guess is right.</p>
+<p><strong>Tried, inconclusive (15 December 2026).</strong> The owner inserted the unit's own CompactFlash Wi-Fi card to test this directly. The unit did not boot with the card fitted (it did not come up on Ethernet either), so no read was possible. The card was removed and the unit power-cycled; Ethernet came back exactly as before (<code>ifconfig</code> confirmed). This does not show anything about the Wi-Fi/decoder microcode question either way: a boot failure with a card fitted is consistent with several unrelated causes (the card itself, a first-time Wi-Fi setup step, or something else), so it is not treated as evidence for or against the microcode being present. The test was not repeated, to avoid further risk to the unit's normal operation. <strong>The Wi-Fi-microcode half of the "what makes a 2 MB build fit" guess stays open</strong>; the Chinese-fonts half (from <code>ListLanguages</code>) is unaffected and stands as the stronger of the two findings.</p>
+<p><strong>Still not settled:</strong> whether <code>ListLanguages</code> omitting Chinese reflects what is actually in this unit's resources, or a fixed menu list hidden on every build regardless (in which case even the bigger file would hide it the same way, and this would prove nothing about size); and, separately, whether the Wi-Fi microcode is really absent or just unused with no card fitted (see above — this unit does have a card, it just was not inserted when read). Comparing <code>ListLanguages</code> on an M1001, reading the unit again with its Wi-Fi card fitted, or finding a unit known to run the exact file in this repository, would settle both.</p>
+<p><strong>What would settle it</strong></p>
+<ol>
+<li>Compare the MD5 of the 3.0.44 copy on archive.org (pointed to by the Lyrion write-up) with ours, <code>1d6c6bb1bdc055b2026bb72a834c6960</code>.</li>
+<li>Ask an M1001 owner for the output of <code>romcheck</code> (the Rom 1 size shows the chip).</li>
+<li>Run the app's update trial against an old-software unit of another model and keep the request log (the query string, including whether <code>srb</code> is sent). Redact the MAC address, serial number and <code>srb</code> value before sharing.</li>
+<li>Ask anyone who updated an M2000 from Roku's server what file size and version they saw.</li>
+</ol>
+<h2 id="read-only-diagnostics-of-the-m2000-what-it-adds-16-december-2026">Read-only diagnostics of the M2000: what it adds (16 December 2026)</h2>
+<p>The app's Diagnostics page read this unit (3.0.44, wired, no Wi-Fi card fitted) with read-only questions only. Everything below is one unit.</p>
+<ul>
+<li><strong>The unit's installed language file contains Chinese.</strong> <code>/FS/archive/SoundBridgeStrings.txt</code> (392,362 bytes, 764 menu texts) holds 11 language codes: English, German, Spanish, French, Canadian French, Italian, Dutch, Swedish, Japanese, Traditional Chinese and Simplified Chinese. Traditional (724 texts differ from English) and Simplified (721) are properly translated, yet <code>ListLanguages</code> offers only 9 languages and no Chinese. This bears on the earlier reading of "no Chinese in the menu": the Chinese <strong>texts</strong> are installed, so the menu is not short of them. It is not evidence either way about the Chinese <strong>fonts</strong>, which are a different resource. If the build was trimmed to fit 2 MB, the language texts were not what was cut. There is still no Korean.</li>
+<li><strong>The unit's language file is byte-for-byte the one in the supplied <code>update.rok</code>.</strong> The unit serves it at 392,362 bytes with MD5 <code>b46eb433...</code> (first 8 characters); the decoded <code>IDR_SOUNDBRIDGE_STRINGS.txt</code> from the image is the same size and checksum, with all 764 keys and every text identical. So this M2000 carries the same text resource as the supplied 3.0.44 image. That makes it likely they are the same release, and it means the 2 MB-sized build did not drop text resources. Whatever lets the installed firmware fit in 2 MB, it is not the language texts. (The web pages cannot be compared the same way: the image stores them compressed.)</li>
+<li><strong>Clock and memory.</strong> The <code>cycles</code> counter ran at 400.0 MHz over 60 seconds. <code>memstat</code> gave 13,664,255 bytes in total, 37% in use, 72% at its highest.</li>
+<li><strong>Ports.</strong> Only 80 (web), 4444 (shell), 5555 (RCP) and 8080 (the same web server) answered in the range 1 to 10000. Ping TTL is 255. Bonjour questions got no reply.</li>
+<li><strong>More settings.</strong> <code>GetOption</code> also answers <code>scrollLongInfo</code> (1), <code>skipUnchecked</code> (0), <code>wmaThreshold</code> (400) and <code>dataUpload</code> (0). The web Configuration page shows the network time server and the WMA Lossless threshold.</li>
+<li><strong>Remote keys.</strong> <code>irman list</code> names 74 keys, including AM and FM radio, alarm, snooze, scan and a rotary dial, which belong to other models in the shared firmware.</li>
+<li><strong>Model icons.</strong> The web server serves <code>M2000icon.gif</code> (1,135 bytes), <code>R1000icon.gif</code> (2,247) and one 1,312-byte file for the M1000, M1001, M500 and M400 names. It does not serve <code>MR1000icon.gif</code>. The icons do not identify the model.</li>
+<li><strong>Presets.</strong> 16 of the 18 stored presets point at this PC's relay (the app), so they only play while the app runs.</li>
+</ul>
+<p>See <code>documentation/manuals/Models_Comparison.md</code> ("What a connected M2000 reports") for how this fits the model comparison.</p>
+</main>
+</body>
+</html>

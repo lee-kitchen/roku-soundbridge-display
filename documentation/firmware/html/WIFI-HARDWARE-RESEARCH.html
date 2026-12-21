@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge Wi-Fi hardware research</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>WIFI-HARDWARE-RESEARCH.html</span></div>
+<main>
+<h1 id="soundbridge-wi-fi-hardware-research">SoundBridge Wi-Fi hardware research</h1>
+<p>These are historical manufacturer statements, not hardware inspections.</p>
+<p><em>Update 17 December 2026:</em> the firmware carries Wi-Fi firmware for the Philips
+BGW200 and BGW211 modules and for Agere Hermes II chips (used in CompactFlash
+Wi-Fi cards); see <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 5. That shows what the
+software supports, not which chip a given unit or card has.</p>
+<p><em>Update 20 December 2026:</em> the bundled CompactFlash card has now been identified
+from external sources as the <strong>USI CF-B-AG-01</strong>, an Agere Hermes-II 802.11b card.
+This closes the gap between the firmware's <code>ID_AGERE_MICROCODE</code> resources and the
+physical hardware. See <a href="#the-compactflash-wi-fi-card-usi-cf-b-ag-01">The CompactFlash Wi-Fi card</a> below.</p>
+<h2 id="physical-hardware">Physical hardware</h2>
+<ul>
+<li><strong>M500 and M2000:</strong> Roku's <a href="../../manuals/all_v2.1.pdf#page=66">software v2.1 guide</a>
+  lists these models with a CompactFlash Wi-Fi slot and an 802.11b
+  CompactFlash adapter (printed pages 64–65).</li>
+<li><strong>Original M1000 and M1001:</strong> Roku's archived
+  <a href="https://web.archive.org/web/20090621020302/http://soundbridge.roku.com/soundbridge/faq.php">SoundBridge FAQ</a>
+  says the original M1000 used a CompactFlash-style Wi-Fi card. It says
+  the later redesign has Wi-Fi on the main board and is identified by an
+  M1001 model sticker and rear-facing jacks. The original has side-facing
+  jacks and removable end caps.</li>
+<li><strong>R1000 SoundBridge Radio:</strong> Roku's archived
+  <a href="https://web.archive.org/web/20090619082347/http://soundbridge.roku.com/soundbridgeradio/specs.php">Radio specifications</a>
+  list 802.11b Wi-Fi compatible with an 802.11g network. The page does not
+  identify a chipset or establish the radio's physical implementation.</li>
+<li><strong>M400/M400PX:</strong> no manufacturer source identifying the Wi-Fi hardware
+  was established in this search.</li>
+</ul>
+<h2 id="the-compactflash-wi-fi-card-usi-cf-b-ag-01">The CompactFlash Wi-Fi card: USI CF-B-AG-01</h2>
+<p>The CompactFlash Wi-Fi card that shipped with the M500, M1000 and M2000 is
+marked <strong>CF-B-AG-01</strong>. External sources identify it as follows (web research,
+20 December 2026; these are third-party listings and regulatory filings, not a
+hardware inspection of our own card):</p>
+<ul>
+<li><strong>Manufacturer:</strong> Universal Scientific Industrial (USI). Retail and parts
+  listings give the part number as "USI CF-B-AG-01" and associate it with Roku
+  SoundBridge model number SB1001.</li>
+<li><strong>Chipset:</strong> <strong>Agere Hermes-II</strong>, 802.11b, 11 Mbps, in a CompactFlash Type-I
+  form factor. The FCC filing names the product the "USI WLAN <strong>H2</strong> CF Card" —
+  "H2" being Hermes-II. <a href="https://www.hpcfactor.com/hcl/detail.asp?hcdid=609">HPC:Factor</a>
+  independently lists the Roku SoundBridge CF card as using an Agere chipset.</li>
+<li><strong>FCC ID:</strong> <code>IXMCF-B-AG-01</code>. The FCC test report (applicant Universal
+  Scientific Industrial Co., Ltd.) is dated 25 June 2003, with testing earlier
+  that month — consistent with the mid-2000s SoundBridge era.</li>
+<li><strong>Reading the part code:</strong> <code>CF</code> CompactFlash · <code>B</code> 802.11b · <code>AG</code> Agere ·
+  <code>01</code> revision. The sibling <code>CF-B-AG-02</code> is a later revision of the same design
+  (also used in Psion handhelds).</li>
+<li><strong>Capabilities (period sources):</strong> 802.11b only, backward-compatible with
+  802.11g networks. Early reviews note no 802.11g and no encryption beyond WEP
+  on the card itself; WPA on SoundBridge came later and depended on software
+  version (see below). Approved for use in the USA and Canada.</li>
+<li><strong>Fitting (from the user manual):</strong> insert into the CF slot on the left side,
+  Roku label and the two status lights facing away from the user, with gentle
+  pressure. Use either the Wi-Fi card <strong>or</strong> wired Ethernet, never both at once.</li>
+</ul>
+<p><strong>Why this matters for the firmware.</strong> This is the physical counterpart of the
+<code>ID_AGERE_MICROCODE_1</code>–<code>_4</code> resources. The firmware holds a four-part Agere
+"Hermes II" image containing the string <code>HERMES 2</code> and the driver banner
+"Agere Systems WaveLAN 802.11 END Driver v1.1.0" (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>,
+section 8). On start-up the main program detects an Agere CF card, feeds it that
+image once, and frees it. So a unit using the CF-B-AG-01 runs the Agere microcode
+from <code>update.rok</code>; the built-in Philips BGW200/BGW211 paths are for units with an
+on-board radio instead of the CF card.</p>
+<p>Sources (third-party, for reference): the card's
+<a href="https://www.hpcfactor.com/hcl/detail.asp?hcdid=609">HPC:Factor hardware entry</a>,
+a <a href="https://techinfodepot.shoutwiki.com/wiki/USI_CF-B-AG-01">techinfodepot wiki page for USI CF-B-AG-01</a>,
+the <a href="https://fcc.report/FCC-ID/IXMCF-B-AG-01/349110.pdf">FCC filing for IXMCF-B-AG-01</a>,
+and the <a href="https://en.wikipedia.org/wiki/SoundBridge">SoundBridge Wikipedia article</a>
+for the 802.11b/g note. Listings (eBay, retailers) corroborate the SB1001
+association but are not durable references.</p>
+<h2 id="security-qualifications">Security qualifications</h2>
+<p>Roku's archived <a href="https://web.archive.org/web/20090621020250/http://soundbridge.roku.com/compare.php">comparison table</a>
+lists WPA support for the M1001 and R1000, without specifying the cipher
+or a minimum software version. Roku's
+<a href="../../manuals/m1001-userguide-v2.5.pdf#page=29">software v2.5 guide</a> says
+that version did not support WPA. These statements date from different
+periods; they do not prove which update, adapter or mode works on a given
+unit. Neither source establishes WPA2 support.</p>
+<p>The local firmware contains references to several wireless chip families
+and WPA-related modes, but their presence does not establish a model-to-chip
+mapping or operational compatibility. See <a href="NETWORK-AND-WIFI.html">network and Wi-Fi findings</a>.</p>
+</main>
+</body>
+</html>

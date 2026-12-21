@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge firmware graphics</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Firmware_Graphics.html</span></div>
+<main>
+<h1 id="soundbridge-firmware-graphics">SoundBridge firmware graphics</h1>
+<p>The small black-and-white pictures in the 3.0.44 image: the format they are stored in, what each group is for, and what they look like.</p>
+<p>Part of the firmware documentation: <a href="Firmware_Image_Format.html">Firmware_Image_Format.md</a> (the file layout and overview), <a href="Firmware_Fonts.html">Firmware_Fonts.md</a> and <a href="Firmware_Strings.html">Firmware_Strings.md</a>. Written 15 December 2026, from reading <code>firmware/update.rok</code> only; no unit was involved. <strong>Confirmed</strong> means checked against the file; <strong>inferred</strong> means a reading of the evidence that has not been proved.</p>
+<h2 id="graphics-bitmap-resources">Graphics (bitmap resources)</h2>
+<p>105 resources named <code>ID_BITMAP_*</code> are small black-and-white pictures: playback controls, icons, the splash screens and so on. 104 of them are decoded and were rendered to a picture to check.</p>
+<p><strong>Format (confirmed by rendering):</strong></p>
+<ul>
+<li>A 4-byte header: width in pixels (16-bit), then the height in bytes (16-bit), so the height in pixels is that number times 8.</li>
+<li>Then the pixels as <strong>columns</strong>, left to right. Each column is that many bytes, with the top pixel in the highest bit of the first byte and 1 meaning lit.</li>
+<li>Example: <code>ID_BITMAP_SMALL_PLAY</code> is 36 bytes: the header <code>10 00 02 00</code> (16 wide, 2 bytes = 16 tall) followed by 16 columns of 2 bytes.</li>
+<li>40 of the 104 decoded bitmaps have a few <strong>extra bytes after the columns</strong> (1 to 14 bytes, and 3 on most of the <code>IT_LCD</code> ones). <strong>They are zero padding</strong> (checked 19 December 2026): every one of the 104 bitmaps stores its columns rounded up to a multiple of 8, and the extra columns are all zero. A 5-wide <code>IT_LCD</code> icon holds 8 columns, and the 103-wide <code>LARGE_ROKUSPLASH</code> holds 104. The 64 bitmaps without extra bytes are already a multiple of 8 wide. <strong>The firmware never reads the padding.</strong> The loader <code>0x78be2</code> keeps only a pointer to the pixels (header + 4), the width (bytes 0–1) and the height (bytes 2–3 × 8). Every routine that draws or copies a bitmap stays within width × height, and none looks at the resource's length. So they can be dropped or left as they are in a replacement bitmap (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 3a).</li>
+</ul>
+<p><strong>Sizes:</strong> heights are 8, 16 or 32 pixels. Widths run from 4 to 103 pixels. The biggest is <code>ID_BITMAP_LARGE_ROKUSPLASH</code> at 103 by 32.</p>
+<table>
+<thead>
+<tr>
+<th>Name pattern</th>
+<th>Count</th>
+<th>Size in pixels</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SMALL_*</code></td>
+<td>10</td>
+<td>8 to 90 wide, 16 tall</td>
+<td>Transport buttons (fast forward, pause, play, rewind, stop), album, folder and song icons, and the small Roku and "bridge" splash logos</td>
+</tr>
+<tr>
+<td><code>LARGE_ROKUSPLASH</code></td>
+<td>1</td>
+<td>103 by 32</td>
+<td>The large "Roku" splash logo</td>
+</tr>
+<tr>
+<td><code>IT_SMALL_*</code></td>
+<td>18</td>
+<td>8 to 16 wide, 8 tall</td>
+<td>Small status icons: play, pause, next, previous, stop, repeat, repeat-one, shuffle, speaker, lock, arrow, check, radio, favourite, unsupported format, song</td>
+</tr>
+<tr>
+<td><code>IT_LARGE_*</code></td>
+<td>20</td>
+<td>4 to 32 wide, 16 tall</td>
+<td>The same set at 16 pixels, plus left and right arrows</td>
+</tr>
+<tr>
+<td><code>IT_HUGE_*</code></td>
+<td>11</td>
+<td>6 to 32 wide, 32 tall</td>
+<td>The set at 32 pixels: speaker, lock, cross (unsupported format), music note, check, radio waves, heart, left and right arrows</td>
+</tr>
+<tr>
+<td><code>IT_2LCC_*</code></td>
+<td>5</td>
+<td>8 by 16</td>
+<td>Four arrows (left, right, up, down) and a text-entry cursor</td>
+</tr>
+<tr>
+<td><code>IT_LCD_*</code></td>
+<td>25</td>
+<td>5 to 6 wide, 8 tall</td>
+<td>Tiny 8-pixel versions of the same icons for the smaller displays</td>
+</tr>
+<tr>
+<td><code>HORZ_LIST_SELECTION_*</code></td>
+<td>4</td>
+<td>8 to 16</td>
+<td>Selection arrows for one-line and two-line displays</td>
+</tr>
+<tr>
+<td><code>BELL_*</code>, <code>CLOCK_*</code>, <code>UP_DOWN_*</code>, <code>RECYCLE_*</code>, <code>NARROW_ARROW_*</code></td>
+<td>10</td>
+<td>7 to 17</td>
+<td>Alarm bell, clock, up-down arrows, recycle (repeat) symbol, narrow arrows</td>
+</tr>
+</tbody>
+</table>
+<p>"IT" most likely stands for iTunes, because these icons are for browsing and playing an iTunes library (<strong>inferred</strong> from the name and the music-library icons such as the song note and the favourite heart). The "bridge" logo is named <code>MBRIDGESPLASH</code>.</p>
+<p><code>ID_BITMAP_PROGRESS_ANIM</code> (75 bytes) does not follow this format and has high-entropy contents. It was not decoded.</p>
+<p><em>Update 17 December 2026:</em> it is one of five resources that were already packed before the image was built (stored with no zlib compression, contents near-random). See <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 4.</p>
+<p><strong>The pictures.</strong> Drawn from the firmware by the decoder above (white pixels are lit pixels, each picture shown on a black background with a thin outline). The labels are the resource names with <code>ID_BITMAP_</code> removed.</p>
+<p><em>Transport buttons, folder/album/song icons and splash logos (<code>SMALL_*</code>, <code>LARGE_*</code>) at 3 times size:</em></p>
+<p><img alt="Transport buttons, folder/album/song icons and splash logos (SMALL_*, LARGE_*) at 3 times size" src="../images/firmware-bitmaps-splash-and-transport.png"></p>
+<p><em><code>IT_SMALL_*</code>, 8 pixels tall, at 4 times size:</em></p>
+<p><img alt="IT_SMALL_*, 8 pixels tall, at 4 times size" src="../images/firmware-bitmaps-it-small.png"></p>
+<p><em><code>IT_LARGE_*</code>, 16 pixels tall, at 4 times size:</em></p>
+<p><img alt="IT_LARGE_*, 16 pixels tall, at 4 times size" src="../images/firmware-bitmaps-it-large.png"></p>
+<p><em><code>IT_HUGE_*</code>, 32 pixels tall, at 4 times size:</em></p>
+<p><img alt="IT_HUGE_*, 32 pixels tall, at 4 times size" src="../images/firmware-bitmaps-it-huge.png"></p>
+<p><em><code>IT_2LCC_*</code> (16 tall) and <code>IT_LCD_*</code> (8 tall), at 4 times size:</em></p>
+<p><img alt="IT_2LCC_* (16 tall) and IT_LCD_* (8 tall), at 4 times size" src="../images/firmware-bitmaps-it-lcd-and-2lcc.png"></p>
+<p><em>Selection arrows, bell, clock, up-down, recycle and narrow arrows, at 4 times size:</em></p>
+<p><img alt="Selection arrows, bell, clock, up-down, recycle and narrow arrows, at 4 times size" src="../images/firmware-bitmaps-other.png"></p>
+<p>These pictures are Roku's artwork (the splash logos include the Roku name and logo). The PNG files are in <code>images/</code> next to this file. They can be redrawn at any time from <code>firmware/update.rok</code> with the format above.</p>
+<h2 id="extracted-files">Extracted files</h2>
+<p>Each decoded bitmap is saved as its own PNG in <code>documentation/firmware/bitmaps/</code> (104 files, at actual size), and the inflated data of every resource is in <code>documentation/firmware/rom-map/resources/ID_BITMAP_*.bin</code>.</p>
+<p>There are also 22 GIF images inside the main program (the unit's web pages), which are <strong>not</strong> decoded. They are described in <a href="Firmware_Image_Format.html">Firmware_Image_Format.md</a> under "What the main program contains".</p>
+</main>
+</body>
+</html>

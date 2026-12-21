@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The main program, disassembled and annotated</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>MAIN-DISASSEMBLY.html</span></div>
+<main>
+<h1 id="the-main-program-disassembled-and-annotated">The main program, disassembled and annotated</h1>
+<p>Written 19 December 2026, from <code>main.bin</code> only (the inflated main program of the 3.0.44 <code>update.rok</code>). Nothing was sent to a SoundBridge and nothing was flashed. <strong>Confirmed</strong> means read directly from the code (or, where it says so, matched against the M2000); <strong>inferred</strong> means a reading of the evidence that has not been proved.</p>
+<h2 id="what-was-made">What was made</h2>
+<p>The whole main program was disassembled, not just the hand-picked ranges in <code>updater-disassembly.txt</code>, and the listing was annotated:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>annotate_main.py</code></td>
+<td>The script that lays out the program and annotates the listing (below)</td>
+</tr>
+<tr>
+<td><code>disasm/functions.tsv</code></td>
+<td>12,985 functions: start, end, size, name if known, callers, how many times its address is stored in data, and the first strings it uses</td>
+</tr>
+<tr>
+<td><code>disasm/strings.tsv</code></td>
+<td>3,875 strings the code loads, each with the functions that use it</td>
+</tr>
+<tr>
+<td><code>disasm/shell-commands.tsv</code></td>
+<td>87 shell commands from the command tables: name, handler address, help text</td>
+</tr>
+<tr>
+<td><code>disasm/main-annotated.txt</code></td>
+<td>The full listing (about 47 MB, 799,018 instructions). <strong>Not stored in git</strong>: make it again as below</td>
+</tr>
+</tbody>
+</table>
+<p>In the listing every function gets a header with its name, its address range, who calls it and where its address is stored in data. Every call shows the name of its target, and every place the code loads the address of a string shows the text.</p>
+<h3 id="making-it-again">Making it again</h3>
+<p>The disassembler is GNU binutils 2.42 built for <code>bfin-elf</code> (the build script used is in <code>~/bfwork/build.sh</code>; it runs in WSL Ubuntu and installs to <code>/opt/bfin</code>).</p>
+<pre><code class="language-sh">python annotate_main.py layout main.bin disasm
+# then, in disasm/ (from WSL):
+bfin-elf-objdump -D -z -b binary -m bfin --adjust-vma=0x3c code.bin &gt; code.dis
+bfin-elf-objdump -D -z -b binary -m bfin --adjust-vma=0xffa08000 l1.bin &gt; l1.dis
+# back in this folder:
+python annotate_main.py annotate disasm
+</code></pre>
+<p><code>layout</code> walks the 49 boot records (<a href="MAIN-IMAGE.html">MAIN-IMAGE.md</a>) and places each at its own address, so every address in the outputs is a memory address. It disassembles <code>0x3c</code> to <code>0x1ee9ec</code> (records 1 to 31, code and some data) and the on-chip L1 code at <code>0xffa08000</code> (records 46 to 48). <code>test_annotate_main.py</code> checks the layout and the command tables.</p>
+<h3 id="how-functions-are-found-and-named">How functions are found and named</h3>
+<p>There are no symbols in the image, so all of this is <strong>inferred</strong>:</p>
+<ul>
+<li><strong>Starts:</strong> the targets of <code>CALL</code> instructions; every prologue (<code>LINK</code>, or a hand-made <code>[--SP] = RETS</code>), moved back over the <code>SSYNC</code>, register pushes and argument moves the compiler puts in front of it; and code addresses stored in data (C++ virtual-method tables and callback tables) that land just after the end of another function. A function runs to the next start.</li>
+<li><strong>Names</strong> (151 of 12,985), in order of trust:
+  1. 32 read by hand from their code (listed in <code>KNOWN</code> in the script; the font, resource, memory, string and MD5 routines found below);
+  2. 69 from the shell command tables (<code>shell_&lt;command&gt;</code>);
+  3. 50 from debug text the function prints, such as <code>ShellPlayer::OnDisplayStolen()</code> or <code>memTestDataBus: ...</code>, used only when the text names a C++ method or an identifier that no other function prints.</li>
+<li><strong>Limits:</strong> the sweep is linear, so data inside the code area also comes out as instructions (runs of <code>ILLEGAL</code> are data). The compiler sometimes moves <code>LINK</code> well into a function, and then the function is split in two (for example <code>font_set_script_priority</code> appears as <code>0x8a2da</code> and <code>0x8a308</code>); a "stored in data" note on such a false start is usually a coincidental number. Calls through pointers (<code>CALL (P2)</code>) are not followed, so many functions show no callers. String references are found only where an address is loaded in two halves (<code>R1.L</code>, <code>R1.H</code>), which is how this compiler loads almost every address.</li>
+</ul>
+<h2 id="findings">Findings</h2>
+<h3 id="1-how-the-fonts-are-loaded-confirmed">1. How the fonts are loaded (confirmed)</h3>
+<p><code>fonts_load_all</code> (<code>0x8a3c6</code>), called once from <code>Driver_Init</code>, builds every font at start-up. For each one it allocates a 104-byte font object, looks up the resource <strong>by its name as text</strong> (<code>"ID_FONT_ZURICH_16"</code>), reads the header and adds the font to a list. Each font is given a <strong>family number</strong>, and several fonts share one:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Family</th>
+<th>Fonts, in the order they are registered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>FIXED_8</code>, <code>FIXED_GEN_PUNC_8</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><code>ZURICH_16</code>, <code>ZURICH_GEN_PUNC_16</code>, <code>HIRAKATA_16</code>, <code>CJK_16</code>, <code>CHT_14</code>, <code>CHS_14</code>, <code>CJK_COMPAT_16</code>, <code>HALFWIDTH_FORMS_16</code>, <code>GREEK_CYRILLIC_16</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><code>ZURICH_32</code>, <code>ZURICH_GEN_PUNC_32</code>, <code>HIRAKATA_16</code>, <code>CJK_16</code>, <code>CHT_14</code>, <code>CHS_14</code>, <code>CJK_COMPAT_16</code>, <code>HALFWIDTH_FORMS_16</code>, <code>GREEK_CYRILLIC_16</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td><code>ZURICH_16</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td><code>ZURICH_LITE_16</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td><code>FIXED_16</code> (only if the resource exists; its bytes are also used as key material, see section 4)</td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td><code>MS_SANS_SERIF_16</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>font_find_family</code> (<code>0x89520</code>) also maps family 7 to family 3.</p>
+<p><strong>The family number is the number the shell's <code>font</code> command takes. This was checked against the unit:</strong> <code>cjk_display_test.py</code> drew Japanese, Chinese and Korean with fonts 1, 2, 3, 11, 12 and 14 on the M2000 (<a href="Firmware_Notes.html">Firmware_Notes.md</a>). Only fonts 2 and 3 drew the Japanese and Chinese characters, and they are the only families above with the kana and CJK fonts in them.</p>
+<p><strong>The order within a family follows the language.</strong> <code>font_register</code> (<code>0x8a13a</code>) does not just append: it keeps each family sorted by a priority that depends on the font's <strong>script code</strong> (header offset 12, section 2), with fonts of equal priority kept in the order they were registered. <code>font_set_script_priority</code> (<code>0x8a2da</code>) sets those priorities: Western 2, the three CJK scripts 1, the shared fonts (punctuation, Greek and Cyrillic, compatibility forms) 0. Called with 1, 2 or 3 it raises that one CJK script to 5. So the three Han fonts, whose ranges overlap, take turns at the front: <code>CHT_14</code> for script 1 (traditional Chinese), <code>CHS_14</code> for 2 (simplified Chinese), <code>CJK_16</code> for 3 (Japanese). With no CJK script chosen, <code>CJK_16</code> wins because it was registered first. That the argument follows the menu language is <strong>inferred</strong>; it is called again from <code>0x8a37c</code>, which is reached from <code>0x17967c</code>.</p>
+<p><strong>How a character is drawn.</strong> <code>font_draw_char</code> (<code>0x899bc</code>) walks the fonts of the family in that order and uses the first whose first-to-last character range holds the character. So the CJK fonts are fall-backs behind the Western one. If no font in the family has the character, <code>font_draw_missing_glyph_box</code> (<code>0x89864</code>) draws an empty box instead. This explains the M2000 result that Hangul "showed an empty box" rather than a blank.</p>
+<p><strong>Swapping the main font at run time (confirmed).</strong> <code>font_copy_into_family_2</code> (<code>0x8a1f0</code>) takes a family number, copies that family's first font into family 2 if it is 16 pixels high, and removes family 2's existing Western font (script 0, covering at least space to <code>z</code>). It is reached from the <strong>Display Settings "Text Size" menu</strong>: the setting handlers at <code>0x1c1e8</code> and <code>0x7de68</code> read and write two stored settings, <code>SB_FONT_ID</code> and <code>SB_TWO_LINE_FONT_ID</code>, and apply the choice through this routine. The menu text is <code>SR_DS_TEXT_SIZE</code> ("Text Size"), and the list of choices is built at <code>0x7ce2a</code>, which offers font families <strong>10 (<code>ZURICH_16</code>), 11 (<code>ZURICH_LITE_16</code>), 12 (<code>FIXED_16</code>) and 14 (<code>MS_SANS_SERIF_16</code>)</strong>, with 1 (<code>FIXED_8</code>) and 3 (<code>ZURICH_32</code>) added under conditions. So the main display font is an ordinary user setting, saved to flash and applied at start-up and on change: it can be changed from the unit's own menu, no flashing involved. This also means a replaced <code>ZURICH_16</code>, <code>ZURICH_LITE_16</code>, <code>MS_SANS_SERIF_16</code> or <code>FIXED_16</code> resource would show up directly as a Text Size choice.</p>
+<p><strong>Which screens use which family (partly answered, 19 December 2026).</strong> Text is not drawn by naming a font. Each display object holds a family number in a field. The graphics routines read that field and look the family up with <code>font_find_family</code>: the methods in the tables at <code>0x24a81c</code>–<code>0x24a878</code> (<code>0x756f6</code>, <code>0x75c3e</code>, <code>0x75c4a</code>, <code>0x75cc8</code>, <code>0x7657e</code>), the text-measuring routine <code>0x76468</code> (53 callers) and the text-drawing routine <code>0x79832</code> (10 callers). The field is mostly filled in when a screen is built or its style changes, often through C++ virtual calls, so a complete screen-by-screen table cannot be read off the code. What the code does show directly:</p>
+<ul>
+<li><strong>Family 2</strong>, the main 16-pixel font that follows the Text Size setting: dialogs (<code>0x72f1e</code>, beside <code>DialogView</code>, stores 2 into its font field), the preset messages (<code>0x10cfc2</code>, <code>0x10d70c</code>, <code>0x10daa6</code>) and the setup wizard (<code>0x161798</code>, which reads <code>SB_FONT_ID</code>). Most menu and browse text goes through the same objects.</li>
+<li><strong>Family 1</strong> (<code>FIXED_8</code>, 8 pixels): the visualizer screens around <code>0x159fa2</code>–<code>0x15b958</code> (beside the "Oscilloscope" visualizer) and <code>0x71402</code>.</li>
+<li><strong>Family 3</strong> (<code>ZURICH_32</code>): also reachable as family 7, which <code>font_find_family</code> maps to 3. It is a <strong>Text Size choice on tall displays only</strong>. The menu (<code>0x7ce2a</code>) always offers 12, 14, 11 and 10. It adds 3 when the display value read by <code>0x73a64</code> (the word at <code>0x204dc2</code>) is at least 4 (<code>0x7d158</code>–<code>0x7d16e</code>). That value is probably the display height in 8-pixel rows, so 4 means a 32-pixel display like the M2000's large one (<strong>inferred</strong>).</li>
+<li><strong>Family 1 is offered only for Western languages.</strong> The menu adds <code>FIXED_8</code> when <code>0x179d72</code> returns 1 (<code>0x7d0fe</code>–<code>0x7d112</code>). That routine compares the current language code with three codes at <code>0x281d94</code>–<code>0x281d9c</code>, the last of which is <code>jpn</code>. It returns 2 for a match and 1 otherwise. So the 8-pixel font, which has no kana or Chinese, is hidden while the menu is in Japanese or Chinese (the other two codes are presumably <code>cht</code> and <code>chs</code>; only <code>jpn</code> was read).</li>
+<li><strong>Icons follow the font.</strong> The list screens at <code>0x39a50</code> and <code>0xd6cfc</code> measure their own font (<code>0x76468</code>) and pick the <code>IT_SMALL</code>, <code>IT_LARGE</code> or <code>IT_HUGE</code> icon set from the result, so a larger Text Size choice brings larger icons with it.</li>
+</ul>
+<p><strong>Inferred</strong> beyond the constants quoted. For changing the look of the display, the practical answer stands: family 2 (<code>ZURICH_16</code>, or whichever Text Size font is chosen) carries almost all text.</p>
+<h3 id="2-the-font-header-more-of-it-read-confirmed">2. The font header, more of it read (confirmed)</h3>
+<p><code>font_init_from_header</code> (<code>0x89f68</code>) and <code>font_get_metrics</code> (<code>0x895da</code>) read these header fields. It adds to the table in <a href="Firmware_Fonts.html">Firmware_Fonts.md</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Use in the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>Fixed width; 0 means proportional. Returned as the font's fixed width and "is fixed" flag</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>Height in pixels. Bytes per column = (height + 7) / 8</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td><strong>Widest character in pixels.</strong> <code>font_get_metrics</code> returns the largest value across every font of the family, so layout code can size things to it</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td><strong>Used only for the missing-character box</strong>, which is (byte 2 + byte 3 + 1) / 2 pixels wide. Probably a typical character width (8 in <code>ZURICH_16</code>, whose widest is 17) (<strong>inferred</strong>)</td>
+</tr>
+<tr>
+<td>4, 8</td>
+<td>4 each</td>
+<td>First and last character</td>
+</tr>
+<tr>
+<td>12</td>
+<td>2</td>
+<td><strong>Script code</strong>, which sets the font's priority in its family (section 1): 0 Western, 1 traditional Chinese (<code>CHT_14</code>), 2 simplified Chinese (<code>CHS_14</code>), 3 Japanese (<code>HIRAKATA_16</code>, <code>CJK_16</code>), 200 shared (the punctuation, Greek and Cyrillic, half-width and compatibility fonts). The priority table also has codes 100 and 101, and 100 makes the font object point at a different structure (<code>0x2057e4</code>); no font in this image uses either</td>
+</tr>
+<tr>
+<td>14</td>
+<td>2</td>
+<td><strong>Number of table entries.</strong> For a proportional font it must equal last − first + 1 and must not be 0, otherwise the firmware reports an assertion failure (<code>assert_failed</code>). The pixel data starts at 56 + 2 × this value</td>
+</tr>
+<tr>
+<td>52</td>
+<td>2</td>
+<td>Step size <code>q</code>. Total columns = last table entry × <code>q</code></td>
+</tr>
+</tbody>
+</table>
+<p>Offsets 48 to 51 (for example <code>78 00 ff ff</code> in <code>ZURICH_16</code>, <code>dc 00 fe ff</code> in <code>ZURICH_32</code>) are not read by any of these routines. 0x78 = 120 and 0xdc = 220 may be the design size in tenths of a point (<code>ZurichCnBT120</code> is one of the names), but that is a guess.</p>
+<p><em>Looked at again 19 December 2026.</em> Across all the fonts, read as two 16-bit values:</p>
+<table>
+<thead>
+<tr>
+<th>Fonts</th>
+<th style="text-align: right;">Offset 48</th>
+<th style="text-align: right;">Offset 50</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ZURICH_16</code>, <code>ZURICH_LITE_16</code>, <code>ZURICH_GEN_PUNC_16</code></td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">−1</td>
+</tr>
+<tr>
+<td><code>ZURICH_32</code>, <code>ZURICH_GEN_PUNC_32</code></td>
+<td style="text-align: right;">220</td>
+<td style="text-align: right;">−2</td>
+</tr>
+<tr>
+<td><code>CJK_16</code>, <code>HIRAKATA_16</code></td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><code>HALFWIDTH_FORMS_16</code></td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><code>MS_SANS_SERIF_16</code>, <code>GREEK_CYRILLIC_16</code></td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><code>FIXED_8</code>, <code>FIXED_16</code>, <code>FIXED_GEN_PUNC_8</code>, <code>CHT_14</code>, <code>CHS_14</code>, <code>CJK_COMPAT_16</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>The first value fits a source size in tenths of a point (12, 22, 11 and 10 point), set only on fonts converted from outline typefaces; the hand-made fixed fonts and the Chinese fonts have 0. The second is small, negative only on Zurich, and doubles with the size, like a spacing or baseline adjustment. No code was found that reads either, so they look like converter output the firmware ignores. <strong>Inferred</strong>; changing them in a replacement font should have no effect.</p>
+<h3 id="3-resources-are-looked-up-by-name-confirmed">3. Resources are looked up by name (confirmed)</h3>
+<p><code>resource_find</code> (<code>0x17941e</code>, 20 callers) takes a resource name and returns a pointer and a size. It compares the name with <code>strcmp</code> against a table in memory (descriptor at <code>0x21c648</code>: entry count at <code>+0x10</code>, entries of 84 bytes with the name at <code>+0x14</code>). It returns 0 if the name is not there.</p>
+<p><strong>A missing resource is handled at the lookup layer.</strong> <code>font_construct_from_resource</code> (<code>0x8a03a</code>) leaves the font empty when the lookup fails, and the optional fonts (<code>FIXED_16</code>, <code>EXTENTS_ZURICH_32</code>) are skipped. The common resource loaders behave the same way: <code>0x78be2</code> (25 callers) and the pair <code>0x1aaeca</code>/<code>0x1aaf64</code> all return a zero or false result when <code>resource_find</code> fails, rather than crashing. So a missing resource does not by itself bring the firmware down. What the callers then do with the empty result is in section 3a.</p>
+<h3 id="3a-what-happens-when-a-resource-is-missing-confirmed-19-december-2026">3a. What happens when a resource is missing (confirmed, 19 December 2026)</h3>
+<p>All 26 calls to <code>resource_find</code> (in 20 functions) and all calls to the bitmap loader <code>0x78be2</code> and its wrapper <code>0x78c52</code> were listed with the resource name each one passes, and the code after each was read. The script used is <code>callers.py</code> in the session scratch folder; it reads <code>main-annotated.txt</code>.</p>
+<p><strong>Bitmaps (131 loads in 30 functions).</strong> The loader <code>0x78be2</code> fills a 16-byte bitmap object (data pointer, width, height, flags) and leaves it all zero if the resource is missing. The callers read (for example <code>0x39a50</code>) ignore its return value. Every routine that draws or copies a bitmap tests the data pointer first and returns without drawing when it is zero: <code>0x78926</code>, <code>0x790d8</code>, <code>0x7929a</code> and <code>0x78f3e</code> (the four drawing routines), <code>0x78b82</code> (copy), <code>0x78c7c</code> (clear) and <code>0x78cd2</code> (free). So <strong>a missing bitmap is simply not drawn</strong>. Its width and height read as 0, so a layout that places text after an icon closes up the gap.</p>
+<p><strong>Fonts.</strong> <code>font_construct_from_resource</code> (<code>0x8a03a</code>) sets the family field (<code>+0x18</code>) to 0 when the lookup fails, and <code>font_register</code> (<code>0x8a13a</code>) does not add a font with family 0 to any family (it goes to <code>0x894e8</code> instead). <code>fonts_load_all</code> registers every font this way, so <strong>a missing font is left out of its family</strong> and characters it would have drawn fall through to the next font in the family or to the missing-character box. If every font of a family were missing, <code>font_find_family</code> (<code>0x89520</code>) would return 0, which its callers may not expect; that case was not followed.</p>
+<p><strong>Everything else:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Where</th>
+<th>If missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ID_BGW211_MICROCODE</code></td>
+<td><code>0x2a060</code></td>
+<td>Prints "Failed to load BGW211 firmware." and returns 0: that Wi-Fi module does not start</td>
+</tr>
+<tr>
+<td><code>ID_BGW200_MICROCODE</code>, <code>ID_BGW200_PARSER_CODE</code></td>
+<td><code>0x2ab12</code>, <code>0x2affa</code></td>
+<td>Prints "Failed to load BGW200 firmware." / "BGW200 parser firmware not found." and gives up on that module</td>
+</tr>
+<tr>
+<td><code>ID_AGERE_MICROCODE_1</code> to <code>_4</code></td>
+<td><code>0x1b8f30</code>–<code>0x1b8fde</code> (through <code>0x1795de</code>)</td>
+<td>Returns error 0xff: the Agere Wi-Fi card does not start</td>
+</tr>
+<tr>
+<td><code>ID_BROADCOM_MICROCODE</code></td>
+<td><code>0x1736b2</code></td>
+<td>Skips adding its bytes to the 1 KB key buffer (section 4) and carries on</td>
+</tr>
+<tr>
+<td><code>ID_BITMAP_PROGRESS_ANIM</code></td>
+<td><code>0x53902</code></td>
+<td>Skips adding its bytes to the key buffer</td>
+</tr>
+<tr>
+<td><code>ID_BITMAP_SMALL_ROKUSPLASH</code> (second use)</td>
+<td><code>0x7c8ac</code></td>
+<td>Skips <code>keypool_stir_md5</code></td>
+</tr>
+<tr>
+<td><code>ID_APPLE_ITUNES_CERT</code>, <code>ID_APPLE_FAIRPLAY_CERT</code></td>
+<td><code>0x633da</code>, <code>0x635a4</code>, <code>0x63764</code></td>
+<td>Returns false; the feature that needs the certificate does not work</td>
+</tr>
+<tr>
+<td><code>IDR_DEMO_SCRIPT</code></td>
+<td><code>0x6e210</code></td>
+<td>Returns without running the retail demo</td>
+</tr>
+<tr>
+<td><code>IDR_SOUNDBRIDGE_STRINGS</code></td>
+<td><code>0x179fee</code>, <code>0x17a360</code>, <code>0x17a488</code></td>
+<td>Text lookups fail. This holds every message on the display: <strong>never remove it</strong></td>
+</tr>
+<tr>
+<td>Scrambled names</td>
+<td><code>0x1aaf34</code>, <code>0x1aafe0</code> (names decoded by <code>0x1aade4</code>), <code>0x19b3b6</code>, <code>0x19b576</code></td>
+<td>Part of the protected routine (section 4); not followed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What this means for a smaller image.</strong> Nothing in the lookup path crashes when a resource is gone, but removing resources only helps if they are large. The 137 resources take 941,370 bytes in <code>update.rok</code> (compressed sizes):</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th style="text-align: right;">Bytes in the file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All bitmaps together</td>
+<td style="text-align: right;">3,361</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CJK_16</code>, <code>ID_FONT_CHT_14</code>, <code>ID_FONT_CHS_14</code> (Chinese and Japanese)</td>
+<td style="text-align: right;">580,908</td>
+</tr>
+<tr>
+<td><code>ID_BGW211_MICROCODE</code>, <code>ID_BGW200_MICROCODE</code>, <code>ID_BGW200_PARSER_CODE</code></td>
+<td style="text-align: right;">184,675</td>
+</tr>
+<tr>
+<td><code>IDR_SOUNDBRIDGE_STRINGS</code> (must stay)</td>
+<td style="text-align: right;">113,724</td>
+</tr>
+<tr>
+<td><code>ID_AGERE_MICROCODE_1</code> to <code>_4</code></td>
+<td style="text-align: right;">31,014</td>
+</tr>
+</tbody>
+</table>
+<p>The file is 492,932 bytes over the 2 MB chip's limit of 1,900,544. Removing the bitmaps cannot close that gap. Removing the three CJK fonts would: the file would be about 1,812,600 bytes. Chinese and Japanese text would then show as boxes, apart from the kana in <code>HIRAKATA_16</code>. The BGW microcode alone (185 KB) is not enough.</p>
+<p><strong>This is not a recommendation to flash such a file.</strong> It shows only that the firmware would not fall over at the missing resources. The main thing still unproven is that this build, which <a href="Firmware_Notes.html">Firmware_Notes.md</a> takes to be the M1001 build, runs on M2000 hardware at all. (The loader does not read the resources chunk, and the main program reaches resources only by name and the index's offsets: section 3b.) The keyed resources in section 4 (<code>ID_FONT_FIXED_16</code>, <code>ID_BITMAP_SMALL_ROKUSPLASH</code>, <code>ID_BITMAP_PROGRESS_ANIM</code>, <code>ID_BROADCOM_MICROCODE</code>, <code>ID_FONT_EXTENTS_ZURICH_32</code>) must keep their exact bytes. The updater checks only size and MD5 before erasing the chip (<a href="UPDATER-FINDINGS.html">UPDATER-FINDINGS.md</a>), so a file that fails at start-up would be found only after the old firmware was gone.</p>
+<h3 id="3b-how-the-resources-chunk-is-found-and-checked-confirmed-19-december-2026">3b. How the resources chunk is found and checked (confirmed, 19 December 2026)</h3>
+<p>The loader never reads the resources (<a href="LOADER-IMAGE.html">LOADER-IMAGE.md</a>, "What the loader checks at start-up"). The main program finds them itself, the first time <code>resource_find</code> is called:</p>
+<ol>
+<li><strong>Find the chunk</strong> (<code>0x1792a0</code>). Starting at offset 0 of the main flash, it reads each 26-byte chunk header. The tag must be <code>UKOR</code> (otherwise "Header invalid"). If the next tag is <code>SERZ</code> + <code>1REV</code>, the resources start 26 bytes further on ("Found the resources at FLASH ROM address %x"). If it is <code>NUR1</code> + <code>EDOM</code> (the first header), the next chunk is at the offset that header holds. Otherwise the next chunk is at this one + 10 + its length. A chunk with control bit 15 set that is not the resources ends the search with "WARNING: FAILED TO FIND RESOURCES IN FLASH!!!". The chunk is found by walking, not at a fixed address, so it can move if the chunks before it change size.</li>
+<li><strong>Read the index</strong> (<code>0x1790be</code>). A 12-byte header: tag <code>DNIR</code> ("Invalid header tag for index"), version <code>1REV</code> ("Invalid version tag for index"), then the count. Then count × 76-byte entries (offset, stored size, inflated size, 64-byte name), which are copied into the 84-byte table <code>resource_find</code> searches. The data starts straight after the index, and each offset counts from there.</li>
+<li><strong>Read a resource</strong> (<code>resource_find</code>, <code>0x17941e</code>). Find the name with <code>strcmp</code>, read the stored bytes, inflate them (<code>0x1922ac</code>) and compare the result with the inflated size in the index. <strong>A mismatch calls <code>assert_failed</code></strong>: unlike a missing name, a wrong size is not handled gracefully.</li>
+</ol>
+<p>Only five functions use the table at <code>0x21c648</code>: the three above, <code>fn_17908a</code> (marks it unusable before an update erases the flash; see <a href="UPDATER-FINDINGS.html">UPDATER-FINDINGS.md</a>) and <code>fn_178fc4</code> (frees the cached copy of a resource, by name, after the BGW Wi-Fi code has loaded its microcode). Nothing reaches a resource by a fixed position.</p>
+<p><strong>Not checked anywhere on the unit:</strong> the resources chunk's own CRC32 (field 2 of its header), its payload length beyond the walk, and the MD5 trailer. The 26-byte header is read but only its tags are compared.</p>
+<p>So a rebuilt resources chunk must have correct tags (<code>UKOR</code>, <code>SERZ</code>/<code>1REV</code>, <code>DNIR</code>/<code>1REV</code>), the last-chunk bit, a correct chunk length so the walk lands on it, and for every entry an offset and inflated size that match the data. The rebuild script in <a href="Firmware_Image_Format.html">Firmware_Image_Format.md</a> already rewrites all of these and the CRC32 as well. This settles what the firmware checks; it does not settle whether this build runs on M2000 hardware (section 3a).</p>
+<h3 id="4-the-packed-resources-are-not-fonts-or-pictures-inferred-partly-confirmed">4. The "packed" resources are not fonts or pictures (inferred, partly confirmed)</h3>
+<p><a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a> section 4 lists five resources whose contents look random. The code explains three of them:</p>
+<ul>
+<li><code>ID_FONT_EXTENTS_ZURICH_32</code> (in <code>fonts_load_all</code>), <code>ID_BITMAP_PROGRESS_ANIM</code> (in <code>0x537da</code>) and <code>ID_BROADCOM_MICROCODE</code> (in <code>SoundBridgeNet</code>) are <strong>not used as a font, a picture or microcode</strong>. Each is only passed to <code>blobpool_append</code> (<code>0xfe8d8</code>), which copies the bytes onto the end of one global 1 KB buffer (<code>0x210af0</code>). <strong>Confirmed.</strong></li>
+<li>That buffer is read back by <code>blobpool_take</code> (<code>0xfe970</code>) for one large routine, <code>0x19b172</code>. It also looks up a resource whose name is stored scrambled (<code>OMP@PO…</code> at <code>0x21e5e0</code>), not as plain text like every other resource name.</li>
+<li><code>keypool_stir_md5</code> (<code>0xea6fe</code>) keeps a 16-byte value (pointed to from <code>0x210450</code>) and replaces it with MD5(value ‖ data). It is run over <strong><code>ID_BITMAP_SMALL_ROKUSPLASH</code></strong> (the start-up logo) and <strong><code>ID_FONT_FIXED_16</code></strong>. The MD5 routines are standard (they start from the usual constants 0x67452301, 0xefcdab89, ...). <strong>Confirmed.</strong></li>
+</ul>
+<p>The deliberately scrambled name and the key built from other resources' bytes look like copy protection or key handling, probably for the DRM certificates (<code>ID_WMDRM_DEVICE_CERT</code>, <code>ID_APPLE_FAIRPLAY_CERT</code>). That is <strong>inferred</strong> and was deliberately not followed further: the aim here is to understand the firmware well enough to change fonts and text, not to recover keys.</p>
+<p><code>ID_FONT_HANFORD_LCD_BITMAP</code> and <code>ID_DECODER_MICROCODE</code> are never looked up by their plain names. They may be among the scrambled ones.</p>
+<h4 id="4a-how-the-key-routine-is-wired-mechanism-only-20-december-2026">4a. How the key routine is wired (mechanism only, 20 December 2026)</h4>
+<p>This records the <strong>structure</strong> of the protection code, to document what it is. It stops short of recovering any key, descrambling the hidden names or reversing the <code>mfg</code> digest: those produce a secret, and the understanding is in the wiring, not the secret.</p>
+<ul>
+<li><strong>The blob pool</strong> lives in a small descriptor at <code>0x210af0</code>: field <code>+0x4</code> is the current length, <code>+0xc</code> the capacity, <code>+0x10</code> the base and <code>+0x14</code> a reallocation helper. <code>blobpool_append</code> (<code>0xfe8d8</code>) grows it (the first call allocates 1,024 bytes through <code>0x174c1e</code>) and <code>memcpy</code>s each resource's bytes onto the end. The three collectors run during normal start-up: <code>fonts_load_all</code>, <code>0x537da</code> (the progress bar) and <code>SoundBridgeNet</code>. So the bytes of those three resources are gathered into one buffer as a side effect of ordinary loading.</li>
+<li><strong>One consumer reads it back.</strong> <code>blobpool_take</code> (<code>0xfe970</code>) is called only from <code>fn_19b172</code>, which <code>fn_0649b0</code> reaches — code sitting among the media-database handling ("WARNING: %ld databases ignored"), i.e. the <strong>playback path</strong>, not the firmware-install path. The collected bytes feed content handling; nothing in the updater touches them.</li>
+<li><strong>What <code>fn_19b172</code> does, in shape only.</strong> It takes a 2,816-byte stack frame, takes the pool twice, <code>resource_find</code>s a resource whose name is stored scrambled (the <code>w3!&amp;;i</code> bytes at <code>0x21e5cc</code>), allocates a 4 KB working area, and builds two fixed structures (about 360 and 520/592 bytes) through a family of small builder calls (<code>fn_163082</code> and its neighbours, which copy and accumulate, with no XOR of their own). The 16-byte running value kept by <code>keypool_stir_md5</code> (<code>0xea6fe</code>) is folded in. The result has the shape of a device-key / certificate setup assembled at run time from scattered bytes, so that no single resource holds it in the clear.</li>
+<li><strong>The <code>mfg</code> password</strong>, for completeness, is the same idea from the other direction: the command MD5s its argument and compares the digest with the stored <code>807d3307…</code> (section 5). The mechanism is fully known; only the input word is withheld, and it is withheld by design.</li>
+</ul>
+<p>That is the whole mechanism. Carrying it further — emitting the descrambled names, the assembled key, or a word whose MD5 matches the <code>mfg</code> digest — is the step that turns documentation into defeat, and it is deliberately not taken here. None of it bears on fitting firmware into the M2000's flash.</p>
+<h3 id="5-how-the-hidden-shell-commands-are-turned-on-confirmed">5. How the hidden shell commands are turned on (confirmed)</h3>
+<p><a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a> section 3 found that the hidden shell commands (<code>flashburn</code>, <code>httpget</code>, <code>md5</code>, <code>nandimage</code> and the rest) are compiled in but kept in a separate 32-slot list at <code>0x2cab6c</code>, filled by <code>0x166b5e</code>, while the ordinary commands go through <code>0x16515c</code>. What moves them into the live list is now traced.</p>
+<p>The handler for the <code>mfg</code> command (<code>0x166954</code>; its command-table entry's handler pointer at <code>0x216124</code> is <code>0x166954</code>) is the gate:</p>
+<ul>
+<li>Given the right argument, it computes the <strong>MD5 of the argument string</strong> and compares the hex digest against a value stored in the image, <code>807d3307ec30ccc55c7d3f0ef52bcb68</code>, using the standard MD5 routines (<code>md5obj_*</code> at <code>0x441dc</code>...).</li>
+<li>On a match it walks the <code>0x2cab6c</code> list and registers every command in it through the ordinary routine (<code>0x16515c</code>), so they become usable, and sets a one-byte flag at <code>0x21611c</code> to 1.</li>
+<li><code>0x166948</code> just returns that flag; it is read from <code>0x199386</code> (the <code>ps</code> path). On a mismatch nothing is unlocked.</li>
+</ul>
+<p>So the hidden commands are not a different build and are not tied to the hardware fitted: they are gated behind a manufacturing/test password whose MD5 must equal the stored digest. The stored value is only the MD5 of the expected input, so the input itself is not in the image. This is Roku's own factory gate; it is recorded here as the answer to "what turns the hidden commands on", and was not taken any further.</p>
+<h3 id="6-what-this-means-for-replacing-a-font">6. What this means for replacing a font</h3>
+<ul>
+<li><strong>Safe to replace (by this reading):</strong> <code>FIXED_8</code>, <code>ZURICH_16</code>, <code>ZURICH_LITE_16</code>, <code>ZURICH_32</code>, <code>MS_SANS_SERIF_16</code> and the punctuation fonts. They are only drawn.</li>
+<li><strong>Do not change:</strong> <code>ID_FONT_FIXED_16</code> and <code>ID_BITMAP_SMALL_ROKUSPLASH</code>. Their exact bytes feed the MD5 value in section 4, so changing them probably breaks whatever uses that value, even if the font itself draws fine. Leave <code>ID_FONT_EXTENTS_ZURICH_32</code> alone too: despite its name it does not size <code>ZURICH_32</code>.</li>
+<li><strong>A replacement must:</strong> keep the same first and last character; keep the script code at offset 12 (0 for a Western font); set offset 14 to last − first + 1; set byte 2 to its true widest character (layouts are sized from it); set byte 3 sensibly; and keep step size 1. No other check on font contents was found.</li>
+<li><strong>Choosing which font:</strong> to change the main display text, replace <code>ZURICH_16</code> (families 2 and 10). Japanese and Chinese still come from the CJK fall-backs.</li>
+</ul>
+<h3 id="7-the-unidentified-data-areas-19-december-2026">7. The unidentified data areas (19 December 2026)</h3>
+<p><a href="../Firmware_Map.html">Firmware_Map.html</a> left five areas of <code>main.bin</code> unidentified. Each was mapped to its memory address through the boot records. For each, the code that loads an address inside it was listed, and the contents were tested for text, pointers, zeros and known tables. <strong>Confirmed</strong> where a known table or exact pattern was matched; otherwise <strong>inferred</strong> from who uses it.</p>
+<table>
+<thead>
+<tr>
+<th>Area (file offset, size)</th>
+<th>Memory</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Lookup tables" (<code>0x1ee000</code>, 7.5 KB)</td>
+<td><code>0x1edef8</code>–<code>0x2012de</code></td>
+<td>The last 2.8 KB of the code record (small constant tables, including the A–Z table) and then the <strong>start of the initialised data</strong> (record 32, from <code>0x200000</code>): global variables read by 38 functions all over the program. Inferred</td>
+</tr>
+<tr>
+<td>"Constant tables" (<code>0x20cbb9</code>, 118 KB)</td>
+<td><code>0x21e0b1</code>–<code>0x23b4e4</code></td>
+<td><strong>Program data, with the encryption tables at its end.</strong> The first 52 KB is referenced from 1,357 functions, roughly in code order. These are the C++ method tables and per-module constant data the constructors install (the method tables noted earlier are in it); inferred. The rest holds the <strong>AAC decoder's tables</strong> (section 10) and <strong>AES tables</strong>: encryption tables Te0–Te3 at <code>0x23649c</code>–<code>0x23749c</code>, two sets of decryption tables Td0–Td3 at <code>0x23849c</code> and <code>0x23a5e4</code>, and another Te0/Td0 pair stored the other way round at <code>0x235b74</code>. <strong>Confirmed</strong> by their standard first entries. They belong with the DRM code and were not followed further</td>
+</tr>
+<tr>
+<td>"Binary data" (<code>0x240000</code>, 16 KB)</td>
+<td><code>0x2514d0</code>–<code>0x2554d0</code></td>
+<td><strong>The MP3 decoder's tables.</strong> The standard MPEG-1 Layer III scale-factor band table for 44.1 kHz (0, 4, 8, … 418, 576) is at <code>0x2541b4</code>, and the MPEG bitrate table (32 … 320 kbit/s) at <code>0x254f54</code>. The rest is the MP3 Huffman code tables and the other standard tables. All are <strong>confirmed</strong> and listed in section 9, which also shows that the code using them (<code>0xec3e2</code>–<code>0xf4d70</code>) is the MP3 decoder</td>
+</tr>
+<tr>
+<td>"Data tables" (<code>0x276000</code>, 168 KB)</td>
+<td><code>0x2874b2</code>–<code>0x2b14b2</code></td>
+<td>Four parts, by their users. <strong>C library data</strong> at the start: printf digits, <code>diouxX</code> and the like, used by <code>0x1bf890</code>–<code>0x1c5838</code>. <strong>About 97 KB of sample-rate-converter coefficients</strong> at <code>0x2880f0</code>–<code>0x2a05e0</code>: ten blocks, one for each input rate, loaded by <code>0x12ecfa</code> (section 10; the "nine blocks, 67 KB" first written here was wrong). <strong>WMA decoder tables</strong> at <code>0x2a05e0</code>–about <code>0x2afa60</code>, used by <code>0x1c810c</code>–<code>0x1d4d66</code>, the code beside the <code>WM/AlbumTitle</code> tags (section 10). <strong>Thread and scheduler data</strong> at the end, used by the <code>ps</code> command's code (<code>0x199f80</code>–<code>0x19a124</code>). Inferred from users</td>
+</tr>
+<tr>
+<td>"End of program" (<code>0x2ac000</code>, 9.5 KB)</td>
+<td><code>0x2cc6c2</code>–<code>0x2ce014</code>, then on-chip</td>
+<td><strong>Not data.</strong> 6,478 bytes are the end of record 44, which is 57,360 bytes of zeros at <code>0x2c0000</code> (zeroed variables, stored in full). Then come record 45 (4 zero bytes, ending at <code>0x2ce014</code>, the value of the main header's field 1) and <strong>records 46–48: 3,452 bytes of code</strong> copied into the processor's on-chip instruction memory at <code>0xffa08000</code>, already disassembled as <code>l1.bin</code>. <strong>Confirmed</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="8-how-the-wi-fi-firmware-is-loaded-20-december-2026">8. How the Wi-Fi firmware is loaded (20 December 2026)</h3>
+<p>The microcode resources were identified by their text on 17 December (<a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>). This adds what is in each file and how the main program sends it to its chip.</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>What it is</th>
+<th>How it is loaded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ID_BGW200_MICROCODE</code> (112,456 bytes)</td>
+<td>ARM program for the Philips BGW200 Wi-Fi module: "WLAN SOFTWARE BUILD VERSION 7.14.05.26.06", "Copyright 2006 Philips Semiconductors Inc.", built 26 May 2006 06:06:48, "BUILD FOR RELEASE". Its vector table sends reset to <code>0x20</code>, so it runs from address 0. <strong>Confirmed</strong></td>
+<td><code>fn_02aae8</code>, after the parser code</td>
+</tr>
+<tr>
+<td><code>ID_BGW200_PARSER_CODE</code> (4,428 bytes)</td>
+<td><strong>A second, small ARM program, confirmed as ARM.</strong> It starts with the same vector table. Then come standard ARM start-up instructions: it clears two words at <code>0x29800</code> and <code>0x2a000</code>, then sets a stack for each processor mode (<code>mrs</code>/<code>msr cpsr</code> with modes 0x11, 0x12 and 0x17). Its vectors point to <code>0x26000</code>–<code>0x26060</code>, so it runs at <code>0x26000</code>, above the end of the microcode. It holds no text</td>
+<td><code>fn_02ae14</code> swaps every pair of bytes before sending it (<code>0x2b00a</code>–<code>0x2b02e</code>), then loads the microcode</td>
+</tr>
+<tr>
+<td><code>ID_BGW211_MICROCODE</code> (235,044 bytes)</td>
+<td>Firmware for the BGW211 module. It holds source-file names (<code>../../mac/mgmt/mgmt_assoc.c</code> and others) but no version line. <strong>It is a chain of 63 load records</strong> (decoded 20 December 2026). Each starts with two 32-bit words. The first word's low 13 bits are the record's length counted from its third byte, and its top 16 bits are a type, <code>0x410</code> in every record. The second word is the load address. The first record (<code>f6 0f 10 04 00 c0 24 00</code>) loads 4,080 bytes at <code>0x24c000</code>. The records end exactly at the end of the file and fill nine address ranges: the main code at <code>0x0</code>–<code>0x1f16c</code>, the rest between <code>0x203400</code> and <code>0x273a08</code>. <strong>The code is ARM</strong>: it starts with an ARM branch and a table of <code>ldr pc</code> exception vectors, like the BGW200's. <strong>Confirmed</strong> as BGW211 by its name and its user</td>
+<td><code>fn_02a02e</code>: sent by <code>fn_0331f2</code>. That function reads each record header (<code>fn_032f7c</code>) and sends the data in pieces of up to 256 bytes, each with its type and the next address (<code>fn_03311a</code>). The program then writes <code>0xaa</code> to module register 5 and polls register 15 until it reads <code>0xab</code> (up to 1,048,575 tries). That reply means the module's firmware is running</td>
+</tr>
+<tr>
+<td><code>ID_AGERE_MICROCODE_1</code> to <code>_4</code> (406, 8,944, 5,496 and 47,364 bytes)</td>
+<td><strong>Four parts of one Agere Hermes II image</strong> for CompactFlash Wi-Fi cards (<code>_2</code> contains "HERMES 2"). The physical card is the USI CF-B-AG-01 (<a href="WIFI-HARDWARE-RESEARCH.html">WIFI-HARDWARE-RESEARCH.md</a>). Each part starts with a header. Its first 16-bit word is the length of the rest in 16-bit words, which matches all four files exactly. The second word is always <code>0x0857</code>, and then come what look like load addresses (<code>0x60</code>, <code>0xc16</code>, <code>0x3320</code>, <code>0x4000</code>; inferred)</td>
+<td><code>fn_1b8f46</code> reads all four into one descriptor at <code>0x21eaec</code>–<code>0x21eb18</code>. It sends the image once through the Agere driver ("Agere Systems WaveLAN 802.11 END Driver v1.1.0"), then frees all four</td>
+</tr>
+</tbody>
+</table>
+<p>The BGW modules are reached through the processor's <strong>SPI port</strong>. The register-read and register-write helpers <code>fn_034c9e</code> and <code>fn_034cea</code> go down to <code>fn_17b2ca</code>, <code>fn_17b5a6</code> and <code>fn_17b752</code>, which use <code>0xffc00500</code>–<code>0xffc00514</code>, the BF533's SPI registers. The start-up code reads module register 13; a value of <code>0x34</code> leads to the BGW211 loader. The parser and microcode are the BGW200 route, and "Neither BGW200 nor BGW211" is printed when neither is found.</p>
+<p>The program also recognises an <strong>Atmel</strong> CF Wi-Fi card ("Atmel CF 802.11 card was detected properly"). No Atmel firmware is among the resources, so that card must carry its own.</p>
+<p><strong>What this means for the M2000:</strong> a build for one Wi-Fi option needs only that option's firmware. The table in section 3a shows that each loader gives up cleanly when its file is missing.</p>
+<p><strong>Not recoverable from this file:</strong> the C++ class names. The program stores no class names (no RTTI), so the method tables in section 7 cannot be matched to named classes.</p>
+<h3 id="9-the-mp3-decoder-and-its-tables-20-december-2026">9. The MP3 decoder and its tables (20 December 2026)</h3>
+<p>Section 7 placed the MP3 tables in the "Binary data" area. Every table has now been matched against the MPEG audio standards (ISO 11172-3 for MPEG-1 and ISO 13818-3 for MPEG-2), entry by entry. Unless a row says otherwise, the match is <strong>confirmed</strong>. All numbers are stored as 32-bit words.</p>
+<p><strong>Only the decoder uses them.</strong> Twenty-two functions load an address in these tables, and all of them lie between <code>0xec3e2</code> and <code>0xf4d70</code>. That block is the MP3 decoder, and it contains no text. (A first count also listed functions near <code>0x114000</code>–<code>0x137000</code>. Those were false matches: the listing shows a register's value after only its low half has been loaded.)</p>
+<table>
+<thead>
+<tr>
+<th>Memory</th>
+<th>Table</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x251338</code>–<code>0x253ee8</code></td>
+<td><strong>The 32 Huffman code tables.</strong> These start 0x198 bytes before the "Binary data" block, in the block before it. Each entry is one 32-bit word. A final entry holds the code length in bits 8–11 and the decoded pair in the low byte, as x × 16 + y. Table 1 holds <code>0x100</code> (length 1, pair 0,0), <code>0x210</code> (length 2, pair 1,0) and <code>0x311</code>/<code>0x301</code> (length 3), exactly the standard's table 1. Table 33 holds the sixteen 4-bit codes in reverse value order, as the standard requires. Other entries link to sub-tables (inferred)</td>
+<td>through the list below</td>
+</tr>
+<tr>
+<td><code>0x253ee8</code>–<code>0x253ff8</code></td>
+<td><strong>The list of Huffman tables</strong>: 34 pairs of (linbits, address). Tables 0, 4 and 14 are empty, as in the standard. Tables 16–23 share one code table with linbits 1, 2, 3, 4, 6, 8, 10, 13. Tables 24–31 share another with linbits 4, 5, 6, 7, 8, 9, 11, 13. Then come the two quad tables A and B</td>
+<td><code>fn_0ec792</code>, <code>fn_0ec928</code> (Huffman decoding)</td>
+</tr>
+<tr>
+<td><code>0x253ff8</code>–<code>0x25452c</code></td>
+<td><strong>Scale-factor band edges for all nine sample rates</strong>: 23 long-block and 14 short-block edges each. The order is MPEG-2 (22.05, 24, 16 kHz), then MPEG-1 (44.1, 48, 32 kHz), then MPEG-2.5 (11.025, 12, 8 kHz). The 44.1 kHz set is the one noted before at <code>0x2541b4</code>. The MPEG-2.5 rates are an extension to the standard that most decoders of the time supported</td>
+<td><code>fn_0ec3e2</code>, <code>fn_0ef464</code>–<code>fn_0f1bc6</code> (requantising, reordering, stereo)</td>
+</tr>
+<tr>
+<td><code>0x25452c</code>–<code>0x254770</code></td>
+<td><strong>The IMDCT windows for the four block types</strong>, 36 values each, each already multiplied by the IMDCT's cosine term cos(π/72 · (2i + 19)). The normal, start and stop windows match the standard's sine windows to within 5 × 10⁻⁸ (Q31 rounding). The short-block entry is the 12-point window times half of cos(π/24 · (2i + 7)), followed by zeros</td>
+<td><code>fn_0ee0f4</code></td>
+</tr>
+<tr>
+<td><code>0x254774</code>–<code>0x2547b4</code></td>
+<td>2^(−n/4) in Q31 fixed point (1.0, 0.8409, 0.7071, 0.5946, 0.5 …), for the gain and scale factors. The word before it (<code>0x254770</code>) is used on its own</td>
+<td><code>fn_0ef1c4</code>; <code>fn_0ee960</code>, <code>fn_0ee9c6</code></td>
+</tr>
+<tr>
+<td><code>0x2547b4</code>–<code>0x254bb8</code></td>
+<td><strong>n^(4/3) for n = 0 to 256</strong>, with 1.0 = 2^20. Checked: entries 2, 8, 16, 64 and 256 give 2.520, 16, 40.317, 256 and 1625.499</td>
+<td><code>fn_0ef1c4</code> (requantising)</td>
+</tr>
+<tr>
+<td><code>0x254bb8</code>–<code>0x254c10</code></td>
+<td>The pre-emphasis table (<code>pretab</code>: eleven 0s, then 1 1 1 1 2 2 3 3 3 2 0)</td>
+<td><code>fn_0ef464</code>, <code>fn_0ef6a4</code></td>
+</tr>
+<tr>
+<td><code>0x254c10</code>–<code>0x254c90</code></td>
+<td>The <code>slen1</code> and <code>slen2</code> tables (scale-factor bit lengths)</td>
+<td><code>fn_0f0412</code> (reading scale factors)</td>
+</tr>
+<tr>
+<td><code>0x254c90</code>–<code>0x254ca4</code></td>
+<td>The four MPEG-1 scale-factor groups that can be reused from the first granule (0, 6, 11, 16, 21)</td>
+<td><code>fn_0f0412</code></td>
+</tr>
+<tr>
+<td><code>0x254cb0</code>–<code>0x254dd0</code></td>
+<td>The MPEG-2 table of scale-factor bands per partition (6 × 3 × 4 entries, from 6 5 5 5 to 6 18 9 0). It is preceded by three words (0, 6, 12)</td>
+<td><code>fn_0f0412</code></td>
+</tr>
+<tr>
+<td><code>0x254dd0</code>–<code>0x254de8</code></td>
+<td>Bit masks 1, 1, 3, 7, 15, 31</td>
+<td><code>fn_0f0412</code></td>
+</tr>
+<tr>
+<td><code>0x254de8</code>–<code>0x254ea0</code></td>
+<td><strong>Intensity-stereo ratios.</strong> For MPEG-1, tan(i·π/12) / (1 + tan(i·π/12)) for i = 0–6 (0, 0.2113, 0.366, 0.5 …), forwards and reversed. For MPEG-2, two sets of 16 powers, 2^(−n/4) and 2^(−n/2)</td>
+<td><code>fn_0f0f00</code> (stereo processing)</td>
+</tr>
+<tr>
+<td><code>0x254eac</code>–<code>0x254edc</code></td>
+<td>Sample rates: 44100, 48000, 32000 / 22050, 24000, 16000 / 11025, 12000, 8000, each row ending in a 0. The three words before it (32, 8, 8) are used with it</td>
+<td><code>fn_0f2c74</code>, <code>fn_0f2dd0</code> (frame header)</td>
+</tr>
+<tr>
+<td><code>0x254edc</code>–<code>0x255044</code></td>
+<td><strong>Bitrates for every layer</strong> (kbit/s): MPEG-1 Layers I, II and III, then MPEG-2</td>
+<td><code>fn_0f2c74</code></td>
+</tr>
+<tr>
+<td><code>0x255044</code>–<code>0x255068</code></td>
+<td>Samples per frame by version and layer (384, 1152, 1152 / 384, 1152, 576 …)</td>
+<td><code>fn_0f2da0</code>, <code>fn_0f2dd0</code></td>
+</tr>
+<tr>
+<td><code>0x255068</code>–<code>0x255868</code></td>
+<td><strong>The synthesis filter-bank window</strong>: the standard's 512-value window D[i] in Q30, in the decoder's own order. All 512 values are exact multiples of 1/65536, the step of the standard's printed table, and the largest is 1.144989014, the standard's centre value. This table runs past the end of the "Binary data" block</td>
+<td><code>fn_0f4b10</code>, <code>fn_0f4d70</code></td>
+</tr>
+</tbody>
+</table>
+<p>The header tables cover Layers I and II too, but no Layer I or II bit-allocation tables were found here. The decoder is probably Layer III only (inferred). Nothing in these tables limits which MP3 files the unit can play beyond what the standard allows: all nine sample rates are handled, including the 8–12 kHz MPEG-2.5 rates.</p>
+<h3 id="10-the-other-audio-tables-aac-wma-and-the-sample-rate-converter-20-december-2026">10. The other audio tables: AAC, WMA and the sample-rate converter (20 December 2026)</h3>
+<p><strong>AAC</strong> (in the 118 KB "Constant tables" area). The code at the very start of the program (<code>0x1cf0</code>–about <code>0x8800</code>) uses these tables, so it is the AAC decoder (inferred). The tables are <strong>confirmed</strong> against the AAC standard (ISO 14496-3):
+- <code>0x235044</code>: one row per sample rate, giving the rate, the number of long-window bands with a pointer to their edges, the number of short-window bands with a pointer, and one more count. Examples: 96000 and 88200 with 41 long and 12 short bands; 64000 with 47 and 12; 48000 with 49 …, as in the standard.
+- <code>0x22c758</code>: the long-window band edges for 44.1 and 48 kHz (0, 4, 8 … 48, 56, 64 … 96, 108, 120, 132, 144, 160, 176, 196, 216 …).
+- <code>0x2351c4</code> and <code>0x2351e4</code>: the TNS filter coefficients for 3-bit and 4-bit resolution. The negative halves are −0.98481, −0.86603, −0.64279, −0.34202 and −0.99573 … −0.18375.
+- Supporting number tables: a large sine table, sin(n·π/1024) in Q31, around <code>0x22aca8</code>–<code>0x22b000</code>; 1/√n in Q31 at <code>0x22b510</code>; and 2^(k/3) in Q30 at <code>0x2353d4</code>.
+- Not identified: two sparse tables at <code>0x22b498</code> and <code>0x22c510</code> (every fourth word set).</p>
+<p><strong>WMA</strong> (<code>0x2a05e0</code>–about <code>0x2afa60</code>). FFmpeg's published WMA tables were used as the reference. Its Huffman, exponent-band and level tables do <strong>not</strong> appear here in FFmpeg's form, so this decoder stores them differently; it is probably Microsoft's own code. What could be matched:</p>
+<table>
+<thead>
+<tr>
+<th>Memory</th>
+<th>Table</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x2a0818</code></td>
+<td>The 25 critical-band frequencies (100, 200 … 15500, 24500 Hz), 16-bit</td>
+<td>Confirmed</td>
+</tr>
+<tr>
+<td><code>0x2a08e4</code></td>
+<td>2^(−n/2) in Q31</td>
+<td>Confirmed</td>
+</tr>
+<tr>
+<td><code>0x2a0d78</code></td>
+<td>2^(n/4) in Q13 (0.7071, 0.8409, 1.0, 1.189 …)</td>
+<td>Confirmed</td>
+</tr>
+<tr>
+<td><code>0x2a12fc</code>, <code>0x2a1b00</code></td>
+<td>sin and cos of n·π/2048, n = 0–512, Q30</td>
+<td>Confirmed</td>
+</tr>
+<tr>
+<td><code>0x2a2304</code>, <code>0x2a2b04</code></td>
+<td>sin and cos of n·π/512, 512 each, Q31</td>
+<td>Confirmed</td>
+</tr>
+<tr>
+<td><code>0x2a3304</code>–<code>0x2a3584</code></td>
+<td><strong>The LSP codebook</strong>, ten rows, stored negated in Q30. It matches FFmpeg's <code>ff_wma_lsp_codebook</code> (1.98732877, 1.97944528 …; the second row 1.97260000 …), and the first row has only 8 values there too</td>
+<td>Confirmed</td>
+</tr>
+<tr>
+<td><code>0x2a3584</code></td>
+<td>256/(256 + n), n = 0–256, unsigned Q32</td>
+<td>Confirmed</td>
+</tr>
+<tr>
+<td><code>0x2a3988</code></td>
+<td>(256/(256 + n))^(1/4), n = 0–256</td>
+<td>Confirmed</td>
+</tr>
+<tr>
+<td><code>0x2a4354</code></td>
+<td>1/n for n = 1–200, Q30</td>
+<td>Confirmed</td>
+</tr>
+<tr>
+<td><code>0x2a407c</code>–<code>0x2a4310</code></td>
+<td><strong>15 ASF object GUIDs</strong>, 44 bytes each. They include the Header, File Properties, Stream Properties, Content Description, Data, Header Extension, Extended Content Description, Extended Stream Properties and <strong>Content Encryption</strong> objects. This is how the decoder finds its way through a <code>.wma</code> file</td>
+<td>Confirmed</td>
+</tr>
+<tr>
+<td><code>0x2a0960</code>–<code>0x2a0d78</code></td>
+<td>Three gain-style tables, products of powers of 1.6^(1/4) and √3/2</td>
+<td>Purpose not identified</td>
+</tr>
+<tr>
+<td><code>0x2a0e7c</code>, <code>0x2a3d8c</code>, and six tables from <code>0x2a4674</code> to <code>0x2afa20</code> (3.7–23.6 KB each)</td>
+<td>Lookup tables with long runs of repeated entries, the usual shape of Huffman decoding tables. The six large ones, used by <code>fn_1d2ae0</code> and <code>fn_1d3404</code>, are probably WMA's six coefficient tables (inferred from the count)</td>
+<td>Inferred</td>
+</tr>
+<tr>
+<td><code>0x2a05e0</code>–<code>0x2a0818</code></td>
+<td>Six 52-byte records of random-looking bytes, reached through a pointer table at <code>0x2a4310</code> and also used by <code>0x1aade4</code>/<code>0x1aaf64</code></td>
+<td><strong>Not followed</strong>: random bytes beside the Content Encryption handling may be DRM data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The sample-rate converter</strong> (<code>0x2880f0</code>–<code>0x2a05e0</code>). <code>fn_12ecfa</code> is given the input and output rates. It works out their ratio and picks a coefficient block <strong>by input rate alone</strong>, so the output rate can be anything. <strong>Confirmed</strong> from the code:</p>
+<table>
+<thead>
+<tr>
+<th>Input rate</th>
+<th>Block</th>
+<th>Size</th>
+<th>Parameter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8000</td>
+<td><code>0x2880f0</code></td>
+<td>7,448</td>
+<td>16</td>
+</tr>
+<tr>
+<td>11025</td>
+<td><code>0x289e08</code></td>
+<td>7,448</td>
+<td>16</td>
+</tr>
+<tr>
+<td>12000</td>
+<td><code>0x28bb20</code></td>
+<td>7,448</td>
+<td>16</td>
+</tr>
+<tr>
+<td>16000</td>
+<td><code>0x28d838</code></td>
+<td>7,448</td>
+<td>16</td>
+</tr>
+<tr>
+<td>22050</td>
+<td><code>0x28f550</code></td>
+<td>7,448</td>
+<td>16</td>
+</tr>
+<tr>
+<td>24000</td>
+<td><code>0x291268</code></td>
+<td>7,448</td>
+<td>16</td>
+</tr>
+<tr>
+<td>32000</td>
+<td><code>0x292f80</code></td>
+<td>13,720</td>
+<td>32</td>
+</tr>
+<tr>
+<td>44100</td>
+<td><code>0x296518</code></td>
+<td>13,720</td>
+<td>32</td>
+</tr>
+<tr>
+<td>48000</td>
+<td><code>0x299ab0</code></td>
+<td>13,720</td>
+<td>32</td>
+</tr>
+<tr>
+<td>96000</td>
+<td><code>0x29d048</code></td>
+<td>13,720</td>
+<td>32</td>
+</tr>
+</tbody>
+</table>
+<p>Any other rate fails an assertion. A second value, 98, is stored with every block. The coefficients are 32-bit and the blocks begin almost identically, which suggests filters of one design tuned for each rate (inferred). The 44.1 kHz and 48 kHz blocks start identically. Their exact filter layout was not worked out.</p>
+<h2 id="next-steps-this-opens">Next steps this opens</h2>
+<ul>
+<li>Follow the callers of <code>font_draw_char</code> to find which screen uses which family, and so which font is worth replacing for which part of the display.</li>
+<li>~~Check what the callers of <code>resource_find</code> do with an empty result.~~ Done: section 3a.</li>
+<li>~~Read the loader's start-up checks against a rebuilt resources chunk.~~ Done: the loader never reads it; the main program's checks are in section 3b.</li>
+<li>Name more functions from the C++ virtual-method tables (several sit between <code>0x221980</code> and <code>0x223a98</code>), and the RCP command handlers.</li>
+<li>The update code (<code>UPDATER-FINDINGS.md</code>) can now be read in context, with callers and names.</li>
+</ul>
+</main>
+</body>
+</html>

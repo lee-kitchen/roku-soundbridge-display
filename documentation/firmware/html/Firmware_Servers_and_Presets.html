@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge firmware: servers, services and where presets live</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Firmware_Servers_and_Presets.html</span></div>
+<main>
+<h1 id="soundbridge-firmware-servers-services-and-where-presets-live">SoundBridge firmware: servers, services and where presets live</h1>
+<p>What the 3.0.44 firmware says about the outside servers it talks to, the services it offers, and how radio presets are stored. Written 15 December 2026 from the strings in <code>documentation/firmware/main.bin</code> and the web-page region inside it. No unit was involved, and no server was contacted.</p>
+<p>Part of the firmware documentation: <a href="Firmware_Image_Format.html">Firmware_Image_Format.md</a> (file layout), <a href="Firmware_Notes.html">Firmware_Notes.md</a> (the update process and tests on the M2000), <a href="Firmware_Fonts.html">Firmware_Fonts.md</a>, <a href="Firmware_Graphics.html">Firmware_Graphics.md</a>, <a href="Firmware_Strings.html">Firmware_Strings.md</a>.</p>
+<p><strong>How sure this is.</strong> Everything here is read from text strings, not from the running code (the code has not been disassembled; see Firmware_Image_Format.md). So a statement of what an address is <em>called</em> is solid, and a statement of what the unit <em>does with it</em> is marked <strong>inferred</strong>.</p>
+<h2 id="1-every-outside-address-in-the-firmware">1. Every outside address in the firmware</h2>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Found at</th>
+<th>What it is for</th>
+<th>Today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>soundbridgeupgrade.rokulabs.com/cgi-bin/check-for-upgrades</code></td>
+<td>0x231ad2</td>
+<td>The software update check. The answer comes back in HTTP headers (<code>Url</code>, <code>Versionnumber</code>, <code>Md5sum</code>, <code>Bytesize</code>, <code>PromptUrl</code>). Details in Firmware_Notes.md</td>
+<td>Name no longer exists</td>
+</tr>
+<tr>
+<td><code>soundbridgeupgrade.rokulabs.com/cgi-bin/debug4</code></td>
+<td>0x23ef98</td>
+<td>A usage report the unit posts before an update check (section 2)</td>
+<td>Name no longer exists</td>
+</tr>
+<tr>
+<td><code>time.rokulabs.com</code></td>
+<td>0x22e390</td>
+<td>The time server (section 3)</td>
+<td>Not known (not tested)</td>
+</tr>
+<tr>
+<td><code>www.radioroku.com/services/presets.php</code></td>
+<td>0x249164</td>
+<td>Presets kept on the Roku Radio server (section 4)</td>
+<td>Service is gone or unreliable (<strong>inferred</strong>)</td>
+</tr>
+<tr>
+<td><code>www.radioroku.com/services/favorites.php</code></td>
+<td>0x2492c8</td>
+<td>Favourite stations on the Roku Radio server</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>www.radioroku.com/services/</code> with <code>browse.php</code>, <code>browse_stations.php</code>, <code>get_station.php</code></td>
+<td>0x2492a4 and after</td>
+<td>Browsing and fetching internet radio stations</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>services1.radioroku.com/has_update.php</code></td>
+<td>0x24911c</td>
+<td>Asks the server whether the unit's presets have changed</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>www.radioroku.com/services/url_playtitle.php</code></td>
+<td>0x23ef30</td>
+<td>Reports what is playing (the "play title")</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>www.radioroku.com/services/url_performance.php</code></td>
+<td>0x23f044</td>
+<td>Reports stream performance (section 2)</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>rokulabs.com/tos</code></td>
+<td>0x247100</td>
+<td>The terms of service shown before a software update (<code>SR_SOFTUP_TITLE_TOS_FORMAT</code>)</td>
+<td>Not known</td>
+</tr>
+<tr>
+<td><code>www.rokulabs.com/redirects/</code> with <code>sbsupport.php</code>, <code>sbfaq.php</code>, <code>sbmanual.php</code>, <code>sbpresethelp.php</code>, <code>forums.php</code> and the <code>sbr...</code> versions</td>
+<td>0x27007e and after</td>
+<td>Help links on the unit's own web pages (<code>sbr</code> is probably the SoundBridge Radio version, <strong>inferred</strong>)</td>
+<td>Not known</td>
+</tr>
+<tr>
+<td><code>www.rokulabs.com/products/soundbridge</code>, <code>.../SoundbridgeRadio</code></td>
+<td>0x26c854</td>
+<td>Product pages shown in the unit's UPnP device description</td>
+<td>Not known</td>
+</tr>
+<tr>
+<td><code>radioroku.com</code></td>
+<td>0x2055a7</td>
+<td>A link in the unit's web pages</td>
+<td>Not known</td>
+</tr>
+</tbody>
+</table>
+<p>The "Today" column is my reading: <code>soundbridgeupgrade.rokulabs.com</code> is confirmed not to resolve (Firmware_Notes.md, 12 December 2026). The others were not tested.</p>
+<p>Also in the text, for completeness: the web standards addresses in page headers (<code>w3.org</code>), SOAP and Dublin Core name spaces (<code>schemas.xmlsoap.org</code>, <code>purl.org</code>), the <code>real.com/rhapsody</code> UPnP name space, and two partner names, <code>zmp.co.jp</code> and <code>miuro.com</code> ("Music Innovation based on Utility Robot technology"), which appear next to the UPnP device description (<strong>inferred</strong>: a partner device that uses the SoundBridge as a UPnP renderer).</p>
+<h2 id="2-what-the-unit-reports-to-roku">2. What the unit reports to Roku</h2>
+<p>Two kinds of report exist in the text. Both appear to be controlled by a setting called <code>urlLoggingEnable</code> (<strong>inferred</strong> from the name).</p>
+<p><strong>The <code>debug4</code> usage report.</strong> Posted to the update server before an update check (confirmed by the tests in Firmware_Notes.md, 13 December 2026). Field names found near it: <code>myrev</code>, <code>log</code>, <code>netControl</code>, <code>ncEnable</code>, <code>friendlyName</code>, <code>auth</code>, the MAC address (<code>%02X:%02X:...</code>), <code>&lt;ip&gt;</code>, <code>&lt;wifiquality&gt;</code>, <code>&lt;wifistrength&gt;</code>, <code>&lt;serial&gt;</code> and the product name (<code>SR_PRODUCT_NAME</code>). So the unit tells the server its name, address, serial number, software revision and Wi-Fi signal (<strong>inferred</strong> from the field names).</p>
+<p><strong>The stream reports.</strong> <code>url_playtitle.php</code> and <code>url_performance.php</code> receive play and performance records. The counters named in the text are <code>DaapConnect</code>, <code>DaapPlayTime</code>, <code>DaapRebuffers</code>, <code>DaapRecvTimeout</code> and the same four for UPnP (<code>UpnpConnect</code>, <code>UpnpPlayTime</code>, <code>UpnpRebuffers</code>, <code>UpnpRecvTimeout</code>). Messages such as "New stream in rebuffer" and "New stream in TrackChange" suggest a record is made at those events (<strong>inferred</strong>).</p>
+<p>The update request itself carries <code>mymac=&lt;MAC&gt;&amp;myver=3.0.44</code> (confirmed, Firmware_Notes.md).</p>
+<h2 id="3-time">3. Time</h2>
+<p>The firmware has an SNTP client (<code>cascade_sntpd</code>, configured with <code>server1</code> and <code>sntp</code>) whose default server is <code>time.rokulabs.com</code>. The default time zone strings in the text are <code>EST</code>, <code>EDT</code>, <code>Eastern</code> and <code>US/Eastern</code>. The unit also keeps a manual setting (the RCP commands <code>GetTime</code>, <code>GetDate</code>, <code>GetTimeZone</code> and related ones, see <a href="../../manuals/Roku-RCP-commands.html">Roku-RCP-commands.md</a>). Whether the clock works without the Roku time server was not tested.</p>
+<h2 id="4-where-radio-presets-are-stored">4. Where radio presets are stored</h2>
+<p>The firmware points to three places. Which one is used depends on how a preset was made.</p>
+<p><strong>On the unit (the normal case for the M1000, M1001 and M2000).</strong></p>
+<ul>
+<li>There are <strong>18 local presets: 3 banks (A, B and C) of 6</strong>. Evidence: the remote-key names <code>CK_PRESET_A1</code> to <code>CK_PRESET_A6</code>, <code>CK_PRESET_B1</code> to <code>B6</code> and <code>CK_PRESET_C1</code> to <code>C6</code>, the plain keys <code>CK_PRESET1</code> to <code>CK_PRESET6</code> (with <code>_IR</code> versions for the infrared remote), and the alarm text <code>SR_AL_PRESET_FORMAT</code>, whose own comment says <code>%c</code> is "A", "B" or "C" and <code>%d</code> is 1 to 6.</li>
+<li>The unit's persistent settings are kept in a <strong>second flash chip, called "CascadeSettings"</strong>. The start-up text "CascadeSettings: skipping initialization - no 2nd flash" and a shell command described as "clears CascadeSettings and reboots" confirm that name. That is the most likely place for presets, but <strong>no string says so directly</strong> (<strong>inferred</strong>).</li>
+<li>The firmware has no command that reads that flash out (Firmware_Notes.md, "Getting the firmware out of the unit"). The way to read presets is the RCP commands the app already uses (<code>SetPreset</code> and the preset commands, see Roku-RCP-commands.md).</li>
+<li>A preset holds a name, a location (a URL or path), a number and a kind. Those are the fields of the unit's own preset web form: <code>PresetName?n</code>, <code>PresetLocation?n</code>, <code>PresetNum?n</code> and <code>PresetKind?n</code>.</li>
+</ul>
+<p><strong>On the unit's own web page.</strong> The firmware has its own web server (section 6) with a <code>Presets.html</code> page, a <code>PresetScript.js</code> and a <code>PresetStyle.css</code>. The page lets you edit the presets in a browser and drag them into a new order. A help link on it points at <code>www.rokulabs.com/redirects/sbpresethelp.php</code>.</p>
+<p><strong>On the Roku Radio server (a cloud copy).</strong> The firmware has a thread called <code>RokuRadioThread</code> and code that talks to <code>presets.php</code> with these words: <code>request</code>, <code>client</code>, <code>update</code>, <code>Update</code>, <code>Overwrite</code>, <code>Presets</code>, <code>Preset</code>, <code>loc</code>, <code>lang</code>, <code>mac</code>, <code>radioFaves</code>, <code>add</code>, <code>delete</code> and the format name <strong><code>Version1EncodedPreset</code></strong>. The server is asked whether there is a newer copy (<code>has_update.php</code>), and the unit can overwrite or add or delete presets. This looks like a preset sync to a Roku account keyed by the unit's MAC address (<strong>inferred</strong>), and it appears to belong to the Roku Radio service (the SoundBridge Radio and the radio menu), not to the basic preset slots.</p>
+<p><strong>Consequence for this project.</strong> The presets the app manages live on the unit and are reached over RCP. They are not stored on the Roku Radio server unless the unit was set up with a Roku Radio account, and that server is now gone (<strong>inferred</strong>), so nothing here should depend on it.</p>
+<p><strong>Radio station browsing.</strong> <code>browse.php</code>, <code>browse_stations.php</code> and <code>get_station.php</code> take these parameters: <code>Type</code>, <code>Start</code>, <code>Count</code>, <code>Name</code>, <code>Genre</code>, <code>Country</code>, <code>Language</code>, <code>Keyword</code>, <code>Top</code>, <code>Favorites</code> and <code>Mac</code>. Replies are compressed with gzip (the text has <code>gzip</code> and <code>GZIP</code>). That is how the unit's "Internet radio" station lists were fetched.</p>
+<h2 id="5-other-services-and-formats-the-firmware-speaks">5. Other services and formats the firmware speaks</h2>
+<p>All found as text strings. How each behaves in practice was not tested.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Evidence in the text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>UPnP AV</strong> (the unit as a media renderer and a client)</td>
+<td><code>AvTransport.xml</code>, <code>ConnMgr.xml</code>, <code>RenderCtl.xml</code>, <code>DeviceDescription.xml</code>, <code>ConnectionManager</code>, DIDL-Lite</td>
+</tr>
+<tr>
+<td><strong>iTunes sharing (DAAP)</strong></td>
+<td><code>Client-DAAP-Version</code>, <code>Client-DAAP-Validation</code>, <code>DAAP-Server</code>, <code>meta=dmap.itemid,...,daap.song...</code> queries, the <code>daap:</code> path</td>
+</tr>
+<tr>
+<td><strong>Internet radio streams</strong></td>
+<td><code>Icy-Metadata</code>, <code>icy-metaint</code>, <code>icy-name</code>, <code>icy-br</code> (Shoutcast style metadata), <code>mms://</code>, <code>audio/mpeg</code>, <code>audio/x-ms-wma</code>, <code>audio/x-ms-wax</code>, <code>audio/x-realaudio</code>, <code>application/x-mms-framed</code>, <code>http-get:*:audio/...</code> lists</td>
+</tr>
+<tr>
+<td><strong>SlimServer / Squeezebox</strong> (a full client)</td>
+<td>slimproto on TCP <strong>3483</strong>, UDP server discovery (<code>SlimDiscoMan</code>), the <code>HELO</code>/<code>STAT</code>/<code>strm</code>/<code>vfdc</code>/<code>i2cc</code> tags, <code>SqueezeClient</code>, <code>SlimVolume</code>, and server-driven firmware upgrade. Detailed in <a href="#5a-slimserver--squeezebox-client-in-detail-20-december-2026">section 5a</a>.</td>
+</tr>
+<tr>
+<td><strong>Service discovery</strong></td>
+<td><code>mDNS_Execute</code> (Bonjour style)</td>
+</tr>
+<tr>
+<td><strong>Shell over telnet</strong></td>
+<td><code>TelnetListener</code> (port 4444 on the M2000, from Firmware_Notes.md)</td>
+</tr>
+<tr>
+<td><strong>Remote control (RCP)</strong></td>
+<td><code>CheckSoftwareUpgrade</code>, <code>ExecuteSoftwareUpgrade</code> and the other commands; see Roku-RCP-commands.md</td>
+</tr>
+<tr>
+<td><strong>FTP radio recording</strong></td>
+<td>"FTP Radio recording ON" and "OFF" messages, and the hidden commands <code>ftpsettings</code> and <code>ftpaudiorec</code> (not available on the M2000 tested)</td>
+</tr>
+<tr>
+<td><strong>Model names</strong></td>
+<td><code>M400</code>, <code>M500</code>, <code>M1000</code>, <code>M1001</code>, <code>M2000</code>, <code>R1000</code> and <code>MR100</code>, each with its own icon file (<code>/M1000icon.gif</code> and so on)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="5a-slimserver-squeezebox-client-in-detail-20-december-2026">5a. SlimServer / Squeezebox client, in detail (20 December 2026)</h3>
+<p>The SoundBridge contains a complete SlimServer client &mdash; the software that was later renamed SqueezeCenter, then Squeezebox Server, and today <strong>Logitech Media Server (LMS)</strong>. In firmware 3.0.44 it is a first-class music source, not a leftover. All of the following is read from the code and the message table.</p>
+<ul>
+<li><strong>A live source type.</strong> <code>slim</code> is one of the enumerated playback sources, parsed in <code>fn_11a0ba</code> alongside <code>daap</code> (iTunes sharing), <code>upnp</code>, <code>radio</code>, <code>flash</code> and <code>linein</code>, each mapped to its own capability bit (<code>daap</code>=1, <code>upnp</code>=2, <code>slim</code>=4, <code>radio</code>=8&nbsp;&hellip;). It has its own name-lookup function (<code>fn_118508</code>) like every other source. Nothing marks it deprecated, unsupported or disabled.</li>
+<li><strong>Discovery.</strong> <code>SlimDiscoMan</code> ("Slim discovery manager") broadcasts a UDP request to find servers on the LAN (<code>SlimDiscoMan::BroadcastDiscover</code>); a found server is shown as <code>SlimServer %s</code>.</li>
+<li><strong>Protocol: slimproto on TCP port 3483.</strong> The port <code>0xd9b</code> (3483) is loaded right next to the connect code. The protocol command tags present as strings are <strong><code>HELO</code></strong> (player&rarr;server hello), <strong><code>STAT</code></strong> (player status), <strong><code>strm</code></strong> (the server's stream command), <strong><code>vfdc</code></strong> (server-pushed display frames &mdash; the unit can render the server's own display output, as a Squeezebox does) and <strong><code>i2cc</code></strong> (the classic Squeezebox volume/I2C control). This is a genuine player implementation, not a token stub.</li>
+<li><strong>The client.</strong> A <code>SqueezeClient</code> object drives the session; <code>SlimVolume</code> syncs the server's <code>mixer volume</code>, and <code>playlist shuffle</code> is handled. Connection state is surfaced to the user with <code>SR_SLIM_NO_CONTACT_FORMAT</code> ("Trying to contact %s"), <code>SR_SLIM_NO_CONNECT_FORMAT</code> ("Couldn't connect to %s!") and <code>SR_SLIM_LOST_FORMAT</code> ("Lost connection to %s").</li>
+<li><strong>Chosen server is remembered.</strong> The <code>SB_SETTINGS</code> keys <code>SLIM_SQUEEZE_REV</code> and a companion value persist the selected server/revision across reboots (<code>fn_17d4ca</code>).</li>
+<li><strong>Minimum server version 5.</strong> On connection trouble the unit shows <code>SR_SLIM_VERSION5</code>: <strong>"Verify server is version 5 or greater."</strong> This is a <em>floor</em>, not a ceiling &mdash; see the compatibility note below.</li>
+<li><strong>Server-driven firmware upgrade (<code>FakeSlimUpgrader</code>).</strong> A dedicated sub-feature handles the Squeezebox firmware-upgrade handshake. It is detailed in <a href="#5b-the-fakeslimupgrader-20-december-2026">section 5b</a> below.</li>
+</ul>
+<h3 id="5b-the-fakeslimupgrader-20-december-2026">5b. The <code>FakeSlimUpgrader</code> (20 December 2026)</h3>
+<p>This is one of the more interesting corners of the Slim client. It is a small C++ class &mdash; a constructor, <code>fn_0828d8</code>, and a UI/state machine, <code>fn_082a36</code> (the largest function in the cluster, 1,532 bytes) &mdash; reachable from exactly one place, <code>fn_17c656</code>, on the Slim client path. The constructor stores the literal tag <code>"FakeSlimUpgrader"</code> into the object (the usual Roku logging/RTTI pattern).</p>
+<p><strong>What <code>fn_082a36</code> does, from the disassembly (<a href="../disasm/main-annotated.txt#L220718">main-annotated.txt:220718</a>):</strong></p>
+<ol>
+<li>Reads a stored connection/capability value (<code>fn_073a94</code>); when it equals <code>4</code> &mdash; the <strong><code>slim</code> capability bit</strong> &mdash; it enters this mode. So the screen only appears on the Slim path.</li>
+<li>Shows the two-line prompt from <code>SR_SLIM_UP_BEGIN_L1</code>/<code>L2</code>: <em>"If the Slim Server is requiring a software upgrade, press SELECT now."</em></li>
+<li>Offers the choice (<code>SR_SLIM_UP_AUTO_L1</code>/<code>L2</code>): <em>"Press PLAY to start an automatic upgrade or SEARCH to enter a revision manually."</em></li>
+<li>In manual mode it shows <code>SR_SLIM_UP_REV_PROMPT_FORMAT</code> &mdash; <em>"revision: %2d (arrow keys to change)"</em> &mdash; so the user <strong>dials a revision number up and down</strong>, then presses PLAY (<code>SR_SLIM_UP_REV_USE</code>).</li>
+<li>It then runs a <strong>poll loop</strong>: a ~10,000&nbsp;ms timeout (literal <code>0x2710</code>) checked about every 100&nbsp;ms (<code>0x64</code>), waiting for an internal state to reach one of two enum values (<code>0x1000b</code> / <code>0x10022</code>), while displaying <code>SR_SLIM_UP_RECONNECTING_FORMAT</code> <em>"Re-connecting at revision %d&hellip;"</em> and <code>SR_SLIM_UP_REV_FORMAT</code> <em>"(trying rev %d)"</em>.</li>
+<li>It ends on <code>SR_SLIM_UP_SUCCEEDED</code> <em>"Upgrade succeeded!"</em>, <code>SR_SLIM_UP_FAILED</code> <em>"Upgrade failed."</em>, or <code>SR_SLIM_UP_CANCELLED</code> / <code>SR_SLIM_UP_CANCEL</code>.</li>
+</ol>
+<p><strong>Why "Fake" (inference).</strong> In the real Squeezebox world, SlimServer <em>pushes firmware to its players</em>: a Squeezebox reports its firmware revision in the <code>HELO</code>, and if the server has a newer image for that hardware it reflashes the player over slimproto &mdash; and a server may refuse to play to a player it considers stale. The SoundBridge is <strong>not</strong> a Squeezebox; it is a Roku running its own firmware and must never accept a Squeezebox image (that would brick it). The most plausible reading is therefore that the <code>FakeSlimUpgrader</code> <strong>participates in the upgrade handshake so the server is satisfied, but never reflashes the unit</strong> &mdash; the user-dialable "revision" being the number the device <em>claims</em> to the server, stepped manually until the server accepts the connection ("Re-connecting at revision %d…"). On that reading "Upgrade succeeded!" means the handshake was accepted, not that any Roku firmware changed.</p>
+<p>The name, the UI, and the gating on the <code>slim</code> capability bit are <strong>proven from the file</strong>; the specific claim that it spoofs a revision without reflashing is an <strong>inference</strong> &mdash; confirming it would require tracing the actual slimproto bytes the class emits, which has not been done. If the inference holds, this is a compatibility <em>aid</em> rather than a limitation: it exists so a SoundBridge keeps working against servers that expect upgradeable players, which reinforces the conclusion below that 3.0.44 is built to get along with the SlimServer/LMS family, not to shed it.</p>
+<p><strong>Confirmed on the unit (21 December 2026).</strong> Connecting the M2000 to a current Lyrion Music Server (LMS 9.1.1) does reproduce this screen as the <em>"Software Update / Press and hold BRIGHTNESS to begin"</em> loop. LMS classifies the SoundBridge as <code>model=squeezebox</code>, whose rule in <code>Firmware/squeezebox.version</code> is <code>* 40</code>, so the player is treated as up-to-date only when it reports <strong>exactly revision 40</strong>. Dialling the claimed revision to 40 (by remote, or from the shell's <code>irman</code> when no remote is available) clears the loop, and the value <strong>persists across a reboot</strong> &mdash; so the inference above holds: the server is satisfied by the claimed number and no Roku firmware is changed. Step-by-step owner's guide: <a href="../../Connect-Roku-SoundBridge-to-LMS.html">Connect-Roku-SoundBridge-to-LMS.md</a>.</p>
+<p><strong>On compatibility, and "support was dropped in later firmware".</strong> Everything above is for the single version in hand, <strong>3.0.44</strong>. Within it, SlimServer support is complete and enabled, and the only version requirement is a <em>minimum</em> of server&nbsp;5. Modern Logitech Media Server is version 7&ndash;9, i.e. far above that floor and a direct lineal descendant of SlimServer, so <strong>nothing in this image indicates incompatibility with a current LMS</strong> &mdash; the stated requirement is comfortably met, and slimproto stayed broadly backward-compatible. What this file <em>cannot</em> show is whether a <strong>later</strong> SoundBridge firmware removed the feature: only 3.0.44 is available here, so reports that Slim support was dropped in a later build can be neither confirmed nor denied from this image. They would describe a different build, or possibly refer to the separate online "SqueezeNetwork" service rather than a local server. (<strong>Update 21 December 2026:</strong> a SoundBridge M2000 has now been connected to a current LMS and plays from it; see the confirmed note above and <a href="../../Connect-Roku-SoundBridge-to-LMS.html">Connect-Roku-SoundBridge-to-LMS.md</a>.)</p>
+<h2 id="6-the-units-built-in-web-server">6. The unit's built-in web server</h2>
+<p>The firmware contains a small website for the unit. It is stored as a block of about 105 KB from file offset <code>0x1f332f</code> to <code>0x20cbb9</code>, inside the main program (the 22 GIF pictures at <code>0x1efddc</code> to <code>0x1ff6aa</code> overlap its start). The pages are stored in a <strong>tokenised binary form</strong>, not as readable HTML: common tags are single bytes, and addresses are filled in at run time, so they cannot be read directly or opened in a browser as they are.</p>
+<p><em>Update 17 December 2026:</em> the tokens and run-time fill-ins are now worked out, and the pages are readable in <code>webpages/decoded/</code>. See <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 2.</p>
+<p>What can be read:</p>
+<ul>
+<li><strong>Nine pages</strong>, each beginning with a standard HTML 4.01 header at offsets <code>0x1f332f</code>, <code>0x1f36a3</code>, <code>0x1f3a1f</code>, <code>0x205229</code>, <code>0x205da5</code>, <code>0x207095</code>, <code>0x207c35</code>, <code>0x20b271</code> and <code>0x20bb41</code>. They share the layout of a header, a player block, a sub-menu and a content area. The menu links are <code>Presets.html</code>, <code>Config.html</code> and <code>Status.html</code>, with <code>NP.html</code> (now playing) shown in a frame.</li>
+<li><strong>Style and script files:</strong> <code>Style.css</code>, <code>PresetStyle.css</code> and <code>PresetScript.js</code>. <code>PresetScript.js</code> is the drag-and-drop code for the preset editor. Its plain text is readable in the firmware (the references to <code>PresetName?</code>, <code>PresetLocation?</code>, <code>PresetNum?</code>, <code>PresetKind?</code>, <code>gStationData</code> and <code>gDragData</code>).</li>
+<li><strong>A refresh:</strong> one page (the sixth, which has no menu header) refreshes itself every 10 seconds (<code>Refresh</code> 10). It is probably the now-playing frame (<strong>inferred</strong>).</li>
+<li><strong>Pictures</strong> named in the pages: the transport buttons (<code>prev.gif</code>, <code>play-i.gif</code>, <code>play-a.gif</code>, <code>pause-i.gif</code>, <code>pause-a.gif</code>, <code>stop-i.gif</code>, <code>stop-a.gif</code>, <code>next.gif</code>, <code>rpt-off.gif</code>, <code>rpt-one.gif</code>, <code>rpt-all.gif</code>, <code>shuf-off.gif</code>, <code>shuf-on.gif</code>), <code>header.gif</code>, <code>header-oem.gif</code>, <code>header-radio.gif</code> and the model icons. The 22 GIF images have headers that look like real GIFs, but a normal decoder cannot read them; that is still unsolved (Firmware_Image_Format.md).</li>
+<li><em>Update 17 December 2026: solved.</em> The pictures are stored in chunks of up to 496 bytes, each with a 2-byte length; joined up, all 22 decode, and the 13 player buttons match what the M2000 serves. They are in <code>webpages/decoded/pictures/</code>.</li>
+<li><strong>A second set of page names</strong> for the UPnP device's own presentation: <code>/SoundBridge.html</code>, <code>/SoundBridgeConfig.html</code>, <code>/SoundBridgeNP.html</code>, <code>/SoundBridgePresets.html</code>, <code>/SoundBridgeStatus.html</code>, <code>/SoundBridgeStyle.css</code>, <code>/SoundBridgePresetStyle.css</code> and <code>/SoundBridgePresetScript.js</code>, plus <code>Disabled.html</code>, <code>DisabledNP.html</code> and <code>Error.html</code>.</li>
+</ul>
+<p>The unit serves these on port 80. Whether the web server is enabled depends on a setting; the pages <code>Disabled.html</code> and <code>DisabledNP.html</code> are the "web access turned off" replies (<strong>inferred</strong> from the names).</p>
+<h2 id="7-support-safe-mode-and-reset">7. Support, safe mode and reset</h2>
+<ul>
+<li><strong>Factory reset:</strong> <code>ResetToFactoryDefaults</code> is an RCP command and a settings group, and the text has <code>FactoryDefaults</code> and <code>InstallationDefaults</code> groups. The shell command "clears CascadeSettings and reboots" is the matching reset on the settings flash. The <code>SR_RESETFD_*</code> messages (10 in the text file) are its on-screen wording.</li>
+<li><strong>Safe mode flash:</strong> <code>flashprotect</code> writes protection on the M25P40 "safe mode boot rom" (the 512 KB Rom 0). It is not available on the M2000 tested.</li>
+<li><strong>Diagnostics:</strong> "SoundBridge RunMode booted, performing system diagnostics...", <code>debug_assert</code>, <code>except assert|panic|alloc|...</code>, <code>phdebug</code> (a debug level for the <code>bgw200</code> Wi-Fi chip) and <code>urlLoggingEnable</code> are present. Some of these are shell commands and some are internal.</li>
+</ul>
+<h2 id="8-what-is-not-known">8. What is not known</h2>
+<ul>
+<li>Whether any of the Roku servers still answer, and what they return. None was contacted.</li>
+<li>The exact request and reply formats of <code>presets.php</code>, <code>favorites.php</code> and <code>has_update.php</code>. The words are known; the layout is not. <code>Version1EncodedPreset</code> is a name only.</li>
+<li>Where on the settings flash the presets are written, and in what format.</li>
+<li>The code that builds the <code>debug4</code> report and the stream reports (needs a Blackfin disassembler).</li>
+<li>How to turn the tokenised web pages back into HTML. That needs the page template code, or a run on a real unit (fetch <code>/Presets.html</code> from port 80 on the M2000 and compare).</li>
+<li><em>Update 17 December 2026: done offline.</em> The phrase table and brand-settings table were found in the image, and all pages, stylesheets, the script and the UPnP files were turned back into text in <code>webpages/decoded/</code> (by <code>extract_web.py</code>). The script and both stylesheets match the files the M2000 serves byte for byte. See <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 2.</li>
+</ul>
+<p><strong>A direct way to learn more, without a disassembler.</strong> The unit's own web server is probably still reachable on port 80 on your M2000. Fetching its pages would show the rendered HTML, the preset editor form and its field values, which would fill the last gap above. That is a read-only request. It has not been done.</p>
+<h2 id="extracted-files">Extracted files</h2>
+<p>Extracted by reading the firmware, in <code>documentation/firmware/</code>:</p>
+<ul>
+<li><code>webpages/page1.html</code> to <code>page9.html</code>: the nine pages, raw bytes cut from the firmware (tokenised, so not readable in a browser).</li>
+<li>Superseded by <code>webpages/decoded/</code>, which has the same pages as readable HTML.</li>
+<li><code>webpages/_all_embedded_web_text.txt</code>: the whole web block in one file.</li>
+</ul>
+</main>
+</body>
+</html>

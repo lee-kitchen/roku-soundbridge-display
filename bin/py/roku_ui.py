@@ -3,8 +3,9 @@
 Starts a small web server (default http://localhost:8090/), serves ui.html, and keeps ONE telnet "sketch" session open to the Roku so
 whatever you configure in the page is shown on the display (and mirrored in the page's preview). Settings are saved to roku-config.json.
 
-  python roku_ui.py                 start on port 8090 (this computer only)
-  python roku_ui.py --lan           also reachable from phones / other computers on your network (private addresses only)
+  python roku_ui.py                 start on port 8090, reachable on your local network (needed for the Roku to
+                                    stream audio back from the app, and for phones / other computers; private addresses only)
+  python roku_ui.py --no-lan        restrict to this computer only (the Roku then cannot stream the demo/speech/radio audio)
   python roku_ui.py --port 9000 --no-browser --ip 192.168.1.50
 
 Needs Python 3.9+ and Pillow (pip install Pillow). Stop with Ctrl+C: the display is released back to the normal Roku screen.
@@ -1117,7 +1118,9 @@ def main():
     ap.add_argument('--ip', default=None, help='the Roku\'s address (default: from roku-config.json; the first-run box can scan for it)')
     ap.add_argument('--port', type=int, default=8090)
     ap.add_argument('--no-browser', action='store_true')
-    ap.add_argument('--lan', action='store_true', help='also listen on the local network (private addresses only)')
+    ap.add_argument('--lan', action=argparse.BooleanOptionalAction, default=True,
+                    help='listen on the local network so the Roku can stream audio (demo, speech, radio) '
+                         'from the app (default: on; pass --no-lan to restrict to this computer only)')
     ap.add_argument('--full-redraw', action='store_true', help='fallback: clear and redraw everything on every change')
     a = ap.parse_args()
 

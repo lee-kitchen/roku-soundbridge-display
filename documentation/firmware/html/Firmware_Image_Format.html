@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge firmware image: what is known about its contents</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Firmware_Image_Format.html</span></div>
+<main>
+<h1 id="soundbridge-firmware-image-what-is-known-about-its-contents">SoundBridge firmware image: what is known about its contents</h1>
+<p>Subject: the SoundBridge 3.0.44 software image, as <code>firmware/update.rok</code> (2,393,476 bytes) and its unpacked main program <code>documentation/firmware/main.bin</code> (2,811,710 bytes).
+Written 15 December 2026. Everything here comes from reading the two files. No unit was involved in any of it, and nothing was flashed.</p>
+<p>This document describes the image itself: the file layout, checksums, load address, sizes and what is still unknown. The fonts, graphics and text have their own documents: <a href="Firmware_Fonts.html">Firmware_Fonts.md</a>, <a href="Firmware_Graphics.html">Firmware_Graphics.md</a> and <a href="Firmware_Strings.html">Firmware_Strings.md</a>. For how a unit installs an update, the size limit and what was tried on the M2000, see <a href="Firmware_Notes.html">Firmware_Notes.md</a>.</p>
+<p>Confidence: where a statement is marked <strong>confirmed</strong>, it was checked against the file (a checksum matched, or the file rebuilds byte for byte). Where it says <strong>inferred</strong>, it is a reading of the evidence that has not been proved.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td>3.0.44 (the version string is in the image)</td>
+</tr>
+<tr>
+<td>File size</td>
+<td>2,393,476 bytes</td>
+</tr>
+<tr>
+<td>MD5 of the whole file</td>
+<td><code>1d6c6bb1bdc055b2026bb72a834c6960</code></td>
+</tr>
+<tr>
+<td>Processor of the main program</td>
+<td>Blackfin (little-endian)</td>
+</tr>
+<tr>
+<td>Main program, inflated</td>
+<td>2,811,710 bytes, loaded at address <code>0x114d0</code> (<strong>confirmed</strong> by 754 address loads that line up with strings; <em>exact only for boot record 37, where the strings are: see <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 1</em>)</td>
+</tr>
+<tr>
+<td>Models named inside</td>
+<td>M400, M500, M1000, M2000, M1001, R1000 and a "WMM" entry. One image appears to serve all of them (<strong>inferred</strong>)</td>
+</tr>
+<tr>
+<td>Signature</td>
+<td>None found. Only checksums (listed below)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="layout-of-updaterok">Layout of update.rok</h2>
+<p>The file is a sequence of chunks, then a trailer. All numbers are little-endian. A chunk is:</p>
+<pre><code>'UKOR'  length(4)  2 bytes  tag(8, written backwards)  ...
+</code></pre>
+<p>The length counts from the byte after the length field plus 2, so a chunk ends at <code>start + 10 + length</code>. Tags are stored backwards: <code>VER1ZLIB</code> appears in the file as <code>BILZ1REV</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>What</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x0</td>
+<td>24</td>
+<td>Header record, tag <code>MODE1RUN</code></td>
+<td>Points at 0x802e</td>
+</tr>
+<tr>
+<td>0x18</td>
+<td>32,790</td>
+<td>Loader</td>
+<td>A Blackfin boot stream. Contains zlib inflate code and the text "loader: bootsplash"</td>
+</tr>
+<tr>
+<td>0x802e</td>
+<td>1,408,652</td>
+<td>Main program, tag <code>VER1ZLIB</code></td>
+<td>A zlib stream, see below</td>
+</tr>
+<tr>
+<td>0x15fec4</td>
+<td>951,964</td>
+<td>Resources, tag <code>VER1ZRES</code></td>
+<td>An index plus 137 zlib streams, see below</td>
+</tr>
+<tr>
+<td>0x24856a</td>
+<td>26</td>
+<td>Trailer, tag <code>ROKU</code></td>
+<td>Length 16, then an MD5</td>
+</tr>
+</tbody>
+</table>
+<h3 id="main-program-chunk-0x802e">Main program chunk (0x802e)</h3>
+<p>After the tag come five 32-bit fields, then the zlib stream:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0x2ce014 = 2,940,948</td>
+<td>End address of the program once loaded, code plus zeroed data. It is 129,238 bytes more than the inflated size. The loader keeps its unpacking area above it (<strong>confirmed</strong> from the loader code, <a href="LOADER-IMAGE.html">LOADER-IMAGE.md</a>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0x157e70 = 1,408,624</td>
+<td>Length of the zlib stream</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0xbe074263</td>
+<td>CRC32 of the zlib stream (<strong>confirmed</strong>)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0x2ae73e = 2,811,710</td>
+<td>Inflated size</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0x10ab0e01</td>
+<td>CRC32 of the inflated image (<strong>confirmed</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>The inflated image is exactly <code>documentation/firmware/main.bin</code>.</p>
+<h3 id="resources-chunk-0x15fec4">Resources chunk (0x15fec4)</h3>
+<p>After the tag come two 32-bit fields, then the payload:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>951,948</td>
+<td>Payload length (it runs to the trailer)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0x342b02b5</td>
+<td>CRC32 of the payload (<strong>confirmed</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>The payload is an index followed by the data.</p>
+<ul>
+<li><strong>Index.</strong> The tag <code>VER1RIND</code> (written <code>DNIR1REV</code>), a count (137), then 137 entries of 76 bytes. Each entry is: offset into the data, stored size, inflated size (three 32-bit values), then a 64-byte zero-padded name such as <code>ID_FONT_CJK_16</code>.</li>
+<li><strong>Data.</strong> The resources one after another. <strong>Each resource is its own zlib stream</strong>, and each is zero-padded to a 4-byte boundary (154 bytes of padding in total). All 137 inflate to exactly the size the index gives.</li>
+</ul>
+<h3 id="trailer-0x24856a">Trailer (0x24856a)</h3>
+<p><code>ROKU</code>, length 16, <code>10 00</code>, then the <strong>MD5 of every byte before the trailer</strong> (<strong>confirmed</strong>: <code>d9c9d422ea215745528de598c4c56121</code>).</p>
+<h3 id="rebuilding">Rebuilding</h3>
+<p>The file can be rebuilt from its parts, byte for byte. This was done with a script kept outside the project (<code>rokpack.py</code> in the session scratch folder), which rebuilds the unchanged file to the same MD5 as the original. To make a changed file: replace or drop resources, re-pack the data with 4-byte padding, rewrite the index offsets and count, then recompute (1) the payload length and CRC32, (2) the chunk length (payload + 16) and (3) the trailer MD5.</p>
+<h2 id="what-the-resources-contain">What the resources contain</h2>
+<p>137 resources: 941,370 bytes stored and 1,950,591 bytes inflated.</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Count</th>
+<th>Stored bytes</th>
+<th>Share of stored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fonts (<code>ID_FONT_*</code>)</td>
+<td>18</td>
+<td>600,900</td>
+<td>64%</td>
+</tr>
+<tr>
+<td>Wi-Fi and decoder microcode (<code>ID_*_MICROCODE</code>)</td>
+<td>8</td>
+<td>216,179</td>
+<td>23%</td>
+</tr>
+<tr>
+<td>Text strings (<code>IDR_SOUNDBRIDGE_STRINGS</code>)</td>
+<td>1</td>
+<td>113,724</td>
+<td>12%</td>
+</tr>
+<tr>
+<td>Bitmaps (<code>ID_BITMAP_*</code>, small black-and-white icons and splash screens)</td>
+<td>105</td>
+<td>3,361</td>
+<td>under 1%</td>
+</tr>
+<tr>
+<td>Certificates</td>
+<td>3</td>
+<td>3,350</td>
+<td>under 1%</td>
+</tr>
+<tr>
+<td>Other (<code>ID_BGW200_PARSER_CODE</code>, <code>IDR_DEMO_SCRIPT</code>)</td>
+<td>2</td>
+<td>3,856</td>
+<td>under 1%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fonts</strong> (stored bytes, inflated bytes):</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Stored</th>
+<th>Inflated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ID_FONT_CJK_16</code></td>
+<td>265,076</td>
+<td>431,064</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CHT_14</code></td>
+<td>209,281</td>
+<td>399,248</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CHS_14</code></td>
+<td>106,551</td>
+<td>239,348</td>
+</tr>
+<tr>
+<td><code>ID_FONT_HIRAKATA_16</code></td>
+<td>2,660</td>
+<td>6,936</td>
+</tr>
+<tr>
+<td><code>ID_FONT_ZURICH_32</code></td>
+<td>3,903</td>
+<td>13,980</td>
+</tr>
+<tr>
+<td><code>ID_FONT_ZURICH_16</code>, <code>_LITE_16</code>, <code>_GEN_PUNC_16</code>, <code>_GEN_PUNC_32</code>, <code>ID_FONT_EXTENTS_ZURICH_32</code></td>
+<td>small</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ID_FONT_FIXED_8</code>, <code>_FIXED_16</code>, <code>_FIXED_GEN_PUNC_8</code></td>
+<td>small</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ID_FONT_MS_SANS_SERIF_16</code>, <code>_GREEK_CYRILLIC_16</code>, <code>_CJK_COMPAT_16</code>, <code>_HALFWIDTH_FORMS_16</code>, <code>ID_FONT_HANFORD_LCD_BITMAP</code></td>
+<td>small</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The three CJK fonts alone are 580,908 stored bytes, which is 62% of the whole resources chunk.</p>
+<p><strong>Microcode</strong> (stored bytes): <code>ID_BGW211_MICROCODE</code> 119,192, <code>ID_BGW200_MICROCODE</code> 63,708, <code>ID_AGERE_MICROCODE_4</code> 25,440, <code>ID_AGERE_MICROCODE_3</code> 3,619, plus <code>ID_AGERE_MICROCODE_1</code> and <code>_2</code>, <code>ID_BROADCOM_MICROCODE</code> and <code>ID_DECODER_MICROCODE</code>. The names suggest firmware for several Wi-Fi chips and the audio decoder.</p>
+<p><strong>Certificates:</strong> <code>ID_WMDRM_DEVICE_CERT</code>, <code>ID_APPLE_ITUNES_CERT</code> and <code>ID_APPLE_FAIRPLAY_CERT</code>. These are third-party device certificates. Keep the image, and anything rebuilt from it, private.</p>
+<h3 id="fonts-graphics-and-text-in-their-own-documents">Fonts, graphics and text, in their own documents</h3>
+<p>The three biggest resource groups are described in separate documents:</p>
+<ul>
+<li><strong><a href="Firmware_Fonts.html">Firmware_Fonts.md</a>:</strong> the font format (fully decoded), the characters each of the 16 fonts covers, and every font drawn, including Japanese and Chinese.</li>
+<li><strong><a href="Firmware_Graphics.html">Firmware_Graphics.md</a>:</strong> the 105 black-and-white bitmaps: their format, the groups, and all 104 decoded pictures drawn.</li>
+<li><strong><a href="Firmware_Strings.html">Firmware_Strings.md</a>:</strong> the 764 messages in 11 languages, with the format, the key groups and the authors' own comments.</li>
+<li><strong><a href="Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets.md</a>:</strong> the servers and services named in the main program, what the unit reports, the embedded web pages, and where radio presets are stored.</li>
+<li><strong><a href="../Firmware_Map.html">Firmware_Map.html</a>:</strong> an interactive storage map of the whole image (open in a browser). Hover or click a block for what it holds, open the main program or the 137 resources, and see how the file compares with the flash.</li>
+</ul>
+<p>All 137 resources, the loader and the main program are also saved as files in <code>documentation/firmware/</code> (<code>rom-map/resources/</code>, <code>bitmaps/</code>, <code>webpages/</code>, <code>loader.bin</code>, <code>main.bin</code>; see <code>rom-map/resources/_index.tsv</code>).</p>
+<h3 id="other-resources">Other resources</h3>
+<ul>
+<li><strong><code>IDR_DEMO_SCRIPT</code></strong> (6,755 bytes inflated): a UTF-8 text script for demo mode on retail demo units, with sections per model (<code>begin M500</code>, <code>begin M1000</code>, and so on).</li>
+<li><strong><code>ID_BGW200_PARSER_CODE</code></strong> (4,428 bytes inflated): starts with a repeating <code>40 f1 9f e5</code> pattern. That is the ARM instruction <code>ldr pc, [pc, #0x140]</code>, repeated like a vector table, so this looks like ARM code for the BGW200 Wi-Fi chip rather than Blackfin code (<strong>inferred</strong>).</li>
+<li><em>Update 20 December 2026:</em> <strong>confirmed</strong> as a small ARM start-up program that runs at <code>0x26000</code> on the BGW200. The main program byte-swaps it and sends it over SPI before the microcode (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 8).</li>
+<li><strong>Microcode resources</strong> (<code>ID_*_MICROCODE</code>): not looked at beyond their sizes.</li>
+<li><em>Update 20 December 2026:</em> how each is loaded, the Agere part headers and the BGW211 start-up handshake are in <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 8.</li>
+<li><em>Update 17 December 2026:</em> identified: Philips BGW200 build 7.14.05.26.06 (26 May 2006), BGW211 (11 July 2006), and Agere Hermes II images for CF Wi-Fi cards. <code>ID_BROADCOM_MICROCODE</code> and <code>ID_DECODER_MICROCODE</code> are packed. See <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, sections 4 and 5.</li>
+</ul>
+<h2 id="what-the-main-program-contains">What the main program contains</h2>
+<p>Found by reading strings and the address loads in <code>main.bin</code>. This document did not disassemble the code. A separate trace of the update code is in <a href="UPDATER-FINDINGS.html">UPDATER-FINDINGS.md</a>.</p>
+<ul>
+<li><strong>Load address <code>0x114d0</code>:</strong> file offset plus <code>0x114d0</code> gives the memory address.</li>
+<li><em>Correction 17 December 2026:</em> this is exact only inside boot record 37 (file <code>0x23eb26</code> to <code>0x24eb24</code>), where most strings are. Every 10-byte record header changes the sum, and for code (records 1 to 31) memory address is close to the file offset itself. See <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 1.</li>
+<li><strong>Code and data:</strong> code is spread through the first 0x1d0000 bytes of the file, and most of the text strings sit from about 0x220000 onwards.</li>
+<li><strong>Update code:</strong> file offsets <code>0x57fcc</code> to <code>0x59cf8</code> hold the update check and download code (it uses <code>mymac</code>, <code>myver</code>, <code>Url</code>, <code>Versionnumber</code>, <code>Md5sum</code>, <code>Bytesize</code>, <code>PromptUrl</code> and names <code>UPDATE.ROK</code>). Offsets <code>0x5f7f6</code> to <code>0x60040</code> hold the update steps and error names, repeated several times.</li>
+<li><strong>Shell:</strong> 33 commands, including <code>softwareupgrade</code>, <code>font</code>, <code>romcheck</code> and <code>memstat</code>. The firmware also contains commands that are switched off on the M2000 tested (<code>flashburn</code>, <code>flashverify</code>, <code>flashprotect</code>, <code>httpget</code>, <code>md5</code>, <code>nandimage</code>, <code>nandverify</code>, <code>idnand</code> and others). They answer "command not found".</li>
+<li><strong>Other protocols present:</strong> RCP (149 commands, port 5555), UPnP, iTunes-related code (there are Apple certificates in the resources), a web server and a built-in demo-unit updater (<code>demojuicer.bin</code>, <code>rokudemo.lib</code>).</li>
+<li><strong>Storage prefixes:</strong> the code knows <code>sd:/</code>, <code>cf:/</code> and <code>nand:/</code>.</li>
+<li><strong>Embedded web-page pictures (not decoded):</strong> 22 GIF headers (<code>GIF89a</code> or <code>GIF87a</code>) sit together at file offsets 0x1efddc to 0x1ff6aa. They are 13 small images of 41 by 42 or 40 by 42 (10 and 3; all about 1 KB except one of about 6 KB), three banners of 700 by 100 (about 7, 12 and 18 KB in the file) and six icons of 48 by 48. They look like the buttons, banner and icons of the unit's built-in web pages. A normal GIF decoder cannot read them: the headers are fine (a 64-colour palette in the first one), but the image data does not run to a proper end, so they may be stored cut up or in some wrapped form. Not worked out.</li>
+<li><em>Update 17 December 2026: decoded.</em> They are stored in chunks of up to 496 bytes, each starting with a 2-byte big-endian length, which is what broke ordinary readers. All 22 decode; the 13 player buttons match the files the M2000 serves byte for byte. They are the web server's player buttons, banners and model icons (including a "miuro" MR100 icon and a "Roku POWERED" banner). See <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 2, and <code>webpages/decoded/pictures/</code>.</li>
+<li><strong>Embedded web pages:</strong> there is HTML and CSS text near 0x205523 and 0x20c470 (for example <code>font-family: verdana,arial,helvetica,sans-serif</code>), the unit's own web pages.</li>
+<li><strong>Hard-coded addresses:</strong> <code>soundbridgeupgrade.rokulabs.com</code> (update check and a usage report to <code>/cgi-bin/debug4</code>), <code>time.rokulabs.com</code>, <code>services1.radioroku.com</code> and several <code>www.rokulabs.com</code> pages. These services are gone or unreliable.</li>
+</ul>
+<h2 id="sizes-and-where-the-image-sits-in-flash">Sizes and where the image sits in flash</h2>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rom 0 is 512 KB (8 sectors of 64 KB), an ST M25P40 serial flash, and holds the "safe mode" boot software</td>
+<td><code>romcheck</code> and strings on the M2000</td>
+</tr>
+<tr>
+<td>Rom 1 is 2 MB (32 sectors of 64 KB)</td>
+<td><code>romcheck</code> on the M2000</td>
+</tr>
+<tr>
+<td>Settings live in a separate flash ("CascadeSettings")</td>
+<td>strings</td>
+</tr>
+<tr>
+<td>The update check rejects anything advertised above about 1,900,544 bytes (29 sectors)</td>
+<td>Tests on the M2000, 13 December 2026</td>
+</tr>
+<tr>
+<td>Everything before the resources (header, loader and main program) is 1,441,476 bytes</td>
+<td>this document</td>
+</tr>
+<tr>
+<td>Whole <code>update.rok</code> is 2,393,476 bytes, which is more than Rom 1 can hold</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The resources chunk (about 952 KB) cannot be in Rom 1 together with the loader and main program, because the total is larger than 2 MB. Where the resources actually live on the unit is <strong>not known</strong> (<strong>inferred</strong> possibilities: another flash chip, or not stored in this form).</p>
+<p>Sizes of the image with parts taken out, built in memory only and never written to a file:</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Size</th>
+<th>Against 1,900,544</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>As shipped</td>
+<td>2,393,476</td>
+<td>492,932 over</td>
+</tr>
+<tr>
+<td>Without the three CJK fonts</td>
+<td>1,812,336</td>
+<td>88,208 under</td>
+</tr>
+<tr>
+<td>Also without <code>ID_BGW200_MICROCODE</code>, <code>ID_AGERE_MICROCODE_3</code> and <code>_4</code></td>
+<td>1,719,340</td>
+<td>181,204 under</td>
+</tr>
+</tbody>
+</table>
+<p>None of these has been tried on a unit. The firmware may fail if a resource it looks up is missing.</p>
+<h2 id="not-yet-known">Not yet known</h2>
+<p><em>Revised 19 December 2026.</em> Questions answered since this list was first written are listed after it, with where each answer is.</p>
+<p><strong>Contents not identified</strong></p>
+<ul>
+<li><code>ID_FONT_HANFORD_LCD_BITMAP</code> (608 bytes) and <code>ID_DECODER_MICROCODE</code> (1,760 bytes): near-random contents, and the code never looks them up by these plain names. They may be among the resource names the protected routine stores scrambled (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 4).</li>
+<li>What the protected routine does with the three resources it collects (<code>ID_FONT_EXTENTS_ZURICH_32</code>, <code>ID_BITMAP_PROGRESS_ANIM</code>, <code>ID_BROADCOM_MICROCODE</code>). It looks like key handling, probably for the DRM certificates, and was deliberately not followed.</li>
+<li>A few tables not matched to any standard: WMA's Huffman decoding tables (stored in a form unlike FFmpeg's), three WMA gain-style tables, two sparse AAC tables, the exact filter layout of the sample-rate converter blocks, and six random-looking WMA records left alone as possible DRM data (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 10). Which C++ class each method table belongs to cannot be found from this file, because the program stores no class names (section 8).</li>
+</ul>
+<p><strong>Behaviour not fully traced</strong> (the code is now readable: <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>)</p>
+<ul>
+<li>A complete table of which screen uses which font family. Font choices are stored on display objects at run time, often through virtual calls; what the code shows directly, including when families 1 and 3 are offered, is in section 1.</li>
+</ul>
+<p><strong>Needs a unit or another file</strong></p>
+<ul>
+<li>
+<p>What writes the safe-mode marker. Nothing in <code>update.rok</code> does; it is probably the 512 KB safe-mode boot chip, which is not in this file (<a href="LOADER-IMAGE.html">LOADER-IMAGE.md</a>).</p>
+</li>
+<li>
+<p>What the resources chunk is used for at install time and where it ends up on the unit, and so how the M2000's firmware fits in its 2 MB flash.</p>
+</li>
+<li>Whether the M1000 and M1001 accept this same image and what their size limits are.</li>
+<li>Whether the image on the unit's chips matches this file byte for byte. A hardware read of the flash chips is the only way to check.</li>
+<li>Whether the updater installed on a unit is the same code as the one in this file (the checks below are read from this file's code).</li>
+</ul>
+<h3 id="answered-since-this-list-was-first-written">Answered since this list was first written</h3>
+<ul>
+<li><strong>The 22 embedded GIFs:</strong> stored in chunks of up to 496 bytes; all decode (<a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 2).</li>
+<li><strong>Font header bytes 2 and 3:</strong> the widest character, and the width of the box drawn for a missing character. Offsets 12 and 14 are also known: the script code and the number of table entries (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 2).</li>
+<li><strong><code>ID_FONT_EXTENTS_ZURICH_32</code>:</strong> not a font or size data. Its bytes are only collected for the protected routine, as are those of <code>ID_BITMAP_PROGRESS_ANIM</code> and <code>ID_BROADCOM_MICROCODE</code> (section 4 of the same document).</li>
+<li><strong>Korean and other scripts:</strong> no font covers them. The M2000 shows an empty box, and the code draws one for any character no font in the family has (section 1 of the same document, and <a href="Firmware_Notes.html">Firmware_Notes.md</a>).</li>
+<li><strong>Missing fonts:</strong> a missing font resource is left out of its family and start-up carries on (sections 3 and 3a of the same document).</li>
+<li><strong>Missing resources of every kind</strong> (19 December 2026): every caller of <code>resource_find</code> and of the bitmap loader was read. A missing bitmap is not drawn, a missing font is left out, a missing Wi-Fi microcode stops only that Wi-Fi module, and a missing certificate turns off its feature; only <code>IDR_SOUNDBRIDGE_STRINGS</code> is essential. Bitmaps total 3.4 KB, so only dropping the three CJK fonts (581 KB) would bring the file under the 2 MB chip's limit (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 3a).</li>
+<li><strong>What checks a rebuilt resources chunk</strong> (19 December 2026): not the loader, which reads only the first header and the main chunk (tags, sizes, memory bounds, both CRC32s). The main program finds the resources by walking the chunk headers and checks only the tags, the index's tag, version and count, and each resource's inflated size (a wrong size is an assertion failure). The resources chunk's CRC32 is never checked on the unit (<a href="LOADER-IMAGE.html">LOADER-IMAGE.md</a>, "What the loader checks at start-up"; <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 3b).</li>
+<li><strong>Header fields</strong> (19 December 2026): field 1 of the main header (<code>0x2ce014</code>) is the end of the loaded program; the loader keeps its unpacking area above it. <code>0x00FF0000</code> in the first header is the top of the memory the loader may use. Bit 15 of a chunk's control value marks the last chunk (<a href="UPDATE-HEADER.html">UPDATE-HEADER.md</a>).</li>
+<li><strong>The <code>SR_</code> message groups</strong> (19 December 2026): <code>SR_PS_</code> presets, <code>SR_UP_</code> the format line of a track's details, <code>SR_SW_</code> the first-run setup wizard, <code>SR_SM_</code> the standby clock (<a href="Firmware_Strings.html">Firmware_Strings.md</a>).</li>
+<li><strong>Loader labels and flags</strong> (19 December 2026): <code>Evesham</code> picks an OEM start-up logo from the brand text in the last 256 bytes of flash. <code>1.2.2</code> is the zlib version. Control bit 4 is the Blackfin boot-stream "ignore block" flag and bit 15 "final block", which is why every <code>UKOR</code> header is skipped when booting (<a href="LOADER-IMAGE.html">LOADER-IMAGE.md</a>, "Evesham, 1.2.2 and the boot flags").</li>
+<li><strong><code>WMM</code></strong> is the Wi-Fi Media Module, one of the products in the text resource (<a href="MAIN-IMAGE.html">MAIN-IMAGE.md</a>).</li>
+<li><strong>Font header bytes 48–51</strong>: a source size in tenths of a point and a small adjustment, not read by the firmware (inferred; <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 2).</li>
+<li><strong>The extra bytes after 40 of the bitmaps</strong> are zero padding: every bitmap stores its columns rounded up to a multiple of 8, and the firmware never reads the padding (<a href="Firmware_Graphics.html">Firmware_Graphics.md</a>).</li>
+<li><strong>The five unidentified data areas</strong> (19 December 2026). The first is the start of the program's global variables. The 118 KB area holds the C++ method tables and module data, plus AES encryption tables at its end. The 16 KB area is the MP3 decoder's tables. The 168 KB area holds C library data, about 97 KB of sample-rate-converter coefficients, WMA decoder tables and scheduler data. The "last 9.5 KB" is zeroed variables followed by the 3.4 KB of code that runs from on-chip memory (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 7).</li>
+<li><strong>The MP3 decoder's tables</strong> (20 December 2026): all matched to the MPEG audio standards. They are the 32 Huffman code tables and their linbits, the scale-factor bands for all nine sample rates including MPEG-2.5, n^(4/3), pretab, slen, intensity-stereo ratios, and the sample-rate, bitrate and frame-size tables. Only the decoder at <code>0xec3e2</code>–<code>0xf4d70</code> uses them (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 9).</li>
+<li><strong>The other audio tables</strong> (20 December 2026). The AAC decoder (code at the start of the program) and its tables are matched to the AAC standard, including the sample-rate rows, band edges and TNS coefficients. WMA's critical bands, LSP codebook, sine/cosine and other number tables and 15 ASF object GUIDs are identified. The sample-rate converter has ten coefficient blocks (about 97 KB, not 67 KB), one per input rate from 8 to 96 kHz (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 10).</li>
+<li><strong>The MP3 IMDCT and synthesis windows</strong> are confirmed against the standard's formulas and table (section 9 of the same document).</li>
+<li><strong>The <code>ID_BGW211_MICROCODE</code> header</strong>: the file is a chain of 63 ARM load records, each with a length, a type and a load address (section 8).</li>
+<li><strong>When the Text Size menu offers families 1 and 3</strong>: <code>FIXED_8</code> only for Western menu languages, <code>ZURICH_32</code> only on displays 32 pixels tall (inferred; <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 1).</li>
+<li><strong>What the updater checks before flashing</strong> (19 December 2026): setup done, no update already running or awaiting reboot, no music server connected, size, and MD5 (plus the trailer's first ten bytes on the card route). No model, version, signature or structure check before the chip is erased (<a href="UPDATER-FINDINGS.html">UPDATER-FINDINGS.md</a>, "What the updater checks before it erases the flash").</li>
+<li><strong>The update code:</strong> traced in <a href="UPDATER-FINDINGS.html">UPDATER-FINDINGS.md</a>. <code>checklocal</code> only looks for a file named <code>UPDATE.ROK</code> in the root of each mounted volume; the copy, footer and MD5 checks come later. The whole program is now disassembled, so the rest can be read in context.</li>
+<li><strong>The main font is a user setting.</strong> The Display Settings "Text Size" menu writes <code>SB_FONT_ID</code> and <code>SB_TWO_LINE_FONT_ID</code> and applies the choice through <code>font_copy_into_family_2</code>, so the main display font can be changed from the unit's own menu, offered as fonts 10, 11, 12 and 14 (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 1).</li>
+<li><strong>The hidden shell commands</strong> are unlocked by the <code>mfg</code> command, which checks the MD5 of its argument against a stored digest and then registers the separate command list. They are compiled into this build, not left out (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 5).</li>
+</ul>
+<h2 id="method">Method</h2>
+<p>The loader, chunk and resource structure were read with short Python scripts. The checksums were matched against standard CRC32 and MD5. The 154 bytes of padding were found by rebuilding the file and comparing, and the load address by matching Blackfin address-load instruction pairs (<code>Rn.L</code>, <code>Rn.H</code>) against string positions. Everything can be repeated from the two files in <code>firmware/</code>.</p>
+</main>
+</body>
+</html>

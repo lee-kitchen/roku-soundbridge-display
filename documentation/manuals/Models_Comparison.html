@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge model and variant comparison</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">&larr; Documentation home</a><span class="sep">/</span><span>Models_Comparison.html</span></div>
+<main>
+<h1 id="soundbridge-model-and-variant-comparison">SoundBridge model and variant comparison</h1>
+<p>This is a best-effort inventory, not proof that every regional SKU or hardware
+revision has been found. Manufacturer specifications and firmware identifiers
+are distinguished from less-certain reports below. Features and online services
+are historical; their presence in an old specification does not guarantee they
+still work.</p>
+<h2 id="models-at-a-glance">Models at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>Model / name</th>
+<th>Display</th>
+<th>Network</th>
+<th>Other distinguishing features</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Roku M500</td>
+<td>2 x 40 character LCD</td>
+<td>Ethernet; 802.11b CompactFlash Wi-Fi</td>
+<td>Separate audio system; optical and coaxial outputs listed by Roku</td>
+<td><a href="all_v2.1.pdf">v2.1 guide</a>; <a href="https://web.archive.org/web/20061020070919/http://www.rokulabs.com/products_compare.php">Roku 2006 comparison</a></td>
+</tr>
+<tr>
+<td>Roku M1000, original</td>
+<td>280 x 16 pixel VFD</td>
+<td>Ethernet; CompactFlash-style Wi-Fi</td>
+<td>Removable end caps; side-facing connectors</td>
+<td><a href="all_v2.1.pdf">v2.1 guide</a>; <a href="https://web.archive.org/web/20090621020302/http://soundbridge.roku.com/soundbridge/faq.php">Roku FAQ</a></td>
+</tr>
+<tr>
+<td>Roku M1001, revised M1000</td>
+<td>280 x 16 pixel VFD</td>
+<td>10/100 Ethernet; built-in 802.11b Wi-Fi</td>
+<td>Rear connectors; fixed end caps; optical and coaxial outputs</td>
+<td><a href="https://web.archive.org/web/20090621020302/http://soundbridge.roku.com/soundbridge/faq.php">Roku FAQ</a>; <a href="https://web.archive.org/web/20090122192349/http://www.roku.com/products_soundbridge_specs.php">Roku specifications</a>; <a href="https://web.archive.org/web/20090127044553/http://roku.com/products_compare.php">Roku 2009 comparison</a></td>
+</tr>
+<tr>
+<td>Roku M2000</td>
+<td>512 x 32 pixel VFD</td>
+<td>Ethernet; 802.11b CompactFlash Wi-Fi</td>
+<td>Larger, 17-inch-wide enclosure</td>
+<td><a href="all_v2.1.pdf">v2.1 guide</a></td>
+</tr>
+<tr>
+<td>Roku R1000 SoundBridge Radio</td>
+<td>280 x 32 pixel VFD</td>
+<td>802.11b Wi-Fi; Ethernet not listed in Roku's comparison</td>
+<td>Built-in speakers and subwoofer, AM/FM radio, alarm, SD slot and headphones</td>
+<td><a href="https://web.archive.org/web/20090206103349/http://roku.com/products_soundbridgeradio_specs.php">Roku radio specifications</a>; <a href="https://web.archive.org/web/20090127044553/http://roku.com/products_compare.php">Roku 2009 comparison</a></td>
+</tr>
+<tr>
+<td>Pinnacle SoundBridge HomeMusic M400PX</td>
+<td>Reported 2 x 16 character LCD</td>
+<td>Reportedly Wi-Fi, no Ethernet</td>
+<td>Reported SD slot, plastic enclosure and no digital audio output; <strong>manufacturer specifications not independently found</strong></td>
+<td><a href="https://en.wikipedia.org/w/index.php?title=SoundBridge&amp;oldid=1340052740#Models">Secondary model list</a>; firmware has an <code>M400</code> label, but does not establish that it is the M400PX</td>
+</tr>
+<tr>
+<td>Pinnacle SoundBridge, M1001-like</td>
+<td>Reported to resemble Roku M1001</td>
+<td>Not independently established</td>
+<td>Exact Pinnacle model number and hardware equivalence need confirmation</td>
+<td><a href="https://en.wikipedia.org/w/index.php?title=SoundBridge&amp;oldid=1340052740#Models">Secondary model list</a></td>
+</tr>
+<tr>
+<td>Pinnacle M1001HR</td>
+<td>Reported 280 x 32 pixel display</td>
+<td>Not independently established</td>
+<td>Reported higher-resolution SoundBridge variant; manufacturer source needed</td>
+<td><a href="https://en.wikipedia.org/w/index.php?title=SoundBridge&amp;oldid=1340052740#Models">Secondary model list</a></td>
+</tr>
+<tr>
+<td>Pinnacle SoundBridge Radio</td>
+<td>Reported to resemble Roku R1000</td>
+<td>Not independently established</td>
+<td>Exact model number and hardware equivalence need confirmation</td>
+<td><a href="https://en.wikipedia.org/w/index.php?title=SoundBridge&amp;oldid=1340052740#Models">Secondary model list</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="approximate-timeline">Approximate timeline</h2>
+<p>These are dated references, not necessarily launch or first-sale dates.
+An archived page establishes that a model was listed <strong>by</strong> the capture
+date, not when it first appeared; reviews and guide revisions similarly give
+upper bounds rather than precise release dates.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Earliest dated evidence in the sources checked</th>
+<th>What it establishes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Roku M1000, original</td>
+<td><a href="roku m1000-2000-v2.0.pdf">v2.0 guide</a>, revised 12 October 2004</td>
+<td>Documented by October 2004; not an exact release date.</td>
+</tr>
+<tr>
+<td>Roku M2000</td>
+<td><a href="roku m1000-2000-v2.0.pdf">v2.0 guide</a>, revised 12 October 2004</td>
+<td>Documented by October 2004; not an exact release date.</td>
+</tr>
+<tr>
+<td>Roku M500</td>
+<td><a href="all_v2.1.pdf">v2.1 guide</a>, revised 20 January 2005</td>
+<td>Documented by January 2005; not an exact release date. <a href="https://uk.pcmag.com/media-hubs-receivers/7467/roku-soundbridge-m500">PCMag's review</a> is dated 10 May 2005.</td>
+</tr>
+<tr>
+<td>Roku M1001</td>
+<td><a href="https://web.archive.org/web/20090621020302/http://soundbridge.roku.com/soundbridge/faq.php">Roku FAQ</a> says the M1000 was redesigned in 2005 and the new version has an M1001 sticker; <a href="https://web.archive.org/web/20061020070919/http://www.rokulabs.com/products_compare.php">Roku's comparison</a> lists M1001 by 20 October 2006</td>
+<td>Redesign in 2005; exact first sale of an M1001-labelled unit is unverified.</td>
+</tr>
+<tr>
+<td>Roku R1000 Radio</td>
+<td><a href="https://web.archive.org/web/20061020070919/http://www.rokulabs.com/products_compare.php">Roku comparison</a>, captured 20 October 2006</td>
+<td>Listed by October 2006; launch date unverified.</td>
+</tr>
+<tr>
+<td>Pinnacle HomeMusic, reported M400/M400PX</td>
+<td><a href="https://www.techradar.com/reviews/audio-visual/hi-fi-and-audio/audio-systems/pinnacle-soundbridge-homemusic-272388/review">TechRadar review</a>, 4 March 2008</td>
+<td>HomeMusic was reviewed by then; the review does not give the M400PX designation or establish its launch date.</td>
+</tr>
+<tr>
+<td>Pinnacle M1001-like SoundBridge</td>
+<td>Same <a href="https://www.techradar.com/reviews/audio-visual/hi-fi-and-audio/audio-systems/pinnacle-soundbridge-homemusic-272388/review">TechRadar review</a>, 4 March 2008</td>
+<td>The review mentions a SoundBridge M1001 alongside HomeMusic; exact variant and launch date are unverified.</td>
+</tr>
+<tr>
+<td>Pinnacle M1001HR; Pinnacle SoundBridge Radio</td>
+<td>No dated model-specific source established</td>
+<td>Release dates unknown.</td>
+</tr>
+</tbody>
+</table>
+<p>The Pinnacle entries are leads rather than verified specifications. In
+particular, reported differences in iTunes/DAAP licensing should not be
+assumed for every regional unit without a model-specific source or test.
+Likewise, an unmarked feature in Roku's comparison is not conclusive proof
+that a connector is physically absent.</p>
+<p>An independent <a href="http://www.tl-it.de/media/pages/soundbridge.php?lang=e">SoundBridge owner's overview</a>
+also identifies the Pinnacle Home Music as <code>M400</code> and describes Wi-Fi, an
+SD slot, no Ethernet and no digital outputs. It does not establish that
+every M400 is an M400PX or give the display's character dimensions.
+The <a href="https://www.techradar.com/reviews/audio-visual/hi-fi-and-audio/audio-systems/pinnacle-soundbridge-homemusic-272388/review">TechRadar HomeMusic review</a>
+describes analog audio and headphone connections, SD/MMC playback and a
+smaller display than the M1001. It identifies Ethernet on the M1001, but
+not on the HomeMusic. The review does not give the HomeMusic's model number
+or display dimensions; its broader claim that Ethernet and display are the
+only differences should not be treated as a complete hardware comparison.</p>
+<p>Roku's FAQ calls the revised model an M1000 but says its sticker reads
+M1001. The <a href="m1001-userguide-v2.5.pdf">v2.5 guide</a> similarly uses "M1000".
+The original and revised models share the documented 280 x 16 display and
+text-size choices, but their networking hardware, connectors and power
+supplies must not be assumed identical.</p>
+<p>The <a href="https://www.cnet.com/reviews/roku-soundbridge-review/">CNET M1001 review</a>
+also describes the revised rear connectors, built-in wireless and 280 x 16
+display. CNET says the original M1000 could not be upgraded to WPA; this is
+a reviewer's historical claim, not a model-by-model test of every wireless
+adapter and software version. The review does not give ROM capacity or
+model-specific language support.</p>
+<p><a href="https://uk.pcmag.com/media-hubs-receivers/7467/roku-soundbridge-m500">PCMag's M500 review</a>
+describes its two-line, 40-character display, end-mounted networking and
+audio connections, and an included wireless card in the reviewed package.
+The <a href="all_v2.1.pdf">v2.1 guide</a> says the card was included with most models,
+so package contents should not be assumed identical across all units.
+The review does not specify ROM capacity or language support.</p>
+<p><a href="https://uk.pcmag.com/media-hubs-receivers/27623/roku-soundbridge-m1000">PCMag's original M1000 review</a>
+also describes the M1000 and M2000 VFD resolutions and their removable
+end caps, wired Ethernet and CompactFlash Wi-Fi slot. It describes the
+wireless adapter as having changed from an optional extra to an included
+item, illustrating why package contents can vary.</p>
+<p>For additional audio context, <a href="https://www.stereophile.com/content/roku-soundbridge-m1001-network-music-player-specifications">Stereophile's M1001 specifications</a>
+list a 400 MHz Blackfin processor, 16 MB RAM, a 3.5 mm analog output and
+coaxial and optical digital outputs. Its reviewed unit ran firmware v2.5.
+The RAM figure is not flash capacity; the article does not specify ROM size
+or menu languages.</p>
+<p><a href="https://www.newegg.com/roku-m2000/p/N82E16882112003">Newegg's M2000 listing</a>
+lists 10Base-T Ethernet, an 802.11b CompactFlash adapter, analog and
+coaxial/optical digital audio outputs, and a 24 V, 0.75 A power adapter.
+It lists 16 MB of DRAM, not flash ROM, and does not specify menu languages.
+Treat its package contents as specific to that listing.</p>
+<h2 id="processors">Processors</h2>
+<p><strong>Blackfin is a processor family, not the operating system.</strong> The available
+sources do not establish whether the exact processor parts differ by model:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Processor evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M500</td>
+<td><a href="https://web.archive.org/web/20080102123722/http://www.rokulabs.com/products_soundbridge_specs.php">Roku specifications</a> list a 400 MHz Blackfin; exact part unknown.</td>
+</tr>
+<tr>
+<td>M1000, original</td>
+<td><a href="https://uk.pcmag.com/media-hubs-receivers/27623/roku-soundbridge-m1000">PCMag's review</a> mentions a Blackfin DSP; no exact part or speed is established there.</td>
+</tr>
+<tr>
+<td>M1001</td>
+<td><a href="https://web.archive.org/web/20090122192349/http://www.roku.com/products_soundbridge_specs.php">Roku specifications</a> list a 400 MHz Blackfin; exact part unknown.</td>
+</tr>
+<tr>
+<td>M2000</td>
+<td><a href="https://www.newegg.com/roku-m2000/p/N82E16882112003">Newegg's listing</a> lists a 400 MHz Blackfin; exact part unknown. <strong>Measured on one unit</strong> (3.0.44, 16 December 2026): the shell's <code>cycles</code> counter ran at 400.0 MHz over 60 seconds, and <code>version</code> reports <code>blackfin revision 3</code>. See <a href="#what-a-connected-m2000-reports">what a connected M2000 reports</a>.</td>
+</tr>
+<tr>
+<td>R1000</td>
+<td><a href="https://web.archive.org/web/20090206103349/http://roku.com/products_soundbridgeradio_specs.php">Roku specifications</a> list a 400 MHz Blackfin; exact part unknown.</td>
+</tr>
+<tr>
+<td>Pinnacle variants</td>
+<td>Processor part and speed not established by the sources checked.</td>
+</tr>
+</tbody>
+</table>
+<p>The same family name and clock speed do not prove the same chip or revision.</p>
+<p>The supplied <a href="../firmware/bf533_hwr_Rev3.4.pdf">processor hardware reference</a>
+describes Analog Devices ADSP-BF531, BF532 and BF533 processors. Its
+<strong>revision 3.4 is the manual revision</strong>, not a device's processor revision.
+Its coverage does not prove which processor is fitted to any SoundBridge.</p>
+<p>The decoded firmware image contains a diagnostic naming a BF531; an
+<a href="../firmware/html/LOADER-IMAGE.html#processor-clue">exploratory code trace</a>
+connects it to a hardware-register read, but the name is a fixed string and
+the trace does not verify the chip on a specific unit. The tested M2000's
+<a href="Firmware_Notes.html#what-the-unit-reports"><code>version</code> output</a> reported
+<code>blackfin revision 3</code>, but does not establish the exact processor part.</p>
+<h2 id="rom-and-update-capacity">ROM and update capacity</h2>
+<p>An independent <a href="http://www.tl-it.de/media/pages/soundbridge.php?lang=e">SoundBridge owner's overview</a>
+reports that M1001, R1000 and M400 have larger flash ROM than the earlier
+M500, M1000 and M2000. It does not give capacities, measurements or a
+hardware source for that claim. The available measurements do <strong>not</strong> yet
+establish that split for every model:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Evidence for ROM capacity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M2000</td>
+<td>One unit running 3.0.44 reported Rom 0 = 512 KiB and Rom 1 = <strong>2 MiB</strong> (32 sectors of 64 KiB) via <code>romcheck</code>. This is a device report, not a physical chip inspection. See <a href="Firmware_Notes.html#what-the-unit-reports">recorded device results</a>.</td>
+</tr>
+<tr>
+<td>M500, original M1000</td>
+<td>Capacity not measured in the available records. Do not assume either is identical to the M2000.</td>
+</tr>
+<tr>
+<td>M1001, R1000, M400PX and other variants</td>
+<td>Capacity not measured in the available records. A <strong>4 MiB</strong> Rom 1 is a hypothesis, not a confirmed specification for any of these models.</td>
+</tr>
+</tbody>
+</table>
+<p>The checked Roku comparison pages do not specify flash capacity.
+<a href="https://web.archive.org/web/20090122192349/http://www.roku.com/products_soundbridge_specs.php">Roku's M1001 specifications</a>
+list 16 MB of DRAM; that is working memory, not ROM capacity.</p>
+<p>There is a useful firmware clue: the decoded 3.0.44 image contains labels
+<code>M25P16 (2 Mb)</code> and <code>M25P32 (4 Mb)</code>. An <a href="../firmware/updater-disassembly.txt">exploratory disassembly</a>
+of the initialization code associates detected identifier <code>0x14</code> with
+<code>0x200000</code> bytes and identifier <code>0x15</code> with <code>0x400000</code> bytes, both with
+<code>0x10000</code>-byte sector-like values. The firmware's <code>Mb</code> text is ambiguous:
+the <strong>code values are 2 and 4 MiB</strong>, respectively. This suggests support for
+different flash capacities but does not map either one to a particular
+SoundBridge model or prove that a given device contains that chip.</p>
+<p>On the tested M2000, an update advertised as 1,900,390 bytes passed the
+size check and began downloading; 1,901,366 bytes was rejected. The exact
+boundary was not measured. An independent <a href="../firmware/html/UPDATER-FINDINGS.html#update-size-limit">static updater trace</a>
+predicts 1,900,544 bytes if the 2 MiB entry is selected and no other constraint
+intervenes. That is a <strong>conditional update-package limit</strong>, not total flash
+capacity or a proven limit for all M2000 units. The supplied 2,393,476-byte
+update exceeds the observed rejection point; its size does not establish
+what flash another model has.</p>
+<p>To compare units without writing flash, a device owner can record the model
+sticker, installed software version and output of the existing <code>romcheck</code>
+shell command, if available. This app's <strong>Diagnostics</strong> page (Roku settings
+menu) does that and much more in one click, read-only, and has a
+<strong>shareable copy</strong> option that hides MAC and IP addresses, the Wi-Fi network
+name, music servers and presets. Redact network addresses, MAC addresses, serial
+numbers and other identifiers before sharing. Do not use flash-writing
+commands or flash a modified update to test this hypothesis.</p>
+<h2 id="languages-by-model">Languages by model</h2>
+<p>The <strong>menu language</strong> and the ability to render <strong>song metadata</strong> are
+different features. The following reflects historical manufacturer claims,
+not a test of every firmware version or regional variant. "Not marked" means
+Roku's table has no support bullet; it does not prove that no version or
+individual character can work.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Non-Asian menu languages</th>
+<th>Japanese menu / song metadata</th>
+<th>Chinese menu / song metadata</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M500</td>
+<td>Multiple, unspecified</td>
+<td>Neither marked</td>
+<td>Neither marked</td>
+<td><a href="https://web.archive.org/web/20061020070919/http://www.rokulabs.com/products_compare.php">Roku comparison, 2006</a></td>
+</tr>
+<tr>
+<td>M1000, original</td>
+<td>Not established by model</td>
+<td>Not established</td>
+<td>Not established</td>
+<td>Not separately covered in the cited comparison</td>
+</tr>
+<tr>
+<td>M1001</td>
+<td>Multiple, unspecified</td>
+<td>Menu not marked; metadata marked</td>
+<td>Menu not marked; metadata marked</td>
+<td><a href="https://web.archive.org/web/20061020070919/http://www.rokulabs.com/products_compare.php">Roku comparison, 2006</a> and <a href="https://web.archive.org/web/20090127044553/http://roku.com/products_compare.php">2009</a>; see conflicting v2.5 guide below</td>
+</tr>
+<tr>
+<td>M2000</td>
+<td>One tested unit (3.0.44): English, German, Spanish, French, Canadian French, Italian, Dutch, Swedish</td>
+<td>Japanese menu offered</td>
+<td>Chinese menu <strong>not</strong> offered; the unit's installed language file still holds Traditional and Simplified Chinese texts</td>
+<td><a href="#what-a-connected-m2000-reports">Device report, 16 December 2026</a>; not separately covered in Roku's comparison</td>
+</tr>
+<tr>
+<td>R1000 Radio</td>
+<td>Multiple, unspecified</td>
+<td>Menu and metadata marked</td>
+<td>Menu and metadata marked</td>
+<td><a href="https://web.archive.org/web/20061020070919/http://www.rokulabs.com/products_compare.php">Roku comparison, 2006</a> and <a href="https://web.archive.org/web/20090127044553/http://roku.com/products_compare.php">2009</a></td>
+</tr>
+<tr>
+<td>Pinnacle variants</td>
+<td>Not established</td>
+<td>Not established</td>
+<td>Not established</td>
+<td>Model-specific manufacturer evidence not found</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A source conflict:</strong> the <a href="m1001-userguide-v2.5.pdf#page=25">software v2.5 guide</a>,
+which calls the unit M1000, lists English, French, German, Spanish, Swedish,
+Japanese, Traditional Chinese and Simplified Chinese as built-in menu options.
+Roku's later comparison instead leaves the Japanese and Chinese <em>menu</em>
+columns unmarked for M1001 while marking metadata support. The guide and
+comparison may describe different builds, regions or hardware, but their
+exact scope and the reason for the discrepancy are unverified. Neither
+source establishes a definitive language list for every M1000/M1001.
+The same guide also describes uploading a third-party language resource;
+that is a v2.5 guide claim, not proof that all later versions or models
+support user-supplied translations.</p>
+<p><strong>Korean:</strong> neither comparison table lists Korean as a category, so it
+cannot establish Korean support or its absence on a particular model.
+In the supplied 3.0.44 image, the <a href="../firmware/html/LANGUAGES-AND-FONTS.html#user-interface-text">interface strings</a>
+have 11 language codes: English, German, Spanish, French, Canadian French,
+Italian, Dutch, Swedish, Japanese, Traditional Chinese and Simplified
+Chinese; none is Korean. The candidate Unicode ranges of the 16 decoded
+character fonts do not include precomposed Hangul syllables
+(<code>U+AC00</code>–<code>U+D7A3</code>). Two other font-related resources remain unidentified (they were packed
+before the image was built; see <a href="../firmware/html/Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>),
+and display behavior has not been tested; this is evidence of a limitation,
+not proof that no Korean text can ever be rendered. See
+<a href="../firmware/html/LANGUAGES-AND-FONTS.html#font-resources">font findings</a>.</p>
+<p>The Japanese and Chinese resources in this shared image are not proof that
+all models expose them, or that an earlier device's installed image contains
+them. The tested M2000's 2 MiB Rom 1 and this image's
+<a href="#rom-and-update-capacity">conditional update-size limit</a> make differing
+builds plausible, but do not prove which languages its installed firmware
+supports or why a language is unavailable.</p>
+<p>To establish a unit's actual menu options without changing settings, record
+its model sticker, software version and <code>ListLanguages</code> response using the
+read-only <a href="Roku-RCP-commands.html#device-language-and-settings">Roku Control Protocol command</a>,
+if available. Check representative Japanese, Chinese and Korean song titles
+separately: the language list does not test metadata rendering. Redact device
+identifiers and private library content before sharing results.</p>
+<h2 id="what-a-connected-m2000-reports">What a connected M2000 reports</h2>
+<p>Everything in this section was read on <strong>one</strong> M2000 (software 3.0.44, wired
+Ethernet, no Wi-Fi card fitted) on 16 December 2026, using only read-only
+questions (this app's Diagnostics page). It describes that unit. It is not a
+statement about every M2000, and it says nothing about the M500, M1000, M1001,
+M400 or R1000.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>What the unit said</th>
+<th>What it adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Display</td>
+<td><code>displaytype</code> answered "Large VFD"</td>
+<td>Agrees with the 512 x 32 VFD listed above.</td>
+</tr>
+<tr>
+<td>Menu languages</td>
+<td><code>ListLanguages</code> gave 9: English, Deutsch, Español, Français, Français canadien, Italiano, Nederlands, Svenska and Japanese</td>
+<td>The M2000 row of the languages table. Japanese is offered; Chinese is not.</td>
+</tr>
+<tr>
+<td>Installed language file</td>
+<td><code>/FS/archive/SoundBridgeStrings.txt</code> is <strong>byte for byte identical</strong> to the language resource inside the supplied <code>update.rok</code> (392,362 bytes, same checksum). It held 764 menu texts in 11 languages. Traditional Chinese (724 differ from English) and Simplified Chinese (721) are present, as is Canadian French; <strong>no Korean</strong></td>
+<td>This answers part of the caution below that an installed image might not contain the shared resources: for the language text it does, on this unit. The Chinese <em>texts</em> are installed on this unit but its menu does not offer Chinese, so the menu list is narrower than the installed text. This says nothing about the Chinese <em>fonts</em>. The "no Korean" statement now holds for the installed file, not only the supplied image.</td>
+</tr>
+<tr>
+<td>Processor</td>
+<td><code>cycles</code> over 60 seconds: 400.0 MHz</td>
+<td>A direct measurement of the clock for this unit. The exact part is still not known.</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><code>memstat</code>: 13,664,255 bytes in total, 37% in use, 72% at its highest</td>
+<td>The 16 MB DRAM in retailer listings is not contradicted: this is the memory the software manages, not the chip size.</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td><code>romcheck</code>: Rom 0 = 524,288 bytes, Rom 1 = 2,097,152 bytes</td>
+<td>Already recorded above. Gives the update-size limit of 1,900,544 bytes.</td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>No Wi-Fi interface, no Wi-Fi thread, <code>ListWiFiNetworks</code> answered <code>ErrorNoWiFiInterfaceFound</code>; a <code>cf_mon</code> thread watches the CompactFlash slot; a network name is still stored</td>
+<td>Consistent with a CompactFlash Wi-Fi slot that holds no card, as the guides describe for the M2000.</td>
+</tr>
+<tr>
+<td>Web interface</td>
+<td>Pages: Now Playing, Presets, Configuration, Status, served by RomPager 4.32. Configuration offers time zone, a network time server, date and time formats, language-file upload and revert, and a WMA Lossless threshold (400 kbps)</td>
+<td>Detail for the "built-in web page" the guides mention. The WMA setting is consistent with the v2.1 guide's WMA Lossless support.</td>
+</tr>
+<tr>
+<td>Usage counters</td>
+<td><code>log</code> keeps counters for WMA, AAC, AAC+, MP3, WAV, AIFF and ALAC, and for internet radio, iTunes (DAAP), UPnP, RSP, Roku Radio and Flash sources</td>
+<td>Names formats and sources the software knows. A counter is not proof that a format plays.</td>
+</tr>
+<tr>
+<td>Model icons</td>
+<td>The web server serves <code>M2000icon.gif</code> (1,135 bytes), <code>R1000icon.gif</code> (2,247) and one shared 1,312-byte file for the M1000, M1001, M500 and M400 names; <code>MR1000icon.gif</code> is not found</td>
+<td>The unit does not use its icons to say which model it is, so they cannot tell an M1000 from an M1001.</td>
+</tr>
+<tr>
+<td>Remote keys</td>
+<td><code>irman list</code> names 74 keys, including AM and FM radio, alarm, snooze, scan up and down and a rotary dial</td>
+<td>Shared firmware: many keys belong to other models.</td>
+</tr>
+<tr>
+<td>Network services</td>
+<td>Only TCP ports 80, 4444, 5555 and 8080 answer in the range 1 to 10000; 8080 serves the same web server. Ping TTL is 255. Bonjour (mDNS) questions, direct and multicast, got no reply</td>
+<td>The unit offers the shell (4444), RCP (5555) and the web interface.</td>
+</tr>
+<tr>
+<td>Extra options</td>
+<td><code>GetOption</code> also answers <code>scrollLongInfo</code> (1), <code>skipUnchecked</code> (0), <code>wmaThreshold</code> (400) and <code>dataUpload</code> (0)</td>
+<td>Names of settings beyond the two this app uses.</td>
+</tr>
+<tr>
+<td>Setup state</td>
+<td><code>GetInitialSetupComplete</code> says Complete, yet <code>GetRequiredSetupSteps</code> still lists Language, Region, TimeZone and TermsOfService</td>
+<td>A quirk of this unit's stored state.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-this-still-cannot-settle">What this still cannot settle</h3>
+<p>One unit cannot show how the models differ. Still open, and needing readings
+from other units: the ROM size of the M500, M1000, M1001, R1000 and M400; how an
+M1001 differs from an M1000; the identity of the M400PX; built-in Wi-Fi on the
+M1001; WPA support by version; and power supplies, dimensions and weights. The
+Diagnostics page's shareable copy is meant for owners of those models to
+send in.</p>
+<h2 id="what-the-supplied-firmware-reveals">What the supplied firmware reveals</h2>
+<p>This is static analysis of the supplied <code>update.rok</code>, SHA-256
+<code>f6eefe6515a07751390785eb4b4e2725558af78d751da4e18a93d8715a03ab51</code>;
+its decoded main image identifies software version 3.0.44. The image is
+shared across hardware paths. A string, resource or inferred branch is not
+proof that a particular physical device has a feature or can safely install
+this update.</p>
+<table>
+<thead>
+<tr>
+<th>Firmware evidence</th>
+<th>Observation</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../firmware/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt">Model-name strings</a></td>
+<td><code>M500</code>, <code>M1000</code>, <code>M1001</code>, <code>M2000</code>, <code>R1000</code>, <code>M400</code> and <code>MR100</code>; the <code>S100</code> key maps to <code>R1000</code>, <code>TINY</code> to <code>M400</code>, and <code>MIURO</code> to <code>MR100</code></td>
+<td>Internal keys are not necessarily retail model numbers. <code>M400PX</code> is not present as a model-name value, so the exact M400/M400PX relationship remains unverified.</td>
+</tr>
+<tr>
+<td><a href="../firmware/rom-map/resources/IDR_DEMO_SCRIPT.txt">Demo script</a></td>
+<td>Active sections group <code>M500</code>/<code>M2000</code>, <code>M1000</code>/<code>M1001</code>/<code>M1001-A</code>, and <code>R1000</code>; a comment lists <code>M1000-A</code></td>
+<td><code>M1000-A</code> in the comment and <code>M1001-A</code> in the section differ. Their meaning, whether either is a shipping revision, and whether the discrepancy is a typo are unknown.</td>
+</tr>
+<tr>
+<td><a href="../firmware/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt">Product-name strings</a></td>
+<td>Names include SoundBridge, SoundBridge Radio, <code>miuro</code>, <code>M-bridge</code>, and <code>Wi-Fi Media Module</code>; an Evesham byline mentions Roku</td>
+<td>These are product or OEM clues, not proof that MR100, M-bridge or WMM is a marketed SoundBridge model or a hardware equivalent.</td>
+</tr>
+<tr>
+<td><a href="../firmware/html/MAIN-IMAGE.html#candidate-model-selection">Candidate model-selection trace</a></td>
+<td>An exploratory trace associates hardware profiles with <code>M400</code>, <code>M500</code>, <code>M1000</code>, <code>M1001</code>, <code>M2000</code> and <code>R1000</code> labels</td>
+<td>The trace relies on inferred addresses and is not hardware-verified; it does not establish update acceptance or compatibility.</td>
+</tr>
+<tr>
+<td><a href="../firmware/html/NETWORK-AND-WIFI.html">Network findings</a></td>
+<td>Wi-Fi hardware-family names and WPA/WPA2-related strings are present</td>
+<td>No model-to-chip mapping or working WPA/WPA2 support on a particular model follows from the strings alone.</td>
+</tr>
+<tr>
+<td><a href="../firmware/html/LANGUAGES-AND-FONTS.html">Languages and fonts</a></td>
+<td>Eleven language codes and multiple fonts are embedded</td>
+<td>A shared resource does not mean every model exposes every language. Roku's <a href="https://web.archive.org/web/20090127044553/http://roku.com/products_compare.php">2009 comparison</a> lists Japanese and Chinese UI support for R1000, not M1001.</td>
+</tr>
+</tbody>
+</table>
+<p>Roku's 2009 comparison lists WPA for M1001 and R1000, whereas the
+<a href="m1001-userguide-v2.5.pdf#page=29">v2.5 guide</a> says that version did not
+support WPA. These are version-specific historical statements, not evidence
+of WPA2 support or a minimum upgrade version. <a href="https://en.wikipedia.org/w/index.php?title=SoundBridge&amp;oldid=1340052740#WPA_support">Wikipedia</a>
+and the <a href="http://www.tl-it.de/media/pages/soundbridge.php?lang=e">TL-IT overview</a>
+report WPA in version 2.7 for later models; the exact version and support
+for specific Pinnacle units have not been independently verified here.</p>
+<p>The checks on this update are structural, not an authenticity or safety
+guarantee. <strong>Do not flash an image merely because it contains a model name.</strong>
+See <a href="../firmware/html/README.html">firmware extraction findings</a> for
+the image identity, inspection limits and links to further analysis.</p>
+<h2 id="detailed-comparison-original-roku-players">Detailed comparison: original Roku players</h2>
+<p>The following existing notes use the <a href="all_v2.1.pdf">software v2.1 guide</a>,
+covering M500, M1000 and M2000, and the <a href="m1001-userguide-v2.5.pdf">v2.5 guide</a>,
+which describes the M1001 under the name M1000.</p>
+<h2 id="differences">Differences</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>M500</th>
+<th>M1000</th>
+<th>M1001</th>
+<th>M2000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Display</td>
+<td>40 x 2 character LCD</td>
+<td>280 x 16 pixel VFD</td>
+<td>280 x 16 pixel VFD (same as M1000)</td>
+<td>512 x 32 pixel VFD</td>
+</tr>
+<tr>
+<td>Display type</td>
+<td>Text only</td>
+<td>Graphical</td>
+<td>Graphical</td>
+<td>Graphical</td>
+</tr>
+<tr>
+<td>Lines of text</td>
+<td>2 (fixed)</td>
+<td>1 or 2</td>
+<td>1 or 2</td>
+<td>1, 2 or 4</td>
+</tr>
+<tr>
+<td>Bright button, left/right</td>
+<td>Brightness</td>
+<td>Brightness</td>
+<td>Brightness</td>
+<td>Brightness</td>
+</tr>
+<tr>
+<td>Bright button, up/down</td>
+<td>Contrast</td>
+<td>Text size</td>
+<td>Text size</td>
+<td>Text size</td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>CompactFlash card (separate)</td>
+<td>CompactFlash card (separate)</td>
+<td>Built in, no card (v2.5 guide)</td>
+<td>CompactFlash card (separate)</td>
+</tr>
+<tr>
+<td>Connector position</td>
+<td>Under the side end caps</td>
+<td>Under the side end caps</td>
+<td>Rear of the unit (v2.5 guide)</td>
+<td>Under the side end caps</td>
+</tr>
+<tr>
+<td>Dimensions</td>
+<td>10" wide x 2.37" diameter</td>
+<td>10" x 2.37"</td>
+<td>10" x 2.37"</td>
+<td>17" x 2.75"</td>
+</tr>
+<tr>
+<td>Weight</td>
+<td>1.5 lb</td>
+<td>1.5 lb</td>
+<td>1.5 lb</td>
+<td>2.75 lb</td>
+</tr>
+<tr>
+<td>Power supply output</td>
+<td>9 V, 1.3 A</td>
+<td>9 V, 1.3 A</td>
+<td>5 V, 1.5 A</td>
+<td>24 V, 0.75 A</td>
+</tr>
+</tbody>
+</table>
+<p>The M1001 display and connector details come from the v2.5 guide; dimensions,
+weight and power output come from <a href="https://web.archive.org/web/20090122192349/http://www.roku.com/products_soundbridge_specs.php">Roku's later specifications</a>.
+Check the label on a specific unit and its power adapter before connecting it.</p>
+<h2 id="the-same-on-the-m500-m1000-and-m2000-from-the-guide">The same on the M500, M1000 and M2000 (from the guide)</h2>
+<ul>
+<li>10 Mbps wired Ethernet (RJ45) under the left end cap. (On the M1001 the Ethernet jack is on the right side of the rear of the unit and the audio connectors are on the back left.)</li>
+<li>CompactFlash slot for a Wi-Fi card (802.11b). (The M1001 has Wi-Fi built in instead: the v2.5 guide says no additional hardware is needed.) The v2.1 guide says the card is included with most models and may be sold separately.</li>
+<li>Removable end caps. The right one covers the audio and power connectors.</li>
+<li>Remote control, and the same supported audio formats and sample rates.</li>
+<li>Mains input 100-240 V, 50/60 Hz.</li>
+</ul>
+<h2 id="audio-outputs">Audio outputs</h2>
+<p>The guide lists these together under "Audio Output" and does not say which model has which: analog left/right, digital S/PDIF coax and digital TOSlink optical. The right end cap listing shows analog stereo, optical digital and coax digital connectors.</p>
+<h2 id="what-this-means-for-this-app">What this means for this app</h2>
+<ul>
+<li>The M500 has a text-only display, so the app's custom drawing (screens, icons, bars, images, sprites) cannot work on it. The app treats any model reported as text-only this way.</li>
+<li>The M1000 (and M1001) display is 280 x 16 and the M2000 is 512 x 32, so screens designed for the M2000 need a smaller layout on the others.</li>
+</ul>
+<h2 id="m1001-from-the-v25-guide">M1001 (from the v2.5 guide)</h2>
+<p>The M1001 guide calls the unit "M1000", so the name alone cannot tell the two apart. What the guide shows:</p>
+<ul>
+<li>Wi-Fi is built into the unit, so there is no separate CompactFlash Wi-Fi card. The guide has no card slot and says no extra hardware is needed for wireless.</li>
+<li>The connectors are on the rear, not under the end caps at the sides. Ethernet is on the right side of the rear. Audio (analog, optical, coax) and the AC adapter are on the back left. There are no removable end caps in the guide.</li>
+<li>The display, the 1 or 2 line limit and the text size control are the same as the M1000. For this app, treat them as the same model: 280 x 16 pixels.</li>
+</ul>
+<h2 id="not-in-the-guide">Not in the guide</h2>
+<ul>
+<li>Dimensions, weight and power supply for the M1001 are not given in the v2.5 guide; Roku's later specifications are cited above.</li>
+<li>Anything added after software v2.1, such as WEP-only Wi-Fi security notes and the built-in web page described in the v2.5 guide.</li>
+</ul>
+<h2 id="fonts-and-text-size">Fonts and text size</h2>
+<p>None of the guides name a typeface, or give a font height in pixels, or say what the default font size is. What they do say:</p>
+<ul>
+<li><strong>Text size control:</strong> only the M1000 and M2000 can change it, with the Bright button. The v2.0 guide uses left/right for this. The v2.1 and later guides use up/down. The M500 has contrast instead.</li>
+<li><strong>Lines on screen:</strong> the size choice sets how many lines show at once. The M2000 can show 1, 2 or 4 lines. The M1000 can show 1 or 2. The M500 always shows 2 lines of 40 characters.</li>
+<li><strong>Largest size:</strong> the guides say that with the largest font size, the main menu shows one line at a time (M1000 and M2000).</li>
+<li><strong>Long text:</strong> if artist and album text is too long for the display, it may be shortened or shown one line at a time.</li>
+<li><strong>Standby clock:</strong> in standby (v2.5 guide, M1000), up/down changes the clock between large or small fonts, time only, or time and date. These settings apply only to the standby clock.</li>
+<li><strong>Derived, not from the guides:</strong> with four lines on the M2000 (512 x 32), each line is 8 pixels high. Two lines are 16 pixels each, one line is 32. The M1000 (280 x 16) fits two 8 pixel lines or one 16 pixel line. The app's layouts use these sizes.</li>
+</ul>
+<h2 id="behaviours-v20-and-v21-guides">Behaviours (v2.0 and v2.1 guides)</h2>
+<ul>
+<li><strong>Standby and the music server:</strong> pressing Standby logs the unit out of the music server. Unplugging it without Standby five times can lock you out of iTunes, which allows at most five connections. This matches the "AlreadyConnected" problem seen in this app.</li>
+<li><strong>Safe Mode:</strong> entered automatically if the software is corrupted, or by powering on while holding any remote button. "Safe Mode" shows on the right of the display. The menu offers only software update, network setup and factory defaults.</li>
+<li><strong>Factory reset:</strong> Menu, "Change Library or Configuration", System Configuration, "Reset to Factory Defaults".</li>
+<li><strong>Settings menu:</strong> visualizer settings, "return to Now Playing when idle", "scroll long info in Now Playing", "display composer for classical works", and "skip items unchecked in iTunes".</li>
+<li><strong>Command line:</strong> the early software had a telnet command line on port 4444 (type ? for commands). This app uses port 5555, which belongs to a later interface.</li>
+<li><strong>Wi-Fi:</strong> the CompactFlash card goes in the left side. Use Wi-Fi or Ethernet, never both at once. Up to five SoundBridges can share one iTunes library.</li>
+</ul>
+<h2 id="differences-between-the-guide-versions">Differences between the guide versions</h2>
+<ul>
+<li><strong>Bright button:</strong> v2.0 uses up/down for brightness and left/right for contrast or text size. v2.1 swaps these: left/right for brightness, up/down for contrast or text size.</li>
+<li><strong>Audio formats:</strong> v2.1 adds Rhapsody, WMA Lossless (through Windows Media Connect) and LPCM.</li>
+<li><strong>Power supply:</strong> v2.0 lists one 9 V, 1.3 A supply for all models. v2.1 lists 24 V, 0.75 A for the M2000. v2.0 may simply not list it.</li>
+<li><strong>Models covered:</strong> v2.0 covers the M1000 and M2000. v2.1 adds the M500. The v2.5 guide is the M1001's, and it labels the unit M1000.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<h3 id="roku-manuals-and-archived-manufacturer-pages">Roku manuals and archived manufacturer pages</h3>
+<ul>
+<li><a href="roku m1000-2000-v2.0.pdf">SoundBridge user guide, software v2.0</a> — M1000 and M2000.</li>
+<li><a href="all_v2.1.pdf">SoundBridge user guide, software v2.1</a> — M500, M1000 and M2000.</li>
+<li><a href="m1001-userguide-v2.5.pdf">SoundBridge user guide, software v2.5</a> — revised design described as M1000; <a href="m1001-userguide-v2.5.pdf#page=25">language setup</a> and <a href="m1001-userguide-v2.5.pdf#page=29">Wi-Fi security</a>.</li>
+<li><a href="https://web.archive.org/web/20090621020302/http://soundbridge.roku.com/soundbridge/faq.php">Roku SoundBridge FAQ</a> — original M1000 and revised M1001 identification.</li>
+<li><a href="https://web.archive.org/web/20061020070919/http://www.rokulabs.com/products_compare.php">Roku product comparison, 2006</a> — R1000, M1001 and M500.</li>
+<li><a href="https://web.archive.org/web/20090127044553/http://roku.com/products_compare.php">Roku product comparison, 2009</a> — R1000 and M1001.</li>
+<li><a href="https://web.archive.org/web/20080102123722/http://www.rokulabs.com/products_soundbridge_specs.php">Roku SoundBridge specifications, 2008</a> — M500 and M1001 processor and hardware details.</li>
+<li><a href="https://web.archive.org/web/20090122192349/http://www.roku.com/products_soundbridge_specs.php">Roku SoundBridge specifications, 2009</a> — later SoundBridge dimensions, power and networking.</li>
+<li><a href="https://web.archive.org/web/20090206103349/http://roku.com/products_soundbridgeradio_specs.php">Roku SoundBridge Radio specifications, 2009</a> — R1000.</li>
+</ul>
+<h3 id="independent-and-secondary-sources">Independent and secondary sources</h3>
+<ul>
+<li><a href="https://www.cnet.com/reviews/roku-soundbridge-review/">CNET: Roku SoundBridge review</a> — review of the M1001 and comparison with the original M1000.</li>
+<li><a href="https://www.newegg.com/roku-m2000/p/N82E16882112003">Newegg: Roku M2000 listing</a> — retailer specifications and listed package contents.</li>
+<li><a href="https://uk.pcmag.com/media-hubs-receivers/7467/roku-soundbridge-m500">PCMag: Roku SoundBridge M500 review</a> — M500 display, connections and reviewed package.</li>
+<li><a href="https://uk.pcmag.com/media-hubs-receivers/27623/roku-soundbridge-m1000">PCMag: Roku SoundBridge M1000 review</a> — original M1000 and M2000 displays and connectors.</li>
+<li><a href="https://www.stereophile.com/content/roku-soundbridge-m1001-network-music-player-specifications">Stereophile: Roku SoundBridge M1001 specifications, 2007</a> — processor, RAM, audio connections and supported formats for a reviewed M1001.</li>
+<li><a href="https://www.techradar.com/reviews/audio-visual/hi-fi-and-audio/audio-systems/pinnacle-soundbridge-homemusic-272388/review">TechRadar: Pinnacle SoundBridge HomeMusic review, 2008</a> — HomeMusic review and comparison with Pinnacle M1001.</li>
+<li><a href="http://www.tl-it.de/media/pages/soundbridge.php?lang=e">TL-IT: About the Roku/Pinnacle SoundBridge</a> — owner's overview of models and reported generation differences; flash capacities are not specified.</li>
+<li><a href="https://en.wikipedia.org/w/index.php?title=SoundBridge&amp;oldid=1340052740#Models">Wikipedia: SoundBridge model list</a> — leads on Pinnacle variants; not independently verified manufacturer specifications.</li>
+</ul>
+<h3 id="local-device-and-firmware-evidence">Local device and firmware evidence</h3>
+<ul>
+<li><a href="Firmware_Notes.html#what-the-unit-reports">M2000 firmware and upgrade notes</a> — device-reported ROM sizes and recorded update tests.</li>
+<li><a href="#what-a-connected-m2000-reports">What a connected M2000 reports</a> — readings from this app's Diagnostics page, one unit, 16 December 2026.</li>
+<li><a href="../firmware/html/README.html">Firmware extraction overview</a> — supplied image identity and inspection limitations.</li>
+<li><a href="../firmware/rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt">Decoded interface strings</a> and <a href="../firmware/rom-map/resources/IDR_DEMO_SCRIPT.txt">demo script</a> — embedded names, languages and demo selectors.</li>
+<li><a href="../firmware/html/MAIN-IMAGE.html#candidate-model-selection">Main-image findings</a> — exploratory model-selection trace.</li>
+<li><a href="../firmware/bf533_hwr_Rev3.4.pdf">Analog Devices BF531/BF532/BF533 hardware reference, revision 3.4</a> — processor-family documentation, not a model-to-chip identification.</li>
+<li><a href="../firmware/html/LOADER-IMAGE.html#processor-clue">Loader findings: processor clue</a> — BF531 diagnostic and its static-trace limitations.</li>
+<li><a href="../firmware/html/UPDATER-FINDINGS.html#update-size-limit">Updater findings</a> and <a href="../firmware/updater-disassembly.txt">updater disassembly</a> — conditional size calculation and flash-geometry clues.</li>
+<li><a href="../firmware/html/NETWORK-AND-WIFI.html">Network and Wi-Fi findings</a> — wireless-related strings and their limitations.</li>
+<li><a href="../firmware/html/LANGUAGES-AND-FONTS.html">Languages and fonts</a> — extracted language and font resources.</li>
+<li><a href="Roku-RCP-commands.html#device-language-and-settings">Roku Control Protocol commands</a> — recorded <code>ListLanguages</code> command.</li>
+</ul>
+</main>
+</body>
+</html>

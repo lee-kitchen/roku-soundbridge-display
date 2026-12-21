@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Languages, text and fonts</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>LANGUAGES-AND-FONTS.html</span></div>
+<main>
+<h1 id="languages-text-and-fonts">Languages, text and fonts</h1>
+<p>These are static observations from the extracted resources. Their presence
+does not guarantee that every model exposes every language or renders every
+character correctly.</p>
+<h2 id="user-interface-text">User-interface text</h2>
+<p>The decoded <a href="../rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt">SoundBridge strings</a>
+resource is 392,362 bytes of UTF-8 with a byte-order mark and CRLF line
+endings. It contains 764 named message entries, each with a value for 11
+language codes. Some values span multiple quoted lines.
+The <a href="../rom-map/index.html#interface-strings">ROM map message browser</a> lists
+every key and language value and supports searching across all languages.</p>
+<p>The firmware's own current-language labels identify the codes as:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Language</th>
+<th style="text-align: right;">Values differing from English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eng</code></td>
+<td>English</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><code>ger</code></td>
+<td>German</td>
+<td style="text-align: right;">707</td>
+</tr>
+<tr>
+<td><code>spa</code></td>
+<td>Spanish</td>
+<td style="text-align: right;">707</td>
+</tr>
+<tr>
+<td><code>fre</code></td>
+<td>French</td>
+<td style="text-align: right;">702</td>
+</tr>
+<tr>
+<td><code>que</code></td>
+<td>Canadian French</td>
+<td style="text-align: right;">700</td>
+</tr>
+<tr>
+<td><code>ita</code></td>
+<td>Italian</td>
+<td style="text-align: right;">682</td>
+</tr>
+<tr>
+<td><code>dut</code></td>
+<td>Dutch</td>
+<td style="text-align: right;">691</td>
+</tr>
+<tr>
+<td><code>swe</code></td>
+<td>Swedish</td>
+<td style="text-align: right;">704</td>
+</tr>
+<tr>
+<td><code>jpn</code></td>
+<td>Japanese</td>
+<td style="text-align: right;">699</td>
+</tr>
+<tr>
+<td><code>cht</code></td>
+<td>Traditional Chinese</td>
+<td style="text-align: right;">724</td>
+</tr>
+<tr>
+<td><code>chs</code></td>
+<td>Simplified Chinese</td>
+<td style="text-align: right;">721</td>
+</tr>
+</tbody>
+</table>
+<p>The final column compares the stored text with the English value after
+joining quoted continuation lines. It is not a translation-quality score:
+identical values may be appropriate, and different values may still be
+incomplete. Each language also has three empty values, which may be
+intentional.</p>
+<p>Message keys and their associated text cover areas such as playback, browsing,
+radio, network setup, device settings, software updates, error messages and
+the web interface. Some values contain formatting placeholders such as <code>%s</code>,
+<code>%d</code> and <code>$product</code>, as well as escaped quotes and multiline text.</p>
+<p>If these strings are edited later, preserve the original encoding, line
+endings, syntax and placeholders. The parser's full rules and firmware
+validation behavior have not been independently established; changing a
+decoded text file alone does <strong>not</strong> rebuild the update.</p>
+<h2 id="demo-mode-script">Demo-mode script</h2>
+<p>The separate <a href="../rom-map/resources/IDR_DEMO_SCRIPT.txt">demo script</a> is 6,755
+bytes of UTF-8 text. It contains settings and commands for demo-mode text,
+visualizations, playback displays, volume and timeouts. Its comments
+reference M500, M1000, M1000-A, M1001, M2000 and R1000 designators; this is
+not proof that this firmware is suitable for all of them. The
+<a href="../rom-map/index.html#demo-script">ROM map demo browser</a> displays every line
+and supports line-based searching.</p>
+<h3 id="candidate-external-script-and-fallback">Candidate external script and fallback</h3>
+<p>Exploratory main-image disassembly suggests that demo mode can try an
+external file before using the embedded script. Addresses here are inferred
+from the candidate records, not confirmed runtime addresses:</p>
+<ol>
+<li>The demo initialization path at <code>0x0006F3F8</code> calls <code>0x0006E318</code>, which
+   calls the stream initializer at <code>0x0006E178</code>.</li>
+<li>When a path-like value is available, <code>0x0006E254–0x0006E2AA</code> takes its
+   prefix through the first <code>/</code> and appends <code>demo-script.txt</code> (decoded
+   <code>main.bin</code> offset <code>0x23905A</code>). It constructs a stream and passes the
+   resulting path to a virtual method. The method resolved from the
+   candidate table at <code>0x002288A8</code> reaches the filesystem helper
+   <code>0x00083C34</code>; a nonnegative result takes the success branch.</li>
+<li>If this path does not yield a stream, the initializer looks up the
+   embedded resource <code>IDR_DEMO_SCRIPT</code> (decoded offset <code>0x23906A</code>) at
+   <code>0x0006E206–0x0006E252</code> and wraps its data in a different stream.
+   The reader at <code>0x0006E318</code> then consumes lines and skips lines starting
+   with <code>#</code>.</li>
+</ol>
+<h3 id="library-selection-and-activation-clues">Library selection and activation clues</h3>
+<p>The candidate discovery routine at <code>0x0006D320</code> initializes a cached
+selection. On the ordinary library-search branch it attempts to open
+<code>cf:/rokudemo.lib</code>, then <code>sd:/rokudemo.lib</code> if the first open fails; an
+additional condition can allow a final <code>nand:/rokudemo.lib</code> check. A
+successful open selects the corresponding <code>cf:/</code>, <code>sd:/</code> or <code>nand:/</code>
+prefix. This initial check does not itself establish that the library
+contents are valid. Once the discovery flag is set, later calls return
+without repeating this search; the flag's complete lifecycle is unverified.
+The branch controlling the NAND check refers to <code>SB_SETTINGS</code> and
+<code>SB_SETUP_COMPLETE</code>, among other checks; their full meaning here is unknown.</p>
+<p>The relationship to the script is more direct than a nearby string:
+<code>0x0006DA22</code> passes the selected prefix to a manager lookup. The candidate
+lookup at <code>0x0015DB54</code> searches for a matching type-4 entry and copies its
+identifier into the demo object's path handle. At <code>0x0006E1CC</code>,
+<code>0x000F5F92</code> uses that handle to recover the entry's name before the script
+path is constructed. If the matching name is <code>cf:/</code>, <code>sd:/</code> or <code>nand:/</code>,
+the resulting candidate path is respectively <code>cf:/demo-script.txt</code>,
+<code>sd:/demo-script.txt</code> or <code>nand:/demo-script.txt</code>.</p>
+<p>The lookup depends on a matching registered entry, not simply the script
+filename. With no selected prefix, <code>0x0006DA22</code> does not populate that handle.
+Thus, on this traced initialization path, the script alone is not shown to
+select its own volume or enable demo mode. This is not a proof that no
+other code path can do so. The discovery routine also checks settings and a
+separate SD-card update-related pair; their complete effects remain unclear.</p>
+<p>The Boolean helper at <code>0x0006DA00</code> returns whether the cached prefix is
+nonzero, and is used by other code, including a branch at <code>0x00052604</code> that
+also requires the manager lookup to succeed. This links discovery to a
+demo-related decision, but does not establish a complete power-on-to-demo
+sequence or a supported user procedure. The selected volume, timing, media
+support, file validation, and behavior on an actual device remain untested.</p>
+<p>The same discovery routine also checks <code>sd:/demojuicer.bin</code> and an
+authorization-named file; nearby strings refer to an internal NAND update.
+Their full effects have not been established. <strong>Do not create or use those
+files to test the script.</strong> No device or firmware was modified.</p>
+<h2 id="font-resources">Font resources</h2>
+<p>There are 18 decoded resources with font-related names. Sixteen fit a
+candidate monochrome bitmap-font layout. Interpreting their stored character
+ranges as Unicode and the pixel data as vertical columns produces recognizable
+Latin, Greek, Cyrillic, Japanese and Chinese glyphs. The
+<a href="../rom-map/index.html#font-resources">ROM map</a> shows a few examples from each
+of these fonts. This is strong evidence for the interpretation, but device
+rendering, spacing, colors and the meanings of all header fields remain
+unverified.</p>
+<p>The candidate layout, with offsets relative to the <strong>decoded resource</strong>, is:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Offset</th>
+<th>Observed interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0x00</code></td>
+<td>Width for the two fixed-width resources; other values are not fully understood.</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0x01</code></td>
+<td>Candidate bitmap height in bits: 8, 16 or 32 in the resources examined.</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0x04</code>, <code>0x08</code></td>
+<td>Little-endian 32-bit first and last character values, inclusive.</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0x0E</code></td>
+<td>Little-endian 16-bit index count: zero for the two fixed-width fonts, otherwise the size of the character range.</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0x10</code></td>
+<td>Font-name-like ASCII text within the following 32 bytes; bytes after its terminator are not consistently padding.</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0x34</code></td>
+<td>Little-endian 32-bit multiplier applied to indexed offsets.</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0x38</code></td>
+<td>For indexed fonts, one little-endian 16-bit cumulative end offset per character, followed by pixel data. For fixed-width fonts, pixel data begins here.</td>
+</tr>
+</tbody>
+</table>
+<p>For indexed fonts, subtract the preceding end offset (or zero for the first
+character), then multiply by the <code>0x34</code> value to obtain the glyph width in
+columns. Each column has <code>ceil(height / 8)</code> bytes, with the most significant
+bit at the top. Equal consecutive offsets yield an empty glyph. The final
+offset, multiplier and column size account exactly for the remaining resource
+bytes in all 14 indexed candidates. The two fixed-width resources likewise
+fit their range, width and data length exactly.</p>
+<p>For example, <code>ID_FONT_FIXED_8</code> covers <code>U+0020</code> through <code>U+00FF</code> using
+six-byte glyphs. Its candidate <code>A</code> starts at decoded-resource offset
+<code>0xFE</code> and the bytes <code>7e 88 88 88 7e 00</code> render as a recognizable A.
+<code>ID_FONT_CJK_16</code> covers <code>U+4E00</code> through <code>U+9FFF</code>; its candidate <code>中</code> starts
+at decoded-resource offset <code>0xA838</code> and renders as that character. These
+are offsets in individual decompressed resources, <strong>not</strong> positions in
+<code>update.rok</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Resource names</th>
+<th style="text-align: right;">Decoded bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ID_FONT_ZURICH_16</code></td>
+<td style="text-align: right;">3,606</td>
+</tr>
+<tr>
+<td><code>ID_FONT_ZURICH_32</code></td>
+<td style="text-align: right;">13,980</td>
+</tr>
+<tr>
+<td><code>ID_FONT_EXTENTS_ZURICH_32</code></td>
+<td style="text-align: right;">119</td>
+</tr>
+<tr>
+<td><code>ID_FONT_HIRAKATA_16</code></td>
+<td style="text-align: right;">6,936</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CJK_16</code></td>
+<td style="text-align: right;">431,064</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CHT_14</code></td>
+<td style="text-align: right;">399,248</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CHS_14</code></td>
+<td style="text-align: right;">239,348</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CJK_COMPAT_16</code></td>
+<td style="text-align: right;">4,832</td>
+</tr>
+<tr>
+<td><code>ID_FONT_HALFWIDTH_FORMS_16</code></td>
+<td style="text-align: right;">1,192</td>
+</tr>
+<tr>
+<td><code>ID_FONT_GREEK_CYRILLIC_16</code></td>
+<td style="text-align: right;">4,290</td>
+</tr>
+<tr>
+<td><code>ID_FONT_FIXED_8</code></td>
+<td style="text-align: right;">1,400</td>
+</tr>
+<tr>
+<td><code>ID_FONT_FIXED_GEN_PUNC_8</code></td>
+<td style="text-align: right;">646</td>
+</tr>
+<tr>
+<td><code>ID_FONT_FIXED_16</code></td>
+<td style="text-align: right;">3,640</td>
+</tr>
+<tr>
+<td><code>ID_FONT_ZURICH_GEN_PUNC_16</code></td>
+<td style="text-align: right;">1,086</td>
+</tr>
+<tr>
+<td><code>ID_FONT_ZURICH_GEN_PUNC_32</code></td>
+<td style="text-align: right;">3,156</td>
+</tr>
+<tr>
+<td><code>ID_FONT_HANFORD_LCD_BITMAP</code></td>
+<td style="text-align: right;">608</td>
+</tr>
+<tr>
+<td><code>ID_FONT_ZURICH_LITE_16</code></td>
+<td style="text-align: right;">3,278</td>
+</tr>
+<tr>
+<td><code>ID_FONT_MS_SANS_SERIF_16</code></td>
+<td style="text-align: right;">3,226</td>
+</tr>
+</tbody>
+</table>
+<p>The formats of <code>ID_FONT_EXTENTS_ZURICH_32</code> and
+<code>ID_FONT_HANFORD_LCD_BITMAP</code> remain unidentified. These resources have not
+been converted into standard installable desktop fonts. Editing a decoded
+font does not rebuild the update and has not been tested on hardware.</p>
+<p><strong>Update 17 December 2026:</strong> both are stored as zlib stored blocks (11 bytes of
+overhead, no compression) with near-random contents, so they were packed or
+encrypted before the image was built. Standard decompressors and short XOR keys
+do not open them. See <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 4.</p>
+<h2 id="display-images">Display images</h2>
+<p>The update also contains 105 bitmap-named resources. The map shows inferred
+previews for 104, including playback and navigation icons and splash images.
+The remaining animation-named resource has not yet been decoded.
+It is one of the five packed resources described in
+<a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 4.</p>
+<p>For all 104 previews, a candidate four-byte header contains a little-endian
+16-bit width and a little-endian 16-bit number of bytes per column. The
+remaining data fits that column size times the width rounded up to a multiple
+of eight; all extra padded-column bytes are zero in these resources. Bits
+are displayed most-significant first, as in the font previews. For example,
+<code>ID_BITMAP_SMALL_PLAY</code> has width 16, two bytes per column and 32 pixel-data
+bytes. These observations support the visual previews, but do not establish
+their display colors or orientation on physical hardware.</p>
+</main>
+</body>
+</html>

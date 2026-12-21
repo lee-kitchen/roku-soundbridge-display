@@ -38,6 +38,7 @@ section:first-of-type{border-top:0;margin-top:22px}
 .tag.c{background:rgba(126,224,129,.16);color:var(--good)}
 .tag.i{background:rgba(255,207,107,.16);color:var(--accent2)}
 .tag.x{background:rgba(255,122,138,.16);color:var(--bad)}
+.tag.u{background:rgba(143,180,255,.16);color:#8fb4ff}
 .legendrow{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:10px 0 0}
 .legendrow b{color:var(--text)}
 /* file bar */
@@ -96,6 +97,13 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 td b{color:var(--text)}
 ul{max-width:74ch}
 li{margin:4px 0}
+/* image previews */
+figure{margin:18px 0;max-width:74ch}
+figure img{display:block;max-width:100%;border:1px solid var(--line);border-radius:10px;background:#0e1013;padding:12px}
+figure img.bmp{image-rendering:pixelated}
+figcaption{color:var(--muted);font-size:12.5px;margin-top:7px}
+.logoimg{height:30px;width:auto;display:block;margin:8px 0 2px;image-rendering:auto}
+.imglink{display:inline-flex;align-items:center;gap:6px;font-size:13px}
 .foot{margin-top:50px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13px}
 @media(max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px 70px}}
 </style>
@@ -103,6 +111,7 @@ li{margin:4px 0}
 <body>
 <div class="wrap">
 <nav id="toc">
+  <a href="../index.html" style="display:block;color:var(--muted);text-decoration:none;font-size:12px;margin:0 0 12px 10px">&larr; Documentation home</a>
   <p class="brand">SoundBridge Firmware</p>
   <p class="ver">update.rok · version 3.0.44 · explained</p>
   <div class="grp">Start here</div>
@@ -112,6 +121,18 @@ li{margin:4px 0}
   <a href="#boot">How it boots</a>
   <a href="#decide">What it decides to show</a>
   <a href="#update">How an update is installed</a>
+  <div class="grp">On the device</div>
+  <a href="#ui">The on-screen interface</a>
+  <a href="#nowplaying">Now Playing &amp; display</a>
+  <a href="#visualizers">Visualizers</a>
+  <a href="#settings">Settings &amp; Song Info</a>
+  <div class="grp">Talking to the device</div>
+  <a href="#shell">The hidden shell</a>
+  <a href="#rcp">RCP control</a>
+  <a href="#web">Built-in web server</a>
+  <div class="grp">Servers &amp; services</div>
+  <a href="#servers">Music servers</a>
+  <a href="#slimupgrade">The Software Update screen</a>
   <div class="grp">Reference</div>
   <a href="#resources">The 137 resources</a>
   <a href="#fonts">Fonts &amp; the display</a>
@@ -121,14 +142,16 @@ li{margin:4px 0}
   <a href="#drm">Copy protection</a>
   <a href="#known">Known &amp; unknown</a>
   <a href="#m2000">The M2000 question</a>
+  <div class="grp">Notes</div>
+  <a href="#notes">Source notes index</a>
 </nav>
 
 <main>
 <h1>How the SoundBridge firmware works</h1>
-<p class="lede">A plain-language tour of <span class="mono">update.rok</span> version 3.0.44 &mdash; the single file that holds everything a Roku SoundBridge needs to run. It covers what the file contains, how the device boots from it, how it decides what to put on screen, and how a software update is installed. Everything here was read from the file itself; nothing was run on a unit.</p>
+<p class="lede">A plain-language tour of <span class="mono">update.rok</span> version 3.0.44 &mdash; the single file that holds everything a Roku SoundBridge needs to run. It covers what the file contains, how the device boots from it, how it decides what to put on screen, and how a software update is installed, and how the device behaves once it is running. Most of this was read from the file itself; a handful of runtime behaviours were checked on a real M2000 and are marked <span class="tag u">on the unit</span>.</p>
 
 <div class="note">
-This page is a companion to the detailed notes in the same folder (for example <span class="mono">MAIN-DISASSEMBLY.md</span>, <span class="mono">UPDATER-FINDINGS.md</span> and <span class="mono">LOADER-IMAGE.md</span>) and to the storage map <a href="Firmware_Map.html">Firmware_Map.html</a>. Where a finding is proven from the code it is marked <span class="tag c">confirmed</span>; where it is a reasoned deduction it is marked <span class="tag i">inferred</span>.
+This page is the <b>master viewer</b> over the detailed notes in this folder: the Markdown files are the source of truth, and every section here links to the note it draws on (for example <a href="html/MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, <a href="html/Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets.md</a> and <a href="html/Firmware_Display_Layouts.html">Firmware_Display_Layouts.md</a>), plus the storage map <a href="Firmware_Map.html">Firmware_Map.html</a>. Where a finding is proven from the code it is marked <span class="tag c">confirmed</span>; where it is a reasoned deduction it is marked <span class="tag i">inferred</span>; where it was observed on a real M2000 it is marked <span class="tag u">on the unit</span>.
 </div>
 
 <section id="intro">
@@ -201,15 +224,118 @@ This page is a companion to the detailed notes in the same folder (for example <
 <div class="note warn"><b>Only two things are really checked before the flash is erased:</b> the file is not too big (at most 1,900,544 bytes) and its MD5 checksum matches. There is <b>no check of model, hardware, version number or internal structure</b>. The version number carried alongside the file is never compared, and the "a newer upgrade is available" state is never used. This matters for putting a chosen image onto a unit &mdash; the firmware will accept any correctly-sized, correctly-hashed file.</div>
 </section>
 
+<section id="ui">
+<h2>The on-screen interface <span class="tag c">from the code</span></h2>
+<p>Once the firmware is up, everything you see is built from the 764 text strings and the bitmap icons. The <b>home menu</b> is assembled by one routine (<span class="mono">fn_0993c6</span>) from a fixed list of items &mdash; <b>Browse</b>, <b>Search</b>, <b>Presets</b>, <b>Show Now&nbsp;Playing</b> and <b>Settings</b>, plus the context items a music source adds (Select&nbsp;Station, My&nbsp;Favorites, Playlists, Top&nbsp;Stations, Select&nbsp;Track, Song&nbsp;Queue, Select&nbsp;Server). Each item is named by a resource token such as <span class="mono">SR_IT_NOW_PLAYING</span>, so the same menu appears in all eleven languages.</p>
+<p>List screens (artists, albums, songs) are drawn by shared code at <span class="mono">0x39a50</span> and <span class="mono">0xd6cfc</span>. They <b>measure their own font and pick a matching icon set</b> (small, large or huge), which is why changing Text&nbsp;Size changes the whole look of a list, not just the text. The three building blocks of any screen &mdash; menu, Now&nbsp;Playing and the detail screens &mdash; are covered next. <span class="imglink">Source: <a href="html/Firmware_Display_Layouts.html">Firmware_Display_Layouts.md</a>.</span></p>
+</section>
+
+<section id="nowplaying">
+<h2>Now Playing &amp; display layouts <span class="tag c">from the code</span></h2>
+<p>There is no single &ldquo;layout&rdquo; setting. The Now&nbsp;Playing screen is <b>composed from four independent controls</b>, and it is their combination that gives the different looks &mdash; a full-screen visualizer, a two-line title/artist view, a big one-line title with a progress bar, and so on.</p>
+<table>
+<tr><th>Control</th><th>Menu</th><th>Choices</th><th>What it changes</th><th>Where in the code</th></tr>
+<tr><td><b>Visualization mode</b></td><td>Settings &rarr; Visualizer Settings&hellip;</td><td>No&nbsp;visualization · Partial-screen · Full-screen · <i>Select&nbsp;visualizer&hellip;</i></td><td>Whether a visualizer is shown, and whether track text shares the screen with it <span class="tag c">confirmed</span></td><td><span class="mono">fn_1a0dc6</span>; prefs <span class="mono">SB_IT_VIZ_NAME</span>, <span class="mono">SB_IT_VIZ_BITS</span></td></tr>
+<tr><td><b>Text Size</b><br>(one-line vs two-line)</td><td>Settings &rarr; Display &rarr; Text Size</td><td>Font families 10, 11, 12, 14 (+ 8-px and 32-px under conditions)</td><td>A larger font fills the screen as one line; a smaller one fits two lines, and the icons scale with it <span class="tag c">confirmed</span></td><td><span class="mono">display_settings_text_size_menu</span> (<span class="mono">0x7ce2a</span>); prefs <span class="mono">SB_FONT_ID</span>, <span class="mono">SB_TWO_LINE_FONT_ID</span></td></tr>
+<tr><td><b>Elapsed time</b></td><td>Settings &rarr; Elapsed Time Display Settings&hellip;</td><td>Always show · Hide automatically · Never show</td><td>Shows or hides the elapsed-time / progress line <span class="tag c">confirmed</span></td><td><span class="mono">fn_09977a</span></td></tr>
+<tr><td><b>Scroll long info</b> / <b>Composer</b></td><td>Settings</td><td>On / off</td><td>Long titles scroll instead of truncating; a Composer line is added for classical works <span class="tag c">confirmed</span></td><td><span class="mono">fn_09977a</span></td></tr>
+</table>
+<p>A related control is <b>&ldquo;Return to Now&nbsp;Playing when idle&rdquo;</b> (<span class="mono">SR_IT_SETUP_NP_TIMEOUT</span>), which drops the screen back to Now&nbsp;Playing after a period in the menus. Separately, in <b>Standby mode</b> the device shows a clock whose date/time format is cycled live with the up/down keys (the strings carry a note, <i>&ldquo;the up and down arrows change display formats&rdquo;</i>); those formats are rendered by <span class="mono">fn_180e28</span>/<span class="mono">fn_1811fa</span> from <span class="mono">SR_SM_DATE_FMT</span> and <span class="mono">SR_SM_TIME_FMT</span>.</p>
+<div class="note">The one-line / two-line behaviour is the <b>Text Size</b> font swap, documented in <a href="html/MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a> &sect;1 and <a href="html/Firmware_Image_Format.html">Firmware_Image_Format.md</a>. The visualization mode, elapsed-time and scroll/composer options, and the six visualizers, are documented in full in <a href="html/Firmware_Display_Layouts.html">Firmware_Display_Layouts.md</a>.</div>
+</section>
+
+<section id="visualizers">
+<h2>Visualizers <span class="tag c">from the code</span></h2>
+<p>The firmware carries <b>six</b> visualizers, each its own class with a name/identifier accessor. The Visualizer Settings menu both chooses which one is active (<span class="mono">SB_IT_VIZ_NAME</span>) and sets its framing &mdash; no visualization, partial-screen or full-screen (<span class="mono">SB_IT_VIZ_BITS</span>).</p>
+<table>
+<tr><th>On-screen name</th><th>Resource token</th><th>Accessor</th><th>Address</th></tr>
+<tr><td><b>Clock</b></td><td><span class="mono">SR_VIZ_CLOCK</span></td><td><span class="mono">fn_05b37c</span></td><td><span class="mono">0x05b37c</span></td></tr>
+<tr><td><b>Frequency Analyzer</b> (spectrum)</td><td><span class="mono">SR_VIZ_FREQ</span></td><td><span class="mono">fn_08bcfa</span></td><td><span class="mono">0x08bcfa</span></td></tr>
+<tr><td><b>Horizontal VU-Meter</b></td><td><span class="mono">SR_VIZ_HORIZ_VU</span></td><td><span class="mono">fn_090b88</span></td><td><span class="mono">0x090b88</span></td></tr>
+<tr><td><b>Oscilloscope</b></td><td><span class="mono">SR_VIZ_SCOPE</span></td><td><span class="mono">fn_1596e6</span></td><td><span class="mono">0x1596e6</span></td></tr>
+<tr><td><b>Vertical VU-Meter</b></td><td><span class="mono">SR_VIZ_VERT_VU</span></td><td><span class="mono">fn_19c4f6</span></td><td><span class="mono">0x19c4f6</span></td></tr>
+<tr><td><b>Voice Print</b></td><td><span class="mono">SR_VIZ_VOICEPRINT</span></td><td><span class="mono">fn_1a1428</span></td><td><span class="mono">0x1a1428</span></td></tr>
+</table>
+<p>The RCP command <span class="mono">ListVisualizers</span> returns all six on a live unit <span class="tag u">on the unit</span>, which matches the set above. The visualizer draw code uses the small 8-pixel font (seen around <span class="mono">0x159fa2</span>&ndash;<span class="mono">0x15b958</span>, beside the Oscilloscope). <span class="imglink">Source: <a href="html/Firmware_Display_Layouts.html">Firmware_Display_Layouts.md</a> &sect;3.</span></p>
+</section>
+
+<section id="settings">
+<h2>Settings &amp; the Song Info screen <span class="tag c">from the code</span></h2>
+<p>The <b>Settings</b> menu is built by <span class="mono">fn_09977a</span>. Besides the Visualizer and Elapsed-time submenus above, it offers:</p>
+<ul>
+<li><b>Return to Now Playing when idle</b> · <b>Scroll long info in Now Playing</b> · <b>Display Composer for Classical works</b></li>
+<li><b>Fixed volume output (line level)</b> · <b>Use embedded volume adjustment</b> · <b>Use embedded start &amp; end times</b></li>
+<li><b>Skip items un-checked in iTunes</b> · <b>Pass multichannel audio</b></li>
+</ul>
+<p>The <b>Display</b> settings (<span class="mono">SR_DS_*</span>) hold <b>Brightness</b>, <b>Contrast</b> and <b>Text Size</b>; an ambient light sensor can nudge brightness for a dark or bright room. There is also a scrollable <b>Song Info</b> detail screen, formatted by <span class="mono">fn_16fc30</span>, which lists everything the server reported about the current track.</p>
+<details class="acc"><summary>Song Info fields (<span class="mono">SR_IT_SONG_INFO_*</span>)</summary><div class="accbody">
+<p>Title, Artist, Composer, Album, Year, Duration, Genre, Rating, Track, Disc, Kind, Description, Region, Language, Bitrate (kbps), Sample rate (kHz), Size (bytes/KB/MB), BPM, Volume adjustment, Start &amp; End times, and the source URL. Missing values are simply left out; <i>&ldquo;Failed to load song information.&rdquo;</i> is shown if the lookup fails.</p></div></details>
+<p class="imglink">Source: <a href="html/Firmware_Display_Layouts.html">Firmware_Display_Layouts.md</a> &sect;4&ndash;5.</p>
+</section>
+
+<section id="shell">
+<h2>The hidden shell <span class="tag c">from the code</span> <span class="tag u">on the unit</span></h2>
+<p>The firmware runs a maintenance shell over <b>telnet on port 4444</b> (<span class="mono">TelnetListener</span>), with <b>no password</b> and the prompt <span class="mono">SoundBridge&gt;</span>. The static image registers <b>87 commands</b> (full list in <a href="html/shell-commands.html">disasm/shell-commands.tsv</a>). They range from harmless diagnostics to flash writers:</p>
+<table>
+<tr><th>Group</th><th>Examples</th></tr>
+<tr><td><b>Diagnostics</b></td><td><span class="mono">uptime</span>, <span class="mono">cycles</span>, <span class="mono">romcheck</span>, <span class="mono">light</span>, <span class="mono">jacksense</span>, <span class="mono">audioclocks</span></td></tr>
+<tr><td><b>Audio / tuner</b></td><td><span class="mono">audiosweep</span>, <span class="mono">audiolevel</span>, <span class="mono">tuner</span>, <span class="mono">htplay</span>, <span class="mono">stop</span></td></tr>
+<tr><td><b>Local storage</b></td><td><span class="mono">mediadir</span>, <span class="mono">mediaplay</span>, <span class="mono">mediacopy</span>, <span class="mono">checkcfmemcard</span>, <span class="mono">idnand</span></td></tr>
+<tr><td><b>Network</b></td><td><span class="mono">httpget</span>, <span class="mono">ftpsetup</span>, <span class="mono">phpcap</span>, <span class="mono">phwpa</span></td></tr>
+<tr><td class="mono"><b style="color:var(--bad)">Destructive</b></td><td><span class="mono">flashburn</span>, <span class="mono">flashverify</span>, <span class="mono">flashprotect</span>, <span class="mono">clearsettings</span>, <span class="mono">reboot</span></td></tr>
+</table>
+<p>One command is <b>not</b> in that table because it is registered separately: <span class="mono">irman</span>, which injects remote-control key events. Uniquely, <span class="mono">irman dispatch &lt;key&gt; down</span> / <span class="mono">up</span> can hold a key down &mdash; the mechanism used to pass the &ldquo;hold BRIGHTNESS&rdquo; gate on the Software Update screen (see below) when no physical remote is available <span class="tag u">on the unit</span>. How the shell is enabled is traced in <a href="html/MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a> &sect;5.</p>
+<div class="note warn"><b>The <span class="mono">flash*</span> and <span class="mono">clearsettings</span> commands write or wipe the device.</b> Everything in this project was done with read-only and key-injection commands only; the flash writers were never used on the unit.</div>
+</section>
+
+<section id="rcp">
+<h2>RCP control <span class="tag c">from the code</span></h2>
+<p>The Roku Control Protocol (<b>RCP</b>) is the sanctioned remote-control interface, on <b>TCP port 5555</b>. It is what the companion app in this repo speaks, and it carries a safe, whitelisted command set &mdash; transport control, display queries, visualizer selection (<span class="mono">ListVisualizers</span>, <span class="mono">SetVisualizer</span>), time/date, presets (<span class="mono">SetPreset</span>), and the upgrade commands <span class="mono">CheckSoftwareUpgrade</span> / <span class="mono">ExecuteSoftwareUpgrade</span>. The full command reference is in <a href="../manuals/Roku-RCP-commands.html">Roku-RCP-commands.md</a>.</p>
+<p>One important limit: RCP&rsquo;s <span class="mono">IrDispatchCommand</span> sends a <b>press-and-release</b> only &mdash; it cannot <i>hold</i> a key. That is why the Software Update gate, which needs a held BRIGHTNESS key, can only be driven from the shell&rsquo;s <span class="mono">irman</span> (above), not over RCP.</p>
+</section>
+
+<section id="web">
+<h2>Built-in web server <span class="tag c">from the code</span></h2>
+<p>The unit serves web pages on <b>port 80</b>. Two page sets are present: the configuration/status pages (<span class="mono">Presets.html</span>, <span class="mono">Config.html</span>, <span class="mono">Status.html</span>, with a Now Playing frame) and the UPnP presentation pages (<span class="mono">SoundBridge.html</span>, <span class="mono">SoundBridgeNP.html</span>, <span class="mono">SoundBridgeConfig.html</span>, <span class="mono">SoundBridgePresets.html</span> and their stylesheet/script). The config page exposes the player name, language (with a file upload to replace it), standby/restart options, date &amp; time formats, time zone/NTP server and a bitrate setting.</p>
+<p>Whether the server is on is a setting; <span class="mono">Disabled.html</span> / <span class="mono">DisabledNP.html</span> are the &ldquo;web access turned off&rdquo; replies <span class="tag i">inferred</span>. All pages were turned back into text offline in <span class="mono">webpages/decoded/</span> &mdash; the script and both stylesheets match what the M2000 serves byte for byte (<a href="html/Firmware_Further_Findings.html">Firmware_Further_Findings.md</a> &sect;2).</p>
+</section>
+
+<section id="servers">
+<h2>Music servers &amp; services <span class="tag c">from the code</span></h2>
+<p>The SoundBridge is a client to several music sources, chosen at play time (parsed in <span class="mono">fn_11a0ba</span>, each mapped to a capability bit): <span class="mono">daap</span>=1, <span class="mono">upnp</span>=2, <span class="mono">slim</span>=4, <span class="mono">radio</span>=8, plus <span class="mono">flash</span> (local storage) and <span class="mono">linein</span>.</p>
+<table>
+<tr><th>Service</th><th>What the firmware speaks</th></tr>
+<tr><td><b>iTunes sharing (DAAP)</b></td><td>The <span class="mono">daap:</span> protocol with <span class="mono">Client-DAAP-Version</span> headers and <span class="mono">dmap</span>/<span class="mono">daap.song&hellip;</span> metadata queries.</td></tr>
+<tr><td><b>UPnP AV</b></td><td>Both a media renderer and a client: <span class="mono">AvTransport</span>, <span class="mono">ConnectionManager</span>, <span class="mono">RenderingControl</span>, DIDL-Lite. A partner-robot product (<span class="mono">miuro.com</span>) is named beside the device description <span class="tag i">inferred</span>.</td></tr>
+<tr><td><b>SlimServer / Squeezebox</b></td><td>A full player: slimproto on <b>TCP 3483</b>, UDP server discovery (<span class="mono">SlimDiscoMan</span>), and the tags <span class="mono">HELO</span>, <span class="mono">STAT</span>, <span class="mono">strm</span>, <span class="mono">vfdc</span> (server-pushed display frames) and <span class="mono">i2cc</span>. Detailed in <a href="html/Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets.md</a> &sect;5a.</td></tr>
+<tr><td><b>Internet radio &amp; presets</b></td><td>Radio presets live on the unit&rsquo;s own settings flash and are read/written over RCP; they do <b>not</b> depend on Roku&rsquo;s (now-retired) servers.</td></tr>
+<tr><td><b>Time</b></td><td>An SNTP client (<span class="mono">cascade_sntpd</span>), default server <span class="mono">time.rokulabs.com</span>, default zone US/Eastern; also a manual clock set over RCP.</td></tr>
+</table>
+<p>Nothing in 3.0.44 marks SlimServer support as deprecated, and its only server requirement is a <i>minimum</i> of SlimServer&nbsp;5 &mdash; comfortably met by today&rsquo;s Logitech/Lyrion Music Server (version&nbsp;7&ndash;9), its direct descendant. The one catch in practice is the Software Update screen, next.</p>
+</section>
+
+<section id="slimupgrade">
+<h2>The &ldquo;Software Update&rdquo; screen <span class="tag i">mechanism</span> <span class="tag u">on the unit</span></h2>
+<p>When a SlimServer/LMS connects, a real Squeezebox reports its firmware revision and the server may push a firmware image or refuse to play to a &ldquo;stale&rdquo; player. The SoundBridge is <b>not</b> a Squeezebox and must never accept such an image, so the firmware has a class named <span class="mono">FakeSlimUpgrader</span> (<span class="mono">fn_082a36</span>) that <b>joins the upgrade handshake without ever reflashing the unit</b> <span class="tag i">inferred</span>. The number it reports is a <i>claimed</i> revision the user can dial, stepped until the server is satisfied (<i>&ldquo;Re-connecting at revision&nbsp;%d&hellip;&rdquo;</i>).</p>
+<p>This is exactly the &ldquo;Software Update / Press and hold BRIGHTNESS to begin&rdquo; loop many owners hit with a modern LMS. The cause and cure were worked out and verified on the unit this week <span class="tag u">on the unit</span>:</p>
+<div class="note key"><b>LMS classifies the SoundBridge as <span class="mono">model=squeezebox</span>, whose firmware rule is <span class="mono">* 40</span> &mdash; so the player is treated as up-to-date only when it reports <b>exactly revision&nbsp;40</b>.</b> Setting the device&rsquo;s claimed revision to 40 clears the loop, and the value <b>persists across a reboot</b>. It can be dialed with the remote (hold&nbsp;Brightness &rarr; SELECT &rarr; SEARCH &rarr; arrows to 40 &rarr; PLAY) or, with no remote, from the shell&rsquo;s <span class="mono">irman</span>.</div>
+<p>Full background is in <a href="html/Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets.md</a> &sect;5b, and there is a step-by-step owner&rsquo;s guide at <a href="../Connect-Roku-SoundBridge-to-LMS.html">Connect-Roku-SoundBridge-to-LMS.md</a>. The <span class="mono">FakeSlimUpgrader</span> name, its screens and the capability gating are proven from the file; that it spoofs a revision <i>without</i> reflashing is an inference; the revision-40 behaviour was confirmed on a real M2000.</p>
+</section>
+
 <section id="resources">
 <h2>The 137 resources</h2>
 <p>After the main program, the file carries a named archive: an index (<span class="mono">DNIR</span>) of 137 entries, each naming one resource and pointing at its data, and each resource compressed on its own. The program asks for them by name, such as <span class="mono">ID_FONT_CJK_16</span>.</p>
+<div class="note">Browse all 137 resources individually &mdash; each with its decoded picture, plus the message-string and demo-script browsers &mdash; in the interactive <a href="rom-map/index.html">rom-map resource browser</a>. (That is the detailed companion to the storage-map overview in <a href="Firmware_Map.html">Firmware_Map.html</a>.)</div>
 <details class="acc"><summary>Fonts &mdash; 16 bitmap fonts</summary><div class="accbody">
-<p>Including Latin (Zurich at several sizes, a fixed 8-pixel font), Japanese (Hirakata), and large Chinese fonts. The three CJK fonts alone (<span class="mono">CJK_16</span>, <span class="mono">CHT_14</span>, <span class="mono">CHS_14</span>) are 580,908 bytes &mdash; about a third of the whole image. The font format is fully decoded in <span class="mono">Firmware_Fonts.md</span>.</p></div></details>
+<p>Including Latin (Zurich at several sizes, a fixed 8-pixel font), Japanese (Hirakata), and large Chinese fonts. The three CJK fonts alone (<span class="mono">CJK_16</span>, <span class="mono">CHT_14</span>, <span class="mono">CHS_14</span>) are 580,908 bytes &mdash; about a third of the whole image. The font format is fully decoded, with every font drawn out, in <a href="html/Firmware_Fonts.html">Firmware_Fonts.html</a>.</p></div></details>
 <details class="acc"><summary>Bitmaps &mdash; 105 pictures</summary><div class="accbody">
-<p>Logos, icons and the progress animation, all 1-bit black-and-white. Each stores its width rounded up to a whole number of 8-pixel columns; the spare columns are zero padding the firmware never reads. All decoded pictures are in <span class="mono">Firmware_Graphics.md</span>.</p></div></details>
+<p>Logos, icons and the progress animation, all 1-bit black-and-white. Each stores its width rounded up to a whole number of 8-pixel columns; the spare columns are zero padding the firmware never reads.</p>
+<figure>
+<img class="bmp" src="images/firmware-bitmaps-splash-and-transport.png" alt="Splash logos and transport-button bitmaps" loading="lazy">
+<figcaption>The splash logos and transport buttons (a selection of the 104 decoded bitmaps), shown at 3&times; size. The full set is grouped by family in <a href="html/Firmware_Graphics.html">Firmware_Graphics.html</a>; individual pictures are in <span class="mono">bitmaps/</span> (PNG) and <span class="mono">rom-map/images/</span> (SVG).</figcaption>
+</figure></div></details>
 <details class="acc"><summary>Text &mdash; 764 messages in 11 languages</summary><div class="accbody">
-<p>Every on-screen string, grouped by area (presets, the track-detail line, the first-run setup wizard, the standby clock, and so on). Korean is not among the covered scripts, so Korean characters show as empty boxes. Full detail in <span class="mono">Firmware_Strings.md</span>.</p></div></details>
+<p>Every on-screen string, grouped by area (presets, the track-detail line, the first-run setup wizard, the standby clock, and so on). Korean is not among the covered scripts, so Korean characters show as empty boxes. Full detail in <a href="html/Firmware_Strings.html">Firmware_Strings.html</a>.</p></div></details>
 <details class="acc"><summary>Wi-Fi firmware &mdash; microcode for several radios</summary><div class="accbody">
 <p>Philips BGW200 (build 7.14.05.26.06, 26 May 2006) and BGW211 modules, and a four-part Agere "Hermes II" image for CompactFlash cards. See <a href="#wifi">Wi-Fi firmware</a> below.</p></div></details>
 <details class="acc"><summary>Other &mdash; demo script, certificates, protected items</summary><div class="accbody">
@@ -225,6 +351,11 @@ This page is a companion to the detailed notes in the same folder (for example <
 <li><b>Icons follow the chosen font:</b> a small, large or huge icon set is picked to match the measured font height.</li>
 <li><b>Any character no font in the family covers</b> (Korean, for instance) is drawn as an empty box.</li>
 </ul>
+<figure>
+<img src="images/firmware-font-zurich_16.png" alt="ZURICH_16 character map, every glyph U+0020 to U+00FF" loading="lazy">
+<figcaption><b>ZURICH_16</b> &mdash; the default 16-pixel display font, drawn here for every character U+0020&ndash;U+00FF. The <b>Text Size</b> menu swaps it for ZURICH_LITE_16, FIXED_16 or MS_SANS_SERIF_16 (and FIXED_8 / ZURICH_32 under the conditions above).</figcaption>
+</figure>
+<p class="imglink">More renders: <a href="images/firmware-font-zurich_32.png">ZURICH_32</a> &middot; <a href="images/firmware-font-fixed_8.png">FIXED_8</a> &middot; <a href="images/firmware-fonts-western-samples.png">Western samples</a> &middot; <a href="images/firmware-fonts-asian-samples.png">Asian / CJK samples</a> &middot; full set in <a href="html/Firmware_Fonts.html">Firmware_Fonts.html</a>.</p>
 <p>Use the <a href="#decide">explorer</a> above to see these rules in action.</p>
 </section>
 
@@ -284,6 +415,9 @@ This page is a companion to the detailed notes in the same folder (for example <
 <li>All 137 resources: fonts, bitmaps, text, Wi-Fi firmware, decoders.</li>
 <li>The boot sequence, the OEM-logo choice, and the font/display decisions.</li>
 <li>The update checks: only size and MD5 are verified before the flash is erased.</li>
+<li>The on-device interface: the home menu, the Now&nbsp;Playing layout controls, the six visualizers, and the Settings and Song&nbsp;Info screens.</li>
+<li>The control surfaces: the telnet shell (port&nbsp;4444), RCP (port&nbsp;5555) and the web server (port&nbsp;80).</li>
+<li>The music services spoken (DAAP, UPnP, SlimServer/Squeezebox) and why a modern LMS needs the device to claim revision&nbsp;40.</li>
 </ul>
 <h3>Left alone on purpose</h3>
 <ul>
@@ -302,13 +436,64 @@ This page is a companion to the detailed notes in the same folder (for example <
 <p>The practical goal behind this work is getting a newer image onto an M2000, which has a 2 MB flash chip. Two findings bear on it directly:</p>
 <ul>
 <li><b>The updater is permissive.</b> It checks only size and MD5 &mdash; no model or version gate &mdash; so a correctly-built, correctly-sized file would be accepted.</li>
-<li><b>But this file is too big.</b> At its full size it is about 492,932 bytes over the 1,900,544-byte limit. Dropping the large CJK fonts would bring it to roughly 1,812,600 bytes, under the limit &mdash; and every resource loader was shown to cope cleanly when a resource is missing.</li>
+<li><b>But this file is too big.</b> At its full size it is about 492,932 bytes over the 1,900,544-byte limit. Dropping the large CJK fonts would bring it to roughly 1,812,600 bytes, under the limit &mdash; and every resource loader was shown to cope cleanly when a resource is missing. The browser repacker <a href="Firmware_Builder.html">Firmware_Builder.html</a> builds exactly such a trimmed file (it never flashes a device).</li>
 </ul>
 <p>What this file alone cannot settle is where the resource bundle ends up on the unit, and whether this build runs on M2000 hardware at all. Those need either an older update file built for the M2000 to compare against, or a direct read of an M2000's flash. That remains the real next step.</p>
 <div class="note warn">This is a description of what the firmware does, not a recommendation to flash any particular file to a device. Writing the wrong image to flash can leave a unit unusable.</div>
 </section>
 
-<p class="foot">Generated from the reverse-engineering notes in this folder, SoundBridge firmware 3.0.44. All findings read from <span class="mono">update.rok</span>; nothing was run on hardware. Open this file in any browser &mdash; it needs no internet connection.</p>
+<section id="notes">
+<h2>Source notes index</h2>
+<p>This viewer summarises the project; every finding lives in one of the Markdown notes below (the source of truth), rendered here for the browser and grouped by area. Nothing on this page is unreachable from here.</p>
+
+<h3>The file, update &amp; boot</h3>
+<ul>
+<li><a href="html/Firmware_Image_Format.html">Firmware_Image_Format</a> &mdash; file layout, checksums, load address and sizes.</li>
+<li><a href="html/UPDATE-HEADER.html">UPDATE-HEADER</a> &mdash; byte-level analysis of the update header.</li>
+<li><a href="html/UPDATER-FINDINGS.html">UPDATER-FINDINGS</a> &mdash; the updater's Blackfin trace: what it checks before erasing flash.</li>
+<li><a href="html/Firmware_Notes.html">Firmware_Notes</a> &mdash; the upgrade story, the size limit that rejects this file on the M2000, and recovery.</li>
+<li><a href="html/LOADER-IMAGE.html">LOADER-IMAGE</a> &mdash; the start-up loader, its checks and the OEM-logo choice.</li>
+<li><a href="html/MAIN-IMAGE.html">MAIN-IMAGE</a> &mdash; the decompressed main image as a boot-record stream.</li>
+<li><a href="html/RESET-MEMORY-FINDINGS.html">RESET-MEMORY-FINDINGS</a> &mdash; BF53x reset behaviour and SDRAM retention.</li>
+</ul>
+
+<h3>The main program &amp; resources</h3>
+<ul>
+<li><a href="html/MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY</a> &mdash; the whole program disassembled and annotated.</li>
+<li><a href="html/DETAILED-FINDINGS.html">DETAILED-FINDINGS</a> &mdash; the container extraction and ROM-map findings.</li>
+<li><a href="html/Firmware_Fonts.html">Firmware_Fonts</a> &mdash; the 18 fonts, decoded and drawn.</li>
+<li><a href="html/Firmware_Graphics.html">Firmware_Graphics</a> &mdash; the 105 bitmaps.</li>
+<li><a href="html/Firmware_Strings.html">Firmware_Strings</a> &mdash; the 764 messages in 11 languages.</li>
+<li><a href="html/LANGUAGES-AND-FONTS.html">LANGUAGES-AND-FONTS</a> &mdash; language selection, the demo script and font resources.</li>
+</ul>
+
+<h3>On the device &amp; services</h3>
+<ul>
+<li><a href="html/Firmware_Display_Layouts.html">Firmware_Display_Layouts</a> &mdash; Now Playing, the six visualizers, Settings and Song Info.</li>
+<li><a href="html/Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets</a> &mdash; the servers it speaks (SlimServer, UPnP, DAAP) and where presets live.</li>
+<li><a href="html/Firmware_Further_Findings.html">Firmware_Further_Findings</a> &mdash; second pass: the web server, boot records, shell split, packed resources, Wi-Fi versions.</li>
+<li><a href="html/shell-commands.html">shell-commands</a> &mdash; the 87 maintenance-shell commands (table).</li>
+</ul>
+
+<h3>Networking &amp; hardware</h3>
+<ul>
+<li><a href="html/NETWORK-AND-WIFI.html">NETWORK-AND-WIFI</a> &mdash; network and Wi-Fi findings from the image.</li>
+<li><a href="html/WIFI-HARDWARE-RESEARCH.html">WIFI-HARDWARE-RESEARCH</a> &mdash; the physical Wi-Fi hardware and the CompactFlash card.</li>
+<li><a href="html/PF10-MANUAL-FINDINGS.html">PF10-MANUAL-FINDINGS</a> &mdash; findings from the PF10 service manual.</li>
+</ul>
+
+<h3>Tools &amp; guides</h3>
+<ul>
+<li><a href="Firmware_Map.html">Firmware_Map.html</a> &mdash; interactive storage-map overview of the update file.</li>
+<li><a href="rom-map/index.html">rom-map/index.html</a> &mdash; detailed ROM-map resource browser: every resource with its picture, plus the message-string and demo-script browsers.</li>
+<li><a href="Firmware_Builder.html">Firmware_Builder.html</a> &mdash; browser tool that repacks <span class="mono">update.rok</span> into a smaller build (never flashes a device).</li>
+<li><a href="../manuals/Roku-RCP-commands.html">Roku-RCP-commands</a> &mdash; the RCP control-protocol command reference.</li>
+<li><a href="../Connect-Roku-SoundBridge-to-LMS.html">Connect-Roku-SoundBridge-to-LMS</a> &mdash; owner's guide to connect a SoundBridge to a modern LMS.</li>
+<li><a href="html/README.html">README</a> &mdash; the extraction overview and companion-document map.</li>
+</ul>
+</section>
+
+<p class="foot">Generated from the reverse-engineering notes in this folder, SoundBridge firmware 3.0.44. Findings read from <span class="mono">update.rok</span>, with a few runtime behaviours confirmed on a real M2000 (marked <span class="tag u">on the unit</span>). Open this file in any browser &mdash; it needs no internet connection.</p>
 </main>
 </div>
 
@@ -336,7 +521,7 @@ document.querySelector('#filebar button').click();
 const BOOT=[
  {t:"Power on",d:"<p>The SoundBridge has <b>two</b> flash chips: a small 512 KB boot chip and the 2 MB main flash that holds this firmware. The boot chip (which also provides a 'safe mode' fallback) is not part of <span class='mono'>update.rok</span>. Control passes to the loader held at the front of the main image.</p>"},
  {t:"The loader sets up memory",d:"<p>The loader reserves a working area high in memory to unpack into, and notes where the compressed main program sits. It checks that the unpacking area starts above where the finished program will end, so the two never overlap.</p>"},
- {t:"Choose the start-up logo",dec:true,d:"<p>The loader reads the last 256 bytes of flash &mdash; a small settings block &mdash; into memory and looks for an OEM brand name.</p>",branch:[{h:'Brand is \u201cEvesham\u201d',t:"Show the 492-byte \u201cM-bridge\u201d logo (Evesham Technology's badge of the SoundBridge)."},{h:'Anything else',t:"Show the standard 254-byte Roku logo."}]},
+ {t:"Choose the start-up logo",dec:true,d:"<p>The loader reads the last 256 bytes of flash &mdash; a small settings block &mdash; into memory and looks for an OEM brand name.</p>",branch:[{h:'Brand is \u201cEvesham\u201d',t:"Show the 492-byte \u201cM-bridge\u201d logo (Evesham Technology's badge of the SoundBridge).<img class='logoimg' src='rom-map/images/ID_BITMAP_SMALL_MBRIDGESPLASH.svg' alt='M-bridge splash logo' loading='lazy'>"},{h:'Anything else',t:"Show the standard 254-byte Roku logo.<img class='logoimg' src='rom-map/images/ID_BITMAP_LARGE_ROKUSPLASH.svg' alt='Roku splash logo' loading='lazy'>"}]},
  {t:"Unpack the main program",d:"<p>The loader decompresses the main program from flash into memory and verifies it against two stored checksums &mdash; one for the compressed data and one for the result. A mismatch means a corrupt image and the device will not start normally.</p>"},
  {t:"Copy the program into place",d:"<p>The unpacked image is a chain of small records in the processor's standard boot format. Each record says <i>put this many bytes at this address</i>, with flags for 'skip this one' and 'this is the last'. The loader copies program code and its starting data into memory, blanks a region of variables, and loads a small piece of code into the processor's fast on-chip memory. Then it jumps to the program's entry point.</p>"},
  {t:"The main program starts",d:"<p>The real firmware is now running. One of its first jobs is to open the resource bundle &mdash; the named archive at the end of the file &mdash; so it can fetch fonts, pictures and text on demand.</p>"},
@@ -399,8 +584,8 @@ function updateExplorer(){
 
   // logo
   out.push(row("Start-up logo", oem==='evesham'
-    ? "<b>M-bridge logo</b> (492-byte Evesham badge)<span class='why'>The loader found the \u201cEvesham\u201d brand in the settings block.</span>"
-    : "<b>Roku logo</b> (254-byte standard logo)<span class='why'>No OEM brand set, so the default is used.</span>"));
+    ? "<b>M-bridge logo</b> (492-byte Evesham badge)<img class='logoimg' src='rom-map/images/ID_BITMAP_SMALL_MBRIDGESPLASH.svg' alt='M-bridge splash logo' loading='lazy'><span class='why'>The loader found the \u201cEvesham\u201d brand in the settings block. (Shown: the firmware\u2019s <span class='mono'>SMALL_MBRIDGESPLASH</span> bitmap.)</span>"
+    : "<b>Roku logo</b> (254-byte standard logo)<img class='logoimg' src='rom-map/images/ID_BITMAP_LARGE_ROKUSPLASH.svg' alt='Roku splash logo' loading='lazy'><span class='why'>No OEM brand set, so the default is used. (Shown: the firmware\u2019s <span class='mono'>LARGE_ROKUSPLASH</span> bitmap.)</span>"));
 
   // text size menu
   let fonts = pill("Font 10",true)+pill("Font 11",true)+pill("Font 12",true)+pill("Font 14",true)

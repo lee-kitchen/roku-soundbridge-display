@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PF10 manual findings</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>PF10-MANUAL-FINDINGS.html</span></div>
+<main>
+<h1 id="pf10-manual-findings">PF10 manual findings</h1>
+<p><strong>Source:</strong> <a href="../bf533_hwr_Rev3.4.pdf">ADSP-BF533 Blackfin Processor Hardware Reference, Rev. 3.4</a> (the cover says it includes ADSP-BF531 and ADSP-BF532). Citations give the printed page and the PDF page number.</p>
+<ul>
+<li><strong>GPIO behavior:</strong> PF10 is bit 10 of the 16 bidirectional programmable flags. In <code>FIO_DIR</code>, 1 selects output (driving the value in <code>FIO_FLAG_D</code>) and 0 selects input; <code>FIO_DIR</code> resets to <code>0x0000</code>, so all PF pins reset as inputs. For an input, the matching <code>FIO_INEN</code> bit must also be set. <code>FIO_INEN</code> enables the input buffer and resets to <code>0x0000</code> (disabled); while disabled, changes on the pin are not recognized. (printed 14-5–14-6, PDF pp. 605–606; 14-21, PDF p. 621)</li>
+<li><strong>Output/readback:</strong> <code>FIO_FLAG_D</code> directly specifies the output state; the set, clear, and toggle registers can change it without affecting other pins. Reads report output state or input sense, subject to polarity and sensitivity settings; edge-sensitive readback can be latched. <code>FIO_FLAG_D</code> resets to <code>0x0000</code>; since PF pins reset as inputs, this is not documentation of an output being driven low at reset. (printed 14-7–14-10, PDF pp. 607–610)</li>
+<li><strong>Muxed function:</strong> The programmable-flag table identifies PF10 as PPI I/O #9 (printed 14-3, PDF p. 603); the PPI pin table names the corresponding signal PPI9, bidirectional, with PF10 as its alternate function (printed 11-1, PDF p. 475). To use the shared PF10/PPI function, the peripheral-selection table lists <code>DLEN = 001</code> in <code>PPI_CTL</code> (assuming PPI is enabled). PF10 has no SPI or timer function listed in the programmable-flag table. (printed 14-4, PDF p. 604)</li>
+<li><strong>Boot/reset notes:</strong> Boot mode is determined by BMODE pins at reset (printed 3-11, PDF p. 149); the sampled BMODE values are latched into <code>SYSCR</code> when <code>RESET</code> is deasserted (printed 3-14, PDF p. 152). The manual identifies PF2—not PF10—as the SPI-boot chip-select pin (printed 3-19, PDF p. 157). For SPI slave boot it also describes a <em>user-defined PFx</em> output as a host flow-control flag, without specifying PF10 (printed 3-20, PDF p. 158). The PF register reset values above are the PF10-specific reset behavior documented here.</li>
+</ul>
+<p><strong>What this source cannot establish:</strong> The manual describes processor capabilities, not a particular board’s wiring or live configuration. It cannot identify the device actually fitted, establish whether PF10 is routed or connected to anything, or determine its electrical level on a board. Its generic SPI-slave-boot PFx description does not establish that a given system uses PF10 for that signal.</p>
+</main>
+</body>
+</html>

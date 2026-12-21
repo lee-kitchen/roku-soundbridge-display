@@ -8,7 +8,7 @@ Summary:
 2. **Correction: the `0x114d0` load address is only right for part of `main.bin`.** The main program is a stream of 49 boot records. Each 10-byte record header shifts the offset-to-address sum, so the code offsets in `Firmware_Notes.md` do not convert with `+0x114d0`.
 3. **Hidden shell commands are in this build.** They are registered through a separate routine from the commands the M2000 lists. This settles the "two readings" question in `Firmware_Notes.md` in favour of reading 1 (hidden at run time).
 4. **Five resources were already packed before the build**, which is why they look random. Their format is still unknown.
-5. **The Wi-Fi firmware is identified:** Philips BGW200 build 7.14.05.26.06 (26 May 2006), BGW211 (11 July 2006), and Agere Hermes II images.
+5. **The Wi-Fi firmware is identified:** Philips BGW200 build 7.14.05.26.06 (26 May 2006), BGW211 (11 July 2006), and Agere Hermes II images.
 6. **The M2000 works as a UPnP renderer, including queueing the next song** (tested on the unit; section 6).
 
 ## 1. The main program is a stream of boot records
@@ -85,7 +85,7 @@ The HTML pages cannot be compared this way, because their live values (names, ti
 
 ## 3. Shell commands: present, but registered separately
 
-There are 10 command tables in the image. Each entry is 16 bytes: the name, the address of the code that runs it, the help text and a zero word. Altogether they hold 89 commands, 24 of the 29 that the M2000 lists, and every hidden command named in `Firmware_Notes.md`. (The other five listed commands, `ps`, `mfg`, `sketch`, `irman` and `rcp`, are registered some other way.)
+The command tables in the image hold runs of 16-byte entries: the name, the address of the code that runs it, the help text and a zero word. The automated extraction in `disasm/shell-commands.tsv` (19 December) lists **87** command-table entries — 24 of the 29 that the M2000 lists, plus every hidden command named in `Firmware_Notes.md`. (An earlier manual read of the tables counted 89; the extractor is the authoritative figure, and the small difference is one or two short, help-less runs that it does not treat as a command table. The other five listed commands — `ps`, `mfg`, `sketch`, `irman` and `rcp` — are registered some other way.)
 
 Listed and hidden commands sit side by side in the same tables. For example, `romcheck` (listed) is between `stop` and `flashburn` (both hidden). The code hands each table to the shell in slices, through one of two routines:
 

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roku SoundBridge — documentation home</title>
+<style>
+:root{
+  --bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+  --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;--good:#7ee081;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 100px}
+
+/* hero */
+.hero{padding:64px 0 30px;border-bottom:1px solid var(--line)}
+.kicker{color:var(--accent);font-size:12.5px;font-weight:600;letter-spacing:1.4px;
+  text-transform:uppercase;margin:0 0 14px}
+.hero h1{font-size:40px;line-height:1.1;margin:0 0 14px;letter-spacing:.2px}
+.hero p{color:var(--muted);font-size:17px;max-width:68ch;margin:0 0 8px}
+.hero .sub{font-size:14.5px}
+
+/* section scaffolding */
+section{margin-top:52px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);
+  font-weight:600;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.lead{color:var(--muted);max-width:72ch;margin:-4px 0 20px}
+
+/* card grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:20px 22px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s,background .15s}
+.card:hover{border-color:var(--accent);background:var(--panel2);transform:translateY(-2px)}
+.card .ic{font-size:22px;line-height:1;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:17px;color:var(--text)}
+.card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.card .meta{display:block;margin-top:12px;color:var(--accent);font-size:12.5px;font-weight:600}
+.card.feature{grid-column:1/-1;background:linear-gradient(135deg,#1c2430,#1a1f27);
+  border-color:#33414f}
+.card.feature:hover{border-color:var(--accent)}
+
+/* models table */
+table{border-collapse:collapse;width:100%;margin:6px 0 0;font-size:13.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+td b{color:var(--text)}
+.tnote{color:var(--muted);font-size:12.5px;margin:14px 0 0}
+
+/* link lists */
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px 26px;margin:0;padding:0;list-style:none}
+.links li{margin:0;padding:11px 2px;border-bottom:1px solid var(--line)}
+.links a{text-decoration:none;font-weight:600;font-size:14.5px}
+.links a:hover{text-decoration:underline}
+.links .d{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:3px}
+.ext::after{content:"↗";font-size:11px;color:var(--muted);margin-left:5px;vertical-align:super}
+
+.foot{margin-top:64px;border-top:1px solid var(--line);padding-top:18px;
+  color:var(--muted);font-size:12.5px;max-width:72ch}
+.foot code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.92em;
+  background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .4em}
+@media(max-width:620px){.hero h1{font-size:30px}.hero{padding:40px 0 24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="kicker">Roku SoundBridge · project wiki</p>
+  <h1>The Roku SoundBridge, inside and out</h1>
+  <p>A network music player from the mid-2000s — it streams from a music server over your
+  network and shows the track on a bright front-panel display. This is the home page for
+  everything gathered about the hardware, its firmware, and how to keep one running today.</p>
+  <p class="sub">Centred on a <b>SoundBridge M2000</b> running firmware <b>3.0.44</b>. Jump to
+  <a href="../bin/ui.html">the app</a>, its <a href="../bin/guide/index.html">user guide</a>,
+  or the <a href="#firmware">firmware blueprint</a>.</p>
+</header>
+
+<section id="app">
+  <h2>The app</h2>
+  <p class="lead">The heart of this project: a web app and a small Python program that turn a
+  SoundBridge into a programmable display, a remote control and an internet-radio manager —
+  driving the device's own screen over its telnet interface. Clock, weather, headlines, train
+  and flight boards, countdowns, custom screens and more.</p>
+  <div class="grid">
+    <a class="card feature" href="../bin/ui.html">
+      <div class="ic">🖥️</div>
+      <h3>Roku SoundBridge Display — open the app</h3>
+      <p>The control surface: pick what the SoundBridge shows, drive it like a remote, and
+      manage radio presets and playlists. Runs as a local web page backed by the Python helper.</p>
+      <span class="meta">Launch the app →</span>
+    </a>
+    <a class="card" href="../bin/guide/index.html">
+      <div class="ic">📖</div>
+      <h3>User guide</h3>
+      <p>What the app does and how to use each part — getting started, the main menu, now
+      playing, custom screens, radio presets, connecting a music server and troubleshooting.</p>
+      <span class="meta">Read the guide →</span>
+    </a>
+    <a class="card" href="../bin/guide/getting-started.html">
+      <div class="ic">🚀</div>
+      <h3>Getting started</h3>
+      <p>First steps: find your SoundBridge on the network, connect, and get something on
+      the screen.</p>
+      <span class="meta">Start here →</span>
+    </a>
+  </div>
+</section>
+
+<section id="about">
+  <h2>About the device</h2>
+  <p class="lead">Roku's SoundBridge line (2004–2008, later sold by Pinnacle) are
+  dedicated network audio clients. They have no local storage: a SoundBridge connects
+  over Ethernet or Wi-Fi to a music server — originally Roku's own, then SlimServer /
+  Squeezebox, and today the community <a class="ext" href="https://lyrion.org/" target="_blank" rel="noopener">Lyrion Music Server</a> —
+  and renders the now-playing screen, menus and visualisers on a vacuum-fluorescent or LCD
+  display. The M2000 at the centre of this project is the large 512 × 32 pixel model, built
+  around an Analog Devices Blackfin BF533 processor.</p>
+  <div class="grid">
+    <a class="card" href="manuals/Models_Comparison.html">
+      <div class="ic">📇</div>
+      <h3>The models</h3>
+      <p>Every SoundBridge and Pinnacle variant that could be found — displays, networking,
+      processors, ROM capacity and languages, with sources and what is measured vs only reported.</p>
+      <span class="meta">Model comparison →</span>
+    </a>
+    <a class="card" href="Connect-Roku-SoundBridge-to-LMS.html">
+      <div class="ic">🔌</div>
+      <h3>Connect one to a server</h3>
+      <p>Step-by-step: point a SoundBridge at a Lyrion / Squeezebox music server natively,
+      including the firmware-revision trick that stops the endless “Software Update” loop.</p>
+      <span class="meta">Setup guide →</span>
+    </a>
+  </div>
+
+  <h3 style="margin-top:28px;font-size:15px;color:var(--text)">Models at a glance</h3>
+  <table>
+    <thead><tr><th>Model</th><th>Display</th><th>Network</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><b>Roku M500</b></td><td>2 × 40 char LCD</td><td>Ethernet; 802.11b CF Wi-Fi</td><td>Separate audio system; optical + coaxial out</td></tr>
+      <tr><td><b>Roku M1000</b></td><td>280 × 16 px VFD</td><td>Ethernet; CF-style Wi-Fi</td><td>Original; removable end caps, side connectors</td></tr>
+      <tr><td><b>Roku M1001</b></td><td>280 × 16 px VFD</td><td>10/100 Ethernet; built-in 802.11b</td><td>Revised M1000; rear connectors, optical + coaxial</td></tr>
+      <tr><td><b>Roku M2000</b></td><td>512 × 32 px VFD</td><td>Ethernet; 802.11b CF Wi-Fi</td><td>Largest, 17-inch enclosure — <b>this project's unit</b></td></tr>
+      <tr><td><b>Roku R1000</b></td><td>280 × 32 px VFD</td><td>802.11b Wi-Fi</td><td>SoundBridge Radio: speakers, AM/FM, alarm, SD slot</td></tr>
+      <tr><td><b>Pinnacle HomeMusic</b> <span style="color:var(--muted)">(M400?)</span></td><td>~2 × 16 char LCD <span style="color:var(--muted)">(reported)</span></td><td>Wi-Fi, no Ethernet <span style="color:var(--muted)">(reported)</span></td><td>Later re-badged line; specs not independently confirmed</td></tr>
+    </tbody>
+  </table>
+  <p class="tnote">A best-effort inventory, not proof every SKU was found. Full detail, evidence
+  and caveats are in the <a href="manuals/Models_Comparison.html">model comparison</a>.</p>
+</section>
+
+<section id="firmware">
+  <h2>Firmware</h2>
+  <p class="lead">The firmware update file (<code>update.rok</code>, version 3.0.44) has been
+  unpacked and studied in depth. These pages explain how it is built, how it boots, and what
+  the running software does — from the boot loader to the on-screen menus.</p>
+  <div class="grid">
+    <a class="card feature" href="firmware/Firmware_How_It_Works.html">
+      <div class="ic">📘</div>
+      <h3>Firmware blueprint — how it works</h3>
+      <p>The master viewer. An illustrated walk through the update file, the boot flow,
+      the on-device UI (menus, Now Playing, visualisers), the control surfaces (shell, RCP,
+      web) and the servers it talks to — with links into every detailed note.</p>
+      <span class="meta">Open the blueprint →</span>
+    </a>
+    <a class="card" href="firmware/Firmware_Map.html">
+      <div class="ic">🗺️</div>
+      <h3>Firmware map</h3>
+      <p>A browsable map of the firmware image: regions, functions and strings, with the
+      extracted bitmaps and fonts.</p>
+      <span class="meta">Explore the map →</span>
+    </a>
+    <a class="card" href="firmware/Firmware_Builder.html">
+      <div class="ic">🛠️</div>
+      <h3>Firmware repacker</h3>
+      <p>A browser tool that unpacks and repacks a <code>.rok</code> image, entirely in the
+      page. It never touches a physical unit.</p>
+      <span class="meta">Open the tool →</span>
+    </a>
+  </div>
+</section>
+
+<section id="writeups">
+  <h2>Read the story</h2>
+  <div class="grid">
+    <a class="card" href="blog/blog-post.html">
+      <div class="ic">✍️</div>
+      <h3>Blog post</h3>
+      <p>The write-up: how the SoundBridge was revived and what the teardown of its
+      firmware turned up.</p>
+      <span class="meta">Read the post →</span>
+    </a>
+    <a class="card" href="blog/press-release.html">
+      <div class="ic">📣</div>
+      <h3>Press release</h3>
+      <p>The short, shareable summary of the project and its findings.</p>
+      <span class="meta">Read the release →</span>
+    </a>
+  </div>
+</section>
+
+<section id="reference">
+  <h2>Reference shelf</h2>
+  <ul class="links">
+    <li><a href="manuals/Roku-RCP-commands.html">RCP command reference</a>
+      <span class="d">The Roku Control Protocol commands the device accepts over the network.</span></li>
+    <li><a href="manuals/Models_Comparison.html">Model comparison</a>
+      <span class="d">Every variant, side by side, with sources.</span></li>
+    <li><a href="manuals/roku%20m1000-2000-v2.0.pdf">User guide v2.0 (PDF)</a>
+      <span class="d">Roku M1000 / M2000, revised October 2004.</span></li>
+    <li><a href="manuals/all_v2.1.pdf">User guide v2.1 (PDF)</a>
+      <span class="d">Covers M500, M1000 and M2000, January 2005.</span></li>
+    <li><a href="manuals/m1001-userguide-v2.5.pdf">M1001 user guide v2.5 (PDF)</a>
+      <span class="d">The revised M1000 / M1001.</span></li>
+    <li><a href="firmware/html/README.html">Firmware notes index</a>
+      <span class="d">The source notes behind the blueprint, browsable.</span></li>
+  </ul>
+</section>
+
+<section id="web">
+  <h2>On the web</h2>
+  <p class="lead">External resources — most are archived snapshots, since Roku's original
+  SoundBridge pages are long gone. Links open in a new tab.</p>
+  <ul class="links">
+    <li><a class="ext" href="https://lyrion.org/" target="_blank" rel="noopener">Lyrion Music Server</a>
+      <span class="d">The living, community-run successor to SlimServer / Logitech Media Server — what a SoundBridge connects to today.</span></li>
+    <li><a class="ext" href="https://en.wikipedia.org/wiki/SoundBridge" target="_blank" rel="noopener">SoundBridge on Wikipedia</a>
+      <span class="d">Overview and the secondary model list used above.</span></li>
+    <li><a class="ext" href="https://web.archive.org/web/20090621020302/http://soundbridge.roku.com/soundbridge/faq.php" target="_blank" rel="noopener">Roku SoundBridge FAQ (archived)</a>
+      <span class="d">Roku's own FAQ, including the M1000 → M1001 redesign note.</span></li>
+    <li><a class="ext" href="https://web.archive.org/web/20090122192349/http://www.roku.com/products_soundbridge_specs.php" target="_blank" rel="noopener">Roku SoundBridge specifications (archived)</a>
+      <span class="d">Manufacturer spec sheet, 2009 snapshot.</span></li>
+    <li><a class="ext" href="https://web.archive.org/web/20061020070919/http://www.rokulabs.com/products_compare.php" target="_blank" rel="noopener">Roku product comparison (archived, 2006)</a>
+      <span class="d">Side-by-side of the models as Roku listed them.</span></li>
+    <li><a class="ext" href="https://web.archive.org/web/20090206103349/http://roku.com/products_soundbridgeradio_specs.php" target="_blank" rel="noopener">SoundBridge Radio specifications (archived)</a>
+      <span class="d">The R1000 radio's spec sheet.</span></li>
+    <li><a class="ext" href="https://www.cnet.com/reviews/roku-soundbridge-review/" target="_blank" rel="noopener">CNET: Roku SoundBridge review</a>
+      <span class="d">Contemporary review of the revised M1001.</span></li>
+    <li><a class="ext" href="https://uk.pcmag.com/media-hubs-receivers/7467/roku-soundbridge-m500" target="_blank" rel="noopener">PCMag: Roku SoundBridge M500</a>
+      <span class="d">2005 review of the LCD M500.</span></li>
+    <li><a class="ext" href="https://www.techradar.com/reviews/audio-visual/hi-fi-and-audio/audio-systems/pinnacle-soundbridge-homemusic-272388/review" target="_blank" rel="noopener">TechRadar: Pinnacle SoundBridge HomeMusic</a>
+      <span class="d">Review of the later Pinnacle-branded unit.</span></li>
+    <li><a class="ext" href="http://www.tl-it.de/media/pages/soundbridge.php?lang=e" target="_blank" rel="noopener">A SoundBridge owner's overview</a>
+      <span class="d">Independent notes identifying the Pinnacle HomeMusic as an M400.</span></li>
+  </ul>
+</section>
+
+<p class="foot">
+  This site is a personal research and preservation project and is not affiliated with Roku,
+  Pinnacle or Logitech. Key recovery, DRM circumvention and anything that would flash a
+  physical unit are deliberately out of scope — the notes describe mechanisms only.
+  The Markdown files under <code>documentation/firmware/</code> are the source of truth;
+  the HTML pages are viewers over them.
+</p>
+
+</div>
+</body>
+</html>

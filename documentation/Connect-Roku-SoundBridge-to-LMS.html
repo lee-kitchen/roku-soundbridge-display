@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connecting a Roku SoundBridge to Lyrion Music Server (LMS)</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">&larr; Documentation home</a><span class="sep">/</span><span>Connect-Roku-SoundBridge-to-LMS.html</span></div>
+<main>
+<h1 id="connecting-a-roku-soundbridge-to-lyrion-music-server-lms">Connecting a Roku SoundBridge to Lyrion Music Server (LMS)</h1>
+<p>A guide for Roku SoundBridge owners who want the unit to play from <strong>Lyrion Music
+Server</strong> (formerly Logitech Media Server / SlimServer) <strong>natively</strong> — i.e. the
+SoundBridge connects to the server itself, instead of being driven by a bridge app.</p>
+<p>Tested on an M2000 running firmware 3.0.44 with Lyrion 9.1.1.</p>
+<hr>
+<h2 id="the-symptom">The symptom</h2>
+<p>You add your LMS/Lyrion server as a music source on the SoundBridge, choose it, and
+the unit shows:</p>
+<pre><code>Software Update
+Press and hold BRIGHTNESS to begin.
+</code></pre>
+<p>…and goes no further. If you press Exit it just comes back. The unit never reaches
+the server's menus.</p>
+<h2 id="why-it-happens">Why it happens</h2>
+<p>The SoundBridge talks to LMS by pretending to be an original <strong>Squeezebox (SB1)</strong>.
+When it connects, LMS checks the firmware revision the unit reports and decides it
+needs a firmware upgrade. The SoundBridge is not a real Squeezebox and can never
+complete that upgrade, so it drops into its "Software Update" screen and loops.</p>
+<p>LMS treats this player as up to date <strong>only when it reports slim revision exactly
+<code>40</code></strong> (this comes from LMS's own <code>Firmware/squeezebox.version</code> rule <code>* 40</code>).
+Reporting anything else — even a higher number — makes LMS ask for the upgrade again.</p>
+<p><strong>The fix: make the SoundBridge report revision 40.</strong> You set this once; it is saved
+in the unit and survives a reboot.</p>
+<hr>
+<h2 id="method-a-using-the-soundbridge-remote-easiest">Method A — using the SoundBridge remote (easiest)</h2>
+<p>No computer needed. Watch the unit's display and follow its prompts.</p>
+<ol>
+<li>On the SoundBridge, choose your <strong>LMS / Lyrion</strong> server as the music source.</li>
+<li>When it shows <strong>"Software Update – Press and hold BRIGHTNESS to begin"</strong>, press
+   and <strong>hold the Brightness button</strong> on the remote until the screen changes to:
+   <em>"If the Slim Server is requiring a software upgrade, press SELECT now."</em></li>
+<li>Press <strong>SELECT</strong>.</li>
+<li>The screen offers: <em>"Press PLAY to start an automatic upgrade or SEARCH to enter
+   a revision manually."</em> Press <strong>SEARCH</strong>.<br>
+<em>(Do not press PLAY here — the automatic upgrade contacts a Roku server that no
+   longer exists and just fails.)</em></li>
+<li>Now you see <strong>"revision: N (arrow keys to change)"</strong>. Use the <strong>up / down arrows</strong>
+   to set the number to exactly <strong>40</strong>.</li>
+<li>Press <strong>PLAY</strong> ("Press PLAY to use this revision").</li>
+</ol>
+<p>The unit shows <em>"Re-connecting at revision 40"</em> and then connects to the server
+normally — you get the server's menus and can browse and play. You only do this once.</p>
+<hr>
+<h2 id="method-b-no-remote-over-the-network-advanced">Method B — no remote, over the network (advanced)</h2>
+<p>The SoundBridge has a built-in shell you can reach with telnet, and an <code>irman</code>
+command that injects remote-key presses. This lets you do Method A without the
+physical remote. You need the unit's IP address.</p>
+<ol>
+<li>Telnet to the SoundBridge on <strong>port 4444</strong> (the "SoundBridge Shell"). You should
+   get a <code>SoundBridge&gt;</code> prompt.</li>
+<li>List the key names if you like: <code>irman list</code></li>
+<li>Pass the brightness-hold gate. A single key press is not enough — the gate wants a
+   <em>held</em> key, so send many key-down events then release:
+   <code>irman dispatch CK_BRIGHTNESS down     (repeat ~25 times, ~70 ms apart)
+   irman dispatch CK_BRIGHTNESS up</code>
+   The display should change to "…press SELECT now."</li>
+<li><code>irman dispatch CK_SELECT</code>   → the PLAY/SEARCH screen</li>
+<li><code>irman dispatch CK_SEARCH</code>   → the revision screen</li>
+<li>Set the revision to 40 with <code>irman dispatch CK_NORTH</code> (up / +1) and
+   <code>irman dispatch CK_SOUTH</code> (down / −1). The firmware ignores presses that arrive
+   too fast, so space them ~0.2 s apart. To land on an exact number, floor it first
+   (send plenty of <code>CK_SOUTH</code> — it stops at 0) then step up with <code>CK_NORTH</code>.</li>
+<li><code>irman dispatch CK_PLAY</code>     → "Re-connecting at revision 40".</li>
+</ol>
+<p><strong>Tip — confirm the exact value from the server.</strong> In LMS, the player's reported
+revision is the <code>firmware</code> field (e.g. in a <code>serverstatus</code> query, or on the player's
+settings page). Use it as a gauge while you adjust, and check that the
+"needs upgrade" state clears once you reach 40.</p>
+<hr>
+<h2 id="method-c-on-the-lms-server-instead-permanent-affects-all-sb1-type-players">Method C — on the LMS server instead (permanent, affects all SB1-type players)</h2>
+<p>If you'd rather fix it once on the server so you never touch the unit's revision:</p>
+<ol>
+<li>On the computer running LMS, open the firmware folder, e.g.
+   <code>…/server/Firmware/squeezebox.version</code>.</li>
+<li>Make a backup copy, then comment out (put <code>#</code> in front of) the three rule lines
+   so the file has no active rules and no <code>* 40</code> default:
+   <code># 1..8    10
+   # 10..39  40
+   # *       40</code>
+   With no matching rule and no default, LMS's upgrade check returns "no upgrade"
+   for this model and stops asking.</li>
+<li>Restart the LMS service.</li>
+</ol>
+<p>This needs administrator/root rights on the server and affects every original-
+Squeezebox-type player, so use it only if that's acceptable. For most people
+<strong>Method A is simpler.</strong></p>
+<hr>
+<h2 id="it-connects-and-browses-but-songs-wont-play">It connects and browses, but songs won't play</h2>
+<p>That is almost always a <strong>server-side music-path problem</strong>, not the SoundBridge:</p>
+<ul>
+<li>If you can browse your library but pressing SELECT / PLAY on a track does nothing
+  and the player stays "stopped", LMS probably can't read the audio files (the music
+  folder moved, a drive letter changed, or the files aren't readable by the account
+  LMS runs under). LMS keeps the old metadata so browsing still works, but every
+  stream fails to open.</li>
+<li>Check the LMS server log for lines like <em>"could not open … No such file or
+  directory"</em> or <em>"stream failed to open"</em>.</li>
+<li>Fix: point LMS's <strong>Media Folder</strong> at the current, readable location and rescan.</li>
+<li>On Windows, LMS installed as a service often runs as <strong>LocalSystem</strong>, which
+  <strong>cannot see mapped network drives</strong> (only local disks). If your music is on a
+  NAS, either put it on a local disk or run the LMS service as a user account that
+  has network access and point it at the share's UNC path (<code>\\server\share\...</code>).</li>
+</ul>
+<hr>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>The revision set in Method A/B is stored in the unit and <strong>survives a power cycle</strong>.</li>
+<li>The value <strong>40</strong> is what current LMS expects for the original-Squeezebox model. If a
+  future LMS release changes <code>Firmware/squeezebox.version</code>, set the revision to match
+  the target in that file (the value on the <code>* &lt;n&gt;</code> line, or whatever matches the
+  unit's reported revision exactly).</li>
+<li>This makes the SoundBridge a <em>controllable, streaming</em> Lyrion player. It still
+  cannot perform a real firmware upgrade — that part of the Squeezebox protocol is
+  only emulated — but normal playback works.</li>
+</ul>
+</main>
+</body>
+</html>

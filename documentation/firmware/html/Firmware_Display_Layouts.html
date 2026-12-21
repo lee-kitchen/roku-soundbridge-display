@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On-device UI: Now Playing, visualizers and display layouts</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Firmware_Display_Layouts.html</span></div>
+<main>
+<h1 id="on-device-ui-now-playing-visualizers-and-display-layouts">On-device UI: Now Playing, visualizers and display layouts</h1>
+<p>What the 3.0.44 firmware puts on screen once it is running: the home menu, the
+Now Playing screen and the controls that reshape it, the six visualizers, the
+Settings and Song Info screens, and the Standby clock. Compiled 21 December 2026
+from the resource strings (<code>disasm/strings.tsv</code>, <code>IDR_SOUNDBRIDGE_STRINGS_table.tsv</code>)
+and the handler functions (<code>disasm/functions.tsv</code>); the menu wording is quoted
+from the English column of the string table. A few points were checked on a real
+M2000 and are marked <strong>(on the unit)</strong>.</p>
+<p>This is the source for the "On the device" sections of
+<a href="../Firmware_How_It_Works.html">Firmware_How_It_Works.html</a>.</p>
+<h2 id="1-the-home-menu-confirmed">1. The home menu (confirmed)</h2>
+<p>The top-level menu is assembled by <code>fn_0993c6</code> (<code>0x993c6</code>) from a fixed list of
+item tokens: <code>SR_IT_BROWSE</code>, <code>SR_IT_SEARCH</code>, <code>SR_IT_PRESETS</code>,
+<code>SR_IT_NOW_PLAYING</code> ("Show Now Playing") and <code>SR_IT_SETTINGS</code>, plus the context
+items a source adds — <code>SR_IT_SEL_STATION</code>, <code>SR_IT_MY_FAVORITES</code>,
+<code>SR_IT_PLAYLISTS</code>, <code>SR_IT_TOP_STATIONS</code>, <code>SR_IT_SEL_TRACK</code>, <code>SR_IT_SONG_QUEUE</code>,
+<code>SR_IT_SEL_SERVER</code>. Because every item is a resource token, the same menu is
+drawn in all eleven languages.</p>
+<p>List screens (artists, albums, songs) are drawn by shared code at <code>0x39a50</code> and
+<code>0xd6cfc</code>. Each <strong>measures its own font and picks a matching icon set</strong> — small,
+large or huge — so the Text Size setting (section 2) changes the whole look of a
+list, not just the text (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 1).</p>
+<h2 id="2-now-playing-layout-controls-confirmed">2. Now Playing layout controls (confirmed)</h2>
+<p>There is no single "layout" setting. The Now Playing screen is composed from four
+independent controls; their combination gives the different looks (full-screen
+visualizer, two-line title/artist, one big title line with a progress bar, …).</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Menu</th>
+<th>Choices</th>
+<th>What it changes</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Visualization mode</strong></td>
+<td>Settings → Visualizer Settings…</td>
+<td>No / Partial-screen / Full-screen; <em>Select visualizer…</em></td>
+<td>whether a visualizer shows and whether track text shares the screen</td>
+<td><code>fn_1a0dc6</code>; prefs <code>SB_IT_VIZ_NAME</code>, <code>SB_IT_VIZ_BITS</code></td>
+</tr>
+<tr>
+<td><strong>Text Size</strong> (one-line vs two-line)</td>
+<td>Settings → Display → Text Size</td>
+<td>font families 10, 11, 12, 14 (+ 8-px, 32-px)</td>
+<td>a large font fills one line; a smaller one fits two, and icons scale with it</td>
+<td><code>display_settings_text_size_menu</code> (<code>0x7ce2a</code>); prefs <code>SB_FONT_ID</code>, <code>SB_TWO_LINE_FONT_ID</code></td>
+</tr>
+<tr>
+<td><strong>Elapsed time</strong></td>
+<td>Settings → Elapsed Time Display Settings…</td>
+<td>Always / Auto-hide / Never</td>
+<td>shows or hides the elapsed-time / progress line</td>
+<td><code>fn_09977a</code></td>
+</tr>
+<tr>
+<td><strong>Scroll long info / Composer</strong></td>
+<td>Settings</td>
+<td>on / off</td>
+<td>long titles scroll instead of truncating; a Composer line is added for classical works</td>
+<td><code>fn_09977a</code></td>
+</tr>
+</tbody>
+</table>
+<p>A related control, <code>SR_IT_SETUP_NP_TIMEOUT</code> ("Return to Now Playing when idle"),
+drops the screen back to Now Playing after a period in the menus. The one-line /
+two-line behaviour is the Text Size font swap, documented in
+<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a> section 1 and
+<a href="Firmware_Image_Format.html">Firmware_Image_Format.md</a>.</p>
+<h2 id="3-the-six-visualizers-confirmed">3. The six visualizers (confirmed)</h2>
+<p>Each visualizer is its own class with a name/identifier accessor. The Visualizer
+Settings menu (<code>fn_1a0dc6</code>) both chooses the active one (<code>SB_IT_VIZ_NAME</code>) and
+sets its framing (<code>SB_IT_VIZ_BITS</code>).</p>
+<table>
+<thead>
+<tr>
+<th>On-screen name</th>
+<th>Resource token</th>
+<th>Accessor</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clock</td>
+<td><code>SR_VIZ_CLOCK</code></td>
+<td><code>fn_05b37c</code></td>
+<td><code>0x05b37c</code></td>
+</tr>
+<tr>
+<td>Frequency Analyzer (spectrum)</td>
+<td><code>SR_VIZ_FREQ</code></td>
+<td><code>fn_08bcfa</code></td>
+<td><code>0x08bcfa</code></td>
+</tr>
+<tr>
+<td>Horizontal VU-Meter</td>
+<td><code>SR_VIZ_HORIZ_VU</code></td>
+<td><code>fn_090b88</code></td>
+<td><code>0x090b88</code></td>
+</tr>
+<tr>
+<td>Oscilloscope</td>
+<td><code>SR_VIZ_SCOPE</code></td>
+<td><code>fn_1596e6</code></td>
+<td><code>0x1596e6</code></td>
+</tr>
+<tr>
+<td>Vertical VU-Meter</td>
+<td><code>SR_VIZ_VERT_VU</code></td>
+<td><code>fn_19c4f6</code></td>
+<td><code>0x19c4f6</code></td>
+</tr>
+<tr>
+<td>Voice Print</td>
+<td><code>SR_VIZ_VOICEPRINT</code></td>
+<td><code>fn_1a1428</code></td>
+<td><code>0x1a1428</code></td>
+</tr>
+</tbody>
+</table>
+<p>The framing is chosen with <code>SR_IT_SETUP_NO_VIZ</code> ("No visualization"),
+<code>SR_IT_SETUP_PARTIAL_VIZ</code> ("Partial-screen visualization"),
+<code>SR_IT_SETUP_FULL_SCREEN_VIZ</code> ("Full-screen visualization") and
+<code>SR_IT_SETUP_SELECT_VIZ</code> ("Select visualizer…"). The RCP command
+<code>ListVisualizers</code> returns all six <strong>(on the unit)</strong>, matching this set
+(<a href="Firmware_Notes.html">Firmware_Notes.md</a>). The visualizer draw code uses the
+8-pixel font (around <code>0x159fa2</code>–<code>0x15b958</code>, beside the Oscilloscope).</p>
+<h2 id="4-the-settings-menu-confirmed">4. The Settings menu (confirmed)</h2>
+<p>Built by <code>fn_09977a</code>. Besides the Visualizer and Elapsed-time submenus:</p>
+<ul>
+<li><code>SR_IT_SETUP_NP_TIMEOUT</code> — "Return to Now Playing when idle"</li>
+<li><code>SR_IT_SETUP_NP_SCROLL</code> — "Scroll long info in Now Playing"</li>
+<li><code>SR_IT_SETUP_COMPOSER</code> — "Display Composer for Classical works"</li>
+<li><code>SR_IT_SETUP_FIXED_VOL</code> — "Fixed volume output (line level)"</li>
+<li><code>SR_IT_SETUP_USE_EMB_VOL</code> — "Use embedded volume adjustment"</li>
+<li><code>SR_IT_SETUP_USE_EMB_START_END</code> — "Use embedded start &amp; end times"</li>
+<li><code>SR_IT_SETUP_SKIP_UNCHECKED</code> — "Skip items un-checked in iTunes"</li>
+<li><code>SR_IT_SETUP_MULTICHANNEL</code> — "Pass multichannel audio"</li>
+</ul>
+<p>The <strong>Elapsed Time Display</strong> submenu (<code>SR_IT_SETUP_ELAPSED_SUBMENU</code>) offers
+<code>SR_IT_SETUP_ELAPSED_SHOW</code> ("Always show elapsed time"),
+<code>SR_IT_SETUP_ELAPSED_AUTO</code> ("Hide elapsed time automatically") and
+<code>SR_IT_SETUP_ELAPSED_HIDE</code> ("Never show elapsed time").</p>
+<p>The <strong>Display</strong> settings (<code>SR_DS_*</code>) hold <code>SR_DS_BRIGHTNESS</code>, <code>SR_DS_CONTRAST</code>
+and <code>SR_DS_TEXT_SIZE</code>; an ambient light sensor can nudge brightness
+(<code>SR_DS_SENSOR_DARK</code> / <code>SR_DS_SENSOR_LIGHT</code>).</p>
+<h2 id="5-the-song-info-screen-confirmed">5. The Song Info screen (confirmed)</h2>
+<p>A scrollable detail screen, formatted by <code>fn_16fc30</code>, listing everything the
+server reported about the current track. The <code>SR_IT_SONG_INFO_*</code> fields are:
+Title, Artist, Composer, Album, Year, Duration, Genre, Rating, Track, Disc, Kind,
+Description, Region, Language, Bitrate (kbps), Sample rate (kHz), Size
+(bytes/KB/MB), BPM, Volume adjustment, Start &amp; End times, and the source URL.
+Missing values are omitted; <code>SR_IT_SONG_INFO_FAILED</code> ("Failed to load song
+information.") is shown on failure.</p>
+<h2 id="6-standby-clock-formats-confirmed">6. Standby clock formats (confirmed)</h2>
+<p>In Standby mode the device shows a clock whose date/time format is cycled live
+with the up/down keys — <code>SR_SM_INTRO</code> carries the note <em>"the up and down arrows
+change display formats."</em> The formats are rendered by <code>fn_180e28</code> and <code>fn_1811fa</code>
+from <code>SR_SM_DATE_FMT</code> and <code>SR_SM_TIME_FMT</code>, with day/month names from
+<code>SR_SM_SHORT_DAY_TOKENS</code> and the related tokens. Left/right adjust brightness;
+turning brightness fully down disables the clock.</p>
+</main>
+</body>
+</html>

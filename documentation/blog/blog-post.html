@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Giving my Roku SoundBridge a second life</title>
 <style>
-  :root { --ink:#222; --muted:#6a6f76; --line:#e4e1da; --accent:#1f7a5a; --bg:#faf8f4; --card:#fff; }
+  :root { --ink:#222; --muted:#6a6f76; --line:#e4e1da; --accent:#1f7a5a; --bg:#faf8f4; --card:#fff; color-scheme:light dark; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.7 Georgia, "Times New Roman", serif; }
   article { max-width:720px; margin:0 auto; padding:56px 22px 80px; }
@@ -30,6 +30,14 @@
   th { background:#f1eee7; }
   .small { font:13px/1.55 system-ui, sans-serif; color:var(--muted); border-top:1px solid var(--line); padding-top:16px; margin-top:48px; }
   @media (max-width:560px) { h1 { font-size:31px; } article { padding-top:34px; } }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2c313a; --accent:#5fd3a6; --bg:#14161a; --card:#1c1f25; }
+    .lede { color:#aeb6c2; }
+    code { background:#22262e; }
+    th { background:#22262e; }
+    .box.warn { border-left-color:#ffcf6b; }
+    figure img { background:#0e1013; }
+  }
 </style>
 </head>
 <body>

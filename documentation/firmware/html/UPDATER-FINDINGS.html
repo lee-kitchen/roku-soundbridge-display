@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmware updater: exploratory Blackfin trace</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>UPDATER-FINDINGS.html</span></div>
+<main>
+<h1 id="firmware-updater-exploratory-blackfin-trace">Firmware updater: exploratory Blackfin trace</h1>
+<p>This is a static analysis of the supplied 3.0.44 image, not a device test.
+The <a href="../updater-disassembly.txt">selected disassembly</a> is exploratory: candidate
+record address-like values were used as instruction addresses, but actual
+loading and execution have not been verified. Linear disassembly can
+interpret data as code, and objdump's register-value comments can be wrong
+across branches. Its <code>0x0x</code> call-target spelling is a display quirk.</p>
+<p>Addresses below are <strong>candidate addresses</strong>, not offsets in <code>update.rok</code>.
+Decoded-image offsets refer to <a href="../main.bin">main.bin</a>, which is compressed in
+the update. The two cannot be converted by a fixed offset. The footer offsets
+explicitly identified as update-file offsets are the exception.</p>
+<h2 id="what-the-code-suggests">What the code suggests</h2>
+<p>The decoded main image has 49 candidate records. Payloads 1–31 form the
+contiguous candidate range <code>[0x0000003C, 0x001EE9EC)</code>; they were joined
+without their record headers and disassembled with GNU objdump 2.47 for
+Blackfin, using base <code>0x3C</code>. References to data were resolved against the
+candidate address-like values and lengths of the other records. A bounded,
+independent disassembly confirmed the footer-check instructions. See
+<a href="MAIN-IMAGE.html">MAIN-IMAGE.md</a> for the record format and its limitations.</p>
+<table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th style="text-align: right;">Candidate address</th>
+<th style="text-align: right;">Decoded <code>main.bin</code> offset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upgrade command dispatch</td>
+<td style="text-align: right;"><code>0x0005F790</code></td>
+<td style="text-align: right;"><code>0x0005F79E</code></td>
+</tr>
+<tr>
+<td>Upgrade-check worker calls metadata routine</td>
+<td style="text-align: right;"><code>0x00192C42</code></td>
+<td style="text-align: right;"><code>0x00192D18</code></td>
+</tr>
+<tr>
+<td>Network metadata routine</td>
+<td style="text-align: right;"><code>0x00192560</code></td>
+<td style="text-align: right;"><code>0x00192636</code></td>
+</tr>
+<tr>
+<td>Footer-check routine</td>
+<td style="text-align: right;"><code>0x00193192</code></td>
+<td style="text-align: right;"><code>0x00193268</code></td>
+</tr>
+<tr>
+<td>Upgrade execution worker</td>
+<td style="text-align: right;"><code>0x00193274</code></td>
+<td style="text-align: right;"><code>0x0019334A</code></td>
+</tr>
+<tr>
+<td>MD5-like initialization</td>
+<td style="text-align: right;"><code>0x000DF0A0</code></td>
+<td style="text-align: right;"><code>0x000DF0FE</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="workflow-at-a-glance">Workflow at a glance</h3>
+<p>The visual workflow in the <a href="../rom-map/index.html#ref-updater">ROM map</a> follows
+the successful-looking paths in this image. It is not a verified device
+procedure. In particular, the local and network paths reach the common digest
+check with <strong>different expected digests and different digest lengths</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Candidate local path</th>
+<th>Candidate network path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>Open a local-looking file and determine its length</td>
+<td>Obtain or reuse metadata including URL, digest and expected size</td>
+</tr>
+<tr>
+<td>Size check</td>
+<td>Reject a file larger than the calculated maximum</td>
+<td>Reject an expected size larger than the calculated maximum</td>
+</tr>
+<tr>
+<td>Read</td>
+<td>Copy in chunks of at most 8,192 bytes</td>
+<td>After a 200 response, read in chunks of at most 2,048 bytes</td>
+</tr>
+<tr>
+<td>Expected digest</td>
+<td>Extract the digest from the 26-byte footer</td>
+<td>Copy the metadata <code>Md5sum</code> value</td>
+</tr>
+<tr>
+<td>Digest input</td>
+<td>File excluding the final 26 bytes</td>
+<td>All downloaded bytes, up to the expected size</td>
+</tr>
+<tr>
+<td>Common continuation</td>
+<td>Compare digests, then erase, burn and verify</td>
+<td>Compare digests, then erase, burn and verify</td>
+</tr>
+</tbody>
+</table>
+<p>These are static control-flow observations, not proof that every device uses
+these paths. A read that returns fewer bytes than requested reaches an error
+path. The code increments progress after successful chunks. The supplied
+update's full-file and footer digests are different, so a proxy cannot assume
+they are interchangeable.</p>
+<h3 id="entry-points-and-acquisition">Entry points and acquisition</h3>
+<ul>
+<li>The command dispatcher compares against <code>net</code>, <code>checknet</code>, <code>local</code> and
+  <code>checklocal</code>. The corresponding branches call candidate wrappers
+  <code>0x0016F538</code>, <code>0x0016F4B4</code>, <code>0x0016F4EA</code> and <code>0x0016F4D2</code>, respectively.
+  The names suggest network and local execution or checking; they do not
+  establish how the command is exposed or authorized.</li>
+<li>A worker initialized with <code>CheckNetUpgrade</code> leads to a routine at
+  <code>0x00192C0C</code>, which calls the metadata routine at <code>0x00192560</code>. This
+  association uses an apparent dispatch table, so its runtime use is inferred.</li>
+<li>The metadata routine references
+  <code>http://soundbridgeupgrade.rokulabs.com/cgi-bin/check-for-upgrades</code> (string
+  at candidate <code>0x00283F44</code>, decoded offset <code>0x272A92</code>). It also passes the
+  names <code>mymac</code> and <code>myver</code>, a six-byte colon-separated formatting template,
+  and <code>3.0.44</code> to helper routines. A helper result is compared with <code>200</code>.
+  The request and response trace is described below.</li>
+<li>The execution path has separate local and network-looking acquisition
+  branches. The branch at <code>0x00192E2A</code> emits the <code>CopyingUpgrade</code> state and
+  reads data in chunks no larger than <code>0x2000</code> bytes through a helper. An
+  <code>UPDATE.ROK</code> string is referenced elsewhere, and interface text asks about
+  an SD-card upgrade; this does not prove which storage devices are supported.
+  No firmware upload through the web interface has been demonstrated.</li>
+</ul>
+<h3 id="local-update-discovery">Local update discovery</h3>
+<p>The following is a static trace of the supplied image, not a tested device
+procedure. It connects the local check and copy paths to the filename, but
+does not identify the physical medium behind a mounted volume.</p>
+<ol>
+<li>The <code>checklocal</code> command branch at <code>0x0005F7CC–0x0005F80A</code> calls
+   <code>0x0016F4D2</code>. Its result selects the message <code>upgrade available</code> or
+   <code>upgrade not available</code>; the command's availability and authorization on
+   a real device are not established.</li>
+<li>The wrapper calls <code>0x0019243E</code>, which initializes an empty output string
+   and passes the virtual path <code>/</code>, a zero traversal argument, and a callback
+   pointer to <code>0x00083F54</code>. The initialized pointer at <code>0x0021E334</code> is
+   <code>0x00192850</code> (decoded <code>main.bin</code> offset <code>0x20CE3C</code>). This association
+   assumes that pointer has not been replaced at runtime.</li>
+<li>The scanner's <code>/</code> branch visits up to two active volume entries and
+   calls the directory-walking helper <code>0x00083D5A</code>. The zero traversal
+   argument bypasses its subdirectory-descent path. Under this interpretation
+   the check looks at entries directly in the selected volume roots; their
+   physical devices, mount names, ordering and filename case behavior are
+   not established.</li>
+<li>The callback compares an entry name with <code>UPDATE.ROK</code> at
+   <code>0x00192864–0x00192886</code> and, on a match, constructs an output path from
+   the supplied directory and entry names. The check derives its result from
+   the constructed output string. This is a filename-presence check: the
+   traced check routine and callback do not perform the updater's footer,
+   digest or model checks. The filesystem helpers and runtime behavior are
+   not fully verified, so it is not a guaranteed device-side dry run.</li>
+<li>The local execution worker at <code>0x00192E2A</code> independently calls the same
+   scanner and callback again before opening and copying the selected file.
+   The subsequent footer and digest checks precede the flash-related stages
+   described below. A successful availability check therefore does not prove
+   the file is valid, compatible or the same file later selected for copying.</li>
+</ol>
+<p>The interface contains an “Upgrade from SD card?” prompt, but this shared
+filesystem trace alone does not prove that every SD slot is mounted, that
+other local media cannot be searched, or that any particular model accepts
+this image. Do not select an upgrade on the strength of the filename check.</p>
+<h3 id="update-check-protocol-static-reconstruction">Update-check protocol: static reconstruction</h3>
+<p>The metadata routine adds <code>mymac</code> and <code>myver</code> to its request through
+<code>0x00040ACA</code>, then calls <code>0x00042918</code>, which passes <code>GET</code> to the HTTP
+transaction helper <code>0x00042030</code>. The parameter serialization path uses
+<code>%s=%s&amp;</code> and removes the final separator. The MAC format string is
+<code>%02X:%02X:%02X:%02X:%02X:%02X</code>; <code>myver</code> is <code>3.0.44</code> in this image.
+That is not necessarily the version already installed on a particular device.
+Character escaping and optional fields mean the exact request target and
+parameter order have not been independently established.</p>
+<p>The check performs a second GET if the first result is not 200
+(<code>0x00192644–0x00192652</code>, <code>0x00192768–0x00192778</code>). It then interprets the
+second result; the code does not perform that retry after a 200 response
+with missing metadata. The return value called a status can also represent
+client-side errors, so this is not limited to HTTP error responses.</p>
+<p>An additional <code>srb</code> parameter is conditional. At
+<code>0x0019277E–0x0019284A</code>, one hardware-related branch selects entry 0,
+checks its field at <code>+4</code>, reads 256 bytes at the ROM-relative offset
+<code>entry[0] - 256</code>, and encodes them as hexadecimal for <code>srb</code>. Here <code>entry[0]</code>
+is the capacity-like field at byte offset 0, not a byte in the entry. Its
+meaning and sensitivity are unknown; do not share device-specific values.</p>
+<p>The response metadata appears to be in <strong>HTTP response headers</strong>, rather
+than an established JSON, XML or body format:</p>
+<ul>
+<li>The transaction code reads response lines at <code>0x000424BC</code>, splits field
+  lines at a colon, lowercases the field name, skips leading spaces and
+  inserts each pair into the client map at <code>+0x2774</code>
+  (<code>0x000424F0–0x000425B4</code>).</li>
+<li>The metadata routine looks up <code>Url</code>, <code>Versionnumber</code>, <code>Md5sum</code> and
+  <code>Bytesize</code> using <code>0x0004173E</code>, which lowercases the requested name and
+  searches that same map. The names occur at decoded offsets <code>0x272A42</code>,
+  <code>0x272A46</code>, <code>0x272A56</code> and <code>0x272A5E</code>.</li>
+<li>The metadata routine checks for HTTP status 200; it converts <code>Bytesize</code>
+  in base 10 at <code>0x0019274A</code>. The download path also checks for status 200.
+  The acquisition routine can use metadata already present instead of always
+  making a new check.</li>
+<li>With a 200 response, the routine starts with size zero and looks up the
+  four fields in the order shown. A missing lookup branches to a common
+  zero-size check; a size that converts to zero reaches the same branch.
+  That branch clears the metadata strings and reports state 14,
+  <code>NoUpgradeAvailable</code> (<code>0x00192662–0x00192752</code>). This does not establish
+  all handling of empty, negative, malformed or oversized numeric values.</li>
+<li><code>Versionnumber</code> is stored and passed on as metadata, but the traced
+  metadata routine does not establish a newer-than comparison. A decision
+  elsewhere or on the server remains possible.</li>
+</ul>
+<p>The HTTP client contains redirect machinery: it looks for <code>location</code>, checks
+whether the parsed status text begins with <code>3</code>, and follows the location only
+when its redirect counter is positive (<code>0x00042604–0x0004273E</code>). Both client
+constructors initialize that counter to zero, and no counter-setting call was
+found in the traced update-check or download setup. Consequently redirects
+are <strong>not expected to be followed on these traced paths</strong>, subject to
+untraced indirect behavior and device execution.</p>
+<p>For orientation only, the apparent shape is:</p>
+<pre><code class="language-text">HTTP/1.x 200 OK
+Url: &lt;download URL&gt;
+Versionnumber: &lt;version&gt;
+Md5sum: &lt;download digest&gt;
+Bytesize: &lt;decimal byte count&gt;
+</code></pre>
+<p>This is <strong>not a tested server response or a complete proxy specification</strong>.
+The exact HTTP version, required headers, malformed-field handling, version
+decisions and any server-side rules are not fully established. The default
+client string <code>Roku SoundBridge/3.0</code> occurs
+in the HTTP client, but transmission on every request has not been verified.
+No server was contacted. The endpoint uses plain HTTP, and MD5 does not
+authenticate either the server or the update.</p>
+<h3 id="update-size-limit">Update size limit</h3>
+<p>The execution worker calculates a candidate maximum from values in a
+hardware-dependent table. At <code>0x001932AA–0x001932CE</code> it initializes an
+index, attempts to select entry 1, reads two fields through helpers at
+<code>0x00087222</code> and <code>0x000871C6</code>, then calculates:</p>
+<pre><code class="language-text">maximum = entry[0] - 3 × entry[8]
+</code></pre>
+<p>In the candidate local-copy path, an unsigned comparison at <code>0x00192ECA</code>
+branches to state 19, <code>ErrorUpgradeTooLarge</code>, when the file size exceeds
+that maximum. The candidate network path performs the same comparison at
+<code>0x00193010</code> using its expected size. Equality is not rejected by either
+comparison. These are candidate instruction addresses; runtime behavior has
+not been tested.</p>
+<p>Here <code>0</code> and <code>8</code> are byte offsets within the table entry.
+The initialization code at <code>0x000888DE</code> and <code>0x000889A8</code> provides one
+particularly relevant case: for a detected identifier <code>0x14</code>, it stores
+<code>0x200000</code> (2,097,152) and <code>0x10000</code> (65,536) in the two fields. Nearby it
+references the image string <code>M25P16 (2 Mb)</code>. If this is the selected table
+entry and no other constraint intervenes, the calculation yields:</p>
+<pre><code class="language-text">2,097,152 - (3 × 65,536) = 1,900,544 bytes (0x1D0000)
+</code></pre>
+<p>That is approximately <strong>1.90 MB</strong> (decimal), or <strong>1.8125 MiB</strong>. The supplied
+<code>update.rok</code> is <strong>2,393,476 bytes</strong>, 492,932 bytes over that conditional
+limit. This gives a concrete explanation for the reported roughly 1.9 MB
+limit, but does not establish that the user's device selects that entry or
+that its currently installed updater is the code in this update. Other
+hardware entries have different values; no universal limit is established.
+The image label and code suggest flash geometry, but the exact hardware
+configuration and meaning of the reserved space need device-side confirmation.
+Do not flash the image or change the limit on the basis of this calculation.</p>
+<h3 id="two-digest-paths">Two digest paths</h3>
+<p>The local-looking branch calls <code>0x00193192</code> after copying the file and before
+its digest-related operations. That routine requires an input larger than
+26 bytes, compares the first ten bytes of the final 26 against the constant
+below, and converts the following 16 bytes to lowercase hexadecimal:</p>
+<pre><code class="language-text">52 4f 4b 55 10 00 00 00 10 00  [16 digest bytes]
+ R  O  K  U
+</code></pre>
+<p>For this local branch, the candidate input length is reduced by 26 at
+<code>0x00193368</code>. The network branch instead copies the string at worker offset
+<code>+0x28</code>, loads the full downloaded length at <code>0x00193594</code>, and jumps directly
+to <code>0x0019336C</code>, bypassing that footer routine and subtraction. The metadata
+routine writes the <code>Md5sum</code> field into the string object at worker offset
+<code>+0x24</code>; <code>+0x28</code> is the string pointer later used by the worker.</p>
+<p>Both branches then report <code>VerifyingMD5</code>, feed their selected input length to
+the digest helper at <code>0x00193396</code>, and compare the resulting hexadecimal
+text with the selected expected string at <code>0x001933DC</code>. The initializer
+behind that helper
+loads the characteristic MD5 initial words <code>0x67452301</code>, <code>0xEFCDAB89</code> and
+their complements at <code>0x000DF0A0</code>. A mismatch, or a malformed local footer,
+can lead to <code>ErrorMD5VerificationFailed</code>. Thus the network path appears to
+check the metadata digest over the <strong>entire downloaded object</strong>, whereas
+the local path checks the embedded footer digest over the preceding prefix.
+It is not established whether a network-delivered object must have a footer
+or whether a separate caller or other code checks one.</p>
+<p>For the supplied original update specifically, the last 26 bytes begin at
+<strong>update-file offset</strong> <code>0x24856A</code>, the digest begins at <code>0x248574</code>, and the
+16 digest bytes match MD5 of <code>[0x000000, 0x24856A)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Digest</th>
+<th>Value for the supplied <code>update.rok</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entire file, 2,393,476 bytes</td>
+<td><code>1d6c6bb1bdc055b2026bb72a834c6960</code></td>
+</tr>
+<tr>
+<td>Prefix excluding 26-byte footer</td>
+<td><code>d9c9d422ea215745528de598c4c56121</code></td>
+</tr>
+<tr>
+<td>Embedded footer digest</td>
+<td><code>d9c9d422ea215745528de598c4c56121</code></td>
+</tr>
+</tbody>
+</table>
+<p>These digest values describe this exact original file, not a confirmed server
+response. Whether other signature or compatibility checks occur remains
+unknown. MD5 alone does not authenticate an update.</p>
+<h3 id="flash-related-stages-and-failures">Flash-related stages and failures</h3>
+<p>The state-to-message jump table at candidate <code>0x00245330</code> (decoded offset
+<code>0x233E56</code>) relates numeric states to strings. In the execution worker, after
+the digest comparison, states and helper calls appear in this order on the
+successful-looking path:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Call following the state</th>
+<th>Failure state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ErasingFlash</code> (4)</td>
+<td><code>0x00087B32</code> at <code>0x001933FE</code></td>
+<td><code>ErrorFlashEraseFailed</code> (24)</td>
+</tr>
+<tr>
+<td><code>BurningFlash</code> (5)</td>
+<td><code>0x000884D0</code> at <code>0x00193422</code></td>
+<td><code>ErrorFlashBurnFailed</code> (25)</td>
+</tr>
+<tr>
+<td><code>VerifyingFlash</code> (6)</td>
+<td><code>0x0008770C</code> at <code>0x00193446</code></td>
+<td><code>ErrorFlashVerifyFailed</code> (26)</td>
+</tr>
+<tr>
+<td><code>SavingAdditionalData</code> (7)</td>
+<td>Further helpers</td>
+<td>Not fully traced</td>
+</tr>
+</tbody>
+</table>
+<p>Further tracing reveals the following:</p>
+<ul>
+<li>The erase helper checks the selected entry index, then its serial-looking
+  branch sends byte <code>0x06</code> at <code>0x00087BC0</code> and <code>0xC7</code> at <code>0x00087C7C</code>.
+  These resemble serial-flash write-enable and chip-erase commands. Their
+  exact effect and selected physical chip are not independently verified.</li>
+<li>A separate diagnostic path logs <code>performing bulk erase of flash rom %d</code>
+  and calls the same erase helper at <code>0x0005BBE2</code>. This strongly corroborates
+  a bulk erase of the selected ROM, not merely an erase of the image's written
+  byte range. Effects on every hardware branch are not established.</li>
+<li>The burn helper at <code>0x000884D0</code> checks an index, nonzero length and buffer,
+  and whether offset plus length exceeds the table capacity. It divides
+  writes at boundaries derived from field <code>+0x0C</code> (<code>0x00088572–0x00088582</code>)
+  and its serial-looking path sends <code>0x02</code> before data bytes.</li>
+<li>The verification helper at <code>0x0008770C</code> performs similar bounds checks.
+  Its serial-looking path sends <code>0x0B</code>, reads in blocks up to 1,024 bytes,
+  and compares the read buffer against the input using the byte-comparison
+  helper at <code>0x001C2730</code> (<code>0x00087848–0x00087858</code>).</li>
+<li>The worker passes offset zero and the <strong>original acquired length</strong>, not
+  the shortened local MD5 length, to both burn and verify at <code>0x00193414</code>
+  and <code>0x00193438</code>. Thus the local-looking path appears to include the
+  footer in the data passed to those helpers. This is not a confirmed
+  physical flash layout.</li>
+</ul>
+<p>Selected instructions from those helper branches, with intervening
+instructions omitted:</p>
+<pre><code class="language-text">00087BBE  R1 = 0x6 (X);
+00087BC0  CALL 0x00087340;
+00087C78  R1 = 0xC7 (X);
+00087C7C  CALL 0x00087340;
+0008868E  R1 = 0x2 (X);
+00088690  CALL 0x00087340;
+000877F0  R0 = 0x400 (X);
+00087854  CALL 0x001C2730;
+</code></pre>
+<p>The other hardware branches, exact erase target, power-loss behavior,
+additional-data contents and reboot path remain unverified. Other branches
+report timeouts, missing files, read errors, out-of-memory and size errors.</p>
+<h3 id="flash-layout-clues-rom-relative-not-a-physical-map">Flash layout clues: ROM-relative, not a physical map</h3>
+<p>The resource scanner at <code>0x001792A0</code> initializes a ROM selector, attempts to
+select entry 1 and reads 26-byte headers starting at offset zero through
+<code>0x00087548</code>. It recognizes markers represented by the on-media bytes
+<code>UKOR</code>, <code>NUR1</code>, <code>EDOM</code>, <code>SERZ</code> and <code>1REV</code>, and follows header values to
+locate the resource directory. A separate filesystem scanner around
+<code>0x0015C7B2</code> also walks flash records and calculates a filesystem location.
+These routines print discovered flash addresses; they do not establish fixed
+physical addresses across devices.</p>
+<p>The resource scanner's steps match bytes in the supplied update:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Update-file offset</th>
+<th>Observed structure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0x000000</code></td>
+<td><code>UKOR</code> header with <code>NUR1</code> / <code>EDOM</code>; the little-endian value at <code>0x12</code> points to <code>0x00802E</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0x00802E</code></td>
+<td><code>UKOR</code> / <code>BILZ</code> section; its length is <code>0x157E8C</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0x15FEC4</code></td>
+<td>Next header, <code>UKOR</code> / <code>SERZ</code> / <code>1REV</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0x15FEDE</code></td>
+<td>After the 26-byte resource header, <code>DNIR</code> / <code>1REV</code> directory</td>
+</tr>
+</tbody>
+</table>
+<p>For this file, <code>0x00802E + 10 + 0x157E8C = 0x15FEC4</code>, and
+<code>0x15FEC4 + 26 = 0x15FEDE</code>. This 26-byte section-header skip is distinct
+from the final 26-byte MD5 footer. The match supports the interpretation
+that these sections can be located in the ROM-relative image written by the
+updater; it does not prove a specific device's chip mapping or partition
+layout. The firmware also has strings for a safe-mode boot ROM, primary and
+secondary serial flash, and absence of a second flash; those strings do not
+identify the hardware in a particular unit.</p>
+<h3 id="compatibility-and-the-updater-already-installed">Compatibility and the updater already installed</h3>
+<p>Candidate code at <code>0x0006F3AC–0x0006F46C</code> reads a hardware-related structure
+and selects model labels including <code>M1001</code>. Other model labels occur in the
+image. This shows model-aware code, but does <strong>not</strong> establish that the
+supplied update will be accepted by, or is safe for, any named model. The
+traced updater checks size and digest as described above; a complete
+model-compatibility check has not been identified. That is not proof that
+no such check exists, including elsewhere or on the server.</p>
+<p>In the execution worker, the successful-looking path acquires the image,
+checks the selected digest, and then proceeds toward erase
+(<code>0x00193342–0x001933FE</code>). The traced instructions do not explicitly
+compare a model label in that interval. Some helpers and earlier callers
+remain incompletely characterized, and the loader applies further structural
+checks at boot; the observed sequence is not a compatibility guarantee.
+The update check sends a MAC-derived parameter and can send <code>srb</code>, so a
+server might use information unavailable in the <code>mymac</code> or <code>srb</code> names alone;
+server-side selection has not been observed.</p>
+<h3 id="what-the-updater-checks-before-it-erases-the-flash-19-december-2026">What the updater checks before it erases the flash (19 December 2026)</h3>
+<p><em>Added from the full disassembly (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>).
+Addresses are memory addresses in <code>disasm/main-annotated.txt</code>; they agree
+with the candidate addresses above. Read from the code, not tested on a unit.</em></p>
+<p>The execution worker <code>0x193274</code> (with its two parts <code>0x192e2a</code>, card, and
+<code>0x192fa4</code>, network, which the function finder splits off) was read from
+start to the erase call. Each update state number was matched to its name
+through the jump table at <code>0x245330</code> (state 0 <code>CheckingUpgradeAvailability</code>
+up to state 27 <code>Success</code>). Every check on the way, in order. What the
+first four helpers test is <strong>inferred</strong> from the error each one leads to;
+the branches and error numbers themselves are read directly.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Code</th>
+<th>Fails with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initial setup has been done (<code>fn_160846</code>, which reads <code>SB_SETTINGS</code>)</td>
+<td><code>0x1932d0</code></td>
+<td>8 <code>ErrorInitialSetupRequired</code></td>
+</tr>
+<tr>
+<td>Not already waiting for the reboot after an update (<code>fn_19240e</code>)</td>
+<td><code>0x1932e4</code></td>
+<td>15 <code>ErrorAwaitingPostUpgradeReboot</code></td>
+</tr>
+<tr>
+<td>No other update running (<code>fn_1929a8</code>)</td>
+<td><code>0x1932f6</code></td>
+<td>16 <code>ErrorUpgradeInProgress</code></td>
+</tr>
+<tr>
+<td>Not connected to a music server (<code>fn_15fd2e</code>)</td>
+<td><code>0x193312</code></td>
+<td>17 <code>ErrorCantRunWithServerConnected</code></td>
+</tr>
+<tr>
+<td><strong>Network only:</strong> the update check (<code>0x192560</code>) must return 27. It returns 27 whenever the reply has <code>Url</code>, <code>Versionnumber</code>, <code>Md5sum</code> and <code>Bytesize</code> headers, and 14 <code>NoUpgradeAvailable</code> when <code>Url</code> is missing. <code>Versionnumber</code> is read and kept but <strong>never compared</strong> with the running version</td>
+<td><code>0x192ffc</code></td>
+<td>the check's own state</td>
+</tr>
+<tr>
+<td><strong>Card only:</strong> <code>UPDATE.ROK</code> found in the root of a mounted volume and opened</td>
+<td><code>0x192e6c</code>–<code>0x192ec8</code></td>
+<td>21 <code>ErrorFileNotFound</code>, 22 <code>ErrorFileReadError</code></td>
+</tr>
+<tr>
+<td>Size no larger than chip size minus three sectors</td>
+<td><code>0x192eca</code> card, <code>0x193010</code> network</td>
+<td>19 <code>ErrorUpgradeTooLarge</code></td>
+</tr>
+<tr>
+<td>One memory buffer of that size can be allocated; the whole file is read into it</td>
+<td><code>0x192ece</code> / <code>0x193018</code></td>
+<td>13 <code>ErrorOutOfMemory</code>, 20 <code>ErrorTimeoutReceivingData</code>, 22, 12 <code>ErrorHTTPResult</code></td>
+</tr>
+<tr>
+<td><strong>Card only:</strong> the last 26 bytes start <code>ROKU 10 00 00 00 10 00</code> (<code>0x193192</code>)</td>
+<td><code>0x193360</code></td>
+<td>23 <code>ErrorMD5VerificationFailed</code></td>
+</tr>
+<tr>
+<td>MD5 matches (whole file against <code>Md5sum</code>; or file without trailer against the trailer)</td>
+<td><code>0x1933dc</code></td>
+<td>23 <code>ErrorMD5VerificationFailed</code></td>
+</tr>
+</tbody>
+</table>
+<p>After that the worker calls <code>fn_179bb8</code> (an empty routine: a single <code>RTS</code>),
+sets a flag in the resource table descriptor at <code>0x21c648</code> (<code>fn_17908a</code>; this
+appears to mark the in-flash resources as no longer usable, since the flash
+is about to change), reports <code>ErasingFlash</code> and erases the chip.</p>
+<p><strong>So nothing about the file's contents is checked beyond the MD5</strong> (and, for
+the card route, the trailer's first ten bytes). There is no model check, no
+version check, no signature, and no check of the <code>ROKU</code> headers, the chunk
+CRC32 or the boot records before the erase. A file with a correct MD5 is
+written whatever it holds, and any check of its structure happens only at
+the next start-up, in the loader (<a href="LOADER-IMAGE.html">LOADER-IMAGE.md</a>). This
+is why the size limit is the only thing that stopped the M2000 trial, and
+it is also the main risk: a wrong but well-checksummed file would be flashed
+and found bad only on reboot. <strong>Confirmed</strong> for this image's code; whether
+the updater installed on a given unit is the same code is not established
+(see above).</p>
+<p><code>ErrorNewerUpgradeAvailable</code> (18) is never set by this worker; no caller
+that sets it was found.</p>
+<p>The supplied file describes its own updater, not necessarily the updater
+currently running on the device. To narrow that uncertainty without flashing,
+record the firmware version displayed by the device and, if already
+available, preserve the original matching update file or non-destructive
+update-check logs. Redact MAC addresses, serial numbers, <code>srb</code> values,
+credentials and other identifiers before sharing. A displayed version is a
+clue, not proof that two installed firmware builds are byte-identical.</p>
+<h2 id="safety-and-open-questions">Safety and open questions</h2>
+<p>This trace does not show a complete updater protocol, demonstrate that this
+image can be edited safely, or identify every validation check. Candidate
+addresses and static paths are not proof that a particular device executes
+them. No update was modified or flashed; do not flash a rebuilt image based
+only on this analysis. The old server should not be assumed operational.</p>
+</main>
+</body>
+</html>

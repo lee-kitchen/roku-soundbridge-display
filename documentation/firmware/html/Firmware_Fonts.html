@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge firmware fonts</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Firmware_Fonts.html</span></div>
+<main>
+<h1 id="soundbridge-firmware-fonts">SoundBridge firmware fonts</h1>
+<p>How the 3.0.44 image stores its fonts, which characters each one covers, and what they look like drawn.</p>
+<p>Part of the firmware documentation: <a href="Firmware_Image_Format.html">Firmware_Image_Format.md</a> (the file layout and overview), <a href="Firmware_Graphics.html">Firmware_Graphics.md</a> and <a href="Firmware_Strings.html">Firmware_Strings.md</a>. Written 15 December 2026, from reading <code>firmware/update.rok</code> only; no unit was involved. <strong>Confirmed</strong> means checked against the file; <strong>inferred</strong> means a reading of the evidence that has not been proved.</p>
+<h2 id="font-character-coverage">Font character coverage</h2>
+<p>Each font's header holds the first and last character code it covers (Unicode values), and a name. Read from the headers of all 16 character fonts:</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Characters covered</th>
+<th>Name in header</th>
+<th>Used for (<strong>inferred</strong> from the range)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ID_FONT_FIXED_8</code></td>
+<td>U+0020 to U+00FF</td>
+<td>Fixed8</td>
+<td>Western text, 8-pixel fixed font</td>
+</tr>
+<tr>
+<td><code>ID_FONT_FIXED_16</code></td>
+<td>U+0020 to U+00FF</td>
+<td>Fixed16</td>
+<td>Western text, 16-pixel fixed font</td>
+</tr>
+<tr>
+<td><code>ID_FONT_FIXED_GEN_PUNC_8</code></td>
+<td>U+2000 to U+206F</td>
+<td>Fixed8</td>
+<td>General punctuation (dashes, quotes, bullets)</td>
+</tr>
+<tr>
+<td><code>ID_FONT_ZURICH_16</code></td>
+<td>U+0020 to U+00FF</td>
+<td>ZurichBold16</td>
+<td>Western text, the main bold display font</td>
+</tr>
+<tr>
+<td><code>ID_FONT_ZURICH_LITE_16</code></td>
+<td>U+0020 to U+00FF</td>
+<td>ZurichLite16</td>
+<td>Western text, lighter weight</td>
+</tr>
+<tr>
+<td><code>ID_FONT_ZURICH_32</code></td>
+<td>U+0020 to U+00FF</td>
+<td>ZurichBold32</td>
+<td>Western text, large</td>
+</tr>
+<tr>
+<td><code>ID_FONT_ZURICH_GEN_PUNC_16</code> and <code>_32</code></td>
+<td>U+2000 to U+206F</td>
+<td>ZurichCnBT120, ZurichCnBT32</td>
+<td>General punctuation for the Zurich fonts</td>
+</tr>
+<tr>
+<td><code>ID_FONT_MS_SANS_SERIF_16</code></td>
+<td>U+0020 to U+00FF</td>
+<td>SansSerif16</td>
+<td>Western text, sans-serif</td>
+</tr>
+<tr>
+<td><code>ID_FONT_GREEK_CYRILLIC_16</code></td>
+<td>U+0370 to U+046F</td>
+<td>MicrosoftSansSerif16</td>
+<td>Greek and Cyrillic</td>
+</tr>
+<tr>
+<td><code>ID_FONT_HIRAKATA_16</code></td>
+<td>U+3000 to U+30FF</td>
+<td>KochiGothic16</td>
+<td>Japanese punctuation, hiragana and katakana</td>
+</tr>
+<tr>
+<td><code>ID_FONT_HALFWIDTH_FORMS_16</code></td>
+<td>U+FF60 to U+FF9F</td>
+<td>KochiGothic16</td>
+<td>Half-width katakana</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CJK_16</code></td>
+<td>U+4E00 to U+9FFF</td>
+<td>KochiGothic16</td>
+<td>Han characters (Japanese style)</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CHS_14</code></td>
+<td>U+3000 to U+9FFF</td>
+<td>Arphic (simplified)</td>
+<td>Simplified Chinese</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CHT_14</code></td>
+<td>U+3000 to U+9FFF</td>
+<td>Arphic (traditional)</td>
+<td>Traditional Chinese</td>
+</tr>
+<tr>
+<td><code>ID_FONT_CJK_COMPAT_16</code></td>
+<td>U+FE30 to U+FFE5</td>
+<td>Arphic</td>
+<td>CJK compatibility and full-width forms</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>No font covers Korean.</strong> Hangul (U+AC00 to U+D7A3) is outside every range above, so Korean text cannot be drawn. <em>Update 19 December 2026:</em> the M2000 showed an empty box for Hangul, and the code draws a box for any character no font in the family has (see <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 1).</li>
+<li><strong>No font covers</strong> Arabic, Hebrew, Thai, Hindi and similar scripts either.</li>
+<li><strong>Layout:</strong> decoded, see "Font format" below. The Arphic fonts (<code>CHS_14</code>, <code>CHT_14</code>, <code>CJK_COMPAT_16</code>) are 13 columns wide; the others vary.</li>
+<li><strong>Not decoded:</strong> <code>ID_FONT_HANFORD_LCD_BITMAP</code> (608 bytes) and <code>ID_FONT_EXTENTS_ZURICH_32</code> (119 bytes). Their inflated contents look like random data (high entropy), which suggests they are stored in a second packing or encoding. They have not been identified.</li>
+<li><em>Update 19 December 2026:</em> the code does not use <code>ID_FONT_EXTENTS_ZURICH_32</code> as a font or as widths. It only copies its bytes into a buffer that a protected routine reads; <code>ID_FONT_HANFORD_LCD_BITMAP</code> is never looked up by its plain name. See <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 4.</li>
+<li><em>Update 17 December 2026:</em> both are stored in the update as zlib "stored" blocks (exactly 11 bytes of overhead, no compression), so they were already packed or encrypted before the image was built. Standard decompressors and short XOR keys do not open them. See <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 4.</li>
+</ul>
+<p>The shell's <code>font</code> command only selects a built-in font by number (<code>font list</code> lists them). The numbers are the font families the firmware builds at start-up; <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a> section 1 lists which fonts make up each one. No way to load a font from outside the firmware was found.</p>
+<h2 id="font-format-decoded-confirmed-by-drawing-every-font">Font format (decoded, confirmed by drawing every font)</h2>
+<p>Every character font follows one scheme. A 56-byte header, then a table, then the pixel columns. All numbers are little-endian.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>Fixed glyph width in pixels (8 for <code>FIXED_16</code>, 6 for <code>FIXED_8</code>), or 0 for a proportional font</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>Height in pixels (8, 16 or 32)</td>
+</tr>
+<tr>
+<td>2, 3</td>
+<td>1 each</td>
+<td>Byte 2 is the widest character in pixels; byte 3 sets the width of the box drawn for a missing character (read from the code on 19 December 2026, see <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a> section 2). Not needed to draw the font</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>First character code</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>Last character code</td>
+</tr>
+<tr>
+<td>16</td>
+<td>32</td>
+<td>Font name as text (<code>ZurichBold16</code>, <code>Fixed8</code>, <code>KochiGothic16</code>, ...), padded</td>
+</tr>
+<tr>
+<td>12, 14</td>
+<td>2 each</td>
+<td>Script code (0 Western, 1 traditional Chinese, 2 simplified Chinese, 3 Japanese, 200 shared) and the number of table entries, which must equal last − first + 1 (19 December 2026, see <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a> section 2)</td>
+</tr>
+<tr>
+<td>52</td>
+<td>4</td>
+<td><strong>Step size</strong> <code>q</code>: how many columns one table unit stands for. 1 for most fonts, 4 for <code>CJK_16</code>, 13 for <code>CHS_14</code> and <code>CHT_14</code></td>
+</tr>
+<tr>
+<td>56</td>
+<td>2 x N</td>
+<td>The table (N = last - first + 1). It is absent in the two fixed-width fonts, <code>FIXED_8</code> and <code>FIXED_16</code></td>
+</tr>
+<tr>
+<td>after the table</td>
+<td></td>
+<td>The pixel columns</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Pixel columns:</strong> each column is <code>ceil(height / 8)</code> bytes, the top pixel is the highest bit of the first byte, and 1 is lit. This is the same as the bitmaps.</li>
+<li><strong>The table:</strong> entry <code>i</code> is the position where character <code>i</code> ends, counted in steps of <code>q</code> columns from the start of the pixel data. So character <code>i</code> occupies columns <code>table[i-1] * q</code> up to <code>table[i] * q</code>, where <code>table[-1]</code> is 0. A character whose end equals its start has no picture.</li>
+<li><strong>Fixed-width fonts:</strong> no table. Character <code>i</code> starts at column <code>i</code> times the width.</li>
+<li><strong>Proof it is right:</strong> for all 10 proportional Latin, Greek, kana and punctuation fonts, the size of the data after the table is exactly the last table value times the bytes per column (zero bytes left over). The two Chinese fonts divide exactly into whole 13-column glyphs (6,998 and 13,148). And every font draws readable text (pictures below).</li>
+<li><strong>Sparse Asian fonts:</strong> the table covers every code point in the range, but most have no picture.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Font</th>
+<th>Code points in range</th>
+<th>Characters with a picture</th>
+<th>Step <code>q</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CHS_14</code> (simplified Chinese)</td>
+<td>28,672</td>
+<td>6,998</td>
+<td>13 (one glyph per step)</td>
+</tr>
+<tr>
+<td><code>CHT_14</code> (traditional Chinese)</td>
+<td>28,672</td>
+<td>13,148</td>
+<td>13</td>
+</tr>
+<tr>
+<td><code>CJK_16</code> (Japanese-style Han)</td>
+<td>20,992</td>
+<td>12,157</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>CJK_COMPAT_16</code></td>
+<td>438</td>
+<td>150</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>HIRAKATA_16</code></td>
+<td>256</td>
+<td>199</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>HALFWIDTH_FORMS_16</code></td>
+<td>64</td>
+<td>63</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>GREEK_CYRILLIC_16</code></td>
+<td>256</td>
+<td>224</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>ZURICH_16</code>, <code>_LITE_16</code>, <code>MS_SANS_SERIF_16</code></td>
+<td>224</td>
+<td>192</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>ZURICH_32</code></td>
+<td>224</td>
+<td>224</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>FIXED_8</code>, <code>FIXED_16</code></td>
+<td>224</td>
+<td>224</td>
+<td>(fixed)</td>
+</tr>
+<tr>
+<td><code>ZURICH_GEN_PUNC_16</code> and <code>_32</code></td>
+<td>112</td>
+<td>59</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>FIXED_GEN_PUNC_8</code></td>
+<td>112</td>
+<td>61</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>The 32 empty characters in the 224-character Western fonts are the control codes 0x80 to 0x9f. In <code>ZURICH_16</code>, the Windows-1252 style position 0x85 holds an ellipsis and 0xA4 holds a euro sign, so the 0x80 to 0xFF range is not plain Latin-1.</p>
+<h2 id="the-fonts-drawn">The fonts drawn</h2>
+<p>Drawn from the firmware by the decoder above: white pixels are lit pixels. Like the bitmaps, these are Roku's artwork, kept in <code>images/</code> next to this file.</p>
+<p><strong>Western text.</strong> The same sentence in each Western font, at 2 to 4 times size:</p>
+<p><img alt="The same sample sentence in the six Western fonts" src="../images/firmware-fonts-western-samples.png"></p>
+<p><strong>Every character of each Western font</strong>, in code order, 16 per row. <code>ID_FONT_ZURICH_16</code> (the main bold display font) first:</p>
+<p><img alt="ZURICH_16, all characters" src="../images/firmware-font-zurich_16.png"></p>
+<p><img alt="ZURICH_LITE_16, all characters" src="../images/firmware-font-zurich_lite_16.png"></p>
+<p><img alt="MS_SANS_SERIF_16, all characters" src="../images/firmware-font-ms_sans_serif_16.png"></p>
+<p><img alt="ZURICH_32, all characters" src="../images/firmware-font-zurich_32.png"></p>
+<p><img alt="FIXED_16, all characters" src="../images/firmware-font-fixed_16.png"></p>
+<p><img alt="FIXED_8, all characters" src="../images/firmware-font-fixed_8.png"></p>
+<p><strong>Punctuation, Greek and Cyrillic, half-width katakana, hiragana and katakana, and the compatibility forms.</strong> Only the characters that exist are drawn. The Greek and Cyrillic block (U+0370 to U+046F) also has the archaic and extended letters:</p>
+<p><img alt="Punctuation, Greek and Cyrillic, half-width forms, kana and CJK compatibility fonts" src="../images/firmware-fonts-symbols-and-scripts.png"></p>
+<p><strong>Asian text.</strong> Japanese, simplified Chinese, traditional Chinese, Greek and Cyrillic drawn with the firmware's own fonts. The last row tries Korean through the CJK fonts. It comes out completely blank, which confirms that no font has a Hangul glyph (the Latin letters in that row are blank too, only because those fonts hold no Latin):</p>
+<p><img alt="Japanese, Chinese, Greek, Cyrillic and Korean sample text" src="../images/firmware-fonts-asian-samples.png"></p>
+<p>The decoder is a short Python script kept outside the project (<code>fontdec.py</code> in the session scratch folder), like the rebuild script. The two fonts <code>ID_FONT_HANFORD_LCD_BITMAP</code> and <code>ID_FONT_EXTENTS_ZURICH_32</code> do not follow this layout and are still not decoded.</p>
+<h2 id="extracted-files">Extracted files</h2>
+<p>Every font resource is saved, inflated, as <code>documentation/firmware/rom-map/resources/ID_FONT_*.bin</code>. <code>documentation/firmware/rom-map/resources/_index.tsv</code> lists all 137 resources with sizes and MD5s.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network and Wi-Fi findings</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>NETWORK-AND-WIFI.html</span></div>
+<main>
+<h1 id="network-and-wi-fi-findings">Network and Wi-Fi findings</h1>
+<p>These are static observations from the supplied firmware. Text appearing in
+the image does <strong>not</strong> prove that every device, wireless card or user-interface
+configuration supports the corresponding feature. No device or access point
+was tested.</p>
+<h2 id="what-is-present">What is present</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Evidence in the decoded main image</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wi-Fi scanning</td>
+<td><code>Wireless network scanning...</code> at <code>0x27166E</code></td>
+<td>A scanning-related diagnostic is present.</td>
+</tr>
+<tr>
+<td>WPA software</td>
+<td><code>wpa_supplicant v0.4.9</code> at <code>0x274EE2</code></td>
+<td>A version string for WPA supplicant code is present. Its full configuration and enabled features are not established.</td>
+</tr>
+<tr>
+<td>Personal authentication</td>
+<td><code>WPA2-PSK</code> at <code>0x274AA6</code> and <code>WPA-PSK</code> at <code>0x274AB2</code></td>
+<td>WPA2 and WPA pre-shared-key mode names appear. This is not a successful connection test.</td>
+</tr>
+<tr>
+<td>Enterprise authentication</td>
+<td>WPA/WPA2 IEEE 802.1X/EAP names at <code>0x274B4A</code> and <code>0x274B62</code></td>
+<td>Names are present in the image; whether the SoundBridge UI or any particular card supports enterprise configuration is unknown.</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td><code>CCMP (AES)</code> at <code>0x27150E</code>, and TKIP and WEP names nearby</td>
+<td>Multiple cipher names are present. Actual enabled combinations depend on software and hardware.</td>
+</tr>
+<tr>
+<td>WPA handshake</td>
+<td><code>WPA: 4-Way Handshake failed</code> at <code>0x2717DA</code></td>
+<td>A diagnostic for a WPA authentication step is present.</td>
+</tr>
+<tr>
+<td>Network configuration</td>
+<td>DHCP and link-local diagnostics</td>
+<td>The image contains references to obtaining network addresses.</td>
+</tr>
+<tr>
+<td>Wi-Fi module firmware</td>
+<td>Resources <code>ID_BGW200_MICROCODE</code> ("WLAN SOFTWARE BUILD VERSION 7.14.05.26.06", Philips, 26 May 2006), <code>ID_BGW211_MICROCODE</code> (11 July 2006) and <code>ID_AGERE_MICROCODE_1</code> to <code>_4</code> (Agere Hermes II, contains "HERMES 2")</td>
+<td>Added 17 December 2026; see <a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>, section 5. Firmware for these chips is present; which one a particular unit or card uses is not established. 20 December 2026: the BGW modules are loaded over the SPI port, and register 13 tells BGW211 from BGW200 (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 8). The CompactFlash card that drives the Agere path is identified as the USI CF-B-AG-01 (<a href="WIFI-HARDWARE-RESEARCH.html">WIFI-HARDWARE-RESEARCH.md</a>).</td>
+</tr>
+</tbody>
+</table>
+<p>These offsets refer to <a href="../main.bin">main.bin</a>, the <strong>decompressed</strong> main
+payload. They are not offsets in the original <code>update.rok</code>.</p>
+<p>WPA-PSK and WPA2-PSK are authentication mode names; TKIP and CCMP/AES are
+cipher names. A named mode and a named cipher cannot automatically be assumed
+to work together on a given device. WEP and TKIP are obsolete and should not
+be treated as preferred modern security settings.</p>
+<h2 id="user-guide-evidence">User-guide evidence</h2>
+<p>The <a href="../../manuals/all_v2.1.pdf#page=66">software v2.1 user guide</a>
+lists the M500, M1000 and M2000 alongside a CompactFlash Wi-Fi slot
+(printed page 64) and an 802.11b CompactFlash wireless adapter (printed
+page 65). This supports removable Wi-Fi hardware for those models; it
+does not establish which security modes every compatible card and firmware
+version supports. Roku's archived FAQ additionally distinguishes the
+original CF-card M1000 from the revised M1001 with Wi-Fi on its main board;
+see <a href="WIFI-HARDWARE-RESEARCH.html">Wi-Fi hardware research</a> for the source.</p>
+<p>The <a href="../../manuals/m1001-userguide-v2.5.pdf#page=29">software v2.5 user guide</a>
+explicitly says that software version 2.5 did not support WPA and suggests
+checking for updates. This is a version-specific statement, not proof that
+later firmware supports WPA on any particular model or adapter. Roku's later
+archived comparison lists WPA for the M1001 and R1000, without specifying
+the cipher or minimum software version; see
+<a href="WIFI-HARDWARE-RESEARCH.html">Wi-Fi hardware research</a>. The shared firmware's
+WPA strings alone cannot settle support for a particular model or card.</p>
+<h2 id="what-the-interface-text-says">What the interface text says</h2>
+<p>The separately extracted
+<a href="../rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt">interface text</a> contains
+messages for:</p>
+<ul>
+<li>Configuring Wi-Fi, finding networks and connecting.</li>
+<li>An unsupported encryption choice for a wireless card, authentication
+  failure, and a missing wireless card.</li>
+<li>Status descriptions for WEP, WPA-TKIP and WPA-CCMP.</li>
+<li>An Ethernet-related message saying the wireless port is disabled and
+  referring to unplugging Ethernet and restarting the device. This is a
+  message in the image, not proof of behaviour on every model.</li>
+</ul>
+<p>One message describes entering a WPA password or WEP key. It is an old UI
+description; the precise input validation and accepted characters have not
+been verified in code or on a device.</p>
+<h2 id="hardware-related-evidence">Hardware-related evidence</h2>
+<p>The main image has BGW200/BGW211 wireless-related messages. Extracted
+resources include <code>ID_BGW200_MICROCODE</code>, <code>ID_BGW200_PARSER_CODE</code> and
+<code>ID_BGW211_MICROCODE</code>; other resources and messages refer to Agere and Atmel
+wireless components. These names suggest the image contains support for
+multiple hardware paths, not that any specific physical unit has them or that
+their WPA capabilities are identical.</p>
+<h2 id="limits-and-next-steps">Limits and next steps</h2>
+<ul>
+<li>The loader's printable strings did not yield explicit WPA or Wi-Fi
+  references in a simple text scan. That absence does not prove it cannot
+  perform network-related operations.</li>
+<li>The firmware strings alone do not establish support for modern router
+  configurations, WPA3, a specific radio band, enterprise Wi-Fi, or a
+  particular access point.</li>
+<li>To assess a real connection, the useful next evidence would be the exact
+  SoundBridge model, wireless card if known, router security mode and the
+  device's displayed error. Do not share a Wi-Fi password.</li>
+<li>Changing an extracted message or configuration-looking string does not
+  automatically change wireless support. The current tool only rebuilds an
+  unchanged update; edited firmware has not been validated.</li>
+</ul>
+</main>
+</body>
+</html>

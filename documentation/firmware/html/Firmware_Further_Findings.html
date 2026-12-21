@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Further analysis of update.rok (17 December 2026)</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Firmware_Further_Findings.html</span></div>
+<main>
+<h1 id="further-analysis-of-updaterok-17-december-2026">Further analysis of update.rok (17 December 2026)</h1>
+<p>A second pass over the same <code>update.rok</code> (SHA-256 <code>f6eefe65…a03ab51</code>), working only from the file and the earlier extracts. Sections 1 to 5 sent nothing to the SoundBridge; section 6 is a live playback test on it. Where a result was checked against the real M2000, the check used figures the diagnostics tool had already saved (<code>diagnostics/shareable-roku-20261216-234913.md</code>), not a new request.</p>
+<p>Summary:</p>
+<ol>
+<li><strong>The built-in web server is fully decoded.</strong> All 63 files it holds are listed. The 22 GIFs that "would not decode" were stored in 496-byte chunks, and all now decode (23 picture entries; the M1000 and M1001 icons share one picture). The tokenised pages, stylesheets, script and UPnP files are turned back into text. <strong>Sixteen files match what the M2000 actually serves, byte for byte</strong> (one after filling in its single live value).</li>
+<li><strong>Correction: the <code>0x114d0</code> load address is only right for part of <code>main.bin</code>.</strong> The main program is a stream of 49 boot records. Each 10-byte record header shifts the offset-to-address sum, so the code offsets in <code>Firmware_Notes.md</code> do not convert with <code>+0x114d0</code>.</li>
+<li><strong>Hidden shell commands are in this build.</strong> They are registered through a separate routine from the commands the M2000 lists. This settles the "two readings" question in <code>Firmware_Notes.md</code> in favour of reading 1 (hidden at run time).</li>
+<li><strong>Five resources were already packed before the build</strong>, which is why they look random. Their format is still unknown.</li>
+<li><strong>The Wi-Fi firmware is identified:</strong> Philips BGW200 build 7.14.05.26.06 (26 May 2006), BGW211 (11 July 2006), and Agere Hermes II images.</li>
+<li><strong>The M2000 works as a UPnP renderer, including queueing the next song</strong> (tested on the unit; section 6).</li>
+</ol>
+<h2 id="1-the-main-program-is-a-stream-of-boot-records">1. The main program is a stream of boot records</h2>
+<p><code>main.bin</code> walks exactly as 49 records, each a 4-byte address, a 4-byte length, a 2-byte flag word and the data (see also <a href="MAIN-IMAGE.html">MAIN-IMAGE.md</a>). Laying each record at its address gives the program as it sits in memory: low memory from <code>0x3c</code> to <code>0x1ee9ec</code> (code and data) and <code>0x200000</code> to <code>0x2b0dc8</code> (mostly data, strings and the web files).</p>
+<p>Because every record header takes 10 bytes in the file but none in memory, <strong>memory address minus file offset changes by 10 at every record</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Records</th>
+<th>File offsets</th>
+<th>Memory address = file offset +</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>0x18</code>–<code>0x10016</code></td>
+<td><code>0x24</code></td>
+</tr>
+<tr>
+<td>5 (holds the update code)</td>
+<td><code>0x40038</code>–<code>0x50036</code></td>
+<td><code>-0x4</code></td>
+</tr>
+<tr>
+<td>31</td>
+<td><code>0x1e0108</code>–<code>0x1eeaf4</code></td>
+<td><code>-0x108</code></td>
+</tr>
+<tr>
+<td>32</td>
+<td><code>0x1eeafe</code>–<code>0x1feafc</code></td>
+<td><code>0x11502</code></td>
+</tr>
+<tr>
+<td>37</td>
+<td><code>0x23eb26</code>–<code>0x24eb24</code></td>
+<td><strong><code>0x114d0</code></strong></td>
+</tr>
+<tr>
+<td>43</td>
+<td><code>0x29e5ac</code>–<code>0x29f934</code></td>
+<td><code>0x11494</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What this corrects.</strong> <code>Firmware_Notes.md</code> gives the load address as <code>0x114d0</code>, found by matching address loads to strings. That figure is exact only inside record 37, where most strings are, and within about <code>0x3c</code> for records 32 to 43. For code (records 1 to 31) it is wrong by about <code>0x114d0</code>. The update code at file offset <code>0x57fcc</code>, for example, runs at <code>0x57fc8</code>, not <code>0x6949c</code>. The addresses in <a href="UPDATER-FINDINGS.html">UPDATER-FINDINGS.md</a> and <code>updater-disassembly.txt</code> are memory addresses and agree with this table. In the table that follows (and in all addresses below), "address" means memory address.</p>
+<h2 id="2-the-built-in-web-server">2. The built-in web server</h2>
+<h3 id="how-the-files-are-stored">How the files are stored</h3>
+<p>The web server (Allegro RomPager 4.32) keeps a table of objects. Each entry holds a pointer to the path (such as <code>/prev.gif</code>), a pointer to a list of parts, the byte length and a content-type code (<code>1</code> GIF, <code>0</code> HTML page, <code>3</code> form handler, <code>0xa</code> icon, <code>0xc</code> CSS, <code>0xd</code> XML, <code>0x1b</code> JavaScript).</p>
+<ul>
+<li><strong>Pictures and the icon</strong> are stored as chunks. Each chunk is a 2-byte <strong>big-endian</strong> length followed by up to 496 bytes. A GIF of 959 bytes is a 496-byte chunk, then a 4-byte gap (two padding bytes and the next length), then 463 bytes. <strong>That gap is why an ordinary GIF reader failed</strong> about 500 bytes into every image. With the chunks joined, all 22 distinct pictures decode.</li>
+<li><strong>Pages, stylesheets, the script and the XML files</strong> are lists of parts. Text parts use one byte for each of 96 common HTML phrases (byte <code>0x80 + n</code> is entry <em>n</em> of a table at <code>0x215564</code>, e.g. <code>0xd3</code> = <code>content=</code>, <code>0xb9</code> = <code>&lt;html&gt;</code>). Phrases may contain other phrase bytes. <code>0xff</code> followed by <code>@</code> to <code>F</code> inserts one of seven brand settings (table at <code>0x211e8c</code>):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@</code></td>
+<td><code>SoundBridge</code> (page-name prefix: <code>@Style.css</code> becomes <code>SoundBridgeStyle.css</code>)</td>
+</tr>
+<tr>
+<td><code>A</code></td>
+<td><code>Verdana, Arial, Helvetica, sans-serif</code></td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td><code>http://www.rokulabs.com/</code></td>
+</tr>
+<tr>
+<td><code>C</code></td>
+<td><code>@B</code> + <code>products/soundbridge/</code></td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td><code>#ffffff</code></td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td><code>#330066</code> (the Roku purple)</td>
+</tr>
+<tr>
+<td><code>F</code></td>
+<td><code>#000000</code></td>
+</tr>
+</tbody>
+</table>
+<p>These look like the settings an OEM build would change (<strong>inferred</strong>). Other parts are filled in when the page is served: message keys (replaced by the menu text in the chosen language), current values, form fields, buttons and repeated rows.</p>
+<h3 id="checked-against-the-m2000">Checked against the M2000</h3>
+<p>The diagnostics run saved the size and MD5 of each file the M2000 served. The offline extraction gives the same size and the same MD5 for:</p>
+<ul>
+<li>all 13 player-button GIFs (<code>prev</code>, <code>next</code>, <code>play-i/-a</code>, <code>pause-i/-a</code>, <code>stop-i/-a</code>, <code>rpt-one/-all/-off</code>, <code>shuf-on/-off</code>)</li>
+<li><code>SoundBridgePresetScript.js</code> (8,825 bytes)</li>
+<li><code>SoundBridgePresetStyle.css</code> (617 bytes)</li>
+<li><code>SoundBridgeStyle.css</code> (1,899 bytes), once its one live value, the banner picture, is filled with <code>header.gif</code>. So the M2000 is served the plain SoundBridge banner, not the radio or OEM one.</li>
+</ul>
+<p>The HTML pages cannot be compared this way, because their live values (names, times, settings) differ on every fetch.</p>
+<h3 id="the-63-files">The 63 files</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pages</td>
+<td><code>/SoundBridge.html</code>, <code>/SoundBridgeNP.html</code> (Now Playing), <code>/SoundBridgePresets.html</code>, <code>/SoundBridgeConfig.html</code>, <code>/SoundBridgeStatus.html</code>, <code>/Status.html</code>, <code>/Error.html</code>, <code>/Disabled.html</code>, <code>/DisabledNP.html</code></td>
+</tr>
+<tr>
+<td>Form handlers</td>
+<td><code>/Forms/SoundBridgeConfig_1</code> to <code>_10</code>, <code>/Forms/SoundBridgeNP_1</code> and <code>_2</code>, <code>/Forms/SoundBridgePresets_1</code></td>
+</tr>
+<tr>
+<td>Style and script</td>
+<td><code>/SoundBridgeStyle.css</code>, <code>/SoundBridgePresetStyle.css</code>, <code>/SoundBridgePresetScript.js</code></td>
+</tr>
+<tr>
+<td>UPnP</td>
+<td><code>/DeviceDescription.xml</code> (device type <code>urn:schemas-upnp-org:device:MediaRenderer:1</code>), <code>/AvTransport.xml</code>, <code>/ConnMgr.xml</code>, <code>/RenderCtl.xml</code></td>
+</tr>
+<tr>
+<td>Other</td>
+<td><code>/RCP</code> (the control protocol over HTTP), <code>/Allegro</code>, <code>/favicon.ico</code>, eight <code>/RpError/...</code> pages</td>
+</tr>
+<tr>
+<td>Pictures</td>
+<td>13 player buttons; banners <code>/header.gif</code>, <code>/header-radio.gif</code>, <code>/header-oem.gif</code> (700×100); model icons <code>/M400icon.gif</code>, <code>/M500icon.gif</code>, <code>/M1000icon.gif</code> and <code>/M1001icon.gif</code> (the same picture), <code>/M2000icon.gif</code>, <code>/R1000icon.gif</code>, <code>/MR100icon.gif</code> (48×48)</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="All 22 pictures" src="../images/firmware-web-images.png"></p>
+<p><strong>Two pictures point to a product beyond the SoundBridge range.</strong> <code>/MR100icon.gif</code> shows the word <strong>miuro</strong>, and <code>/header-oem.gif</code> reads <strong>Roku POWERED</strong>. The image also contains the text <code>miuro.com</code> and the model name <code>MR1000</code>. So this firmware has a model profile for a third-party "Roku powered" product called miuro (model MR100/MR1000). The firmware does not say who made it or whether it shipped.</p>
+<p><strong>The configuration page</strong> (now readable in <code>webpages/decoded/SoundBridgeConfig.html</code>) has these sections: player name; language, with a link to the current language file, an upload form for a replacement and a "revert to factory" button; standby and restart options; date and time formats; time zone and network time server; and a bitrate setting. The language upload was already known from the live unit (see <code>Models_Comparison.md</code>).</p>
+<h3 id="files">Files</h3>
+<ul>
+<li><code>webpages/decoded/</code> holds the 16 text files: 9 pages, 2 stylesheets, 1 script and 4 UPnP files. Values that the unit fills in are shown as <code>[placeholders]</code>, except in the saved <code>SoundBridgeStyle.css</code>, where the one such value is filled with <code>header.gif</code> (what the M2000 is served). <code>webpages/decoded/pictures/</code> holds the 23 pictures and the favicon, as the original GIF and ICO bytes.</li>
+<li><code>extract_web.py</code> rebuilds all of these from <code>main.bin</code>: <code>python extract_web.py main.bin IDR_SOUNDBRIDGE_STRINGS_table.tsv &lt;new folder&gt;</code>. It reads only and will not write into a folder that already exists.</li>
+<li>The earlier <code>webpages/page1.html</code> to <code>page9.html</code> are raw cuts of the same data and can be ignored.</li>
+</ul>
+<h2 id="3-shell-commands-present-but-registered-separately">3. Shell commands: present, but registered separately</h2>
+<p>The command tables in the image hold runs of 16-byte entries: the name, the address of the code that runs it, the help text and a zero word. The automated extraction in <code>disasm/shell-commands.tsv</code> (19 December) lists <strong>87</strong> command-table entries — 24 of the 29 that the M2000 lists, plus every hidden command named in <code>Firmware_Notes.md</code>. (An earlier manual read of the tables counted 89; the extractor is the authoritative figure, and the small difference is one or two short, help-less runs that it does not treat as a command table. The other five listed commands — <code>ps</code>, <code>mfg</code>, <code>sketch</code>, <code>irman</code> and <code>rcp</code> — are registered some other way.)</p>
+<p>Listed and hidden commands sit side by side in the same tables. For example, <code>romcheck</code> (listed) is between <code>stop</code> and <code>flashburn</code> (both hidden). The code hands each table to the shell in slices, through one of two routines:</p>
+<ul>
+<li><strong>every command the M2000 lists</strong> goes through one routine (<code>0x16515c</code>), which adds it to the shell's ordinary list;</li>
+<li><strong>every hidden command</strong> goes through the other (<code>0x166b5e</code>), which keeps it in a separate list.</li>
+</ul>
+<p>The <code>media…</code> group (<code>mediadir</code>, <code>mediacopy</code> and others) chooses between the two at start-up, after a check that probably concerns local storage (<strong>inferred</strong>). On the M2000 it ends up hidden. <code>ftpsetup</code> and <code>ftpaudiorec</code> use the ordinary routine but are not listed on the M2000, so something else holds them back. This was not followed further.</p>
+<p><strong>What this settles.</strong> <code>Firmware_Notes.md</code> left two readings open: hidden at run time (1), or left out of the M2000's build (2). In this image the hidden commands are compiled in and set apart deliberately, so the split between the two lists alone does not show a different build. Reading 1 fits. It does not prove that the M2000's own build is this file: the size limit still says it cannot be.</p>
+<p>What makes the shell use the second list was <strong>not</strong> traced here. Several of those commands write the flash. <em>Update 19 December 2026:</em> it is now traced. The <code>mfg</code> command checks the MD5 of its argument against a stored digest and, on a match, registers the separate list; see <a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 5.</p>
+<h2 id="4-resources-that-were-packed-before-the-build">4. Resources that were packed before the build</h2>
+<p>Five resources are stored in the update's resource section as zlib "stored" blocks: exactly 11 bytes more than their content, with no compression. Their content is close to random (7.6 to 7.9 bits per byte for the larger ones). So they were already compressed or encrypted when the image was built, which explains why earlier attempts to read them failed.</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th style="text-align: right;">Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ID_DECODER_MICROCODE</code></td>
+<td style="text-align: right;">1,760</td>
+</tr>
+<tr>
+<td><code>ID_FONT_HANFORD_LCD_BITMAP</code></td>
+<td style="text-align: right;">608</td>
+</tr>
+<tr>
+<td><code>ID_BROADCOM_MICROCODE</code></td>
+<td style="text-align: right;">488</td>
+</tr>
+<tr>
+<td><code>ID_FONT_EXTENTS_ZURICH_32</code></td>
+<td style="text-align: right;">119</td>
+</tr>
+<tr>
+<td><code>ID_BITMAP_PROGRESS_ANIM</code></td>
+<td style="text-align: right;">75</td>
+</tr>
+</tbody>
+</table>
+<p>Tried without success: raw deflate, zlib, gzip, LZMA and bzip2 at offsets 0 to 8; and a repeating XOR key of 1 to 32 bytes on <code>ID_FONT_EXTENTS_ZURICH_32</code> (if it were a table of character widths, the right key would make it small numbers; none does). Their names are in the main program's resource list, so they are used. Reading them would need the code that loads them.</p>
+<p><em>Update 19 December 2026:</em> the code that loads three of them has been read (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 4). <code>ID_FONT_EXTENTS_ZURICH_32</code>, <code>ID_BITMAP_PROGRESS_ANIM</code> and <code>ID_BROADCOM_MICROCODE</code> are not used as a font, a picture or microcode: their bytes are only copied into one buffer that a protected routine reads. That routine was deliberately not followed further.</p>
+<h2 id="5-wi-fi-and-other-microcode">5. Wi-Fi and other microcode</h2>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ID_BGW200_MICROCODE</code> (112,456 bytes)</td>
+<td>ARM firmware for the Philips BGW200 Wi-Fi chip: "WLAN SOFTWARE BUILD VERSION 7.14.05.26.06", "Copyright 2006 Philips Semiconductors Inc.", built 26 May 2006, "BUILD FOR RELEASE"</td>
+</tr>
+<tr>
+<td><code>ID_BGW200_PARSER_CODE</code> (4,428 bytes)</td>
+<td>small ARM program, same vector-table start as the BGW200 firmware</td>
+</tr>
+<tr>
+<td><code>ID_BGW211_MICROCODE</code> (235,044 bytes)</td>
+<td>ARM firmware for the BGW211, built 11 July 2006; WPA messages ("IBSS WPA is not supported")</td>
+</tr>
+<tr>
+<td><code>ID_AGERE_MICROCODE_1</code> to <code>_4</code> (406, 8,944, 5,496 and 47,364 bytes)</td>
+<td>images for Agere's <strong>Hermes II</strong> chip, used in CompactFlash Wi-Fi cards. Each starts with its own length in 16-bit words (for example <code>0x5c81</code> × 2 + 2 = 47,364) and the tag <code>0x0857</code>. <code>_2</code> contains "HERMES 2" and a default "non-specified SSID !!"; <code>_1</code> is mostly zeros</td>
+</tr>
+<tr>
+<td><code>ID_BROADCOM_MICROCODE</code>, <code>ID_DECODER_MICROCODE</code></td>
+<td>packed; see section 4</td>
+</tr>
+</tbody>
+</table>
+<p>This agrees with <code>NETWORK-AND-WIFI.md</code>: one image carrying drivers for the Philips modules and for Agere-based CF cards. Which one the M2000's Wi-Fi card uses has not been read from the card.</p>
+<h2 id="6-the-m2000-as-a-upnp-renderer-tested-17-december-2026">6. The M2000 as a UPnP renderer (tested 17 December 2026)</h2>
+<p>A live test on the M2000 (3.0.44), using its address directly. Two 6-second test tones (WAV) were served from the PC; nothing was changed on the unit except what it played.</p>
+<ul>
+<li><strong>The description and services answer.</strong> <code>/DeviceDescription.xml</code> on port 80 gives a <code>MediaRenderer:1</code> named "Roku SoundBridge M2000" (DLNA <code>DMP-1.00</code>), with RenderingControl, ConnectionManager and AVTransport at <code>/UD/?0</code>, <code>/UD/?1</code> and <code>/UD/?2</code>. <code>GetTransportInfo</code>, <code>GetMediaInfo</code>, <code>GetPositionInfo</code> and <code>GetVolume</code> all answer.</li>
+<li><strong><code>SetAVTransportURI</code> and <code>Play</code> work.</strong> The unit fetched the first file at once and played it.</li>
+<li><strong><code>SetNextAVTransportURI</code> works, and the unit moves on by itself.</strong> Two seconds after the next file was queued, the unit fetched it (well before it was needed). When the first file ended, the reported track changed from 1 to 2 with no action from the PC, the second file played, and the unit stopped on its own at the end. Each call returned 200 with no fault.</li>
+<li><strong>It reports the track number and position, but not the address.</strong> <code>TrackURI</code> and <code>CurrentURI</code> read "unknown track uri" throughout, so a controller has to remember what it sent.</li>
+<li><strong>It was not found by discovery.</strong> Neither a general nor a targeted SSDP search got a reply, and no announcements arrived in 20 seconds. Either the unit does not use SSDP, or the PC's firewall dropped the replies; this test cannot tell which. Control by known address works regardless. <strong>Correction 18 December 2026:</strong> the unit does answer. The test PC has a second (virtual) network adapter, and a search sent without choosing an adapter went out on that one. Sent from the LAN address, an <code>ssdp:all</code> search got a reply from the M2000 with <code>/DeviceDescription.xml</code> on port 80.</li>
+</ul>
+<p><strong>Second test, with Lyrion songs (17 December 2026).</strong> Three MP3 songs from the Lyrion server on the PC (<code>/music/&lt;id&gt;/download</code>, about 3 minutes each), sent by address with title and artist:</p>
+<ul>
+<li><strong>The unit moved on by itself twice:</strong> "Arrival" to "Ring, ring" to "So long", each at the end of the song, with no action from the PC. The next song was queued with <code>SetNextAVTransportURI</code> a few seconds into the current one each time, so queueing works repeatedly, as a queue needs.</li>
+<li><strong>It reports the title back</strong> from the metadata it was sent (<code>TrackMetaData</code>), and the track number and position. <code>TrackDuration</code> is always <code>0:00:00</code>.</li>
+<li><strong>Seek is not supported:</strong> <code>Seek</code> (REL_TIME) is refused with error 710, "Seek mode not supported".</li>
+<li><strong>The app's Now Playing screen worked</strong> with this playback: about 8 to 12 seconds after the song started, the display showed the cover, title, album and elapsed time against the song's length.</li>
+<li>Not tried: FLAC (the Lyrion library has only MP3s), pausing, and a queue that runs out while the app is also driving the unit through RCP.</li>
+</ul>
+<p><strong>Used by the app (built 17 December 2026).</strong> The Lyrion bridge now plays its queue this way: <code>bin/py/avt.py</code> sends the song now and the next one, the unit moves on by itself, and the app falls back to the older playlist-file method if the unit does not accept UPnP. Tested through the app with a 16-song album: automatic moves to the next song, and Next and Previous, all worked. Not yet tried: FLAC, pausing, the fallback in practice.</p>
+<h2 id="still-open">Still open</h2>
+<ul>
+<li>The format of the five packed resources. (Three are not fonts, pictures or microcode at all; see the update at the end of section 4.)</li>
+<li>Who made the miuro (MR100/MR1000), and whether it shipped.</li>
+<li>UPnP playback was tested with WAV tones and three Lyrion MP3s (section 6); FLAC and pausing are untested, and Seek is not supported.</li>
+</ul>
+</main>
+</body>
+</html>

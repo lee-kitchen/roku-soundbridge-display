@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loader image analysis</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>LOADER-IMAGE.html</span></div>
+<main>
+<h1 id="loader-image-analysis">Loader image analysis</h1>
+<p>This analysis is based on the loader slice in the supplied update and an
+exploratory disassembly, not on running it on hardware or on a complete
+understanding of the code.</p>
+<h2 id="identity-and-role">Identity and role</h2>
+<ul>
+<li>Original update file range: <code>[0x000018, 0x00802E)</code>, 32,790 bytes.</li>
+<li>Extracted file: <a href="../loader.bin">loader.bin</a>.</li>
+<li>SHA-256: <code>35f9bc04b0c781d34e383f327c677120afa076e074eee518e8b0873803000c39</code>.</li>
+<li>Its text includes fragments identifying a Roku BlackFin mode loader version
+  <code>3.0.44</code>, and a 2005 Roku copyright.</li>
+</ul>
+<p>The strings suggest a loader component for a BlackFin-based system. They do
+not identify the exact processor model, prove the complete boot sequence or
+establish which device models can use the image.</p>
+<h2 id="what-its-messages-indicate">What its messages indicate</h2>
+<p>The binary contains messages referring to a bootsplash, reading serial flash,
+decompressing and loading mode code, an emulator, and failure or reboot paths.
+It also contains zlib-style decompression error messages and the version
+string <code>1.2.2</code> near them. These are static observations; without tracing the
+code, they do not prove which paths run, in what order, or the exact library
+version in active use.</p>
+<p>Selected readable strings and fragments are listed below. Offsets are relative
+to <code>loader.bin</code>, not the original update:</p>
+<table>
+<thead>
+<tr>
+<th>Loader offset</th>
+<th>Observed text or category</th>
+<th>What it suggests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x2974</code></td>
+<td><code>Evesham</code></td>
+<td>A brand check for the start-up logo (answered 19 December 2026; see "Evesham, 1.2.2 and the boot flags" below).</td>
+</tr>
+<tr>
+<td><code>0x2C94</code></td>
+<td><code>loader: bootsplash</code></td>
+<td>A message associated with a bootsplash.</td>
+</tr>
+<tr>
+<td><code>0x4CA8–0x4F20</code></td>
+<td>Decompression error messages</td>
+<td>Invalid compressed data, headers and checks are among the reported errors.</td>
+</tr>
+<tr>
+<td><code>0x4CFC</code>, <code>0x509C</code></td>
+<td><code>1.2.2</code></td>
+<td>A version-like string near decompression diagnostics; its exact meaning remains unverified.</td>
+</tr>
+<tr>
+<td><code>0x4F3C</code>, <code>0x4F44</code></td>
+<td><code>safe</code>, <code>run</code></td>
+<td>Lowercase mode labels near loader messages.</td>
+</tr>
+<tr>
+<td><code>0x4F68</code>, <code>0x4F88</code></td>
+<td>Serial-flash read and decompression timing fragments</td>
+<td>The loader contains messages for these operations; their runtime order is not proven.</td>
+</tr>
+<tr>
+<td><code>0x4FC0</code></td>
+<td>Emulator-related message</td>
+<td>A message describes an emulator and going idle.</td>
+</tr>
+<tr>
+<td><code>0x4FEC–0x501C</code></td>
+<td>Failure, idle and reboot fragments</td>
+<td>Messages associated with failure handling.</td>
+</tr>
+<tr>
+<td><code>0x5034</code>, <code>0x503C</code></td>
+<td><code>Safe</code>, <code>Run</code></td>
+<td>Capitalized mode labels.</td>
+</tr>
+<tr>
+<td><code>0x504E</code>, <code>0x5060</code></td>
+<td>Roku BlackFin and loader-version fragments</td>
+<td>Identify the component and its version.</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../loader-strings.txt">loader-strings.txt</a> lists all 830 printable ASCII
+sequences of at least three bytes found in the loader, with both loader and
+update-file offsets. This is a mechanical scan, not a list of confirmed
+messages: many short sequences are coincidental machine-code bytes, and
+message fragments are not necessarily complete or independently used.</p>
+<p>The loader's candidate code also checks a compressed-section header, reads
+the corresponding bytes, checks CRCs and calls a decompression-like routine.
+Those fields match the supplied main stream, as detailed below. Actual
+execution on a device remains unverified.</p>
+<p>The decoded main image also contains readable text, including a RomPager
+version string at main-image offset <code>0x203D43</code>, an HTTP client usage string at
+<code>0x232952</code>, and a SoundBridge shell version string at <code>0x26D53A</code>. These
+offsets refer to the <strong>decoded main image</strong>, not the original update file.
+The separate
+<a href="../rom-map/resources/IDR_SOUNDBRIDGE_STRINGS.txt">interface text resource</a>
+contains the multilingual user-facing messages.</p>
+<h2 id="candidate-block-structure">Candidate block structure</h2>
+<p>The extracted loader slice begins with <code>FF 00</code>. Starting immediately
+afterward, the remaining bytes fit <strong>nine consecutive records</strong> with this
+candidate layout:</p>
+<ol>
+<li>A four-byte little-endian address-like value.</li>
+<li>A four-byte little-endian payload length.</li>
+<li>A two-byte little-endian control-like value.</li>
+<li>That many payload bytes.</li>
+</ol>
+<p>This interpretation reaches the exact end of the loader slice without gaps
+or overlaps: two initial bytes, nine 10-byte candidate headers, and 32,698
+payload bytes total 32,790 bytes. The two initial bytes also form the upper
+half of the preceding initial header's four-byte field; see
+<a href="UPDATE-HEADER.html">UPDATE-HEADER.md</a>. The framing is a strong structural fit,
+not yet proof of the official format or what each control bit means. The
+address-like values might be load destinations, but that has not been
+confirmed against processor documentation or device execution.</p>
+<p>Offsets in this table are relative to the start of <code>loader.bin</code>. Add <code>0x18</code>
+to obtain the corresponding update-file offset.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Record</th>
+<th style="text-align: right;">Candidate header offset</th>
+<th style="text-align: right;">Address-like value</th>
+<th style="text-align: right;">Payload bytes</th>
+<th style="text-align: right;">Control-like value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><code>0x0002</code></td>
+<td style="text-align: right;"><code>0xFF800000</code></td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><code>0x0010</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><code>0x0010</code></td>
+<td style="text-align: right;"><code>0x00FF0000</code></td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;"><code>0x0000</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><code>0x005C</code></td>
+<td style="text-align: right;"><code>0x00FF0100</code></td>
+<td style="text-align: right;">7,922</td>
+<td style="text-align: right;"><code>0x0000</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><code>0x1F58</code></td>
+<td style="text-align: right;"><code>0x00FF1FF4</code></td>
+<td style="text-align: right;">2,568</td>
+<td style="text-align: right;"><code>0x0000</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><code>0x296A</code></td>
+<td style="text-align: right;"><code>0x00FF2A00</code></td>
+<td style="text-align: right;">10,030</td>
+<td style="text-align: right;"><code>0x0000</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;"><code>0x50A2</code></td>
+<td style="text-align: right;"><code>0x00FF5130</code></td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;"><code>0x0000</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;"><code>0x50EC</code></td>
+<td style="text-align: right;"><code>0xFFA08000</code></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;"><code>0x0000</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;"><code>0x5100</code></td>
+<td style="text-align: right;"><code>0xFFA10000</code></td>
+<td style="text-align: right;">12,024</td>
+<td style="text-align: right;"><code>0x0000</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"><code>0x8002</code></td>
+<td style="text-align: right;"><code>0xFFA13FF0</code></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;"><code>0x8008</code></td>
+</tr>
+</tbody>
+</table>
+<p>The first candidate record begins at update-file offset <code>0x1A</code>. Loader code
+reads the preceding initial header through <code>0x19</code>, supporting that boundary.
+The historical <code>loader.bin</code> extraction begins two bytes earlier and remains
+unchanged.</p>
+<p>The loader's version and diagnostic strings occur in the payload of
+candidate record 4. We have not classified every record as executable code,
+data, a hardware write or anything else.</p>
+<h2 id="boot-checks-and-failure-paths">Boot checks and failure paths</h2>
+<p>The candidate startup-like sequence calls <code>0x00FF0EE0</code> at <code>0x00FF0018</code>.
+The code in that function is consistent with the following successful-looking
+run-mode path:</p>
+<ol>
+<li>Read and check an initial <code>UKOR</code> record, size <code>0x10</code>, control <code>0x0010</code>
+   and on-media tag <code>NUR1EDOM</code> (<code>0x00FF0FC2–0x00FF1068</code>).</li>
+<li>Use the record's field at update-file offset <code>0x12</code> as the offset for
+   another read. For this file it is <code>0x802E</code>, the main section's start.</li>
+<li>Check another <code>UKOR</code> header, a length greater than 28, control bit 4,
+   and on-media tag <code>BILZ1REV</code> (<code>0x00FF10EA–0x00FF1146</code>). Apply several
+   memory and length bounds checks before reading the compressed data.</li>
+<li>Compute a CRC-like value over the compressed data and compare it with
+   the main header at <code>0x8048</code> (<code>0x00FF11F6–0x00FF1228</code>).</li>
+<li>Call <code>0xFFA12E18</code>, which has a zlib-style decompression flow, compare
+   its result and decoded length, then compare a CRC-like value over the
+   decoded data with the header at <code>0x8050</code> (<code>0x00FF1252–0x00FF1330</code>).</li>
+<li>Interpret candidate decoded records, including control-bit tests and
+   calls to a memory-transfer helper. The full transfer and execution
+   semantics remain unverified.</li>
+</ol>
+<p>The compressed and decoded bytes in the supplied file independently yield
+CRC-32 values <code>0xBE074263</code> and <code>0x10AB0E01</code>, matching those respective
+header fields. The instruction sequence therefore strongly supports their
+use as boot-time integrity checks, not merely coincidental header values.
+These are not cryptographic authentication checks.</p>
+<h2 id="what-the-loader-checks-at-start-up-and-what-it-ignores-19-december-2026">What the loader checks at start-up, and what it ignores (19 December 2026)</h2>
+<p><em>Read from the run path in <a href="../loader-disassembly.txt">loader-disassembly.txt</a> (<code>0xFF0EE0</code> onwards), not tested on a unit. The question was whether a file with a rebuilt, smaller resources chunk would get past the loader.</em></p>
+<p>Every test the loader makes on the run path, in order (any failure goes to the failure path at <code>0xFF0F80</code>):</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Test</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First header</td>
+<td>Tag <code>UKOR</code>, length 16, control exactly <code>0x0010</code></td>
+<td><code>0xFF0FFE</code>–<code>0xFF1016</code></td>
+</tr>
+<tr>
+<td>Its body</td>
+<td><code>NUR1</code>, <code>EDOM</code>; the main-chunk offset (<code>0x12</code>) non-zero; the memory ceiling (<code>0x16</code>, <code>0x00FF0000</code>) non-zero and no more than 16 MB</td>
+<td><code>0xFF103C</code>–<code>0xFF1072</code></td>
+</tr>
+<tr>
+<td>Main chunk header</td>
+<td>Tag <code>UKOR</code>, length more than 28, control bit 4 set</td>
+<td><code>0xFF10EA</code>–<code>0xFF1102</code></td>
+</tr>
+<tr>
+<td>Its body</td>
+<td><code>BILZ</code>, <code>1REV</code>; the zlib length fits inside the chunk; inflated size + 8 below the ceiling</td>
+<td><code>0xFF1122</code>–<code>0xFF115A</code></td>
+</tr>
+<tr>
+<td>Room to unpack</td>
+<td>The inflated program is staged at ceiling − inflated size (rounded up to 4), the compressed data just below that. The compressed area must start at least 256 KB (<code>0x40000</code>) up, and the staging area must start above <strong>field 1 of the main header</strong> (<code>0x2ce014</code>)</td>
+<td><code>0xFF115C</code>–<code>0xFF1190</code></td>
+</tr>
+<tr>
+<td>Compressed data</td>
+<td>CRC32 equals field 3</td>
+<td><code>0xFF11F6</code>–<code>0xFF1228</code></td>
+</tr>
+<tr>
+<td>Inflate</td>
+<td>Inflated length equals field 4, CRC32 equals field 5</td>
+<td><code>0xFF1252</code>–<code>0xFF1330</code></td>
+</tr>
+<tr>
+<td>Boot records</td>
+<td>Walks the 49 records of the inflated program: a record with control bit 4 clear is copied to its address by <code>0xFF0E4E</code> (a failed copy is a failure); a record with bit 15 set ends the walk and starts the program. What a record with bit 4 set does was not followed</td>
+<td><code>0xFF1386</code>–<code>0xFF141E</code></td>
+</tr>
+</tbody>
+</table>
+<p>For this file the staging area runs from <code>0xD418BC</code> up to <code>0xFF0000</code>, and the compressed data from <code>0xBE9A44</code>. That explains two fields that were open:</p>
+<ul>
+<li><strong><code>0x00FF0000</code> in the first header</strong> is the top of the memory the loader may use, which is also where the loader itself sits (<a href="UPDATE-HEADER.html">UPDATE-HEADER.md</a>).</li>
+<li><strong>Field 1 of the main header (<code>0x2ce014</code>)</strong> is the end of the program once loaded, including its zeroed data (<a href="MAIN-IMAGE.html">MAIN-IMAGE.md</a> found it equals the end of record 45). The loader uses it as the lowest address the staging area may start at, so unpacking cannot overwrite where the program is being copied to. <strong>Confirmed</strong> as how the loader uses it.</li>
+</ul>
+<p><strong>What it does not look at.</strong> The loader never reads past the main chunk. It has no reference to the resources tags (<code>SERZ</code>, <code>DNIR</code>) and does not read the MD5 trailer. Those tags do not occur in <code>loader.bin</code> at all; the only tags it compares are <code>UKOR</code>, <code>NUR1</code>/<code>EDOM</code> and <code>BILZ</code>/<code>1REV</code>. So <strong>a rebuilt resources chunk cannot stop the loader</strong>, as long as the first header and the main chunk are left byte for byte as they are.</p>
+<p><strong>Where the resources are checked instead: the main program.</strong> The main program finds and reads them itself (<a href="MAIN-DISASSEMBLY.html">MAIN-DISASSEMBLY.md</a>, section 3b). Its checks are lighter still: the chunk tags, the index tag, version and count, and each resource's inflated size. It does not check the resources chunk's CRC32.</p>
+<h2 id="evesham-122-and-the-boot-flags-19-december-2026">Evesham, 1.2.2 and the boot flags (19 December 2026)</h2>
+<p><em>Read from the loader code and data; not tested on a unit.</em></p>
+<p><strong><code>Evesham</code> chooses the start-up logo.</strong> The routine at <code>0xFF03D6</code> reads the <strong>last 256 bytes of the flash chip</strong> into memory at address 0 (<code>0xFF03E6</code>–<code>0xFF03FC</code>). This is the block the main program sends as <code>srb</code> and that the shell's <code>srbset</code> writes (<a href="UPDATER-FINDINGS.html">UPDATER-FINDINGS.md</a>). The routine then looks at it:</p>
+<ul>
+<li>If the byte at offset 4 is zero, it copies 16 bytes from offset 5 and searches them for the text <code>Evesham</code> (<code>0xFF044A</code>–<code>0xFF0480</code>, using the substring search at <code>0xFF037E</code>).</li>
+<li>If <code>Evesham</code> is found, it uses the 492-byte picture at <code>0xFF2B34</code>. Otherwise, and whenever the read fails or byte 4 is not zero, it uses the 254-byte picture at <code>0xFF2A34</code> (<code>0xFF0408</code>–<code>0xFF0448</code>).</li>
+</ul>
+<p>The main program's text resource names an Evesham product, <code>SR_PRODUCT_NAME_EVESHAM</code> = "M-bridge", and the resources hold an <code>ID_BITMAP_SMALL_MBRIDGESPLASH</code> logo. So <code>Evesham</code> is an OEM brand: units whose <code>srb</code> block names Evesham show the M-bridge start-up logo. (Evesham is probably the UK computer maker Evesham Technology, selling the unit as the M-bridge; that was not checked.) That the two pictures are the Roku and M-bridge logos is <strong>inferred</strong> from this; they were not decoded.</p>
+<p><strong><code>1.2.2</code> is the zlib version.</strong> Both copies sit with zlib's own error messages ("invalid distance code", "invalid literal/length code"), and the inflate routine at <code>0xFFA12E18</code> follows zlib's flow. This is zlib 1.2.2 (released October 2004), which fits a 2005 loader. It is the library's version string, not a Roku version.</p>
+<p><strong>Bit 4 and bit 15 of the control value are the Blackfin boot-stream flags.</strong> The loader's record walk (<code>0xFF1386</code>–<code>0xFF141E</code>) copies a record whose bit 4 is clear, skips one whose bit 4 is set, and stops at bit 15. That is the boot-stream format Analog Devices uses for these processors: a 10-byte header (address, count, flags), where flag <code>0x0010</code> means <strong>ignore this block</strong> and <code>0x8000</code> means <strong>final block</strong>. Both streams in this file follow its usual pattern: each starts with a 4-byte ignored block for address <code>0xFF800000</code> (the loader's record 0, and record 0 of <code>main.bin</code>) and ends with a final block.</p>
+<p>This also explains the <code>UKOR</code> headers. Every chunk header in <code>update.rok</code> is laid out as a boot-stream block with the ignore flag. The first header, for example, is address <code>UKOR</code>, count 16, flags <code>0x0010</code>. So a processor booting from offset 0 of the flash skips these headers and loads the loader records straight after. The resources chunk's <code>0x8010</code> adds the final flag. <strong>Confirmed</strong> for the loader's own walk; that the processor's built-in boot ROM reads the flash the same way is <strong>inferred</strong> from the format.</p>
+<p><strong>Safe mode: where the marker comes from.</strong> Safe mode is chosen by the <code>EFAS</code> (<code>SAFE</code>) marker at address 0 ("Candidate loader trace" below). The full disassembly of the main program (all 49 records, including the on-chip code) has no instruction that builds <code>0x53414645</code> or either of its halves, and the bytes <code>EFAS</code> and <code>SAFE</code> occur nowhere in <code>main.bin</code>, <code>loader.bin</code> or any resource. The loader builds the value only to compare with it (<code>0xFF0DF2</code>, <code>0xFF14F2</code>). So <strong>nothing in <code>update.rok</code> writes the safe-mode marker.</strong> It must come from code outside this file, most likely the 512 KB boot chip the firmware calls the safe-mode boot ROM (<a href="Firmware_Notes.html">Firmware_Notes.md</a>). That chip is also where holding a remote button at power-on would be noticed. This is <strong>inferred</strong>: reading that chip is the only way to confirm it.</p>
+<h2 id="candidate-safe-mode-selection">Candidate safe-mode selection</h2>
+<h3 id="documented-user-procedure">Documented user procedure</h3>
+<p>The <a href="../../manuals/m1001-userguide-v2.5.pdf#page=26">SoundBridge user guide</a>
+(printed page 48, PDF page 26) says to unplug the unit, then reconnect
+power while holding <strong>any remote-control button</strong> during boot-up. It says
+“Safe Mode” appears over the Roku logo, followed by a limited System
+Configuration menu. The guide also describes automatic safe-mode entry
+when software becomes corrupted.</p>
+<p>The guide says stored settings are not recalled in safe mode, so language
+and Wi-Fi region must be entered again; networking may also need to be
+configured. This is not the same as selecting <strong>Reset to Factory
+Defaults</strong>, which the guide says erases presets, Internet radio favorites,
+network settings and other customizations. The manual describes intended
+behavior, not a test of this specific device or update.</p>
+<p>How the remote-button procedure relates to the candidate address-zero
+comparison below remains unknown. In particular, the guide does not
+identify the code that recognizes the remote signal or writes the marker.</p>
+<p>In the candidate record-1 sequence at <code>0x00FF0000</code>, the first call, after
+stack setup, is the marker comparison at <code>0x00FF0DF0</code>. That routine reads
+address zero and returns without an infrared or GPIO read in its instruction
+sequence. This ordering is evidence about this candidate sequence only:
+the actual entry point is unverified, earlier boot stages and indirect
+hardware mechanisms are not excluded, and later calls were not all proved
+irrelevant. No connection between a remote signal and safe-mode selection
+has been identified. In particular, it does not establish that an RCP
+remote-key event can request safe mode.</p>
+<h3 id="candidate-loader-trace">Candidate loader trace</h3>
+<p>The candidate startup code calls <code>0x00FF0DF0</code> before the main loader
+function. The instructions at <code>0x00FF0DF0–0x00FF0E0E</code> read a 32-bit
+value from candidate memory address <code>0x00000000</code>, compare it with
+<code>0x53414645</code> (the little-endian bytes <code>EFAS</code>), and store a 16-bit value at
+candidate address <code>0x00FF5148</code>: zero if equal, one if unequal.</p>
+<p>The loader function later reads that value at <code>0x00FF0F02–0x00FF0F46</code>:
+zero selects the <code>safe</code> label and the branch at <code>0x00FF1430</code>; nonzero selects
+the <code>run</code> label and the run-mode branch. The safe branch checks a separate
+<code>UKOR</code> record, size <code>0x10</code>, control <code>0x0010</code> and <code>EFAS</code> / <code>EDOM</code> markers
+(<code>0x00FF1430–0x00FF1518</code>), corresponding to word-reversed <code>SAFE</code> / <code>MODE</code>.
+The trace includes intervening calls, so it has not ruled out other writes
+to the stored value.</p>
+<h3 id="intervening-calls">Intervening calls</h3>
+<p>The candidate startup sequence calls the following functions in this order:</p>
+<table>
+<thead>
+<tr>
+<th>Candidate address</th>
+<th>Observation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x00FF0DF0</code></td>
+<td>Reads the word at address zero and writes the zero-or-one mode value at <code>0x00FF5148</code>.</td>
+</tr>
+<tr>
+<td><code>0x00FF1B7C</code></td>
+<td>Performs register-like writes and calls <code>0x00FF0DDC</code>, which <strong>reads</strong> the mode value. Its result selects a <code>Safe</code> or <code>Run</code> label for an output routine.</td>
+</tr>
+<tr>
+<td><code>0x00FF0ABC</code></td>
+<td>Has conditional paths, calls multiple helpers and contains code associated with the bootsplash.</td>
+</tr>
+<tr>
+<td><code>0x00FF0EE0</code></td>
+<td>Reads the mode for the lowercase label, calls other routines including <code>0x00FF180A</code>, then reads the mode again to choose a branch.</td>
+</tr>
+</tbody>
+</table>
+<p>An exact search of the three decoded candidate loader payloads finds three
+explicit constructions of <code>0x00FF5148</code>: the read in <code>0x00FF0DDC</code>, the
+write in <code>0x00FF0DF0</code>, and the pointer used by <code>0x00FF0EE0</code>. No second
+direct construction was found in those payloads. This is <strong>not proof</strong> that
+the intervening routines cannot change the value: pointers, indexed writes,
+DMA, hardware effects or unexamined code can reach an address without
+constructing that exact constant. The bootsplash path in particular has
+several calls and indirect memory operations; it has not been exhaustively
+proved free of such writes.</p>
+<h3 id="what-the-branches-read">What the branches read</h3>
+<p>The mode is also passed as an argument to the read helper at <code>0x00FF1924</code>.
+That helper calls <code>0x00FF164C</code>, where the mode and a separately initialized
+value at <code>0x00FF516C</code> affect register-like writes. Thus the mode appears
+to influence how the read source is selected, not just the printed label.
+The exact chip, bus wiring and physical source for each value remain unknown.</p>
+<p>The supplied <a href="../bf533_hwr_Rev3.4.pdf">ADSP-BF533 Hardware Reference, revision 3.4</a>
+also covers the BF531 and BF532. Its register tables identify <code>0xFFC00504</code>
+as <code>SPI_FLG</code>, <code>0xFFC00704</code> as <code>FIO_FLAG_C</code> and <code>0xFFC00708</code> as
+<code>FIO_FLAG_S</code> (printed pages B-6 and B-8). It describes the flag pins and
+write-one-to-clear/set registers on printed pages 14-5 and 14-8–14-9, and
+SPI flag control on page 10-12. These identifications apply if the target
+actually uses the corresponding processor family; the device has not been
+examined.</p>
+<p>On that interpretation, <code>0x00FF164C</code> chooses a flag mask from the mode
+and the separately initialized value at <code>0x00FF516C</code>. During the subsequent
+read, <code>0x00FF197A–0x00FF197C</code> writes the mask to the flag-clear register,
+and <code>0x00FF1A8C–0x00FF1A98</code> writes it to the flag-set register. For
+configured outputs, these operations drive the selected flag low and then
+high. The candidate masks are:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Value at <code>0x00FF516C</code></th>
+<th>Safe mode (0)</th>
+<th>Run mode (1)</th>
+<th>Other observed action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td><code>0x0004</code>, PF2</td>
+<td><code>0x0008</code>, PF3</td>
+<td>Different flag masks.</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>0x0004</code>, PF2</td>
+<td><code>0x0004</code>, PF2</td>
+<td>Writes the mode as a 16-bit value to <code>0x20000000</code>.</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><code>0x0004</code>, PF2</td>
+<td><code>0x0010</code>, PF4</td>
+<td>Different flag masks; the initialization path also sets the PF4 direction bit.</td>
+</tr>
+</tbody>
+</table>
+<p>This supports a <strong>board-dependent source-selection mechanism</strong>, potentially
+using different select signals. It does not show whether those signals lead
+to separate flash chips, regions selected by other circuitry, or something
+else. The conditions that select each hardware configuration and the
+meaning of the write to <code>0x20000000</code> are not fully established. The manual
+places that address at the start of external asynchronous bank 0 (printed
+pages 17-3 and 17-10); it does not identify what this board connects there.</p>
+<p>For the safe branch, the candidate instruction sequence is:</p>
+<pre><code class="language-text">read 10 bytes from selected source, offset 0
+  -&gt; check UKOR, payload length 16, control 0x0010
+read 16 bytes from selected source, offset 10
+  -&gt; check first eight bytes EFAS EDOM
+continue at selected-source offset 26
+  -&gt; enter the shared record-reading path
+</code></pre>
+<p>On the shared path, the next record is checked for <code>UKOR</code> and <code>NUR1EDOM</code>
+before the code follows its main-section offset and checks <code>BILZ1REV</code>.
+The nonzero/run branch starts that shared path at selected-source offset
+zero instead. In other words, the safe branch appears to expect a 26-byte
+outer record before a run-like record. This is a deduction from candidate
+instructions, not an independently observed safe-mode image.</p>
+<p>The initial address-zero comparison and the later offset-zero serial read
+are <strong>different operations</strong>. In the safe case, their expected first
+four bytes are respectively <code>EFAS</code> and <code>UKOR</code>. They therefore cannot both
+be the same unchanged bytes of the same mapping at the times they are
+read; changing mappings, contents or read sources remain possible. This
+does not identify the contents at address zero or prove how they were
+initialized.</p>
+<h3 id="address-zero-and-boot">Address zero and boot</h3>
+<p>The supplied <a href="../bf533_hwr_Rev3.4.pdf#page=700">processor manual</a> places
+address <code>0x00000000</code> at the start of the external SDRAM address space
+(printed pages 17-2–17-3). Its SDRAM bank-control register defaults to
+disabled on reset; accesses to the disabled SDRAM space cause a bus error
+(printed page 17-45). The manual's reset-vector table instead identifies
+the on-chip boot ROM or external asynchronous memory as the starting point,
+depending on boot-mode pins (printed page 4-40).</p>
+<p>If this firmware actually runs on that processor family and uses its
+documented mapping, the loader's address-zero comparison is therefore a
+read from the SDRAM address window, not directly from the serial read
+operation. For the check to see <code>EFAS</code>, SDRAM would need to be accessible
+and contain those bytes when the instruction runs. The manual does not
+establish which earlier stage, retained state or other mechanism supplies
+them, nor whether this particular device uses that processor.</p>
+<p>For SPI master boot, the manual identifies PF2 as the boot ROM's device
+select (printed page 3-19). PF2 is also the mask selected by the candidate
+loader's safe branch in all three configurations in the table above. This
+is a useful correspondence, not proof that the boot ROM and the loader
+access the same chip or that the device actually uses SPI master boot.</p>
+<h3 id="marker-and-restart-investigation">Marker and restart investigation</h3>
+<p>We have <strong>not identified a writer of <code>EFAS</code> at address zero</strong>. The following
+offline checks narrow the question without ruling out other mechanisms:</p>
+<ul>
+<li>Neither <code>EFAS</code> nor <code>SAFE</code> occurs as four consecutive bytes in the decoded
+  <code>main.bin</code> or the historical <code>loader.bin</code> slice. This does not rule out
+  instructions constructing the value: the loader itself does exactly that
+  using separate immediate values.</li>
+<li>A linear scan of the joined candidate main-code range found no direct
+  construction using either of the loader's two immediate halves,
+  <code>0x4645</code> and <code>0x5341</code>. Other constructions, indirect writes, and code
+  outside that range remain possible.</li>
+<li>The candidate nine loader records and 49 main records in this update have
+  no address-like payload range covering zero, assuming the inferred record
+  framing and ordinary non-wrapping address arithmetic. This does not rule
+  out later software writes or a separate boot image.</li>
+</ul>
+<p>One reboot-related path is clearer. Candidate code at <code>0x00036E74</code> refers
+to the <code>reboot: rebooting...</code> message and calls <code>0x00036E3E</code> with
+<code>0xABCD1394</code>. That routine may call a function pointer before passing the
+value to <code>0x00036AFC</code>. The value <code>0xABCD1394</code> is <strong>not</strong> the <code>EFAS</code>
+marker.</p>
+<p>The callback can now be traced further, assuming the candidate record
+addresses and initialized data are loaded as interpreted:</p>
+<ol>
+<li>The decoded main payload contains <code>0x00035354</code> at candidate address
+   <code>0x002009D4</code> (decoded offset <code>0x1EF4D2</code>). At <code>0x000353B2–0x000353C2</code>,
+   code reads that word and passes it, with a zero argument, to
+   <code>0x00036824</code>. That helper stores the pointer and argument at
+   <code>0x00200A90</code> and <code>0x00200A94</code>, respectively. Those two locations are
+   initially zero in the candidate payload.</li>
+<li><code>0x00036E3E</code> calls the stored pointer if nonzero. The candidate callback
+   at <code>0x00035354</code> calls an indirect method on an object from <code>0x002009C8</code>,
+   then calls <code>0x001BEFD2</code> with argument 50; the units and ultimate effects
+   of that helper have not been established.</li>
+<li>The same initialization routine obtains that object by calling
+   <code>0x0008E7B0</code> with <code>10</code>. Its corresponding constructor installs the
+   candidate method table <code>0x00223CF8</code> and the mask <code>0x0400</code> (<code>1 &lt;&lt; 10</code>).
+   The table's entry used by the callback at <code>+0x24</code> is <code>0x0008DF10</code>
+   (decoded offset <code>0x21282E</code>); the adjustment at <code>+0x20</code> is zero.</li>
+<li>With that unmodified table, <code>0x0008DF10</code> calls another table method,
+   <code>0x0008E500</code>, and writes the object's mask to <code>0xFFC00704</code>. The latter
+   address is the processor family's <code>FIO_FLAG_C</code> register: if configured
+   as an output, a write of <code>0x0400</code> clears PF10. <code>0x0008E500</code> conditionally
+   updates the same mask in the direction and input-enable registers
+   <code>0xFFC00730</code> and <code>0xFFC00740</code>; see the manual's printed pages B-8–B-9.</li>
+</ol>
+<p>This makes the initialized callback look like a PF10 output operation,
+not a direct <code>EFAS</code> store. Calls within the indirect method and the helper
+after it have not been fully traced; a marker writer has not been ruled out
+there. The audio-related paths below provide a separate clue to its purpose.</p>
+<h3 id="pf10-and-audio-related-paths">PF10 and audio-related paths</h3>
+<p>The following links depend on the same candidate main-image record mapping,
+the initialized pointer values and method tables, and no later replacement
+of those values:</p>
+<ul>
+<li>The initialization code at <code>0x00035464–0x0003547A</code> invokes the PF10
+  object's table entry at <code>+0x14</code> with arguments 2 and 0. In the initialized
+  table this resolves to <code>0x0008DF80</code>, which routes those arguments to the
+  clear operation at <code>0x0008DF10</code>. Thus this path appears to initialize
+  PF10 low, subject to the processor pin configuration.</li>
+<li>The word at <code>0x002009DC</code> initially contains <code>0x0003527A</code> (decoded
+  <code>main.bin</code> offset <code>0x1EF4DA</code>). Initialization copies it to callback slot
+  <code>0x0020077C</code> at <code>0x000354E6–0x000354FA</code>. Function <code>0x0003527A</code> operates
+  on the same PF10 object: argument 1 selects the method at <code>0x0008DF48</code>,
+  which writes the mask to the flag-set register; other arguments select
+  the clear method at <code>0x0008DF10</code>.</li>
+<li>The initialized method table at <code>0x00220790</code> contains pointers to
+  <code>0x00022784</code> and <code>0x00024236</code>. The latter path contains the diagnostic
+  <code>AudioPlaybackDeviceAD1980::SetSampleRate ERROR: InitAD1980 failed!</code>
+  and another naming <code>InitAudioDMA</code>. This ties the method table to an
+  audio-device path, not merely to a nearby string.</li>
+<li>In the path at <code>0x00022784</code>, argument values 0, 1 and 2 select calls
+  to an audio-register helper. The code then saves the supplied state at
+  object offset <code>0x34190</code> and invokes the callback at <code>0x0020077C</code> with
+  that state. The helper itself references an
+  <code>AudioPlaybackDeviceAD1980::WriteRegister()</code> diagnostic.</li>
+<li>The arguments to that helper and callback are:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Register <code>0x38</code></th>
+<th>Register <code>0x76</code></th>
+<th>PF10 callback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>0x8080</code></td>
+<td><code>0x0420</code></td>
+<td>clear</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>0x8080</code></td>
+<td><code>0x0000</code></td>
+<td>set</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>0x0000</code></td>
+<td><code>0x0420</code></td>
+<td>clear</td>
+</tr>
+</tbody>
+</table>
+<p>These are requested operations, not proof that the codec or pin responds.
+  The callback is conditional on its pointer being nonzero.
+- The initialized table's <code>+0xC4</code> entry is <code>0x00022784</code>, and its <code>+0xCC</code>
+  entry is <code>0x00021DCA</code>. At <code>0x00021690</code>, a Boolean request selects state 1
+  for false or state 2 for true, unless the byte at object offset <code>0x341BC</code>
+  is nonzero. The request is saved at <code>0x34194</code> even while that byte blocks
+  the state-setting call. With its third argument zero, the helper skips an
+  unchanged request; with that argument nonzero, it reapplies the request.
+- The <code>0x00021DCA</code> method sets the blocking byte from its argument. A
+  nonzero argument calls the state-setting table entry with state 0; a zero
+  argument calls <code>0x00021690</code> with the saved request and the reapply flag
+  set. Under the initialized table and callback, this temporarily selects
+  the state that clears PF10 and then reapplies the saved state. This is
+  control-flow evidence, not a confirmed name or physical purpose for it.
+- The sample-rate-related path calls that callback with zero at
+  <code>0x000242A2–0x000242BA</code>. After the calls associated with AD1980 and
+  audio-DMA initialization succeed, it calls the callback again with the
+  saved state at <code>0x00024340–0x0002435A</code>. Its error branches need not
+  reach this restoration. A second initialization-looking path similarly
+  invokes the callback with zero and later with the saved state.</p>
+<p>Together these observations are strong <strong>static evidence</strong> that this PF10
+callback participates in an audio-related control sequence. They do not
+identify the attached circuit, prove whether it is an amplifier, mute,
+reset or power signal, or show what happens on a particular model. The
+processor manual also describes PF10's alternate PPI function; actual pin
+multiplexing and board wiring remain unknown. See
+<a href="PF10-MANUAL-FINDINGS.html">PF10 manual findings</a>.</p>
+<p>At <code>0x00036B78–0x00036BA0</code>, the latter routine writes <code>0x0AD6</code> to
+<code>0xFFC00200</code>, writes <code>1</code> to <code>0xFFC00204</code>, then writes <code>0x8000</code> to
+<code>0xFFC00200</code>. The <a href="../bf533_hwr_Rev3.4.pdf#page=676">processor manual</a>
+identifies these as the watchdog control and count registers (printed
+pages 15-50–15-54 and B-3). For this processor family, the sequence is
+consistent with disabling the watchdog, loading a one-count interval,
+then enabling it with a reset event. The code loops afterward. This
+supports a watchdog-driven restart path, not a demonstrated safe-mode
+request. Several other callers also reach this restart routine, while some
+call the lower-level watchdog routine directly and therefore bypass this
+callback. No write of <code>EFAS</code> was found in the traced direct restart code.</p>
+<p>The loader's separate failure path executes <code>RAISE 1</code>. The manual describes
+that instruction as a core-only software reset (printed page 3-17), distinct
+from a watchdog reset. The subsequent boot sequence depends on configuration;
+neither reset path proves automatic recovery or a transition to safe mode.
+For the manual's SDRAM and reset limitations, see
+<a href="RESET-MEMORY-FINDINGS.html">reset and SDRAM findings</a>.</p>
+<h3 id="processor-clue">Processor clue</h3>
+<p>The decoded main image contains the diagnostic string
+<code>Analog Devices Blackfin BF531 Revision %ld detected.</code> at decoded offset
+<code>0x23A80A</code> (candidate address <code>0x0024BCE4</code>). Candidate main code at
+<code>0x0008DA92–0x0008DAA8</code> calls <code>0x00036872</code>, then supplies its result and
+that string to another function. The routine at <code>0x00036872–0x00036884</code>
+reads a 32-bit value at <code>0xFFC00014</code> and returns its upper four bits.
+This is stronger evidence of a BF531-oriented build than the generic
+BlackFin loader string alone.</p>
+<pre><code class="language-text">0x0008DA92  CALL 0x00036872
+0x0008DA98  R1.L = 0xBCE4
+0x0008DA9C  R1.H = 0x0024
+0x0008DAA0  R2 = R0
+0x0008DAA8  CALL 0x00165B4A
+</code></pre>
+<p>The candidate address for the string comes from record 36 of the decoded
+main image; see <a href="MAIN-IMAGE.html">MAIN-IMAGE.md</a> for the mapping caveats.
+The message names the processor in a fixed string; the traced instructions
+do not independently compare a processor identifier with <code>BF531</code>. It does
+not prove the processor fitted to a particular device, which firmware is
+currently installed there, or what occupies address zero. Candidate
+addresses depend on the inferred record mapping and have not been
+confirmed by execution.</p>
+<p>What places a value at address zero, whether hardware buttons can influence
+it, and how this code is entered are unknown. The supplied update file
+starts with <code>UKOR</code>, but that fact alone does not determine the device's
+runtime mode. The branch is not a verified recovery procedure.</p>
+<p>Multiple failed checks converge on <code>0x00FF0F80</code>. That path prints a
+failure message and, depending on another condition, either prints an idle
+message and loops or prints a reboot message, executes <code>RAISE 1</code> and loops.
+The emulator-related diagnostic is consistent with one idle path, but the
+condition has not been independently verified. A reboot message and
+instruction do not prove an automatic switch to safe mode or recovery after
+an interrupted flash. No recovery or power-loss behavior has been tested.</p>
+<h2 id="first-blackfin-disassembly">First Blackfin disassembly</h2>
+<p>GNU objdump with Blackfin support decoded candidate records 1, 2 and 7.
+The <a href="../loader-disassembly.txt">exploratory listing</a> uses each record's
+address-like field as its assumed base. These are linear disassemblies:
+embedded data can appear as instructions, and the listing does not establish
+which instructions execute.</p>
+<p>The start of record 1 is particularly coherent under this interpretation.
+It sets the stack pointer to <code>0xFFB00FF0</code>, makes four direct calls, writes
+values to address-like locations, and ends with a synchronization instruction,
+<code>RAISE 1</code> and a self-loop. The four direct call destinations all lie within
+record 2's candidate range, and their bytes decode to plausible instruction
+sequences. This strengthens the candidate address interpretation, but
+doesn't establish the actual entry point or device boot sequence.</p>
+<p>One of those destinations, <code>0x00FF0ABC</code>, constructs <code>0xFFA12CE2</code> and calls it
+indirectly. That address falls within record 7's candidate range; the bytes
+there decode as a plausible function prologue. This cross-record relationship
+is additional evidence that the address-like fields are meaningful.
+The purpose of the called routines and the hardware registers they access
+has not yet been verified.</p>
+<p>The disassembler was run on individual payloads, with <code>-D -b binary -m bfin</code>
+and <code>--adjust-vma</code> set to the candidate address-like field. It was not run
+directly on the headers as though they were executable code. Record 4 begins
+with readable strings and record 3 also contains data-like bytes; forcing
+those bytes through a disassembler yields misleading instructions.</p>
+<h2 id="other-observations">Other observations</h2>
+<ul>
+<li>Candidate records 1–5 have address-like values in the <code>0x00FF....</code> range.
+  Their candidate address ranges do not overlap; records 2–5 have gaps of
+  two, four and two bytes respectively between consecutive ranges. This is
+  consistent with separate aligned blocks, but does not prove a memory map.</li>
+<li>Candidate records 6–8 have address-like values in the <code>0xFFA0....</code> and
+  <code>0xFFA1....</code> ranges. Their purpose and relationship to records 1–5 are
+  unknown.</li>
+<li>Record 5's 64-byte payload consists entirely of zero bytes. Its purpose
+  could be initialization or padding, but neither has been established.</li>
+<li>Record 4 contains the <code>safe</code> and <code>run</code> labels, timing messages,
+  decompression diagnostics and loader-version fragments. Having these
+  strings together does not prove which instructions refer to them.</li>
+<li>An exact scan found no standard PNG, GIF, JPEG/JFIF or gzip signatures in
+  the loader slice. This does not rule out a splash image in another format
+  or a signature-free or compressed representation.</li>
+</ul>
+<h2 id="integrity-and-editing-implications">Integrity and editing implications</h2>
+<p>The loader bytes are included in the observed MD5 digest stored in the update
+footer. The unchanged lossless reconstruction preserves them exactly. We have
+not identified a separate loader-specific checksum, nor ruled out additional
+device-side checks.</p>
+<p>The current reconstruction tool accepts only the original bytes. There is no
+verified way yet to edit the loader, regenerate an accepted update or safely
+flash one. The candidate record interpretation and address-like values must
+not be treated as a device memory map.</p>
+</main>
+</body>
+</html>

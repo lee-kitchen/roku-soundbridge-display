@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detailed firmware findings</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>DETAILED-FINDINGS.html</span></div>
+<main>
+<h1 id="detailed-firmware-findings">Detailed firmware findings</h1>
+<p>These observations come from inspecting the supplied <code>update.rok</code> and the
+extracted binaries. A string or resource name indicates what is present in
+the image; it does not prove a feature works on every SoundBridge model.</p>
+<h2 id="loader-and-main-program">Loader and main program</h2>
+<p><code>loader.bin</code> is the 32,790-byte sequence at offset <code>0x18</code> in the update. It
+contains a Roku BlackFin loader version string (<code>3.0.44</code>), messages about
+reading serial flash and decompressing code, and zlib error strings. The
+version is the loader version, not necessarily the overall firmware version.</p>
+<p><code>main.bin</code> is the decompressed 2,811,710-byte main payload. It is not a
+standard executable identified by the macOS <code>file</code> command, and it has not
+been reconstructed into source code. Selected candidate payloads have since
+been disassembled for exploratory updater tracing.</p>
+<p>The extracted loader slice begins with two bytes belonging to the preceding
+initial-header field, followed by a candidate nine-record layout; see
+<a href="LOADER-IMAGE.html">LOADER-IMAGE.md</a> for the observed values and limitations.
+An exploratory Blackfin disassembly produces coherent instructions and
+cross-record call targets, but the entry point and runtime behavior are not
+confirmed.
+The decompressed main image fits a separate candidate 49-record stream; see
+<a href="MAIN-IMAGE.html">MAIN-IMAGE.md</a> for its boundaries and a possible relationship
+to a main-header field.
+The <a href="UPDATER-FINDINGS.html">updater trace</a> links candidate instructions to
+network metadata, footer MD5 checking, and flash-related status and failure
+paths. It is static evidence, not proof of device execution or safe flashing.</p>
+<p>The main payload also contains software and shell version strings identifying
+<code>3.0.44 Release</code>. These strings identify the software version embedded in
+this image, but have not been independently checked against a device.</p>
+<p>Readable strings in the payload point to:</p>
+<ul>
+<li>A web interface using Allegro RomPager Advanced version 4.32.</li>
+<li>Music-server functionality including UPnP and DAAP, and references to
+  Internet radio and playlists.</li>
+<li>Audio format references including MP3, AAC, ALAC, WMA, WAV, AIFF and PCM.</li>
+<li>Ethernet, Wi-Fi and DHCP configuration and diagnostic messages.</li>
+<li>References to the KADAK KwikNet TCP/IP stack.</li>
+<li>Legacy Roku upgrade, time and radio service addresses. Their presence does
+  not establish that the services still exist or are reachable.</li>
+</ul>
+<p>These are static indicators only: they do not establish which features are
+enabled, licensed, compatible with current services, or available on a
+particular device. See <a href="NETWORK-AND-WIFI.html">NETWORK-AND-WIFI.md</a> for a
+detailed breakdown of the Wi-Fi and WPA references.</p>
+<h2 id="resource-section">Resource section</h2>
+<p>The main compressed stream ends at original file offset <code>0x15FEC4</code>, where
+another <code>UKOR</code>-marked section begins. Its header contains <code>SERZ1REV</code> and
+<code>DNIR1REV</code> byte sequences. The section includes a directory of 137 entries,
+beginning at <code>0x15FEEA</code>, followed by compressed resource data at <code>0x162796</code>.</p>
+<p>The observed directory entries are 76 bytes each: three little-endian 32-bit
+values followed by a 64-byte, null-terminated name field. The values describe
+the resource's offset relative to the data start, compressed size and
+uncompressed size. Every entry was independently decompressed as a zlib
+stream; all 137 reached the end of their stream and matched the declared
+uncompressed length. This verifies decompression, not the meaning or integrity
+of each resource beyond zlib's built-in check.</p>
+<table>
+<thead>
+<tr>
+<th>Resource category</th>
+<th style="text-align: right;">Entries</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bitmaps</td>
+<td style="text-align: right;">105</td>
+<td>Playback controls, navigation, splash screens</td>
+</tr>
+<tr>
+<td>Fonts</td>
+<td style="text-align: right;">18</td>
+<td>Zurich, fixed-width, CJK and Greek/Cyrillic resources</td>
+</tr>
+<tr>
+<td>Hardware microcode and decoder data</td>
+<td style="text-align: right;">9</td>
+<td>BGW200, BGW211, Agere and Broadcom</td>
+</tr>
+<tr>
+<td>Certificate-named resources</td>
+<td style="text-align: right;">3</td>
+<td>Windows Media DRM and Apple-related entries</td>
+</tr>
+<tr>
+<td>Text resources</td>
+<td style="text-align: right;">2</td>
+<td>SoundBridge strings and demo script</td>
+</tr>
+</tbody>
+</table>
+<p>The resource section has not been fully interpreted. Certificate-named
+resources were exported as raw files as part of the complete resource
+extraction, but were not examined for key material. They may be sensitive:
+keep the extracted folder private and review it before sharing.</p>
+<h2 id="lossless-container-extraction">Lossless container extraction</h2>
+<p>The <code>lossless/</code> folder preserves every byte in the original update as 144
+contiguous, ordered segments: six sections before the resource data, 137
+original compressed-resource blocks including their padding, and a footer.
+The manifest records each segment's original byte range and SHA-256. The
+folder and files are private to the current user because some resource data
+may be sensitive.</p>
+<p><code>lossless/verified-roundtrip.bin</code> was assembled from those segments. Its
+2,393,476 bytes compare identically to <code>update.rok</code>, and both have SHA-256
+<code>f6eefe6515a07751390785eb4b4e2725558af78d751da4e18a93d8715a03ab51</code>.
+This proves the split preserves all bytes of this particular update, including
+bytes whose purpose is not understood; it does not prove that the extraction
+fully explains the firmware's internal code or data structures.</p>
+<p>From the project directory, another unchanged reconstruction can be made with:</p>
+<pre><code class="language-sh">python3 firmware/lossless_rom.py rebuild firmware/lossless/another-roundtrip.bin
+</code></pre>
+<p>The output must not already exist. Reconstruction checks the individual
+segments and the original image hash, so it intentionally rejects edits.
+Changing a decoded file in <code>rom-map/resources/</code> does not change this
+round-trip. Do not treat it as a modified-resource builder.</p>
+<h2 id="container-fields-verified-so-far">Container fields verified so far</h2>
+<p>Offsets below are absolute offsets in <code>update.rok</code>; ranges are start-inclusive,
+end-exclusive. Integer fields are little-endian. These findings are based on
+this one image and may not apply to other versions. See
+<a href="UPDATE-HEADER.html">UPDATE-HEADER.md</a> for a byte-by-byte analysis of the first
+26 bytes and the relationship to the historical extraction split.</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Observed value</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x12</code></td>
+<td><code>0x802E</code></td>
+<td>Matches the file offset of the next <code>UKOR</code> section; loader code uses the value for a subsequent ROM-relative read.</td>
+</tr>
+<tr>
+<td><code>0x16</code></td>
+<td><code>0x00FF0000</code></td>
+<td>A four-byte field crossing the historical header/loader split; loader code uses it in bounds calculations.</td>
+</tr>
+<tr>
+<td><code>0x8038</code></td>
+<td><code>BILZ1REV</code></td>
+<td>Reversing each four-byte word yields <code>ZLIBVER1</code>.</td>
+</tr>
+<tr>
+<td><code>0x8040</code></td>
+<td><code>0x002CE014</code></td>
+<td>Matches the highest end of the low-address-like candidate main-image records; its meaning is unverified.</td>
+</tr>
+<tr>
+<td><code>0x8044</code></td>
+<td><code>1,408,624</code></td>
+<td>Compressed main stream length.</td>
+</tr>
+<tr>
+<td><code>0x8048</code></td>
+<td><code>0xBE074263</code></td>
+<td>CRC-32 of <code>[0x8054, 0x15FEC4)</code>.</td>
+</tr>
+<tr>
+<td><code>0x804C</code></td>
+<td><code>2,811,710</code></td>
+<td>Decompressed main stream length.</td>
+</tr>
+<tr>
+<td><code>0x8050</code></td>
+<td><code>0x10AB0E01</code></td>
+<td>CRC-32 of the decompressed main image.</td>
+</tr>
+<tr>
+<td><code>0x15FECE</code></td>
+<td><code>SERZ1REV</code></td>
+<td>Reversing four-byte words yields <code>ZRESVER1</code>.</td>
+</tr>
+<tr>
+<td><code>0x15FED6</code></td>
+<td><code>951,948</code></td>
+<td>Length of <code>[0x15FEDE, 0x24856A)</code>.</td>
+</tr>
+<tr>
+<td><code>0x15FEDA</code></td>
+<td><code>0x342B02B5</code></td>
+<td>CRC-32 of <code>[0x15FEDE, 0x24856A)</code>.</td>
+</tr>
+<tr>
+<td><code>0x15FEDE</code></td>
+<td><code>DNIR1REV</code></td>
+<td>Reversing four-byte words yields <code>RINDVER1</code>.</td>
+</tr>
+<tr>
+<td><code>0x15FEE6</code></td>
+<td><code>137</code></td>
+<td>Number of resource directory entries.</td>
+</tr>
+<tr>
+<td><code>0x24856A</code></td>
+<td>26-byte footer</td>
+<td>Starts with <code>ROKU</code>, followed by 32-bit and 16-bit values of <code>16</code>.</td>
+</tr>
+<tr>
+<td><code>0x248574</code></td>
+<td>16-byte digest</td>
+<td>Raw MD5 digest of <code>[0x000000, 0x24856A)</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Resource offsets are relative to <code>0x162796</code>. Each compressed stream is
+followed by zero to three zero bytes, aligning the next resource's relative
+offset to four bytes. The last resource has one trailing zero before the
+footer. The preserved compressed blocks include this padding; the resource
+directory's compressed lengths do not.</p>
+<p>The main compressed and uncompressed CRCs, resource-section CRC, all 137
+zlib stream checksums, and footer MD5 validate. CRCs and MD5 detect accidental
+corruption but do not establish authenticity or rule out an additional
+signature, checksum or device-side verification. Several header fields remain
+unexplained. To support edited resources safely, further work must determine
+how all affected lengths and offsets are generated, account for the identified
+checksums and any additional device-side checks, then test edited builds
+without flashing hardware.</p>
+<h2 id="offline-image-inspector">Offline image inspector</h2>
+<p>The read-only <code>inspect_update.py</code> checks the observed run-mode layout, main
+and resource CRCs, resource zlib streams and footer MD5 without requiring the
+original image's hash. From the project directory:</p>
+<pre><code class="language-sh">python3 firmware/inspect_update.py update.rok
+</code></pre>
+<p>It reports the full-file MD5 separately from the footer's prefix MD5 and
+rejects malformed, unsupported or over-limit inputs. Its 64 MiB input and
+per-stream decoded limits and 256 MiB total decoded-resource limit protect
+the tool; they are not device limits. A passing result does not authenticate
+the file, validate its loader instructions, establish compatibility or make
+flashing safe. See <a href="README.html">README.md</a> for the scope of the checks.</p>
+<h2 id="rom-map-and-bitmap-previews">ROM map and bitmap previews</h2>
+<p>Open <a href="../rom-map/index.html">rom-map/index.html</a> locally to browse the original
+file's section offsets and all 137 extracted resources. Each entry lists its
+original compressed offset and size, decoded size and a link to its raw
+decoded file. A JSON manifest is included in the same folder.</p>
+<p>Of the 105 bitmap-named resources, 104 fit an inferred column-oriented
+monochrome format and have generated SVG previews. The display colors and
+orientation have not been verified against a physical device.
+<code>ID_BITMAP_PROGRESS_ANIM</code> does not fit that format and remains available only
+as raw data. Sixteen font-related resources also fit a candidate bitmap-glyph
+layout and have representative glyph previews; see
+<a href="LANGUAGES-AND-FONTS.html">LANGUAGES-AND-FONTS.md</a>. Two other font-related
+resources and the hardware resource formats remain unidentified.</p>
+<p><strong>Update 17 December 2026:</strong> five resources (<code>ID_BITMAP_PROGRESS_ANIM</code>, the two
+font resources above, <code>ID_DECODER_MICROCODE</code> and <code>ID_BROADCOM_MICROCODE</code>) are
+stored as zlib stored blocks with near-random contents, so they were packed
+before the image was built. The Wi-Fi microcode is identified: Philips BGW200
+build 7.14.05.26.06 (26 May 2006), BGW211 (11 July 2006) and Agere Hermes II
+images. The web server's files, including 22 GIF pictures, are decoded. See
+<a href="Firmware_Further_Findings.html">Firmware_Further_Findings.md</a>.</p>
+<h2 id="text-resources">Text resources</h2>
+<p>Two resources decode as UTF-8 text:</p>
+<ul>
+<li><code>IDR_SOUNDBRIDGE_STRINGS</code> expands to 392,362 bytes. It contains 764 named
+  message entries, each with entries tagged <code>eng</code>, <code>ger</code>, <code>spa</code>, <code>fre</code>, <code>que</code>,
+  <code>ita</code>, <code>dut</code>, <code>swe</code>, <code>jpn</code>, <code>cht</code> and <code>chs</code>. A language tag does not
+  guarantee that every message has been translated.</li>
+<li><code>IDR_DEMO_SCRIPT</code> expands to 6,755 bytes and describes demo-mode behaviour.
+  Its comments reference product designators M500, M1000, M1000-A, M1001,
+  M2000 and R1000. These references alone do not prove this update is safe to
+  install on any of those devices.</li>
+</ul>
+<h2 id="scope-and-safety">Scope and safety</h2>
+<p>The folder now contains the loader, main payload and all 137 indexed
+resources. This does not mean that every internal structure in the firmware
+has been decoded. No firmware has been modified or tested on hardware. Do not
+flash an edited or repackaged image based on this analysis: package integrity
+checks, model compatibility and recovery procedures remain unverified.</p>
+</main>
+</body>
+</html>

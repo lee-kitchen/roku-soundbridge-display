@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge shell commands</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:78ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>shell-commands.html</span></div>
+<main>
+<h1>SoundBridge shell commands</h1>
+<p>87 rows, rendered from <code>shell-commands.tsv</code>.</p>
+<table><thead><tr><th>table_entry</th><th>command</th><th>handler</th><th>help</th></tr></thead><tbody>
+<tr><td>0x2006f4</td><td>audiosweep</td><td>0x1de12</td><td>generates an audio sweep.</td></tr>
+<tr><td>0x200704</td><td>audioswknob</td><td>0x1df5c</td><td>generates a sine controlled by knob.</td></tr>
+<tr><td>0x200714</td><td>audiostop</td><td>0x1e058</td><td>stops audio test tone generation if started</td></tr>
+<tr><td>0x200724</td><td>audioclocks</td><td>0x1e0ac</td><td>Report if the audio clock is running.</td></tr>
+<tr><td>0x200734</td><td>audiosource</td><td>0x1e1dc</td><td>Switch source to tuner or mixer.</td></tr>
+<tr><td>0x200744</td><td>audiolevel</td><td>0x1e266</td><td>Alter audio level.</td></tr>
+<tr><td>0x200754</td><td>audioproc</td><td>0x1e39c</td><td>Enable/Disable audio processing.</td></tr>
+<tr><td>0x20091c</td><td>phpcap</td><td>0x345b8</td><td>Create a PCAP file of all traffic</td></tr>
+<tr><td>0x20092c</td><td>phwpa</td><td>0x33666</td><td>Test harness for the WPA supplicant driver</td></tr>
+<tr><td>0x200a00</td><td>rtcset</td><td>0x35b64</td><td>Set the RTC time.</td></tr>
+<tr><td>0x200a10</td><td>tuner</td><td>0x35de4</td><td>Control the AM/FM tuner</td></tr>
+<tr><td>0x200a20</td><td>light</td><td>0x35976</td><td>Return the current light level.</td></tr>
+<tr><td>0x200a30</td><td>lightspeed</td><td>0x35712</td><td>Set the averaging speed of the light sensor (any value &gt; 1).</td></tr>
+<tr><td>0x200a40</td><td>lightimpact</td><td>0x357ac</td><td>Set the impact on the display brightness of the light sensor (percentage).</td></tr>
+<tr><td>0x200a50</td><td>lighttrigger</td><td>0x35852</td><td>Set the trigger point of the light sensor (percentage between 5 and 95).</td></tr>
+<tr><td>0x200a60</td><td>jacksense</td><td>0x35a78</td><td>Get the state of the jack sense from the AD1980</td></tr>
+<tr><td>0x200a70</td><td>filterbp</td><td>0x36770</td><td>Bypass the radio low pass filter.</td></tr>
+<tr><td>0x200a98</td><td>cycles</td><td>0x36bd2</td><td>displays a count of processor cycles</td></tr>
+<tr><td>0x200aa8</td><td>uptime</td><td>0x36c90</td><td>reports system uptime</td></tr>
+<tr><td>0x200ab8</td><td>reboot</td><td>0x36e74</td><td>reboots the system</td></tr>
+<tr><td>0x200f5c</td><td>htplay</td><td>0x5b446</td><td>plays back audio from a URL using CascadeHTTPStream</td></tr>
+<tr><td>0x200f6c</td><td>stop</td><td>0x5b4ba</td><td>stops audio playback</td></tr>
+<tr><td>0x200f7c</td><td>romcheck</td><td>0x5ba56</td><td>print rom sizes</td></tr>
+<tr><td>0x200f8c</td><td>flashburn</td><td>0x5bb2c</td><td>burns the flash rom with contents of the httpget buffer</td></tr>
+<tr><td>0x200f9c</td><td>flashverify</td><td>0x5bc9a</td><td>compares the flash rom with contents of the httpget buffer</td></tr>
+<tr><td>0x200fac</td><td>flashprotect</td><td>0x5bda6</td><td>write protect the M25P40 safe mode serial flash</td></tr>
+<tr><td>0x200fbc</td><td>ftpsetup</td><td>0x5bf28</td><td>set FTP parameters</td></tr>
+<tr><td>0x200fcc</td><td>ftpsettings</td><td>0x5bf8e</td><td>send the current settings block via FTP</td></tr>
+<tr><td>0x200fdc</td><td>ftpaudiorec</td><td>0x5c202</td><td>turn FTP audio record on/off</td></tr>
+<tr><td>0x200fec</td><td>httpget</td><td>0x5c298</td><td>gets a URL into the httpget buffer using raw http get</td></tr>
+<tr><td>0x200ffc</td><td>httpfree</td><td>0x5c6e6</td><td>frees shell memory buffer allocated by httpget</td></tr>
+<tr><td>0x20102c</td><td>checkcfmemcard</td><td>0x5c896</td><td>checks the CF slot to see if a memory card is present</td></tr>
+<tr><td>0x20103c</td><td>idnand</td><td>0x5c908</td><td>read the chip ID back from the NAND FLASH</td></tr>
+<tr><td>0x20104c</td><td>mediadir</td><td>0x5c9da</td><td>directory listing of local storage</td></tr>
+<tr><td>0x20105c</td><td>mediatype</td><td>0x5cac2</td><td>types (lists) the contents of a file on the local storage</td></tr>
+<tr><td>0x20106c</td><td>mediaplay</td><td>0x5cbb2</td><td>plays a file off of the local storage</td></tr>
+<tr><td>0x20107c</td><td>mediacopy</td><td>0x5cdb2</td><td>copies a file from a URL to local storage</td></tr>
+<tr><td>0x20108c</td><td>mediadel</td><td>0x5cc18</td><td>deletes a file on the local storage</td></tr>
+<tr><td>0x20109c</td><td>mediadetect</td><td>0x5cc88</td><td>checks if the local storage is present/write protected</td></tr>
+<tr><td>0x2010bc</td><td>logclear</td><td>0x5cfb0</td><td>clear the log</td></tr>
+<tr><td>0x2010cc</td><td>logadd</td><td>0x5cfc8</td><td>add string to log</td></tr>
+<tr><td>0x2010dc</td><td>except</td><td>0x5cfec</td><td>Induce exceptions for log testing purposes</td></tr>
+<tr><td>0x2010ec</td><td>memstat</td><td>0x5d21a</td><td>prints out memory statistics</td></tr>
+<tr><td>0x2010fc</td><td>threadstack</td><td>0x5d2ea</td><td>reports the call-stack of a thread</td></tr>
+<tr><td>0x20110c</td><td>attract</td><td>0x5d32c</td><td>attract eyeballs</td></tr>
+<tr><td>0x20111c</td><td>irwait</td><td>0x5ed1e</td><td>wait for a specific IR command</td></tr>
+<tr><td>0x20112c</td><td>displaytype</td><td>0x5d36a</td><td>print type of currently connected DISplay</td></tr>
+<tr><td>0x20113c</td><td>time</td><td>0x5d464</td><td>displays the current time</td></tr>
+<tr><td>0x20114c</td><td>allpixelson</td><td>0x5d58e</td><td>lights all display pixels</td></tr>
+<tr><td>0x20115c</td><td>netstat</td><td>0x5d44a</td><td>network stack stats</td></tr>
+<tr><td>0x20116c</td><td>dhcphalt</td><td>0x5f074</td><td>cancel DHCP and use link local address</td></tr>
+<tr><td>0x20117c</td><td>qstat</td><td>0x5f0fc</td><td>prints kadak packet queue statistics</td></tr>
+<tr><td>0x20118c</td><td>phreset</td><td>0x33432</td><td>full reset of the bgw200</td></tr>
+<tr><td>0x20119c</td><td>phstats</td><td>0x34b10</td><td>return stats from bgw200</td></tr>
+<tr><td>0x2011ac</td><td>pharp</td><td>0x33868</td><td>non-Kadak ARP using the bgw200</td></tr>
+<tr><td>0x2011bc</td><td>pharpflood</td><td>0x33e22</td><td>non-Kadak WiFi bw measurement using ARP on the bgw200</td></tr>
+<tr><td>0x2011cc</td><td>phpower</td><td>0x33388</td><td>alter the tx power for the bgw200</td></tr>
+<tr><td>0x2011dc</td><td>phrate</td><td>0x3353c</td><td>set the maximum SPI rate for the bg200</td></tr>
+<tr><td>0x2011ec</td><td>phdebug</td><td>0x33416</td><td>Set the bgw200 debug level</td></tr>
+<tr><td>0x2011fc</td><td>sdrate</td><td>0x5f226</td><td>set the maximum SPI rate for the sd slot</td></tr>
+<tr><td>0x20120c</td><td>phhang</td><td>0x333f4</td><td>Pretend the bgw200 has hung</td></tr>
+<tr><td>0x20121c</td><td>clearsettings</td><td>0x5f322</td><td>clears CascadeSettings and reboots</td></tr>
+<tr><td>0x20122c</td><td>softwareupgrade</td><td>0x5f6f6</td><td>perform software upgrades from network or local storage</td></tr>
+<tr><td>0x20123c</td><td>flushsettings</td><td>0x5f620</td><td>forces a settings write</td></tr>
+<tr><td>0x20124c</td><td>setessid</td><td>0x5f3ea</td><td>gets/sets wifi essid</td></tr>
+<tr><td>0x20125c</td><td>setwirelessregion</td><td>0x5f4e4</td><td>sets the wireless region for Philips hardware</td></tr>
+<tr><td>0x20126c</td><td>srbmod</td><td>0x600a2</td><td>modify srb for oem test</td></tr>
+<tr><td>0x20127c</td><td>srbset</td><td>0x60520</td><td>sets the soundbridge rom bytes</td></tr>
+<tr><td>0x20128c</td><td>srbdump</td><td>0x60bd0</td><td>dumps the soundbridge rom bytes</td></tr>
+<tr><td>0x20129c</td><td>srbdecode</td><td>0x60d0e</td><td>reads and decodes the soundbridge rom bytes</td></tr>
+<tr><td>0x2012ac</td><td>srboffset</td><td>0x60830</td><td>sets bytes in the soundbridge rom bytes</td></tr>
+<tr><td>0x2012bc</td><td>srbuserset</td><td>0x60200</td><td>sets the soundbridge rom bytes from user supplied strings</td></tr>
+<tr><td>0x20d184</td><td>lcdbr</td><td>0xb2834</td><td>Allows setting of LCD brightness</td></tr>
+<tr><td>0x210ad0</td><td>nandimage</td><td>0xfccb8</td><td>Copy an image from a URL to the NAND</td></tr>
+<tr><td>0x210ae0</td><td>nandverify</td><td>0xfcfb8</td><td>Verify an image from a URL to the NAND</td></tr>
+<tr><td>0x2160b4</td><td>help</td><td>0x16607e</td><td>provides help on a command</td></tr>
+<tr><td>0x2160c4</td><td>clear</td><td>0x166094</td><td>clears the terminal window</td></tr>
+<tr><td>0x2160d4</td><td>stty</td><td>0x1660dc</td><td>sets shell tty parameters</td></tr>
+<tr><td>0x2160e4</td><td>consoleprint</td><td>0x1662e4</td><td>sets consoleprint on or off</td></tr>
+<tr><td>0x2160f4</td><td>version</td><td>0x1663f0</td><td>prints out the software version</td></tr>
+<tr><td>0x216104</td><td>exit</td><td>0x1663b2</td><td>exits the shell</td></tr>
+<tr><td>0x216150</td><td>consoleredirect</td><td>0x166a7a</td><td>redirects console printing to this shell</td></tr>
+<tr><td>0x2184f4</td><td>ifconfig</td><td>0x17474c</td><td>lists network interface configurations</td></tr>
+<tr><td>0x218504</td><td>ping</td><td>0x172596</td><td>pings an ip address</td></tr>
+<tr><td>0x218514</td><td>ipset</td><td>0x17387c</td><td>sets up a manual config</td></tr>
+<tr><td>0x21e170</td><td>wifiscan</td><td>0x185906</td><td>Scan for access points</td></tr>
+<tr><td>0x21e180</td><td>wifiinfo</td><td>0x1854f8</td><td>Display wireless network information</td></tr>
+</tbody></table>
+</main>
+</body>
+</html>
