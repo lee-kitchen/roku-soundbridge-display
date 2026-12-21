@@ -18,12 +18,12 @@ a{color:var(--accent)}
 .topbar a{text-decoration:none;color:var(--muted)}
 .topbar a:hover{color:var(--text)}
 .topbar .sep{color:#434a55}
-main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+main{max-width:1500px;margin:0 auto;padding:30px 26px 96px}
 h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
 h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
 h3{font-size:16px;margin:1.5em 0 .4em}
 h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
-p,li{max-width:78ch}
+p,li{max-width:115ch}
 li{margin:4px 0}
 strong,b{color:#fff}
 code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
@@ -149,6 +149,16 @@ Squeezebox-type player, so use it only if that's acceptable. For most people
   has network access and point it at the share's UNC path (<code>\\server\share\...</code>).</li>
 </ul>
 <hr>
+<h2 id="known-limitations-found-in-use-december-2026">Known limitations (found in use, December 2026)</h2>
+<p>Once connected, the SoundBridge plays from LMS, but it is a second-class Squeezebox:</p>
+<ul>
+<li><strong>Plain display.</strong> You can pick songs in LMS (or the app) and send them to the SoundBridge, but the on-unit display is basic. There is no native Roku Now Playing layout for this source.</li>
+<li><strong>Does not fit the screen.</strong> The server draws its own display frames (<code>vfdc</code>), which are laid out for a smaller Squeezebox screen, so they do not fill the M2000's full-width display.</li>
+<li><strong>Shown as a radio stream by the unit.</strong> The SoundBridge reports its own LMS playback as an internet radio stream. The app now asks Lyrion directly (the SoundBridge is one of its players, found by its IP address) and shows the real artist, title, album, cover, elapsed and total time. When Lyrion has no cover, an LMS mark (a ring round an L) is drawn instead. The Format and bit rate and Lyrion's comment tag are available as extra facts in the Cycling details layout. This needs the Lyrion address to be set under Connections, and has <strong>not yet been checked on a real unit</strong>.</li>
+<li><strong>"Connection to Server Failed".</strong> Playing straight from the LMS source in the app sometimes fails with this message. Make the SoundBridge connect first: on the unit, Menu, <strong>Change Library or Configuration</strong>, then choose the LMS server, and only then start playback.</li>
+<li><strong>Changing source while LMS is connected can reboot the unit.</strong> Starting playback from another source (for example from the app) while the LMS source is connected has caused a reboot. Change source with the remote instead (in Roku mode): Menu, <strong>Change Library or Configuration</strong>, then pick the new source.</li>
+</ul>
+<p>See <a href="firmware/html/Firmware_Menus.html">Firmware_Menus.md</a> for the menu names.</p>
 <h2 id="notes">Notes</h2>
 <ul>
 <li>The revision set in Method A/B is stored in the unit and <strong>survives a power cycle</strong>.</li>

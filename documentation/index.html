@@ -14,21 +14,21 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);
   font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--accent)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px 100px}
+.wrap{max-width:1500px;margin:0 auto;padding:0 24px 100px}
 
 /* hero */
 .hero{padding:64px 0 30px;border-bottom:1px solid var(--line)}
 .kicker{color:var(--accent);font-size:12.5px;font-weight:600;letter-spacing:1.4px;
   text-transform:uppercase;margin:0 0 14px}
 .hero h1{font-size:40px;line-height:1.1;margin:0 0 14px;letter-spacing:.2px}
-.hero p{color:var(--muted);font-size:17px;max-width:68ch;margin:0 0 8px}
+.hero p{color:var(--muted);font-size:17px;max-width:100ch;margin:0 0 8px}
 .hero .sub{font-size:14.5px}
 
 /* section scaffolding */
 section{margin-top:52px}
 h2{font-size:14px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);
   font-weight:600;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.lead{color:var(--muted);max-width:72ch;margin:-4px 0 20px}
+.lead{color:var(--muted);max-width:100ch;margin:-4px 0 20px}
 
 /* card grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
@@ -59,7 +59,7 @@ td b{color:var(--text)}
 .ext::after{content:"↗";font-size:11px;color:var(--muted);margin-left:5px;vertical-align:super}
 
 .foot{margin-top:64px;border-top:1px solid var(--line);padding-top:18px;
-  color:var(--muted);font-size:12.5px;max-width:72ch}
+  color:var(--muted);font-size:12.5px;max-width:100ch}
 .foot code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.92em;
   background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .4em}
 @media(max-width:620px){.hero h1{font-size:30px}.hero{padding:40px 0 24px}}
@@ -180,6 +180,13 @@ td b{color:var(--text)}
       page. It never touches a physical unit.</p>
       <span class="meta">Open the tool →</span>
     </a>
+    <a class="card" href="firmware/Firmware_Emulator.html">
+      <div class="ic">📟</div>
+      <h3>Emulator</h3>
+      <p>Pick a model, watch it boot, and step through its screens — then drop in a custom
+      <code>.rok</code> to validate it and boot its banner. Simulation only; never touches hardware.</p>
+      <span class="meta">Open the emulator →</span>
+    </a>
   </div>
 </section>
 
@@ -207,6 +214,8 @@ td b{color:var(--text)}
   <ul class="links">
     <li><a href="manuals/Roku-RCP-commands.html">RCP command reference</a>
       <span class="d">The Roku Control Protocol commands the device accepts over the network.</span></li>
+    <li><a href="manuals/Roku-IRMAN-commands.html">IRMAN and remote key reference</a>
+      <span class="d">The shell command that sends remote keys, and all 74 key names.</span></li>
     <li><a href="manuals/Models_Comparison.html">Model comparison</a>
       <span class="d">Every variant, side by side, with sources.</span></li>
     <li><a href="manuals/roku%20m1000-2000-v2.0.pdf">User guide v2.0 (PDF)</a>

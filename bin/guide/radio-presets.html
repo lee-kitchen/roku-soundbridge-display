@@ -36,6 +36,9 @@
 <li><b>Find a station</b> searches the free radio-browser.info directory, tests a station on the SoundBridge and adds it to a preset.</li></ul>
 <h2>Logos</h2>
 <p>Icons are stored by this app, not on the Roku, so they are not part of a preset and are not saved in a preset bank. The UK station icons are in <code>sprites/Radio</code>, made from the free RadioDNS UK logo set. A picture dropped there with the station's name is used straight away.</p>
+<h2>Streams the unit can play itself</h2>
+<p>A station is <b>native</b> when the SoundBridge can play its address on its own: plain <code>http</code>, not an HLS (<code>.m3u8</code>) or AAC stream, and not going through this computer's relay. In the preset list the stream addresses of native presets are shown in <span style="color:#2e9e4f">green</span>; the others (https, HLS, AAC or relayed) keep the normal colour, and they stop working if the computer is off.</p>
+<p>In <b>Find a station</b> and in <b>Random stations</b> there is a tick box, <b>Only streams the unit can play itself (no relay needed)</b>. With it ticked, stations that need the relay are left out of the results, so everything you add keeps working from the unit's own remote. The two boxes share one setting, which the app remembers. Whether a station is native is judged from its address and codec as the directory lists them; a station can still be offline.</p>
 <h2>The stream relay</h2>
 <p>The old SoundBridge cannot play https or HLS (.m3u8) streams, and cannot play AAC. The app can relay them: it fetches the stream and serves it as plain MP3 at <code>http://&lt;this computer&gt;:8090/radio?u=&lt;address&gt;</code>. AAC is converted with <b>ffmpeg</b>. If a relayed address is longer than the 190 characters a preset can hold, a short link (<code>/radio?s=&lt;id&gt;</code>) is stored instead.</p>
 </main><script src="guide.js"></script></body></html>

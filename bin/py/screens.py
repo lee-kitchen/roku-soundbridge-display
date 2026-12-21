@@ -885,7 +885,16 @@ def build_scene():
     elif wait_active():
         add_wait_scene(s)
     else:
+        S.has_np = False
         _scene_for_mode(s, c)
+        if c['np'].get('infoOn') and (S.group.startswith('np:') or S.has_np):          # a screen with the song on it: the facts screen may take its place for a while
+            v = npview.np_view()
+            if v.get('active'):
+                import trackinfo
+                fs = trackinfo.screen_fact(v)
+                if fs:
+                    s = []
+                    nowplaying.add_fact_screen(s, fs[0], fs[1])
     S.elems = s
     S.scene = [cmd for e in s for cmd in ([f"clip {e['x']} {e['y']} {e['w']} {e['h']}"] + e['cmds'] + ['clip off'])]               # flat command list, used by the page preview
 

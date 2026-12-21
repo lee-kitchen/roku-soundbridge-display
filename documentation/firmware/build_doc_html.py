@@ -35,7 +35,8 @@ HUB = os.path.join(DOCS, "index.html")                        # top-level docume
 MANUALS = os.path.join(DOCS, "manuals")
 
 # Hand-built pages that are never generated or deleted by this script.
-HANDBUILT = {"Firmware_How_It_Works.html", "Firmware_Map.html", "Firmware_Builder.html"}
+HANDBUILT = {"Firmware_How_It_Works.html", "Firmware_Map.html", "Firmware_Builder.html",
+             "Firmware_Emulator.html"}
 
 CSS = """
 :root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
@@ -51,12 +52,12 @@ a{color:var(--accent)}
 .topbar a{text-decoration:none;color:var(--muted)}
 .topbar a:hover{color:var(--text)}
 .topbar .sep{color:#434a55}
-main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+main{max-width:1500px;margin:0 auto;padding:30px 26px 96px}
 h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
 h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
 h3{font-size:16px;margin:1.5em 0 .4em}
 h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
-p,li{max-width:78ch}
+p,li{max-width:115ch}
 li{margin:4px 0}
 strong,b{color:#fff}
 code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
@@ -103,6 +104,9 @@ def build_convert_map():
     models = os.path.join(MANUALS, 'Models_Comparison.md')
     if os.path.exists(models):
         m[models] = os.path.join(MANUALS, 'Models_Comparison.html')
+    irman = os.path.join(MANUALS, 'Roku-IRMAN-commands.md')
+    if os.path.exists(irman):
+        m[irman] = os.path.join(MANUALS, 'Roku-IRMAN-commands.html')
     tsv = os.path.join(HERE, 'disasm', 'shell-commands.tsv')
     if os.path.exists(tsv):
         m[tsv] = os.path.join(OUT, 'shell-commands.html')

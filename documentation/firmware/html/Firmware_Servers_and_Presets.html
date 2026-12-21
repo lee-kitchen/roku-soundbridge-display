@@ -18,12 +18,12 @@ a{color:var(--accent)}
 .topbar a{text-decoration:none;color:var(--muted)}
 .topbar a:hover{color:var(--text)}
 .topbar .sep{color:#434a55}
-main{max-width:880px;margin:0 auto;padding:30px 26px 96px}
+main{max-width:1500px;margin:0 auto;padding:30px 26px 96px}
 h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
 h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
 h3{font-size:16px;margin:1.5em 0 .4em}
 h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
-p,li{max-width:78ch}
+p,li{max-width:115ch}
 li{margin:4px 0}
 strong,b{color:#fff}
 code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
@@ -141,6 +141,7 @@ img{max-width:100%;border-radius:8px}
 </table>
 <p>The "Today" column is my reading: <code>soundbridgeupgrade.rokulabs.com</code> is confirmed not to resolve (Firmware_Notes.md, 12 December 2026). The others were not tested.</p>
 <p>Also in the text, for completeness: the web standards addresses in page headers (<code>w3.org</code>), SOAP and Dublin Core name spaces (<code>schemas.xmlsoap.org</code>, <code>purl.org</code>), the <code>real.com/rhapsody</code> UPnP name space, and two partner names, <code>zmp.co.jp</code> and <code>miuro.com</code> ("Music Innovation based on Utility Robot technology"), which appear next to the UPnP device description (<strong>inferred</strong>: a partner device that uses the SoundBridge as a UPnP renderer).</p>
+<p>Which on-screen menu items depend on these addresses, and what the unit shows when they fail, is in <a href="Firmware_Menus.html">Firmware_Menus.md</a> section 6.</p>
 <h2 id="2-what-the-unit-reports-to-roku">2. What the unit reports to Roku</h2>
 <p>Two kinds of report exist in the text. Both appear to be controlled by a setting called <code>urlLoggingEnable</code> (<strong>inferred</strong> from the name).</p>
 <p><strong>The <code>debug4</code> usage report.</strong> Posted to the update server before an update check (confirmed by the tests in Firmware_Notes.md, 13 December 2026). Field names found near it: <code>myrev</code>, <code>log</code>, <code>netControl</code>, <code>ncEnable</code>, <code>friendlyName</code>, <code>auth</code>, the MAC address (<code>%02X:%02X:...</code>), <code>&lt;ip&gt;</code>, <code>&lt;wifiquality&gt;</code>, <code>&lt;wifistrength&gt;</code>, <code>&lt;serial&gt;</code> and the product name (<code>SR_PRODUCT_NAME</code>). So the unit tells the server its name, address, serial number, software revision and Wi-Fi signal (<strong>inferred</strong> from the field names).</p>

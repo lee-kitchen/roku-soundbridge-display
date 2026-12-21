@@ -14,7 +14,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--accent)}
 .mono{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.92em}
-.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1400px;margin:0 auto;min-height:100vh}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1900px;margin:0 auto;min-height:100vh}
 /* nav */
 nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:24px 14px 40px;border-right:1px solid var(--line)}
 nav .brand{font-weight:700;font-size:15px;letter-spacing:.2px;margin:0 0 2px}
@@ -23,15 +23,15 @@ nav a{display:block;color:var(--muted);text-decoration:none;padding:6px 10px;bor
 nav a:hover{color:var(--text);background:var(--panel)}
 nav a.on{color:var(--text);background:var(--panel);border-left-color:var(--accent)}
 nav .grp{color:#5f6775;font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin:16px 0 4px 10px}
-main{padding:30px 34px 90px;max-width:980px}
+main{padding:30px 34px 90px;max-width:1700px}
 h1{font-size:30px;margin:0 0 6px;letter-spacing:.2px}
 h2{font-size:21px;margin:46px 0 8px;padding-top:8px;scroll-margin-top:14px}
 h3{font-size:16px;margin:24px 0 6px}
-.lede{color:var(--muted);max-width:74ch;font-size:16px}
-p{max-width:74ch}
+.lede{color:var(--muted);max-width:none;font-size:16px}
+p{max-width:none}
 section{border-top:1px solid var(--line);margin-top:30px}
 section:first-of-type{border-top:0;margin-top:22px}
-.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:13px 16px;margin:16px 0;max-width:74ch}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:13px 16px;margin:16px 0;max-width:none}
 .note.warn{border-left-color:var(--accent2)}
 .note.key{border-left-color:var(--good)}
 .tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;vertical-align:middle;margin-left:6px}
@@ -95,10 +95,10 @@ table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
 th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
 td b{color:var(--text)}
-ul{max-width:74ch}
+ul{max-width:none}
 li{margin:4px 0}
 /* image previews */
-figure{margin:18px 0;max-width:74ch}
+figure{margin:18px 0;max-width:none}
 figure img{display:block;max-width:100%;border:1px solid var(--line);border-radius:10px;background:#0e1013;padding:12px}
 figure img.bmp{image-rendering:pixelated}
 figcaption{color:var(--muted);font-size:12.5px;margin-top:7px}
@@ -489,6 +489,7 @@ This page is the <b>master viewer</b> over the detailed notes in this folder: th
 <li><a href="Firmware_Map.html">Firmware_Map.html</a> &mdash; interactive storage-map overview of the update file.</li>
 <li><a href="rom-map/index.html">rom-map/index.html</a> &mdash; detailed ROM-map resource browser: every resource with its picture, plus the message-string and demo-script browsers.</li>
 <li><a href="Firmware_Builder.html">Firmware_Builder.html</a> &mdash; browser tool that repacks <span class="mono">update.rok</span> into a smaller build (never flashes a device).</li>
+<li><a href="Firmware_Emulator.html">Firmware_Emulator.html</a> &mdash; screen &amp; boot simulator: pick a model, step through its screens, and validate a custom <span class="mono">.rok</span> (simulation only &mdash; never touches hardware).</li>
 <li><a href="../manuals/Roku-RCP-commands.html">Roku-RCP-commands</a> &mdash; the RCP control-protocol command reference.</li>
 <li><a href="../Connect-Roku-SoundBridge-to-LMS.html">Connect-Roku-SoundBridge-to-LMS</a> &mdash; owner's guide to connect a SoundBridge to a modern LMS.</li>
 <li><a href="html/README.html">README</a> &mdash; the extraction overview and companion-document map.</li>

@@ -28,6 +28,8 @@ The "Today" column is my reading: `soundbridgeupgrade.rokulabs.com` is confirmed
 
 Also in the text, for completeness: the web standards addresses in page headers (`w3.org`), SOAP and Dublin Core name spaces (`schemas.xmlsoap.org`, `purl.org`), the `real.com/rhapsody` UPnP name space, and two partner names, `zmp.co.jp` and `miuro.com` ("Music Innovation based on Utility Robot technology"), which appear next to the UPnP device description (**inferred**: a partner device that uses the SoundBridge as a UPnP renderer).
 
+Which on-screen menu items depend on these addresses, and what the unit shows when they fail, is in [Firmware_Menus.md](Firmware_Menus.md) section 6.
+
 ## 2. What the unit reports to Roku
 
 Two kinds of report exist in the text. Both appear to be controlled by a setting called `urlLoggingEnable` (**inferred** from the name).

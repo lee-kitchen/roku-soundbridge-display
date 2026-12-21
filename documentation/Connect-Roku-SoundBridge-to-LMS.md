@@ -132,6 +132,18 @@ That is almost always a **server-side music-path problem**, not the SoundBridge:
 
 ---
 
+## Known limitations (found in use, December 2026)
+
+Once connected, the SoundBridge plays from LMS, but it is a second-class Squeezebox:
+
+- **Plain display.** You can pick songs in LMS (or the app) and send them to the SoundBridge, but the on-unit display is basic. There is no native Roku Now Playing layout for this source.
+- **Does not fit the screen.** The server draws its own display frames (`vfdc`), which are laid out for a smaller Squeezebox screen, so they do not fill the M2000's full-width display.
+- **Shown as a radio stream by the unit.** The SoundBridge reports its own LMS playback as an internet radio stream. The app now asks Lyrion directly (the SoundBridge is one of its players, found by its IP address) and shows the real artist, title, album, cover, elapsed and total time. When Lyrion has no cover, an LMS mark (a ring round an L) is drawn instead. The Format and bit rate and Lyrion's comment tag are available as extra facts in the Cycling details layout. This needs the Lyrion address to be set under Connections, and has **not yet been checked on a real unit**.
+- **"Connection to Server Failed".** Playing straight from the LMS source in the app sometimes fails with this message. Make the SoundBridge connect first: on the unit, Menu, **Change Library or Configuration**, then choose the LMS server, and only then start playback.
+- **Changing source while LMS is connected can reboot the unit.** Starting playback from another source (for example from the app) while the LMS source is connected has caused a reboot. Change source with the remote instead (in Roku mode): Menu, **Change Library or Configuration**, then pick the new source.
+
+See [Firmware_Menus.md](firmware/Firmware_Menus.md) for the menu names.
+
 ## Notes
 
 - The revision set in Method A/B is stored in the unit and **survives a power cycle**.

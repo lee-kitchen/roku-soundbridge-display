@@ -126,7 +126,16 @@ def _ensure(artist, title):
         return c
 
 
-def items(v, lookup=True, with_artist=False):
+def _lms(key):
+    """A fact Lyrion gave about the song the Roku is playing as one of its players (format and bit rate, the comment tag), or ''."""
+    try:
+        from util import S
+        return str((S.np.get('lms') or {}).get(key) or '')
+    except Exception:
+        return ''
+
+
+def items(v, lookup=True, with_artist=False, paged=None):
     """The facts to show for the track in np_view() v, as a list of (label, text); what has not arrived yet is simply missing."""
     art0 = str(v.get('artist_real') or v.get('artist') or '')
     v = dict(v, artist=art0)
@@ -145,7 +154,8 @@ def items(v, lookup=True, with_artist=False):
     genre = str(v.get('genre') or '') or d.get('genre', '')
     rows = [('Artist', str(v.get('artist') or '')), ('Album', album), ('Track', ('Track ' + str(v['track']) + (' of ' + str(d['trackcount']) if d.get('trackcount') and int(d['trackcount']) >= int(re.sub(r'\D', '', str(v['track'])) or 0) else '')) if v.get('track') else ''),
             ('Year', year), ('Genre', genre), ('Length', ('Length ' + d['length']) if d.get('length') else ''),
-            ('Origin', d.get('origin', '')), ('About', d.get('desc', '')), ('Bio', d.get('bio', '')), ('SongBio', d.get('songbio', '')), ('AlbumBio', d.get('albumbio', ''))]
+            ('Origin', d.get('origin', '')), ('About', d.get('desc', '')), ('Bio', d.get('bio', '')), ('SongBio', d.get('songbio', '')), ('AlbumBio', d.get('albumbio', '')),
+            ('Format', _lms('format')), ('Lyrion', _lms('comment'))]
     try:
         from util import S
         want = S.cfg['np'].get('infoFacts')
@@ -164,10 +174,14 @@ def items(v, lookup=True, with_artist=False):
         if t and t.lower() not in seen:
             seen.add(t.lower())
             out.append((lab, t))
+    if not out and paged is False:                             # the facts screen with none of the chosen facts found: the basics that are known, so there is always something to show
+        out = [(lab, plain(t).strip()) for lab, t in rows if lab in ('Album', 'Year', 'Genre', 'Track', 'Format', 'Length', 'Origin') and plain(t).strip()]
     try:
         pages = str(S.cfg['np'].get('infoLong', 'pages')) == 'pages'
     except Exception:
         pages = True
+    if paged is not None:
+        pages = paged
     if pages:                                                  # a fact too wide for the box is shown in pieces of whole words instead of scrolling
         res = []
         for lab, t in out:
@@ -296,6 +310,13 @@ def advance(texts):
     n = len(texts)
     if n <= 0:
         return 0
+    if screen_mode():                                          # the info button: go to the facts screen, or on to the next fact
+        p, now = _scr, time.time()
+        if p['phase'] == 'fact' and p['i'] + 1 >= n:           # past the last fact: back to the normal Now playing screen
+            p.update(phase='np', i=0, since=now)
+            return 0
+        p.update(phase='fact', i=(p['i'] + 1) if p['phase'] == 'fact' else 0, since=now)
+        return p['i']
     p, now = _pick, time.time()
     cur = where(texts)[0]
     p['i'] = (cur + 1) % n
@@ -305,6 +326,8 @@ def advance(texts):
 
 
 def current_text(v, lookup=True):
+    if screen_mode():                                           # the facts have a screen of their own: this line keeps the artist
+        return str(v.get('artist_real') or v.get('artist') or '')
     it = items(v, lookup)
     if not it:
         return ''
@@ -313,6 +336,8 @@ def current_text(v, lookup=True):
 
 
 def artist_pick(v):
+    if screen_mode():                                          # the facts have a screen of their own: the artist's place keeps the artist
+        return str(v.get('artist_real') or v.get('artist') or ''), True
     """(text, is_artist): what to show where the artist goes, and whether it is the artist's own name that is showing (or the empty gap before it)."""
     it = items(v, True, True)
     if not it:
@@ -328,3 +353,61 @@ def artist_text(v):
         return str(v.get('artist_real') or v.get('artist') or '')
     i, blank = where([t for _, t in it])
     return '' if blank else it[i][1]
+
+# ---------------------------------------------------------------- the facts on a screen of their own
+_scr = {'phase': 'np', 'i': 0, 'since': time.time(), 'key': None}     # 'np': the normal Now playing screen; 'fact': fact number i is on show
+LABELS = {'Artist': 'Artist', 'Album': 'Album', 'Track': 'Track', 'Year': 'Year', 'Genre': 'Genre', 'Length': 'Length', 'Origin': 'Where from',
+          'About': 'The artist', 'Bio': 'Biography', 'SongBio': 'About the song', 'AlbumBio': 'About the album', 'Format': 'Format', 'Lyrion': 'Comment'}
+SELF = ('Track', 'Length', 'Origin', 'About', 'Bio', 'SongBio', 'AlbumBio', 'Format', 'Lyrion', 'Artist')      # facts whose text already says what it is (a 1-line display adds no label to them)
+
+
+def screen_mode():
+    try:
+        from util import S
+        return str(S.cfg['np'].get('infoMode', 'screen')) == 'screen'
+    except Exception:
+        return True
+
+
+def every():
+    try:
+        from util import S
+        return max(5, min(600, int(S.cfg['np'].get('infoEvery', 20))))
+    except Exception:
+        return 20
+
+
+def screen_fact(v):
+    """(label, text) of the fact the facts screen shows just now, or None while the normal Now playing screen is on. The normal screen shows for `every()`
+    seconds, then each chosen fact has the display in turn (for the usual time, or one whole scroll if it is too wide), then the normal screen returns.
+    0 seconds on each fact switches the facts screen off."""
+    if not screen_mode():
+        return None
+    off = seconds() == 0                                       # 0 seconds: the facts never come by themselves, but the info key still shows them
+    p, now = _scr, time.time()
+    key = (str(v.get('artist_real') or v.get('artist') or ''), str(v.get('title') or ''))
+    if p['key'] is not None and p['key'] != key:                                        # a new song: the normal screen first
+        p.update(key=key, phase='np', i=0, since=now)
+    p['key'] = key
+    it = items(v, True, False, False)
+    if not it:
+        p.update(phase='np', since=now)
+        return None
+    if p['phase'] == 'np':
+        if off or now - p['since'] < every():
+            return None
+        p.update(phase='fact', i=0, since=now)
+    if p['i'] >= len(it):
+        p.update(phase='np', i=0, since=now)
+        return None
+    text = it[p['i']][1]
+    el, d = now - p['since'], dwell(text)
+    if off:
+        d = max(d, HOLD)                                       # picked with the info key: it stays long enough to read
+    if el >= d and _turn_done(text, p['since'], el, d):        # this fact has had its time (and, if it scrolls, its whole turn): the next one
+        p['i'] += 1
+        p['since'] = now
+        if p['i'] >= len(it):
+            p.update(phase='np', i=0)
+            return None
+    return it[p['i']]

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge emulator (screen &amp; boot simulator)</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;--good:#7ee081;--bad:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);backdrop-filter:blur(6px);
+ border-bottom:1px solid var(--line);padding:10px 22px;font-size:13px;display:flex;gap:14px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:1400px;margin:0 auto;padding:26px 22px 90px}
+h1{font-size:26px;margin:.2em 0 .3em}
+.sub{color:var(--muted);max-width:115ch;margin:0 0 18px}
+.mono{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent2);
+ border-radius:9px;padding:11px 15px;margin:14px 0;max-width:115ch;font-size:13.5px;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-right:4px}
+select,button{font:inherit}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer}
+button:hover{border-color:var(--accent);background:var(--panel)}
+button.pri{background:var(--accent);color:#06211e;border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+
+/* the device — the VFD look is done the same way the main app does it:
+   a plain native-resolution canvas scaled up pixelated, with a green glow, an SVG dot-mask and a grid overlay */
+.device{background:linear-gradient(#2b2f36,#1a1d22);border:1px solid #0c0d10;border-radius:16px;
+ padding:22px;margin:18px 0;box-shadow:0 10px 40px rgba(0,0,0,.4);display:inline-block;max-width:100%}
+.bezel{background:#070808;border:2px solid #000;border-radius:8px;padding:14px;display:inline-block;max-width:100%;
+ box-shadow:inset 0 0 24px rgba(0,0,0,.9)}
+#vp{position:relative;display:block;line-height:0;background:#000;width:100%;max-width:100%}
+canvas#scr{display:block;width:100%;height:auto;image-rendering:pixelated;
+ filter:drop-shadow(0 0 4px rgba(70,255,110,.55)) drop-shadow(0 0 12px rgba(70,255,110,.42)) brightness(1.2) saturate(1.1);
+ -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='8'%3E%3Crect x='1' y='1.6' width='4' height='4.8' rx='1' fill='%23000'/%3E%3C/svg%3E");
+ mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='8'%3E%3Crect x='1' y='1.6' width='4' height='4.8' rx='1' fill='%23000'/%3E%3C/svg%3E");
+ -webkit-mask-size:calc(100%/var(--cols)) calc(100%/var(--rows));mask-size:calc(100%/var(--cols)) calc(100%/var(--rows));
+ -webkit-mask-repeat:repeat;mask-repeat:repeat}
+#vp:after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px calc(100%/var(--rows))),
+           repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 1px,transparent 1px calc(100%/var(--cols)))}
+.brand{color:#6b7482;font:600 11px/1 system-ui;letter-spacing:.3em;text-transform:uppercase;text-align:center;margin-top:12px}
+.fid{font-size:12px;margin:6px 0 0}
+.mstat{min-height:2.6em;font-size:13px;color:var(--muted);max-width:115ch}.mstat .w{color:var(--good)}.mstat .x{color:var(--bad)}.mstat .u{color:var(--accent2)}
+.fid .ok{color:var(--good)}.fid .approx{color:var(--accent2)}
+.pad{display:grid;grid-template-columns:repeat(3,44px);gap:8px;margin:12px 0}
+.pad button{width:44px;height:40px;padding:0}
+.screens{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.rom{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:20px 0}
+.rom h2{font-size:16px;margin:0 0 6px}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--panel2)}
+.report{margin-top:14px;font-size:13.5px;display:none}
+.report table{border-collapse:collapse;width:100%;font-size:13px}
+.report td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.report td:first-child{color:var(--muted);width:46%}
+.verdict{font-weight:600;padding:8px 12px;border-radius:8px;margin-bottom:10px;display:inline-block}
+.verdict.good{background:rgba(126,224,129,.14);color:var(--good)}
+.verdict.bad{background:rgba(255,122,138,.14);color:var(--bad)}
+.foot{margin-top:50px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12.5px;max-width:115ch}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Emulator</span><span class="sep">/</span><a href="../index.html">Documentation home</a></div>
+<main>
+<h1>SoundBridge emulator</h1>
+<p class="sub">Pick a model, watch it boot, and step through its screens. Then drop in a custom
+<span class="mono">.rok</span> to validate it. The display is rendered the same way as the main app's VFD
+preview; it simulates the <b>documented</b> behaviour and never touches a real unit.</p>
+
+<div class="row">
+  <label class="lbl" for="model">Model</label>
+  <select id="model"></select>
+  <label class="lbl" for="source">Source</label>
+  <select id="source"><option value="music">Music server (Lyrion / iTunes / UPnP)</option><option value="radio">Internet Radio (Roku Radio)</option></select>
+  <button id="boot" class="pri">Boot</button>
+  <span id="state" style="color:var(--muted);font-size:13px"></span>
+</div>
+
+<div class="device">
+  <div class="bezel"><div id="vp"><canvas id="scr"></canvas></div></div>
+  <div class="brand" id="brand">Roku SoundBridge</div>
+</div>
+<p class="fid" id="fid"></p>
+<p class="mstat" id="mstat">Press <b>Main Menu</b>, then use the arrows. The line here says whether the highlighted item still works.</p>
+
+<div class="row">
+  <div><div class="pad">
+    <span></span><button data-k="up" title="Up">▲</button><span></span>
+    <button data-k="left" title="Left">◀</button>
+    <button data-k="sel" title="Select">●</button>
+    <button data-k="right" title="Right">▶</button>
+    <span></span><button data-k="down" title="Down">▼</button><span></span>
+  </div></div>
+  <div class="screens">
+    <button data-scr="menu">Main Menu</button>
+    <button data-scr="np">Now Playing</button>
+    <button data-scr="viz">Visualizer ▸</button>
+    <button data-scr="standby">Standby clock</button>
+  </div>
+</div>
+
+<div class="rom">
+  <h2>Test a custom ROM</h2>
+  <p class="sub" style="margin:0 0 12px">Validates the <span class="mono">update.rok</span> container the way the
+  device does: the <span class="mono">UKOR</span>/<span class="mono">NUR1EDOM</span> &rarr; main
+  <span class="mono">BILZ1REV</span> &rarr; resource <span class="mono">SERZ1REV</span> &rarr;
+  <span class="mono">ROKU</span> footer chain, and both CRC-32 checks. Nothing is uploaded; it runs in your browser.</p>
+  <div class="drop" id="drop">Drop a <b>.rok</b> file here, or click to choose<input type="file" id="file" accept=".rok,.bin" hidden></div>
+  <div class="report" id="report"></div>
+</div>
+
+<p class="foot">
+  <b>What this is.</b> A faithful mock-up of the screens, menus and boot flow we have documented (menu wording and structure: <a href="html/Firmware_Menus.html">Firmware_Menus.md</a>)
+  (strongest for the M2000; other models are approximated). It is not a CPU emulator &mdash; the
+  Blackfin code is not run. The ROM check is a real container / CRC-32 validation, the same structure a
+  repack from <a href="Firmware_Builder.html">Firmware_Builder.html</a> must satisfy. See
+  <a href="Firmware_How_It_Works.html">the blueprint</a> and <a href="UPDATE-HEADER.md">UPDATE-HEADER.md</a>.
+</p>
+</main>
+
+<script>
+"use strict";
+/* ---------- models ---------- */
+const MODELS = {
+  m2000:{name:"Roku SoundBridge M2000", w:512,h:32, kind:"vfd", brand:"Roku SoundBridge", fid:"ok",   fidtxt:"Confirmed — screens from this unit's firmware (3.0.44) and a boot video."},
+  m1000:{name:"Roku SoundBridge M1000", w:280,h:16, kind:"vfd", brand:"Roku SoundBridge", fid:"approx",fidtxt:"Approximated — 280×16 VFD, same firmware family; not separately confirmed."},
+  m1001:{name:"Roku SoundBridge M1001", w:280,h:16, kind:"vfd", brand:"Roku SoundBridge", fid:"approx",fidtxt:"Approximated — revised M1000, 280×16 VFD."},
+  r1000:{name:"Roku SoundBridge Radio R1000", w:280,h:32, kind:"vfd", brand:"Roku SoundBridge Radio", fid:"approx",fidtxt:"Approximated — 280×32 radio variant; radio screens not confirmed."},
+  m500:{name:"Roku SoundBridge M500", w:242,h:22, kind:"lcd", brand:"Roku SoundBridge", fid:"approx",fidtxt:"Approximated — 2×40 character LCD text model."}
+};
+const VIZ  = ["Clock","Frequency Analyzer","Horizontal VU-Meter","Oscilloscope","Vertical VU-Meter","Voice Print"];
+/* Menu text is the English column of the firmware string table (IDR_SOUNDBRIDGE_STRINGS); structure from fn_0993c6 / fn_09977a.
+   Full write-up: Firmware_Menus.md.  Status:  w = works (local / your own server),  x = needs a retired Roku server,  u = not tested.
+   n(text, status, children|null, note, failMessage[2 lines]) */
+const n=(t,s,k,d,f)=>({t,s:s||"w",k:k||null,d:d||"",f:f||null});
+const RADIO_DEAD="Roku Radio service (radioroku.com) is retired";
+const PRESETS=n("Play Preset","w",["A1","A2","A3","A4","A5","A6","B1","C1"].map(x=>n("Preset "+x,"w",null,"Presets are stored on the unit and play if their stream URL still works (plain HTTP only).")),"Presets live on the unit, not on the Roku server.");
+const SETTINGS=n("Settings","w",[
+  n("Visualizer Settings\u2026","w",[n("No visualization"),n("Partial-screen visualization"),n("Full-screen visualization"),n("Select visualizer\u2026","w",VIZ.map(v=>n(v)))]),
+  n("Elapsed Time Display Settings\u2026","w",[n("Always show elapsed time"),n("Hide elapsed time automatically"),n("Never show elapsed time")]),
+  n("Return to Now Playing when idle"),n("Scroll long info in Now Playing"),n("Display Composer for Classical works"),
+  n("Fixed volume output (line level)"),n("Use embedded volume adjustment"),n("Use embedded start & end times"),
+  n("Skip items un-checked in iTunes"),n("Pass multichannel audio")]);
+const SYSCFG=n("System Configuration","w",[
+  n("Software Version","w",null,"",["Software Version","Version: 3.0.44"]),
+  n("Software Upgrade","w",[n("Check for software upgrade","x",null,"soundbridgeupgrade.rokulabs.com no longer exists (confirmed on the unit).",["Failed to contact server","Please try again later"])]),
+  n("Network Configuration","w",[n("Show Wired Ethernet Status","w",null,"",["Ethernet","The ethernet connection is active and connected to a network."]),n("Show Wi-Fi Status"),n("Select Wi-Fi SSID & Password")]),
+  n("Network Control","w",[n("Enable","w",null,"",["Network control is now enabled",""]),n("Disable","w",null,"",["Network control is now disabled",""])],"Needed for the app and the web UI."),
+  n("Data Upload","w",[n("Enable"),n("Disable","w",null,"Harmless either way: the report goes to a dead host.",["Data upload is now disabled",""])]),
+  n("Restart SoundBridge","w",null,"",["Restarting SoundBridge\u2026",""]),
+  n("Reset to Factory Defaults","w",null,"Clears stored preferences on the unit.",["This will clear stored preferences","Do you wish to continue?"]),
+  n("Exit")]);
+let SOURCE="music";
+function changeLib(){ return n("Change Library or Configuration","w",[
+  n("Play Lyrion  (ds923)","w",null,"Your own LMS server works once its revision is set to 40.","@music"),
+  n("Play Internet Radio","w",null,"The source opens, but its station lists come from the retired Roku Radio service.","@radio"),
+  SYSCFG]); }
+function mainMenu(src){
+  const SQ=n("Show Song Queue","w",null,"",["No songs selected","Press MENU to choose songs"]), NP=n("Show Now Playing","w",null,"","@np");
+  if(src==="radio") return n("Main Menu","w",[
+    n("My Favorites","x",null,RADIO_DEAD+"; it needs a Radio Roku account.",["Failed to load stations.","To edit My Favorites, your SoundBridge must be assigned to a Radio Roku account."]),
+    n("Top Stations","x",null,RADIO_DEAD+".",["Failed to load stations.",""]),
+    n("Browse","x",["Browse Names","Browse Genres","Browse Locations","Browse Languages"].map(t=>n(t,"x",null,RADIO_DEAD+".",["Failed to load browse data.",""])),RADIO_DEAD+": every list fails."),
+    n("Search","x",["Search by Name","Search Station Info"].map(t=>n(t,"x",null,RADIO_DEAD+".",["Search failed.",""])),RADIO_DEAD+"."),
+    PRESETS,SQ,NP,SETTINGS,changeLib()]);
+  return n("Main Menu","w",[
+    n("Playlists","w",null,"From your own server.",["Loading Playlist data\u2026",""]),
+    n("Browse","w",["Browse Artists","Browse Albums","Browse Composers","Browse Genres","Browse Songs","Browse Server Containers"].map(t=>n(t,"w",null,"From your own server.",["Loading Browse data\u2026",""]))),
+    n("Search","w",["Search for Albums","Search for Artists","Search for Composers","Search for Titles","Search Keywords"].map(t=>n(t,"w",null,"From your own server.",["Please enter at least 2 characters",""]))),
+    PRESETS,SQ,NP,SETTINGS,changeLib()]);
+}
+let stack=[], msg=null;      // stack of {node, sel}
+function openMain(){ stack=[{node:mainMenu(SOURCE),sel:0}]; msg=null; screen="menu"; }
+const cur=()=>stack[stack.length-1];
+
+/* ---------- display (same technique as the app: native canvas + CSS mask/glow) ---------- */
+const VFD = "#46ff6e", NARROW = 0.88;
+const FONTS = { 1:'9px "Courier New", monospace', 2:'bold 16px "Segoe UI", Arial, sans-serif', 3:'bold 30px "Segoe UI", Arial, sans-serif' };
+const SANS = new Set([2,3]);
+const cv = document.getElementById("scr"), g = cv.getContext("2d"), vp = document.getElementById("vp");
+let M, screen="off", vizi=1, boot=null, romBanner=null;
+
+function setModel(id){
+  M = MODELS[id];
+  cv.width=M.w; cv.height=M.h;
+  cv.style.aspectRatio = M.w+" / "+M.h;
+  vp.style.setProperty("--cols", M.w); vp.style.setProperty("--rows", M.h);
+  vp.style.width = (M.kind==="lcd" ? 560 : Math.round(900*M.w/512)) + "px";
+  document.getElementById("brand").textContent = romBanner ? "Custom ROM" : M.brand;
+  const f=document.getElementById("fid");
+  f.innerHTML = '<span class="'+(M.fid==="ok"?"ok":"approx")+'">'+(M.fid==="ok"?"● confirmed":"● approximated")+'</span> — '+M.fidtxt;
+}
+const BIG = ()=> cv.height>=24;                     // room for two 16px lines
+const FN  = ()=> BIG() ? 2 : 1;                     // normal font for this panel
+function clear(){ g.fillStyle="#000"; g.fillRect(0,0,cv.width,cv.height); }
+function fw(str,f){ g.font=FONTS[f]; return g.measureText(str).width*(SANS.has(f)?NARROW:1); }
+function T(x,y,str,f,col){ f=f||FN(); g.font=FONTS[f]; g.textBaseline="top"; g.fillStyle=col||VFD;
+  const nar=SANS.has(f)?NARROW:1; g.save(); g.translate(x,0); g.scale(nar,1); g.fillText(str,0,y); g.restore(); }
+function TC(y,str,f,col){ T((cv.width-fw(str,f))/2, y, str, f, col); }
+function TR(xr,y,str,f,col){ T(xr-fw(str,f), y, str, f, col); }
+function rect(x,y,w,h,col){ g.fillStyle=col||VFD; g.fillRect(x,y,w,h); }
+
+/* y of the two text rows for this panel */
+function rows(){ return BIG() ? [0,16] : (M.kind==="lcd" ? [1,12] : [4,4]); }
+
+/* ---------- screens ---------- */
+function drawList(title, items, s){
+  clear(); const r=rows();
+  if(!BIG() && M.kind!=="lcd"){                      // 280×16: single line with arrows
+    T(2,r[0], (s>0?"\u25C0 ":"")+items[s]+(s<items.length-1?" \u25B6":""), 1); return;
+  }
+  const lh = BIG()?16:11;
+  rect(0,r[0],cv.width,lh, VFD);                      // selected row, inverse video
+  T(4,r[0]+(BIG()?0:1), items[s], FN(), "#000");
+  if(items.length>1) T(4,r[1], items[(s+1)%items.length], FN());
+  if(title && BIG() && cv.width-fw(title,1)-3 > 4+fw(items[(s+1)%items.length])+8) T(cv.width-fw(title,1)-3, r[1]+4, title, 1);   // faint context label
+}
+function drawMenu(){ if(!stack.length) openMain(); const c=cur(); drawList(c.node.t.toUpperCase().slice(0,14), c.node.k.map(x=>x.t), c.sel); }
+function drawMsg(){ clear(); const r=rows(), wait=Date.now()-msg.t0<1000&&msg.wait;
+  const l=wait?["Loading…",""]:msg.l;
+  if(BIG()){ T(2,r[0],l[0],2); T(2,r[1],scrollStr(l[1],42),2); }
+  else if(M.kind==="lcd"){ T(2,r[0],l[0],1); T(2,r[1],scrollStr(l[1],40),1); }
+  else T(2,r[0],scrollStr((l[0]+" "+l[1]).trim(),44),1); }
+function drawAbout(){ clear(); const r=rows();
+  T(4,r[0],"SoundBridge "+(M.name.match(/M\d+|R\d+/)||["M2000"])[0], FN());
+  T(4,r[1],"Software 3.0.44", FN()); }
+
+let title="Com Truise \u2014 Brokendate";
+function drawNP(){ clear(); const r=rows();
+  const el=(Date.now()/1000|0)%263, elapsed=fmt(el), dur="4:23";
+  if(BIG()){
+    T(2,r[0], scrollStr(title, 42), 2);
+    T(2,r[1], elapsed, 2); TR(cv.width-2, r[1], dur, 2);
+    const bx=fw(elapsed,2)+14, bw=cv.width-fw(dur,2)-bx-14;
+    rect(bx, 27, bw, 2, VFD); rect(bx, 27, bw*(el/263), 2, VFD);   // thin progress rule (base + fill overlap ok)
+  } else if(M.kind==="lcd"){ T(2,r[0], scrollStr(title,40), 1); T(2,r[1], elapsed+" / "+dur+"   \u25B6", 1); }
+  else { T(2,r[0], scrollStr(title+"  "+elapsed, 44), 1); }
+}
+function drawReconnect(line1,line2){ clear(); const r=rows();
+  if(BIG()){
+    T(2,r[0], line1, 2); T(2,r[1], line2, 2);
+    const ax=cv.width-70; g.fillStyle=VFD; g.beginPath(); g.moveTo(ax,9); g.lineTo(ax,23); g.lineTo(ax+11,16); g.fill();
+    for(let i=0;i<9;i++){ const h=5+((i*5+(Date.now()/120|0))%10); rect(ax+18+i*5, 24-h, 3, h, VFD); }
+  } else if(M.kind==="lcd"){ T(2,r[0],line1,1); T(2,r[1],line2,1); }
+  else T(2,r[0], line1+" "+line2, 1);
+}
+function drawSplash(withModel){ clear();
+  if(BIG()){ T(4,1,"Roku",3); if(withModel) T(fw("Roku",3)+16, 9, M.w>=360?"SoundBridge M2000":"SoundBridge", 2); }
+  else { T(2, M.kind==="lcd"?1:3, "Roku"+(withModel?" SoundBridge":""), 1); }
+}
+function drawStandby(){ clear(); const d=new Date();
+  const hh=("0"+((d.getHours()%12)||12)).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+" "+(d.getHours()<12?"AM":"PM");
+  if(BIG()){ TC(2, hh, 3); }
+  else if(M.kind==="lcd"){ TC(1,hh,1); TC(12,d.toDateString().slice(0,15),1); }
+  else TC(4, hh, 1);
+}
+function drawViz(){ clear(); const name=VIZ[vizi], tt=Date.now()/1000, W=cv.width, H=cv.height;
+  g.fillStyle=g.strokeStyle=VFD;
+  if(name==="Clock"){ const d=new Date(); TC(BIG()?2:4, ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2), BIG()?3:1); }
+  else if(name==="Oscilloscope"){ g.lineWidth=1; g.beginPath();
+    for(let x=0;x<W;x++){ const y=H/2+Math.sin(x/9+tt*6)*(H/2-2)*Math.sin(tt*1.3+x/60); x?g.lineTo(x,y):g.moveTo(x,y);} g.stroke(); }
+  else if(name==="Vertical VU-Meter"){ const bw=(W-18)/2;
+    for(let c=0;c<2;c++){ const h=(Math.sin(tt*4+c*2)*.4+.6)*(H-2); g.fillRect(6+c*(bw+6), H-1-h, bw, h); } }
+  else if(name==="Horizontal VU-Meter"){ const n=BIG()?2:1; for(let i=0;i<n;i++){ const w=(W-4)*(Math.sin(tt*3+i)*.4+.6); g.fillRect(2, 2+i*(H/2), w, H/2-3); } }
+  else { const bars=Math.floor(W/6); for(let i=0;i<bars;i++){ const v=(Math.sin(tt*5+i*.6)*.5+.5)*(1-i/bars*.4); g.fillRect(i*6+1, H-Math.max(1,v*(H-1)), 4, Math.max(1,v*(H-1))); } }
+  T(2,0,name,1);
+}
+
+/* ---------- boot ---------- */
+function dots(){ return ".".repeat((Date.now()/400|0)%4); }
+function startBoot(){
+  const ok = !romBanner || romBanner.ok;
+  const steps = ok ? [
+    {d:500,  f:()=>clear()},
+    {d:1600, f:()=>drawSplash(false)},
+    {d:2000, f:()=>drawSplash(true)},
+    {d:500,  f:()=>clear()},
+    {d:1800, f:()=>{ clear(); const r=rows(); T(2,r[0],"Let the music play",FN()); }},
+    {d:1500, f:()=>drawReconnect("Internet Radio","Connecting to station"+dots())},
+    {d:1500, f:()=>drawReconnect("Internet Radio","Buffering... (95%)")},
+    {d:1, f:()=>{ screen="np"; }}
+  ] : [
+    {d:2000, f:()=>drawSplash(true)},
+    {d:1800, f:()=>{ clear(); const r=rows(); if(BIG()){ T(2,r[0],"FAILED TO FIND",FN()); T(2,r[1],"RESOURCES IN FLASH",FN()); } else T(2,r[0],"FLASH ERROR",1); }},
+    {d:1, f:()=>{ screen="bootfail"; }}
+  ];
+  boot={steps, i:0, stepStart:performance.now()};
+  screen="boot"; document.getElementById("state").textContent="booting…";
+}
+
+/* ---------- helpers ---------- */
+function fmt(s){ return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
+function scrollStr(s,width){ if(s.length<=width) return s; const pad=s+"     ", off=Math.floor(Date.now()/220)%pad.length; return (pad+pad).substr(off,width); }
+
+/* ---------- loop ---------- */
+function frame(now){
+  if(!M){ requestAnimationFrame(frame); return; }
+  if(screen==="boot" && boot){ const st=boot.steps[boot.i]; st.f();
+    if(now-boot.stepStart>=st.d){ boot.i++; boot.stepStart=now;
+      if(boot.i>=boot.steps.length){ boot=null; document.getElementById("state").textContent=""; }
+      else if(boot.steps[boot.i].d===1){ boot.steps[boot.i].f(); boot=null; document.getElementById("state").textContent=""; } } }
+  else if(screen==="menu") drawMenu();
+  else if(screen==="msg") drawMsg();
+  else if(screen==="np") drawNP();
+  else if(screen==="viz") drawViz();
+  else if(screen==="standby") drawStandby();
+  else if(screen==="bootfail"){ /* keep last frame */ }
+  else { clear(); g.globalAlpha=.4; TC(BIG()?8:4,"( off )",1); g.globalAlpha=1; }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- controls ---------- */
+function activate(){ const c=cur(), it=c.node.k[c.sel];
+  if(it.k){ stack.push({node:it,sel:0}); return; }
+  if(typeof it.f==="string"){ if(it.f==="@np"){ screen="np"; return; }
+    SOURCE=it.f.slice(1); document.getElementById("source").value=SOURCE; openMain(); return; }
+  if(it.f){ msg={l:it.f,t0:Date.now(),wait:it.s==="x"}; screen="msg"; return; }
+  screen="np"; }
+function stat(){ const el=document.getElementById("mstat"); let h;
+  if(screen==="menu" && stack.length){ const c=cur(), it=c.node.k[c.sel], path=stack.map(x=>x.node.t).join(" \u203A ");
+    const tag=it.s==="x"?'<span class="x">\u2717 Does not work</span>':it.s==="u"?'<span class="u">? Not tested</span>':'<span class="w">\u2713 Works</span>';
+    h='<b>'+path+' \u203A '+it.t+'</b><br>'+tag+(it.d?' \u2014 '+it.d:(it.s==="w"?' \u2014 local to the unit or your own server.':'')); }
+  else if(screen==="msg") h='<span class="'+(msg.wait?'x':'w')+'">Firmware message shown on the unit.</span> Press any key to go back.';
+  else h='Press <b>Main Menu</b>, then use the arrows. The line here says whether the highlighted item still works.';
+  if(el._h!==h){ el.innerHTML=h; el._h=h; } }
+setInterval(stat,150);
+document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{ const k=b.dataset.k;
+  if(screen==="menu"){ const c=cur(), L=c.node.k.length;
+    if(k==="down") c.sel=(c.sel+1)%L; else if(k==="up") c.sel=(c.sel+L-1)%L;
+    else if(k==="left"){ if(stack.length>1) stack.pop(); else screen="np"; }
+    else activate(); }
+  else if(screen==="msg"){ screen="menu"; }
+  else if(screen==="viz"){ if(k==="sel") vizi=(vizi+1)%VIZ.length; else if(k==="left") openMain(); }
+  else { if(k==="left"||k==="sel") openMain(); }
+});
+document.querySelectorAll(".screens button").forEach(b=>b.onclick=()=>{ const s=b.dataset.scr;
+  if(s==="viz"){ if(screen==="viz") vizi=(vizi+1)%VIZ.length; else screen="viz"; } else if(s==="menu") openMain(); else screen=s; });
+document.getElementById("source").onchange=e=>{ SOURCE=e.target.value; if(screen==="menu"||screen==="msg") openMain(); };
+const modelSel=document.getElementById("model");
+Object.keys(MODELS).forEach(id=>{ const o=document.createElement("option"); o.value=id; o.textContent=MODELS[id].name; modelSel.appendChild(o); });
+modelSel.onchange=()=>{ setModel(modelSel.value); screen="off"; };
+document.getElementById("boot").onclick=startBoot;
+
+/* ---------- ROM validation ---------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function sstr(u8,o,n){let s="";for(let i=0;i<n;i++)s+=String.fromCharCode(u8[o+i]);return s;}
+const hx=n=>"0x"+(n>>>0).toString(16).toUpperCase().padStart(8,"0");
+function validateRok(buf){
+  const u8=new Uint8Array(buf), dv=new DataView(buf), out={checks:[]};
+  const add=(label,pass,detail)=>out.checks.push({label,pass,detail});
+  try{
+    add("Initial header", sstr(u8,0,4)==="UKOR" && sstr(u8,10,8)==="NUR1EDOM", sstr(u8,0,4)+" / "+sstr(u8,10,8));
+    if(!out.checks[0].pass){ out.msg="Not a recognised update.rok (initial header)."; return out; }
+    const mainOffset=dv.getUint32(0x12,true);
+    const mh = sstr(u8,mainOffset,4)==="UKOR" && sstr(u8,mainOffset+10,8)==="BILZ1REV";
+    add("Main section ("+hx(mainOffset)+")", mh, sstr(u8,mainOffset,4)+" / "+sstr(u8,mainOffset+10,8));
+    if(!mh){ out.msg="Bad main-section header."; return out; }
+    const packed=dv.getUint32(mainOffset+22,true), pcrc=dv.getUint32(mainOffset+26,true), mainStart=mainOffset+38;
+    const comp=u8.slice(mainStart,mainStart+packed), gotc=crc32(comp);
+    add("Main image CRC-32", gotc===pcrc, hx(gotc)+(gotc===pcrc?" ✓":" ✗ exp "+hx(pcrc)));
+    const ro=mainStart+packed, rh = sstr(u8,ro,4)==="UKOR" && sstr(u8,ro+10,8)==="SERZ1REV";
+    add("Resource section ("+hx(ro)+")", rh, rh?"UKOR / SERZ1REV":"not found");
+    let footer=ro;
+    if(rh){ const rsz=dv.getUint32(ro+18,true), rcrc=dv.getUint32(ro+22,true), rs=ro+26;
+      const res=u8.slice(rs,rs+rsz), gotr=crc32(res);
+      add("Resource CRC-32", gotr===rcrc, hx(gotr)+(gotr===rcrc?" ✓":" ✗ exp "+hx(rcrc)));
+      const rdv=new DataView(res.buffer,res.byteOffset,res.byteLength), count=rdv.getUint32(8,true);
+      add("Resource entries", count>0&&count<100000, count+" entries"); footer=rs+rsz; }
+    add("Footer", sstr(u8,footer,4)==="ROKU", sstr(u8,footer,4)==="ROKU"?"ROKU + stored MD5 (not re-computed)":"missing");
+    out.fields={size:u8.length, packed};
+    out.ok = out.checks.every(c=>c.pass);
+    out.msg = out.ok ? "Valid update.rok container — all structural and CRC-32 checks passed."
+                     : "Container parsed but a check failed. The device would reject this.";
+  }catch(e){ out.msg="Could not parse: "+(e.message||e)+" (truncated or not a .rok?)"; }
+  return out;
+}
+function showReport(name,res){
+  const el=document.getElementById("report"); el.style.display="block";
+  let rows=res.checks.map(c=>'<tr><td>'+c.label+'</td><td style="color:'+(c.pass?"var(--good)":"var(--bad)")+'">'+(c.pass?"PASS":"FAIL")+' <span style="color:var(--muted)">'+(c.detail||"")+'</span></td></tr>').join("");
+  if(res.fields) rows+='<tr><td>File size</td><td class="mono">'+res.fields.size.toLocaleString()+' bytes</td></tr>';
+  el.innerHTML='<div class="verdict '+(res.ok?"good":"bad")+'">'+(res.ok?"✓ Valid ROM":"✗ Invalid ROM")+'</div>'+
+    '<p style="margin:4px 0 10px;color:var(--muted)">'+res.msg+'</p><table>'+rows+'</table>'+
+    (res.checks.length?'<p style="margin-top:12px"><button id="bootrom" class="pri">Boot this ROM</button> <span style="color:var(--muted);font-size:12.5px">— '+(res.ok?"boots to playback with a Custom banner":"shows the device\u2019s documented failure screen")+'</span></p>':'');
+  const br=document.getElementById("bootrom");
+  if(br) br.onclick=()=>{ romBanner={ok:res.ok}; document.getElementById("brand").textContent="Custom ROM"; startBoot(); window.scrollTo({top:0,behavior:"smooth"}); };
+}
+function handleFile(f){ if(!f) return;
+  const rp=document.getElementById("report"); rp.style.display="block"; rp.innerHTML='<p style="color:var(--muted)">Reading '+f.name+'…</p>';
+  const r=new FileReader(); r.onload=()=>showReport(f.name, validateRok(r.result)); r.readAsArrayBuffer(f); }
+const drop=document.getElementById("drop"), file=document.getElementById("file");
+drop.onclick=()=>file.click(); file.onchange=()=>handleFile(file.files[0]);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over");};
+drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");handleFile(e.dataTransfer.files[0]);};
+
+/* ---------- go ---------- */
+setModel("m2000"); screen="off"; requestAnimationFrame(frame);
+</script>
+</body>
+</html>

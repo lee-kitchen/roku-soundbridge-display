@@ -410,7 +410,9 @@ def _np_cover(v):
         if _cover['art']:
             return _cover['art']
         if lyrion.is_song(url):                                                 # no cover from Lyrion: a disc instead of a station logo
-            return lyrion.logo(32)
+            return lyrion.lms_logo(32) if S.np.get('lms') else lyrion.logo(32)
+    if S.np.get('lms'):                                                         # Lyrion's own radio stream or a track with no usable address: the LMS mark
+        return lyrion.lms_logo(32)
     return _station_logo(v)
 
 
@@ -574,7 +576,9 @@ def _np_cover16(v):
         if _cover16['art']:
             return _cover16['art']
         if lyrion.is_song(url):
-            return lyrion.logo(16)
+            return lyrion.lms_logo(16) if S.np.get('lms') else lyrion.logo(16)
+    if S.np.get('lms'):
+        return lyrion.lms_logo(16)
     names = [x for x in (str(v.get('station') or '').strip(), str(v.get('artist') or '').strip(), str(v.get('title') or '').strip()) if x]
     icons = S.cfg['np'].get('stationIcons') or {}
     fn = next((icons[k.lower()] for k in names if k.lower() in icons), '')
@@ -686,10 +690,41 @@ def add_np_cool(s, n, lay, v):
 IDLE_HOOK = [None]                                              # set by screens.py: draws the Screen chosen for "nothing is playing"
 
 
+def add_fact_screen(s, label, text):
+    """A fact on a screen of its own. A 32 px display: the name of the fact on the first line, the fact on the second; a 16 px display: one line, with the name in front.
+    A fact too wide for the line scrolls once, then the next fact (or the normal screen) takes over."""
+    import trackinfo
+    W, H = display.width(), display.height()
+    S.group = 'np:fact'
+    name = trackinfo.LABELS.get(label.split(' ')[0], label)
+    clean = format_text(trackinfo.plain(text))
+    two = H >= 32
+    line = clean if (two or label.split(' ')[0] in trackinfo.SELF) else f'{name}: {clean}'
+    bw = W - 8
+    rows = [(0, name, False), (16, clean, True)] if two else [(0, line, True)]
+    for y, string, long in rows:
+        wid = 'fact' + str(y)
+        if long:
+            trackinfo.note_box(string, bw, fonts.text_w(string, 2) > bw)
+            ow = (lambda t=string: trackinfo.note_wrap(t))
+            if fonts.add_native_scroll(s, wid, 4, y, bw, 16, 2, string, int(n_speed()), str(S.cfg['np'].get('scrollDir', 'left')), ow, True):
+                continue
+        shown = format_text(fonts.format_fit_px(string, 2, bw))
+        x = 4 if two and not long else max(4, (W - fonts.text_w(shown, 2)) // 2) if not long else 4
+        s.append(new_elem(wid, x, y, bw, 16, ['font 2', f'text {x} {y} "{shown}"']))
+
+
+def n_speed():
+    try:
+        return max(5, int(S.cfg['np'].get('scrollSpeed', 30)))
+    except Exception:
+        return 30
+
+
 def add_now_playing_scene(s):
     _add_now_playing_scene(s)
     v = np_view()
-    if v['active']:
+    if v['active'] and S.group != 'np:fact':
         import npicons
         npicons.add_np_icons(s, v)
 
@@ -704,7 +739,7 @@ def _add_now_playing_scene(s):
         S.group = 'np:idle'
         s.append(new_elem('idle', 0, 0, display.width(), display.height(), ['font 2', f'text c {(display.height() - 16) // 2} "Nothing playing"']))
         return
-    if (n.get('stream', 'normal') != 'normal' and n['source'] == 'device' and v['tot'] <= 0
+    if (n.get('stream', 'normal') != 'normal' and n['source'] == 'device' and v['tot'] <= 0
             and str(n['layout']) in ('classic', 'wide', 'big', 'countdown')):   # the other layouts draw streams themselves
         add_np_stream(s, n)                                    # a radio stream has no length: show the date and/or time instead of progress
         return

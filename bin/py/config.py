@@ -125,7 +125,16 @@ def new_pl_step(screen, sec, layout='', skip_idle=True):
     return {'id': _uid(), 'screen': screen, 'layout': layout, 'sid': '', 'seconds': sec, 'enabled': True, 'skipIdle': skip_idle, 'transition': 'cut'}
 
 
-INFO_FACTS = ('artist', 'album', 'track', 'year', 'genre', 'length', 'origin', 'about', 'bio', 'songbio', 'albumbio')      # the facts the Cycling details layout can show
+PL_DEFAULTS = {'playlist': 'now-playing-cover-art', 'idlePlaylist': 'weather-icon-and-temperature', 'standbyPlaylist': 'clock-classic'}      # the Screen each playlist starts with; none may be empty
+
+
+def default_step(sid):
+    st = new_pl_step('screen', 15)
+    st['sid'] = sid
+    return st
+
+
+INFO_FACTS = ('artist', 'album', 'track', 'year', 'genre', 'length', 'origin', 'about', 'bio', 'songbio', 'albumbio', 'format', 'lyrion')      # the facts the Cycling details layout can show
 
 
 def default_custom():
@@ -153,7 +162,7 @@ def default_config(ip=''):
                   'ovr': ovr3('time', 'day', 'date')},
         'sprites': {'character': 'random', 'speed': 25, 'step': 3},
         'np': {'font': 2, 'stationIcon': True, 'stationIcons': {}, 'stationPrefix': True, 'stream': 'normal', 'source': 'device', 'layout': 'classic', 'designs': [], 'artist': 'Pet Shop Boys', 'title': 'Left To My Own Devices', 'album': 'Actually', 'track': '3',
-               'length': '3:59', 'startAt': '0:00', 'loop': True, 'restart': 0, 'face': '', 'px': 14, 'bold': False, 'scroll': 'none', 'scrollSpeed': 30, 'scrollDir': 'left', 'iconPos': 'off', 'iconPlay': True, 'iconRepeat': True, 'iconShuffle': True, 'infoOn': True, 'infoLong': 'pages', 'infoSec': 4, 'infoFacts': list(INFO_FACTS),
+               'length': '3:59', 'startAt': '0:00', 'loop': True, 'restart': 0, 'face': '', 'px': 14, 'bold': False, 'scroll': 'none', 'scrollSpeed': 30, 'scrollDir': 'left', 'iconPos': 'off', 'iconPlay': True, 'iconRepeat': True, 'iconShuffle': True, 'infoOn': True, 'infoLong': 'pages', 'infoSec': 4, 'infoEvery': 20, 'infoMode': 'screen', 'infoFacts': list(INFO_FACTS),
                'sections': {'artist': {'enabled': True, 'x': 0, 'y': 0, 'w': 340, 'h': 16, 'align': 'left'},
                             'title': {'enabled': True, 'x': 0, 'y': 16, 'w': 340, 'h': 16, 'align': 'left'},
                             'time': {'enabled': True, 'x': 350, 'y': 0, 'w': 150, 'h': 32, 'align': 'left', 'mode': 'elapsed-total', 'bar': True}},
@@ -168,9 +177,9 @@ def default_config(ip=''):
                  'font': 2, 'face': '', 'px': 14, 'bold': False, 'align': 'center', 'scroll': False, 'dir': 'left', 'speed': 30},
         'custom': default_custom(),
         'ha': {'url': ''},
-        'playlist': {'steps': [new_pl_step('weather', 20), new_pl_step('nowplaying', 10), new_pl_step('clock', 25)]},
-        'idlePlaylist': {'steps': []},
-        'standbyPlaylist': {'steps': []},
+        'playlist': {'steps': [default_step('now-playing-cover-art')]},          # when something is playing
+        'idlePlaylist': {'steps': [default_step('weather-icon-and-temperature')]},        # when nothing is playing
+        'standbyPlaylist': {'steps': [default_step('clock-classic')]},        # in standby
     }
 
 
@@ -396,7 +405,8 @@ def normalise(o, ip=''):
                 if re.match(r'^[\w-]{1,24}$', fid) and fid not in seen and nm and re.match(r'^https?://\S{4,300}$', fu):
                     seen.add(fid)
                     out.append({'id': fid, 'name': nm, 'url': fu})
-            h['feeds'] = out
+            if out:                                                 # an empty list is never a real choice (the picker needs one): keep the standard BBC feeds instead
+                h['feeds'] = out
         elif _s(hl.get('feed')) == 'custom' and re.match(r'^https?://\S{4,300}$', _s(hl.get('url'))):
             u = _s(hl['url'])                                       # an older config: keep its own address as a saved feed
             host = re.sub(r'^www\.', '', re.sub(r'^https?://([^/]+).*$', r'\1', u))[:40] or 'My feed'
@@ -497,6 +507,9 @@ def normalise(o, ip=''):
                 st['sid'] = d[sk]
                 d[pk]['steps'] = [st]
             d[sk] = '@playlist'
+    for key, sid in PL_DEFAULTS.items():                              # an empty playlist shows nothing: each of the three always has at least one step
+        if not d[key]['steps']:
+            d[key]['steps'] = [default_step(sid)]
     wx = o.get('weather')
     if isinstance(wx, dict):
         w = d['weather']
@@ -577,6 +590,10 @@ def normalise(o, ip=''):
         q['infoOn'] = True                                     # the facts always take turns with the artist (there is no switch for it any more)
         if n.get('infoSec') is not None and 0 <= to_int(n.get('infoSec')) <= 30:       # 0 = the facts do not take turns
             q['infoSec'] = to_int(n['infoSec'])
+        if n.get('infoEvery') is not None and 5 <= to_int(n.get('infoEvery')) <= 600:   # seconds of the normal screen between visits of the facts screen
+            q['infoEvery'] = to_int(n['infoEvery'])
+        if _s(n.get('infoMode')) in ('screen', 'inline'):          # the facts on a screen of their own (the default), or in the artist's place (the old way)
+            q['infoMode'] = _s(n['infoMode'])
         if _s(n.get('scrollDir')) == 'right':
             q['scrollDir'] = 'right'
         secs = n.get('sections')

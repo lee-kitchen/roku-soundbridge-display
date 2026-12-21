@@ -101,9 +101,9 @@ def _addr():
     return ip, int(port or 9000)
 
 
-def _rpc(*cmd, timeout=10):
+def _rpc(*cmd, timeout=10, player=''):
     ip, port = _addr()
-    req = urllib.request.Request(f'http://{ip}:{port}/jsonrpc.js', data=json.dumps({'id': 1, 'method': 'slim.request', 'params': ['', list(cmd)]}).encode(), headers={'Content-Type': 'application/json'})
+    req = urllib.request.Request(f'http://{ip}:{port}/jsonrpc.js', data=json.dumps({'id': 1, 'method': 'slim.request', 'params': [player, list(cmd)]}).encode(), headers={'Content-Type': 'application/json'})
     try:
         return json.load(urllib.request.urlopen(req, timeout=timeout)).get('result') or {}
     except (OSError, ValueError) as e:
@@ -512,6 +512,89 @@ def cover_bytes(url):
     except (OSError, ValueError):
         pass
     return None
+
+
+_NAT = {'at': 0.0, 'busy': False, 'data': None, 'seen': 0.0}      # what Lyrion says the SoundBridge (as one of its players) is playing
+
+
+def _native_fetch(roku_ip):
+    """Ask Lyrion which of its players has this address, and what that player is playing. Read-only. Stores the answer in _NAT."""
+    data = None
+    try:
+        pid = ''
+        rows = _rpc('players', 0, 50, timeout=4).get('players_loop') or []
+        for p in rows:
+            if str(p.get('ip') or '').split(':')[0] == roku_ip:
+                pid = str(p.get('playerid') or '')
+                break
+        if not pid:                                    # Lyrion in Docker (or behind NAT) sees another address: a player whose MAC is Roku's (00:0d:4b) is the SoundBridge
+            roku = [p for p in rows if str(p.get('playerid') or '').lower().startswith('00:0d:4b') and p.get('connected', 1)]
+            pid = str(roku[0].get('playerid') or '') if len(roku) == 1 else ''
+        if pid:
+            r = _rpc('status', '-', 1, 'tags:aAlKdoytgcrIuk', timeout=4, player=pid)
+            mode = str(r.get('mode') or '')
+            x = (r.get('playlist_loop') or [None])[0]
+            if x and mode in ('play', 'pause'):
+                ip, port = _addr()
+                tid = int(x.get('id') or 0)
+                sec = int(float(x.get('duration') or r.get('duration') or 0))
+                y = str(x.get('year') or '')
+                kind = str(x.get('type') or '').upper()
+                rate = (re.search(r'\d+', str(x.get('bitrate') or '')) or [''])[0]
+                sr = str(x.get('samplerate') or '')
+                fmt = ' '.join(b for b in (kind, (str(int(sr) / 1000).rstrip('0').rstrip('.') + ' kHz') if sr.isdigit() and int(sr) > 1000 else '', (rate + ' kbps') if rate else '') if b)
+                data = {'mode': mode, 'id': tid, 'url': f'http://{ip}:{port}/music/{tid}/download' if tid > 0 else '', 'player': pid,
+                        'artist': x.get('artist') or x.get('trackartist') or '', 'title': x.get('title') or x.get('remote_title') or '', 'album': x.get('album') or '',
+                        'track': str(x.get('tracknum') or ''), 'year': y if y.isdigit() and 1900 < int(y) < 2100 else '', 'genre': x.get('genre') or '',
+                        'remote': bool(x.get('remote')) or tid <= 0, 'station': x.get('remote_title') or '', 'time': float(r.get('time') or 0), 'tot': sec,
+                        'format': fmt, 'comment': str(x.get('comment') or ''), 'at': time.time()}
+    except (ValueError, TypeError, OSError):
+        data = None
+    _NAT['data'] = data
+    _NAT['at'] = time.time()
+    _NAT['busy'] = False
+
+
+def native_info(roku_ip):
+    """What Lyrion says the Roku itself is playing, when the Roku has been set up as a Lyrion player (Change Library, then the server), or None.
+    The Roku reports that to the app as an internet radio stream, so the title, cover and times come from here. The lookup runs in the
+    background (at most every 3 seconds), so this answers at once with the last result; it stays quiet unless a Lyrion server is known."""
+    import threading
+    if not load()['server']:
+        return None
+    if not _NAT['busy'] and time.time() - _NAT['at'] > 3:
+        _NAT['busy'] = True
+        threading.Thread(target=_native_fetch, args=(str(roku_ip),), daemon=True).start()
+    d = _NAT['data']
+    if not d or time.time() - d['at'] > 12:
+        return None
+    d = dict(d)
+    d['el'] = int(d['time'] + (time.time() - d['at'] if d['mode'] == 'play' else 0))
+    if d['tot']:
+        d['el'] = min(d['el'], d['tot'])
+    return d
+
+
+_LMSLOGO = {}
+
+
+def lms_logo(h):
+    """A simple LMS mark for the display, as ([rect commands], w, h): a ring around a bold L. Drawn here, not Lyrion's own logo."""
+    if h not in _LMSLOGO:
+        from PIL import Image, ImageDraw
+        import images
+        s = int(h)
+        im = Image.new('L', (s, s), 0)
+        d = ImageDraw.Draw(im)
+        d.ellipse((0, 0, s - 1, s - 1), outline=255, width=max(1, s // 10))
+        bw = max(2, round(s * 0.16))
+        x0, x1, y0, y1 = s * 0.33, s * 0.69, s * 0.24, s * 0.76
+        d.rectangle((x0, y0, x0 + bw - 1, y1), fill=255)
+        d.rectangle((x0, y1 - bw + 1, x1, y1), fill=255)
+        px = im.load()
+        rects = images._rects([[1 if px[x, y] >= 128 else 0 for x in range(s)] for y in range(s)])
+        _LMSLOGO[h] = ([f'rect {r[0]} {r[1]} {r[2]} {r[3]}' for r in rects], s, s)
+    return _LMSLOGO[h]
 
 
 _LOGO = {}

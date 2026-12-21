@@ -13,6 +13,8 @@ This is the source for the "On the device" sections of
 
 ## 1. The home menu (confirmed)
 
+The full menu tree, exact wording, navigation and which items still work without Roku's servers are in [Firmware_Menus.md](Firmware_Menus.md).
+
 The top-level menu is assembled by `fn_0993c6` (`0x993c6`) from a fixed list of
 item tokens: `SR_IT_BROWSE`, `SR_IT_SEARCH`, `SR_IT_PRESETS`,
 `SR_IT_NOW_PLAYING` ("Show Now Playing") and `SR_IT_SETTINGS`, plus the context

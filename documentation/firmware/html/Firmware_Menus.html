@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoundBridge on-screen menus: navigation, wording and what still works</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:1500px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:115ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../Firmware_How_It_Works.html">&larr; Firmware blueprint</a><span class="sep">/</span><span>Firmware_Menus.html</span></div>
+<main>
+<h1 id="soundbridge-on-screen-menus-navigation-wording-and-what-still-works">SoundBridge on-screen menus: navigation, wording and what still works</h1>
+<p>Every menu the 3.0.44 firmware shows on the unit's own display, with the exact English text, how you get to it, and whether it still works now that Roku's servers are gone. Compiled 21 December 2026 from the English column of the string table (<code>IDR_SOUNDBRIDGE_STRINGS_table.tsv</code>, 764 strings) and the menu-building code (<code>fn_0993c6</code>, <code>fn_09977a</code> in <code>disasm/main-annotated.txt</code>).</p>
+<p>The <a href="../Firmware_Emulator.html">firmware emulator</a> uses this page as its data: its menus, wording and "does it work" notes are the ones below.</p>
+<p>Related: <a href="Firmware_Display_Layouts.html">Firmware_Display_Layouts.md</a> (Now Playing, visualizers, Settings detail), <a href="Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets.md</a> (the outside addresses this page refers to as "dead"), <a href="../../Connect-Roku-SoundBridge-to-LMS.html">Connect-Roku-SoundBridge-to-LMS.md</a>.</p>
+<p><strong>How sure this is.</strong> The wording is read straight from the string table, so it is exact. The <em>shape</em> of each menu (which items appear for which source) is read from the code and is solid for what is listed; where the order or the exact condition was not traced it says <strong>inferred</strong>. The "Works?" column is a reading of the URLs in <a href="Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets.md</a>: nothing was contacted, except where marked <strong>(on the unit)</strong>.</p>
+<h2 id="1-keys-and-moving-around">1. Keys and moving around</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>In a menu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MENU</strong></td>
+<td>opens the Main Menu of the current source (from Now Playing)</td>
+</tr>
+<tr>
+<td><strong>Up / Down</strong></td>
+<td>move through the items (on the 280×16 models one item shows at a time with ◀ ▶ markers; on the M2000 two lines show, the selected one inverted)</td>
+</tr>
+<tr>
+<td><strong>Right / SELECT</strong></td>
+<td>open the item, or accept</td>
+</tr>
+<tr>
+<td><strong>Left / EXIT</strong></td>
+<td>go back one level; EXIT cancels a dialog (<code>SR_DS_VFD_INST</code>: "SELECT to accept, EXIT to cancel.")</td>
+</tr>
+<tr>
+<td><strong>PLAY</strong></td>
+<td>plays the highlighted song, station or preset</td>
+</tr>
+<tr>
+<td><strong>Item pop-ups</strong></td>
+<td>the firmware has per-item pop-up menus (section 5); the key that opens them was not traced</td>
+</tr>
+</tbody>
+</table>
+<p>Text entry (search, names, passwords) uses the on-screen letter picker: <em>"Up and down arrows for OK, shift, delete. Left and right arrows choose letters. Select enters current letter."</em> (<code>SR_IT_TE_HELP_TEXT</code>). Searches need at least two characters (<code>SR_IT_2_CHAR_MIN</code>: "Please enter at least 2 characters").</p>
+<p>An empty list says <code>&lt;0 items. Press EXIT to go back&gt;</code>.</p>
+<h2 id="2-main-menu">2. Main Menu</h2>
+<p>The title is "Main Menu" (<code>SR_IT_MAIN_MENU</code>). The firmware has <strong>no fixed top level</strong>: the Main Menu is built for whichever <em>source</em> is active (a music library, internet radio, tuner, line-in), and the same routine adds the items below depending on the source type. Source type is a field the code compares against 5, 6 and 7, and against a second kind code (2 and 3) for Browse. Reading of the code:</p>
+<table>
+<thead>
+<tr>
+<th>Item (exact text)</th>
+<th>Token</th>
+<th>Shown when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>My Favorites</strong></td>
+<td><code>SR_IT_MY_FAVORITES</code></td>
+<td>internet radio source (type 5)</td>
+</tr>
+<tr>
+<td><strong>Top Stations</strong></td>
+<td><code>SR_IT_TOP_STATIONS</code></td>
+<td>internet radio source (type 5)</td>
+</tr>
+<tr>
+<td><strong>Select Station</strong></td>
+<td><code>SR_IT_SEL_STATION</code></td>
+<td>station-list sources (types 6 and 7: tuner style, <strong>inferred</strong>)</td>
+</tr>
+<tr>
+<td><strong>Playlists</strong></td>
+<td><code>SR_IT_PLAYLISTS</code></td>
+<td>music libraries that offer playlists</td>
+</tr>
+<tr>
+<td><strong>Browse</strong> / <strong>Select Track</strong></td>
+<td><code>SR_IT_BROWSE</code>, <code>SR_IT_SEL_TRACK</code></td>
+<td>depends on the server's capability (<strong>inferred</strong>)</td>
+</tr>
+<tr>
+<td><strong>Search</strong></td>
+<td><code>SR_IT_SEARCH</code></td>
+<td>all sources that support search</td>
+</tr>
+<tr>
+<td><strong>Play Preset</strong></td>
+<td><code>SR_IT_PRESETS</code></td>
+<td>always</td>
+</tr>
+<tr>
+<td><strong>Show Song Queue</strong></td>
+<td><code>SR_IT_SONG_QUEUE</code></td>
+<td>music libraries (not types 6 and 7)</td>
+</tr>
+<tr>
+<td><strong>Show Now Playing</strong></td>
+<td><code>SR_IT_NOW_PLAYING</code></td>
+<td>always</td>
+</tr>
+<tr>
+<td><strong>Settings</strong></td>
+<td><code>SR_IT_SETTINGS</code></td>
+<td>always</td>
+</tr>
+<tr>
+<td><strong>Change Library or Configuration</strong></td>
+<td><code>SR_IT_SEL_SERVER</code></td>
+<td>normally; replaced by <strong>Return to demo</strong> (<code>SR_IT_DEMO_RETURN</code>) in demo mode</td>
+</tr>
+</tbody>
+</table>
+<p>The exact on-screen order was not traced; the emulator uses the order of this table. A server that does not support search shows "This server does not support search." (<code>SR_IT_NO_SEARCH</code>).</p>
+<h3 id="2a-change-library-or-configuration">2a. Change Library or Configuration</h3>
+<p>This is the <em>source switcher</em>, and the way to everything else. It lists:</p>
+<ul>
+<li>every music server found on the network (UPnP, iTunes/DAAP, and SlimServer/Lyrion as <code>SlimServer %s</code>), each as <strong>Play %s</strong> (<code>SR_CZ_PLAYLIB_PREFIX</code>);</li>
+<li>the built-in sources: <strong>Internet Radio</strong> (<code>SR_RF_RADIO_TITLE</code>), <strong>FM Radio</strong> and <strong>AM Radio</strong> (tuner models only), <strong>Line In</strong>, <strong>Flash Card Library</strong>, <strong>Internal Flash Library</strong>;</li>
+<li><strong>System Configuration</strong> (<code>SR_CZ_MENU_SETTINGS</code>), section 4;</li>
+<li>when nothing is found: <strong>No music libraries found (why?)</strong> and <strong>Incompatible servers found (more)</strong>.</li>
+</ul>
+<p>While it connects the unit says "Looking for", "Connecting to", "Connected to"; on failure "Connection to server failed", "Too many users already connected", "Connection to server refused", "Incorrect password", or for a Lyrion/Slim server "Trying to contact %s" / "Couldn't connect to %s!" / "Lost connection to %s" / "Verify server is version 5 or greater.".</p>
+<blockquote>
+<p>Changing source while a Lyrion/Slim source is connected can reboot the unit. Change source from this menu, with the remote, rather than by starting other playback (<a href="../../../ToDo.txt">ToDo.txt</a> notes).</p>
+</blockquote>
+<h2 id="3-the-submenus">3. The submenus</h2>
+<h3 id="browse-music-library">Browse (music library)</h3>
+<p><code>Browse Menu</code> (<code>SR_IT_BROWSE_MENU</code>): <strong>Browse Artists</strong>, <strong>Browse Albums</strong>, <strong>Browse Composers</strong>, <strong>Browse Genres</strong>, <strong>Browse Songs</strong>, <strong>Browse Server Containers</strong>. Playlists is a separate Main Menu item. Choosing an artist or album offers <code>&lt;Show all matching albums&gt;</code> / <code>&lt;Show all matching songs&gt;</code>; a long list offers <code>&lt;Refine This List&gt;</code>.</p>
+<h3 id="search-music-library">Search (music library)</h3>
+<p><code>Search Menu</code> (<code>SR_IT_SEARCH_MENU</code>): <strong>Search for Albums</strong>, <strong>Search for Artists</strong>, <strong>Search for Composers</strong>, <strong>Search for Titles</strong>, <strong>Search Keywords</strong>. Each asks for text ("Album title:", "Artist:", "Composer:", "Song title:", "Keyword:").</p>
+<h3 id="internet-radio-source">Internet Radio source</h3>
+<ul>
+<li><strong>My Favorites</strong>, <strong>Top Stations</strong>.</li>
+<li><strong>Browse</strong>: <strong>Browse Names</strong>, <strong>Browse Genres</strong>, <strong>Browse Locations</strong>, <strong>Browse Languages</strong>.</li>
+<li><strong>Search</strong>: <strong>Search by Name</strong>, <strong>Search Station Info</strong>.</li>
+<li>Refine a station list: <strong>Specify Genre</strong>, <strong>Specify Country</strong>, <strong>Specify Language</strong>, <strong>Show Only Favorites</strong>, <strong>Show Only Top Stations</strong>.</li>
+</ul>
+<h3 id="play-preset">Play Preset</h3>
+<p>Lists the 18 local presets (banks A, B, C of six, see Firmware_Servers_and_Presets.md section 4; alarm text names them <code>Preset A1</code>). Empty ones say "Empty Preset"; broken ones "Invalid Preset" or "Preset playback failed."; one that needs the network says "Preset requires an active network connection". Saving: <strong>Save Preset: %s…</strong>, then "Preset saved".</p>
+<h3 id="settings-sr_it_setup_menu-settings-menu">Settings (<code>SR_IT_SETUP_MENU</code>, "Settings Menu")</h3>
+<p>In the order the code adds them:</p>
+<ol>
+<li><strong>Visualizer Settings…</strong>: <strong>No visualization</strong>, <strong>Partial-screen visualization</strong>, <strong>Full-screen visualization</strong>, <strong>Select visualizer…</strong> (Clock, Frequency Analyzer, Horizontal VU-Meter, Oscilloscope, Vertical VU-Meter, Voice Print).</li>
+<li><strong>Elapsed Time Display Settings…</strong>: <strong>Always show elapsed time</strong>, <strong>Hide elapsed time automatically</strong>, <strong>Never show elapsed time</strong>.</li>
+<li><strong>Return to Now Playing when idle</strong></li>
+<li><strong>Scroll long info in Now Playing</strong></li>
+<li><strong>Display Composer for Classical works</strong></li>
+<li><strong>Fixed volume output (line level)</strong></li>
+<li><strong>Use embedded volume adjustment</strong></li>
+<li><strong>Use embedded start &amp; end times</strong></li>
+<li><strong>Skip items un-checked in iTunes</strong></li>
+<li><strong>Pass multichannel audio</strong></li>
+</ol>
+<p><strong>Display</strong> (brightness, contrast, <strong>Text Size</strong>) is a separate group (<code>SR_DS_*</code>): reached with the BRIGHTNESS key; the instruction is "SELECT to accept, EXIT to cancel." (<a href="Firmware_Display_Layouts.html">Firmware_Display_Layouts.md</a> section 2 lists Text Size under Settings → Display).</p>
+<h2 id="4-system-configuration">4. System Configuration</h2>
+<p>Under Change Library or Configuration. Wording (<code>SR_CZ_*</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+<th>Works?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Software Version</strong></td>
+<td>shows <code>Version: 3.0.44</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Software Upgrade</strong> → <strong>Check for software upgrade</strong></td>
+<td>asks <code>soundbridgeupgrade.rokulabs.com</code>; also offers "Upgrade from SD card?" (local)</td>
+<td><strong>Internet check fails.</strong> The host does not exist: the unit shows "Contacting Server" then "Failed to contact server" <strong>(on the unit)</strong>. The local-card route is untested</td>
+</tr>
+<tr>
+<td><strong>Network Configuration</strong></td>
+<td>Wired Ethernet Status, Wi-Fi Status, <strong>Select Wi-Fi SSID &amp; Password</strong></td>
+<td>Yes (local)</td>
+</tr>
+<tr>
+<td><strong>Network Control</strong></td>
+<td><strong>Enable</strong> / <strong>Disable</strong> UPnP and web-browser control ("Network control is now enabled")</td>
+<td>Yes. Needed for the app and the web UI</td>
+</tr>
+<tr>
+<td><strong>Data Upload</strong></td>
+<td>opt out of the usage report to Roku ("Data upload is now disabled")</td>
+<td>Harmless; the report goes to a dead host. Safe to disable</td>
+</tr>
+<tr>
+<td><strong>Restart $product</strong></td>
+<td>"Restarting SoundBridge…"</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Reset to Factory Defaults</strong></td>
+<td>"This will clear stored preferences. Do you wish to continue?"</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Exit</strong></td>
+<td>back</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-pop-up-item-menus">5. Pop-up item menus</h2>
+<p>Opened from a highlighted item or the playing song: <strong>Play %s</strong>, <strong>Add %s to Song Queue</strong>, <strong>Insert %s next in Song Queue</strong>, <strong>Get %s info</strong>, <strong>Skip to "%s"</strong>, <strong>Play %s next</strong>, <strong>Remove %s from Song Queue</strong>, <strong>Stop</strong>, <strong>Stop and Clear Song Queue</strong>, <strong>Tune to %s</strong>, <strong>Play Preset…</strong>, <strong>Save Preset: %s…</strong>, <strong>Turn Screen Off</strong> ("Press any key to restore screen."), and for radio <strong>Add station to My Favorites</strong> / <strong>Remove station from My Favorites</strong>.</p>
+<h2 id="6-what-works-and-what-does-not">6. What works and what does not</h2>
+<p>The unit's <em>local</em> functions are untouched by the missing servers. What breaks is everything that asked a Roku-run web service for data. The addresses are in <a href="Firmware_Servers_and_Presets.html">Firmware_Servers_and_Presets.md</a> section 1; the missing-name status of the update host is confirmed, the rest are <strong>inferred</strong> from the services being retired.</p>
+<table>
+<thead>
+<tr>
+<th>Menu / feature</th>
+<th>Needs</th>
+<th>Works?</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Music library: Browse, Search, Playlists, Song Queue, Now Playing (iTunes/DAAP, UPnP)</td>
+<td>your own server</td>
+<td><strong>Yes</strong></td>
+<td>normal</td>
+</tr>
+<tr>
+<td>Lyrion / LMS (SlimServer)</td>
+<td>your LMS, revision set to 40</td>
+<td><strong>Yes</strong> (<strong>on the unit</strong>)</td>
+<td>normal once the update loop is cleared (<a href="../../Connect-Roku-SoundBridge-to-LMS.html">guide</a>); display is basic, with a "Software Update" loop until revision 40 is set</td>
+</tr>
+<tr>
+<td>Play Preset (stored on the unit)</td>
+<td>the stream itself</td>
+<td><strong>Yes</strong></td>
+<td>plays if the stream URL is plain HTTP MP3/AAC/WMA that still exists. HTTPS streams are not supported by this firmware (<strong>inferred</strong>; see the nginx proxy note in Firmware_Notes.md)</td>
+</tr>
+<tr>
+<td>Internet Radio → <strong>Top Stations</strong></td>
+<td><code>radioroku.com/services/</code></td>
+<td><strong>No</strong></td>
+<td>"Failed to load stations."</td>
+</tr>
+<tr>
+<td>Internet Radio → <strong>Browse</strong> Names / Genres / Locations / Languages</td>
+<td><code>browse.php</code>, <code>browse_stations.php</code></td>
+<td><strong>No</strong></td>
+<td>"Failed to load browse data."</td>
+</tr>
+<tr>
+<td>Internet Radio → <strong>Search Station Info</strong>, <strong>Search by Name</strong></td>
+<td><code>radioroku.com/services/</code></td>
+<td><strong>No</strong></td>
+<td>"Search failed."</td>
+</tr>
+<tr>
+<td>Specify Genre / Country / Language, Show Only Favorites / Top</td>
+<td>same</td>
+<td><strong>No</strong></td>
+<td>the refine list never fills</td>
+</tr>
+<tr>
+<td>Internet Radio → <strong>My Favorites</strong>, Add / Remove station</td>
+<td><code>favorites.php</code>, a Radio Roku account</td>
+<td><strong>No</strong></td>
+<td>"To edit My Favorites, your SoundBridge must be assigned to a Radio Roku account. See http://www.radioroku.com for details." / "Unable to change Favorite status because an error occurred."</td>
+</tr>
+<tr>
+<td>Preset sync with the Roku Radio account</td>
+<td><code>presets.php</code>, <code>has_update.php</code></td>
+<td><strong>No</strong></td>
+<td>nothing; local presets are unaffected</td>
+</tr>
+<tr>
+<td>Software Upgrade → Check for software upgrade</td>
+<td><code>soundbridgeupgrade.rokulabs.com</code></td>
+<td><strong>No</strong> (confirmed)</td>
+<td>"Failed to contact server"</td>
+</tr>
+<tr>
+<td>Terms-of-service prompt before an upgrade</td>
+<td><code>rokulabs.com/tos</code></td>
+<td>Not reached</td>
+<td>only appears after a successful check</td>
+</tr>
+<tr>
+<td>Time set at start-up ("Trying to set time…")</td>
+<td><code>time.rokulabs.com</code></td>
+<td><strong>Unknown</strong></td>
+<td>not tested; the clock can also be set by hand (RCP <code>SetTime</code>)</td>
+</tr>
+<tr>
+<td>Data Upload, "now playing" and stream reports</td>
+<td><code>radioroku.com/services/url_*.php</code>, <code>debug4</code></td>
+<td><strong>No</strong>, and nothing is lost</td>
+<td>silent</td>
+</tr>
+<tr>
+<td>"Visit http://radioroku.com to get the most from Internet radio!" message</td>
+<td>none</td>
+<td>Message still appears</td>
+<td>the link is dead</td>
+</tr>
+<tr>
+<td>Help links on the unit's web pages</td>
+<td><code>rokulabs.com/redirects/...</code></td>
+<td><strong>Unknown</strong></td>
+<td>not tested</td>
+</tr>
+<tr>
+<td>Settings, Display, Visualizers, Standby clock, Alarms</td>
+<td>local</td>
+<td><strong>Yes</strong></td>
+<td>normal</td>
+</tr>
+</tbody>
+</table>
+<p><strong>To make the menus honest.</strong> Two options are open (see <a href="../../../ToDo.txt">ToDo.txt</a>): hide the Roku Radio entries in the firmware builder, or supply replacement endpoints for <code>radioroku.com/services/</code> (browse, favourites, presets). Neither is done; the endpoint request and reply formats are not known (Firmware_Servers_and_Presets.md section 8).</p>
+<h2 id="7-where-each-part-is-in-the-emulator">7. Where each part is in the emulator</h2>
+<p><a href="../Firmware_Emulator.html">Firmware_Emulator.html</a> has a <strong>source</strong> switch (Music server / Internet Radio), the Main Menu above, all submenus in sections 3 and 4 with the firmware's own text, and a status line under the display for every item: working, needs a retired server, or unknown. Choosing an item that needs a retired server shows the firmware's real error text.</p>
+</main>
+</body>
+</html>

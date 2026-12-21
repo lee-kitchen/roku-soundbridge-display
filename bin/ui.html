@@ -688,6 +688,7 @@
   .laybar .btn .ico{margin-right:8px}
   .laybar .lb-fav.on .ico{background:#ffc83d}
   #rnpop{display:none;position:fixed;inset:0;z-index:3200;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px} #rnpop.on{display:flex}
+  .prtbl td.prurl.native{color:#2e9e4f}
   #rnpop .rn-card{background:var(--panel);border:1px solid #4a4c52;border-radius:12px;padding:16px 18px 18px;max-width:640px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.75)}
   #rnpop .rn-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px} #rnpop h2{margin:0;font-size:19px;color:var(--text);font-weight:600}
   #rnpop #pr-genres{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px} #rnpop .rn-g{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#17181b;cursor:pointer;margin:0;font-size:14px;text-transform:capitalize}
@@ -708,6 +709,7 @@
         <input type="text" id="sr-tag" maxlength="40" placeholder="Genre (optional)" style="flex:1 1 130px;min-width:0">
         <button type="button" class="btn btn-primary" id="sr-go" style="padding:8px 22px">Search</button>
       </div>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="sr-native"> Only streams the unit can play itself (no relay needed)</label>
       <div class="rc-msg" id="sr-msg"></div>
       <div id="sr-list"></div>
       <div id="sr-add" style="display:none">
@@ -998,7 +1000,7 @@
             <option value="eq">Equaliser: bouncing bars, title, artist - album, time and bar</option>
             <option value="segments">Segments: title across the top, a segmented progress ladder with elapsed and remaining</option>
             <option value="sections">Sections: place artist, title and time yourself</option>
-          </select><button type="button" class="btn" id="n-info" title="Facts: show the next fact about the artist, album or song on the display">Facts &#9656;</button><button type="button" class="btn" id="n-design" style="margin:0" title="Place the time, date and now playing parts yourself. Layouts you save appear in this list.">Design your own&hellip;</button><span class="tip up" tabindex="0" role="button" aria-label="About the layout and source">&#9432;<span class="tipt">Choose a layout and a source. Each block (artist, title, time) has its own group below. A simulated track counts up from the start time to the length you enter; the real Roku track uses its own times.</span></span></div>
+          </select><button type="button" class="btn" id="n-design" style="margin:0" title="Place the time, date and now playing parts yourself. Layouts you save appear in this list.">Design your own&hellip;</button><span class="tip up" tabindex="0" role="button" aria-label="About the layout and source">&#9432;<span class="tipt">Choose a layout and a source. Each block (artist, title, time) has its own group below. A simulated track counts up from the start time to the length you enter; the real Roku track uses its own times.</span></span></div>
 
       <div class="grid" style="margin-top:12px">
         <div><label for="n-stream">While playing a radio stream</label>
@@ -1058,9 +1060,10 @@
 <label style="margin-top:8px">Facts to show, and the order they appear in</label>
 <div class="pxrow" style="margin-top:4px"><button type="button" class="btn" id="n-facts-btn">Choose and order facts&hellip;</button><small id="n-facts-sum" style="color:var(--muted)"></small></div>
 <div class="checkrow" id="n-facts" style="display:none">
-<label class="check"><input type="checkbox" data-f="artist"> Artist</label><label class="check"><input type="checkbox" data-f="album"> Album</label><label class="check"><input type="checkbox" data-f="track"> Track number</label><label class="check"><input type="checkbox" data-f="year"> Year</label><label class="check"><input type="checkbox" data-f="genre"> Genre</label><label class="check"><input type="checkbox" data-f="length"> Length</label><label class="check"><input type="checkbox" data-f="origin"> Where and when the artist began</label><label class="check"><input type="checkbox" data-f="about"> What the artist is (e.g. &ldquo;English synth-pop duo&rdquo;)</label><label class="check"><input type="checkbox" data-f="bio"> A short biography line</label><label class="check"><input type="checkbox" data-f="songbio"> About the song</label><label class="check"><input type="checkbox" data-f="albumbio"> About the album</label></div>
-<div class="pxrow" style="margin-top:6px"><label for="n-infolong" style="margin:0">A fact too long for the box</label><select id="n-infolong"><option value="pages">Show in pieces of whole words</option><option value="scroll">Scroll it</option></select></div>
-<div class="pxrow" style="margin-top:6px"><label for="n-infosec" style="margin:0">Seconds on each fact (0 = stay on the artist; longer facts scroll for as long as they need)</label><input type="number" id="n-infosec" min="0" max="30" style="width:70px"></div></div>
+<label class="check"><input type="checkbox" data-f="artist"> Artist</label><label class="check"><input type="checkbox" data-f="album"> Album</label><label class="check"><input type="checkbox" data-f="track"> Track number</label><label class="check"><input type="checkbox" data-f="year"> Year</label><label class="check"><input type="checkbox" data-f="genre"> Genre</label><label class="check"><input type="checkbox" data-f="length"> Length</label><label class="check"><input type="checkbox" data-f="origin"> Where and when the artist began</label><label class="check"><input type="checkbox" data-f="about"> What the artist is (e.g. &ldquo;English synth-pop duo&rdquo;)</label><label class="check"><input type="checkbox" data-f="bio"> A short biography line</label><label class="check"><input type="checkbox" data-f="songbio"> About the song</label><label class="check"><input type="checkbox" data-f="albumbio"> About the album</label><label class="check"><input type="checkbox" data-f="format"> Format and bit rate (from Lyrion)</label><label class="check"><input type="checkbox" data-f="lyrion"> The comment tag (from Lyrion)</label></div>
+<div class="pxrow" style="margin-top:6px;display:none"><label for="n-infolong" style="margin:0">A fact too long for the box</label><select id="n-infolong"><option value="pages">Show in pieces of whole words</option><option value="scroll">Scroll it</option></select></div>
+<div class="pxrow" style="margin-top:6px"><label for="n-infosec" style="margin:0">Seconds on each fact (0 = no facts screen; a fact too long for the line scrolls once)</label><input type="number" id="n-infosec" min="0" max="30" style="width:70px"></div>
+<div class="pxrow" style="margin-top:6px"><label for="n-infoevery" style="margin:0">Show the facts on their own screen every (seconds of the normal Now playing screen between visits)</label><input type="number" id="n-infoevery" min="5" max="600" style="width:70px"></div></div>
       </div></details>
       <details class="npgrp g-title"><summary>Title <small>the title line</small></summary><div class="npbody">
         <div class="simonly"><label for="n-title">Title (simulated track)</label><input type="text" id="n-title" maxlength="100"></div>
@@ -2204,7 +2207,7 @@ function uiAlert(text) { return uiDialog(text, { alert: true }); }
 function npInfoSync() { }            // (the facts are always on, so there is nothing to switch)
 function npInfoAvail() {            // the facts are about songs: switch the info buttons off while a radio stream is playing
   const noFacts = npKind === 'stream' && !npFactsOk, noPlay = npKind === 'idle' || remStandby, off = noFacts || remPaused || noPlay, why = noPlay ? 'Not available while nothing is playing' : remPaused && !noFacts ? "Not available while the Roku's own screen is showing" : 'Not available: this radio stream is not naming a song';
-  ['#rcr-info', '#n-info'].forEach(q => { const b = $(q); if (!b) return; b.disabled = off; b.style.opacity = off ? '.4' : ''; b.style.cursor = off ? 'not-allowed' : ''; if (off) { b.dataset.t0 = b.dataset.t0 || b.title; b.title = why; } else if (b.dataset.t0) { b.title = b.dataset.t0; delete b.dataset.t0; } });
+  ['#rcr-info'].forEach(q => { const b = $(q); if (!b) return; b.disabled = off; b.style.opacity = off ? '.4' : ''; b.style.cursor = off ? 'not-allowed' : ''; if (off) { b.dataset.t0 = b.dataset.t0 || b.title; b.title = why; } else if (b.dataset.t0) { b.title = b.dataset.t0; delete b.dataset.t0; } });
   ['#rcr-queue', '#rcremote [data-k="CK_SHUFFLE"]', '#rcremote [data-k="CK_REPEAT"]'].forEach(q => { const b = $(q); if (!b) return; b.disabled = noPlay; b.style.opacity = noPlay ? '.4' : ''; b.style.cursor = noPlay ? 'not-allowed' : ''; if (noPlay) { b.dataset.t0 = b.dataset.t0 || b.title; b.title = 'Not available while nothing is playing'; } else if (b.dataset.t0) { b.title = b.dataset.t0; delete b.dataset.t0; } });
 }
 let remStandby = false;
@@ -2220,7 +2223,6 @@ async function npInfoNext() {
   } catch (e) { m.textContent = String(e.message || e); setTimeout(() => { m.textContent = ''; }, 6000); }
 }
 $('#rcr-info').addEventListener('click', npInfoNext);
-$('#n-info').addEventListener('click', npInfoNext);
 /* Auto: on = the Screen playlist runs; off = it stops and the display goes back to what it was showing before */
 async function remAuto() {
   const msg = t => { $('#rcr-msg').textContent = t || ''; if (t) setTimeout(() => { if ($('#rcr-msg').textContent === t) $('#rcr-msg').textContent = ''; }, 4000); };
@@ -2735,7 +2737,7 @@ setInterval(() => { if ($('#rcremote').classList.contains('on')) sleepPoll(); },
 function remOpen(on) { $('#rcr-list').classList.remove('on'); if (on) rlyCheck(); clearInterval(rlyTimer); if (on) setTimeout(remFit, 120); if (on) { rlyPoll(); rlyTimer = setInterval(rlyPoll, 3000); } if (on) setTimeout(rcrNpFit, 50); if (on) { setTimeout(remNpPoll, 300); remPwTouched = false; remVolRead(); fetch('/api/state').then(r => r.json()).then(s => { const lg = document.querySelector('#rcremote .rcr-logo small'); if (lg) lg.textContent = 'SoundBridge' + (s.display && s.display.model ? ' ' + s.display.model : ''); const p = document.querySelector('#rcremote .rk.pw'); if (p && !remPwTouched) p.classList.toggle('off', !!s.standby); remSyncView(!!s.released || !s.connected); }).catch(() => { }); } if (!on) lyStop(); if (!on && typeof brS !== 'undefined' && brS && brS.rem) brStop(false); if (on && textOnly && !remPaused) remPause(true); $('#rcremote').classList.toggle('on', on); $('#rc-rembtn').classList.toggle('on', on); $('#rcr-scrim').classList.toggle('on', on && touchy() && !document.documentElement.classList.contains('remoteonly')); setTimeout(remFit, 30); if (!on && remPaused) remPause(false); }
 
 /* the facts list: a popup to tick the facts and move them up or down; the order is the order of the (hidden) checkboxes, which is what gets saved */
-const FACT_NAMES = { artist: 'Artist', album: 'Album', track: 'Track number', year: 'Year', genre: 'Genre', length: 'Length', origin: 'Where and when the artist began', about: 'What the artist is', bio: 'A short biography line', songbio: 'About the song', albumbio: 'About the album' };
+const FACT_NAMES = { artist: 'Artist', album: 'Album', track: 'Track number', year: 'Year', genre: 'Genre', length: 'Length', origin: 'Where and when the artist began', about: 'What the artist is', bio: 'A short biography line', songbio: 'About the song', albumbio: 'About the album', format: 'Format and bit rate', lyrion: 'The comment tag' };
 function npFactsOrder(list) {                       // put the ticked facts first, in the saved order, then the rest
   const box = $('#n-facts'), labs = [...box.querySelectorAll('label')]; if (!box) return;
   if (Array.isArray(list)) { const rank = l => { const k = list.indexOf(l.querySelector('input').dataset.f); return k < 0 ? 999 : k; }; labs.sort((a, b) => rank(a) - rank(b)).forEach(l => box.appendChild(l)); }
@@ -2926,10 +2928,10 @@ function presetFix(i) {
 function renderPresets() {
   const box = $('#rc-pdet-box');
   let h = '<div class="pr-bar"><button type="button" class="btn btn-primary" id="pr-save"' + (pDirty ? '' : ' disabled style="display:none"') + '><span class="pri">&#128190;</span> Save order</button> <button type="button" class="btn" id="pr-reset"' + (pDirty ? '' : ' disabled style="display:none"') + '><span class="pri">&#8634;</span> Reset</button> <button type="button" class="btn" id="pr-icons" title="Look up a logo for each station in the list that has no icon, and fill it in"><span class="pri">&#128444;</span> Update icons</button> <button type="button" class="btn" id="pr-check" title="Test each station and flag the ones that no longer play"><span class="pri">&#129658;</span> Check stations</button> <span class="rc-msg" id="pr-msg">' + (pDirty ? 'The new order is not saved yet. Press Save order to write it to the Roku.' : 'Use the arrows to move a preset up or down, then press Save order.') + '</span></div>';
-  h += '<table class="prtbl" style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:var(--muted);text-align:left"><th style="width:34px">#</th><th style="width:40px">ID</th><th style="width:56px">Icon</th><th class="prname" style="min-width:220px;width:32%">Name</th><th>Stream address</th><th style="width:150px"></th></tr>';
+  h += '<table class="prtbl" style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:var(--muted);text-align:left"><th style="width:34px">#</th><th style="width:40px">ID</th><th style="width:56px">Icon</th><th class="prname" style="min-width:220px;width:32%">Name</th><th>Stream address <small style="font-weight:400;text-transform:none"><span style="color:#2e9e4f">green</span> = plays directly on the unit</small></th><th style="width:150px"></th></tr>';
   plist.forEach((it, i) => {
     const empty = it.empty, dis = pDirty ? ' disabled' : '', why = pDirty ? 'Save or reset the new order first' : '';
-    h += '<tr style="border-top:1px solid var(--line);' + (empty ? 'opacity:.5' : '') + '"><td>' + (i + 1) + '</td><td>' + presetId(i) + '</td><td>' + (empty ? '' : icCell(it.name)) + '</td><td class="prname" style="font-weight:600">' + (empty ? '(empty)' : pEsc(it.name)) + pBadge(i) + '</td><td class="prurl" title="' + pEsc(it.url) + '" style="max-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Consolas,monospace;font-size:12px">' + pEsc(it.url) + '</td><td style="white-space:nowrap;text-align:right">'
+    h += '<tr style="border-top:1px solid var(--line);' + (empty ? 'opacity:.5' : '') + '"><td>' + (i + 1) + '</td><td>' + presetId(i) + '</td><td>' + (empty ? '' : icCell(it.name)) + '</td><td class="prname" style="font-weight:600">' + (empty ? '(empty)' : pEsc(it.name)) + pBadge(i) + '</td><td class="prurl' + (!empty && urlNative(it.url) ? ' native' : '') + '" title="' + (!empty && urlNative(it.url) ? 'Plays directly on the unit. ' : '') + pEsc(it.url) + '" style="max-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Consolas,monospace;font-size:12px">' + pEsc(it.url) + '</td><td style="white-space:nowrap;text-align:right">'
       + '<button type="button" class="ibtn pmu" data-i="' + i + '" title="Move up" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>&#9650;</button> <button type="button" class="ibtn pmd" data-i="' + i + '" title="Move down" aria-label="Move down"' + (i === plist.length - 1 ? ' disabled' : '') + '>&#9660;</button> '
       + '<button type="button" class="ibtn pe" data-i="' + i + '" title="' + (why || (empty ? 'Add a station to this slot' : 'Edit this preset')) + '" aria-label="' + (empty ? 'Add' : 'Edit') + '"' + dis + '>' + (empty ? '&#43;' : '&#9998;') + '</button>' + (empty ? '' : ' <button type="button" class="ibtn pd" data-i="' + i + '" title="' + (why || 'Delete this preset') + '" aria-label="Delete"' + dis + '>&#128465;</button>') + ' <button type="button" class="ibtn pmenu" data-i="' + i + '" title="' + (why || 'Edit or delete') + '" aria-label="Menu"' + dis + '>&#8942;</button></td></tr>';
   });
@@ -3870,7 +3872,7 @@ function fill(cfg){
   npOvr = nn.ovr || {}; ['a:artist', 't:title', 'm:times'].forEach(p => { const [k, f] = p.split(':'); const o = npOvr[f] || {}; $('#n-' + k + '-px').value = o.px || ''; $('#n-' + k + '-bold').checked = !!o.bold; $('#n-' + k + '-font').value = String(o.font || 0); });
   loadFonts().then(() => ['a:artist', 't:title', 'm:times'].forEach(p => { const [k, f] = p.split(':'); const v = (npOvr[f] || {}).face || ''; const s = $('#n-' + k + '-face'); s.value = v; if (s.value !== v && v) { const o = document.createElement('option'); o.value = o.textContent = v; s.appendChild(o); s.value = v; } }));
   $('#n-font').value = nn.font || 2;
-  $('#n-sdir').value = nn.scrollDir === 'right' ? 'right' : 'left'; $('#n-iconpos').value = nn.iconPos || 'off'; $('#n-iconplay').checked = nn.iconPlay !== false; $('#n-iconrep').checked = nn.iconRepeat !== false; $('#n-iconshuf').checked = nn.iconShuffle !== false; $('#n-scroll').value = nn.scroll || 'none'; $('#n-scroll-a').checked = ['artist', 'both'].includes(nn.scroll); $('#n-scroll-t').checked = ['title', 'both'].includes(nn.scroll); $('#n-sspeed').value = nn.scrollSpeed || 30; document.querySelectorAll('#n-facts input').forEach(i => { i.checked = !Array.isArray(nn.infoFacts) || nn.infoFacts.includes(i.dataset.f); }); npFactsOrder(nn.infoFacts); $('#n-infosec').value = nn.infoSec == null ? 4 : nn.infoSec; $('#n-infolong').value = nn.infoLong === 'scroll' ? 'scroll' : 'pages'; npInfoSync(); $('#n-sspeed-val').textContent = $('#n-sspeed').value;
+  $('#n-sdir').value = nn.scrollDir === 'right' ? 'right' : 'left'; $('#n-iconpos').value = nn.iconPos || 'off'; $('#n-iconplay').checked = nn.iconPlay !== false; $('#n-iconrep').checked = nn.iconRepeat !== false; $('#n-iconshuf').checked = nn.iconShuffle !== false; $('#n-scroll').value = nn.scroll || 'none'; $('#n-scroll-a').checked = ['artist', 'both'].includes(nn.scroll); $('#n-scroll-t').checked = ['title', 'both'].includes(nn.scroll); $('#n-sspeed').value = nn.scrollSpeed || 30; document.querySelectorAll('#n-facts input').forEach(i => { i.checked = !Array.isArray(nn.infoFacts) || nn.infoFacts.includes(i.dataset.f); }); npFactsOrder(nn.infoFacts); $('#n-infosec').value = nn.infoSec == null ? 4 : nn.infoSec; $('#n-infoevery').value = nn.infoEvery == null ? 20 : nn.infoEvery; $('#n-infolong').value = nn.infoLong === 'scroll' ? 'scroll' : 'pages'; npInfoSync(); $('#n-sspeed-val').textContent = $('#n-sspeed').value;
   $('#n-px').value = nn.px || 14; $('#n-bold').checked = !!nn.bold; npFaceWanted = nn.face || '';
   loadFonts().then(() => { $('#n-face').value = npFaceWanted; if ($('#n-face').value !== npFaceWanted && npFaceWanted) { const o = document.createElement('option'); o.value = o.textContent = npFaceWanted; $('#n-face').appendChild(o); $('#n-face').value = npFaceWanted; } updatePreviews(); });
   npSections = nn.sections || npSections; $('#n-layout').value = nn.layout || 'classic'; npLayoutWanted = nn.layout || 'classic'; fillSections();
@@ -3911,7 +3913,7 @@ function gather(){
     lines: [0,1,2,3].map(i => $('#l' + i).value),
     np: { designs: npd.layouts, stationIcon: $('#n-sticon').checked, stationIcons: NPICONS, stationPrefix: $('#n-stprefix').checked, stream: $('#n-stream').value, layout: $('#n-layout').value, source: $('#n-source').value, artist: $('#n-artist').value, title: $('#n-title').value, album: $('#n-album').value, track: $('#n-track').value,
           length: $('#n-length').value, startAt: $('#n-start').value, loop: $('#n-loop').checked, restart: restartId, sections: npSections, font: +$('#n-font').value, face: $('#n-face').value, px: Math.max(8, Math.min(30, parseInt($('#n-px').value, 10) || 14)), bold: $('#n-bold').checked,
-          scroll: $('#n-scroll').value, scrollSpeed: +$('#n-sspeed').value, scrollDir: $('#n-sdir').value, iconPos: $('#n-iconpos').value, iconPlay: $('#n-iconplay').checked, iconRepeat: $('#n-iconrep').checked, iconShuffle: $('#n-iconshuf').checked, infoFacts: [...document.querySelectorAll('#n-facts input:checked')].map(i => i.dataset.f), infoSec: (v => isNaN(v) ? 4 : (v <= 0 ? 0 : Math.max(2, Math.min(30, v))))(parseInt($('#n-infosec').value, 10)), infoLong: $('#n-infolong').value,
+          scroll: $('#n-scroll').value, scrollSpeed: +$('#n-sspeed').value, scrollDir: $('#n-sdir').value, iconPos: $('#n-iconpos').value, iconPlay: $('#n-iconplay').checked, iconRepeat: $('#n-iconrep').checked, iconShuffle: $('#n-iconshuf').checked, infoFacts: [...document.querySelectorAll('#n-facts input:checked')].map(i => i.dataset.f), infoSec: (v => isNaN(v) ? 4 : (v <= 0 ? 0 : Math.max(2, Math.min(30, v))))(parseInt($('#n-infosec').value, 10)), infoLong: $('#n-infolong').value, infoEvery: Math.max(5, Math.min(600, +$('#n-infoevery').value || 20)),
           ovr: Object.fromEntries([['a', 'artist'], ['t', 'title'], ['m', 'times']].map(([k, f]) => [f, { face: $('#n-' + k + '-face').value, px: parseInt($('#n-' + k + '-px').value, 10) || 0, bold: $('#n-' + k + '-bold').checked, font: parseInt($('#n-' + k + '-font').value, 10) || 0 }])) },
     playlist, idlePlaylist: idlePl, standbyPlaylist: standbyPl, custom, ha: { url: $('#ha-url').value.trim() },
     weather: { place: $('#w-place').value, units: $('#w-units').value, layout: $('#w-layout').value, ...tfSave('wx') },
@@ -5475,15 +5477,20 @@ $('#ic-file').addEventListener('change', async () => {
     icImages = j.images || icImages; icSet(j.name); } catch (e) { $('#ic-msg').textContent = String(e.message || e); }
 });
 /* find a station: search the radio-browser directory, test it on the Roku, then add it to a preset */
+const urlNative = u => /^http:/i.test(u) && !/\.m3u8(\?|$)/i.test(u) && !/\/radio\?[us]=/.test(u) && !/\.(aac|m4a)(\?|$)/i.test(u);   // an address the unit plays by itself: plain http, not HLS or AAC, not through the relay on this PC
+const srOnlyNative = () => localStorage.getItem('srNative') === '1';
 const srNeedsRelay = st => /^https:/i.test(st.url) || st.hls || /aac/i.test(st.codec || '') || /\.m3u8(\?|$)/i.test(st.url);
 let srCur = null;
+$('#sr-native').checked = srOnlyNative();
+$('#sr-native').addEventListener('change', e => { localStorage.setItem('srNative', e.target.checked ? '1' : '0'); if ($('#sr-list').children.length || $('#sr-msg').textContent) srSearch(); });
 async function srSearch() {
   const m = $('#sr-msg'), l = $('#sr-list'); $('#sr-add').style.display = 'none'; l.innerHTML = '';
   const q = new URLSearchParams({ name: $('#sr-name').value.trim(), country: $('#sr-country').value, tag: $('#sr-tag').value.trim() });
   m.textContent = '⌛ Searching…'; document.body.classList.add('relbusy');
   try {
     const r = await fetch('/api/radio/search?' + q); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || 'search failed');
-    if (!j.stations.length) { m.textContent = 'No stations found. Try a shorter name or another country.'; return; }
+    const nAll = j.stations.length; if ($('#sr-native').checked) j.stations = j.stations.filter(st => !srNeedsRelay(st));
+    if (!j.stations.length) { m.textContent = nAll ? 'None of the ' + nAll + ' stations found can play on the unit by itself. Untick the box to include ones that need the relay.' : 'No stations found. Try a shorter name or another country.'; return; }
     m.textContent = j.stations.length + ' station' + (j.stations.length > 1 ? 's' : '') + ' found, most popular first.';
     j.stations.forEach(st => {
       const row = document.createElement('div'); row.className = 'srrow';
@@ -5537,7 +5544,7 @@ function srPicker(chosen, used, names) {          // gives one random, playable 
       for (let tries = 0; tries < tags.length && !pick; tries++) {
         const tag = tags[ti++ % tags.length];
         if (!(tag in pools)) { try { const r = await fetch('/api/radio/search?' + new URLSearchParams({ name: '', country, tag })); const j = await r.json(); pools[tag] = r.ok ? (j.stations || []) : []; } catch (e) { pools[tag] = []; } }
-        const ok = pools[tag].slice(0, 30).filter(st => !used.has(st.url) && !names.has(st.name.toLowerCase()) && (!srNeedsRelay(st) || proxyBase));
+        const ok = pools[tag].slice(0, 30).filter(st => !used.has(st.url) && !names.has(st.name.toLowerCase()) && (srOnlyNative() ? !srNeedsRelay(st) : (!srNeedsRelay(st) || proxyBase)));
         if (ok.length) pick = ok[Math.floor(Math.random() * ok.length)];
       }
       if (!pick) return null;
@@ -5609,18 +5616,20 @@ function srRandBox(cb, label) {
     pop = document.createElement('div'); pop.id = 'rnpop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Random stations');
     pop.innerHTML = '<div class="rn-card"><div class="rn-head"><h2>Random stations</h2><button type="button" class="ibtn" id="rn-x" title="Close" aria-label="Close">&times;</button></div>'
       + '<p class="rc-msg" style="margin:0 0 10px">Choose the kinds of music to fill the empty preset slots with. Leave everything unticked for a mix of all of them.</p>'
+      + '<label class="check" style="margin:0 0 10px"><input type="checkbox" id="pr-rnative"> Only streams the unit can play itself (no relay needed)</label>'
       + '<div id="pr-genres"></div>'
       + '<div class="rn-foot"><button type="button" class="btn" id="pr-rclear"><span class="pri">&#129529;</span> Clear choices</button><span style="flex:1"></span><button type="button" class="btn" id="pr-rx"><span class="pri">&#10006;</span> Cancel</button><button type="button" class="btn btn-primary" id="pr-rgo"><span class="pri">&#127922;</span> <span class="lbl">Fill the empty slots</span></button></div></div>';
     document.body.appendChild(pop);
     const saved = (() => { try { return JSON.parse(localStorage.getItem('srGenres') || '[]'); } catch (e) { return []; } })();
     [...SR_GENRES].sort((x, y) => x.localeCompare(y, undefined, { numeric: true })).forEach(g => { const l = document.createElement('label'); l.className = 'rn-g'; const c = document.createElement('input'); c.type = 'checkbox'; c.value = g; c.checked = saved.includes(g); l.append(c, document.createTextNode(g)); $('#pr-genres').appendChild(l); });
+    $('#pr-rnative').checked = srOnlyNative(); $('#pr-rnative').addEventListener('change', e => { localStorage.setItem('srNative', e.target.checked ? '1' : '0'); if ($('#sr-native')) $('#sr-native').checked = e.target.checked; });
     const close = () => pop.classList.remove('on'), picked = () => [...$('#pr-genres').querySelectorAll('input:checked')].map(c => c.value);
     $('#pr-rgo').addEventListener('click', () => { const g = picked(); localStorage.setItem('srGenres', JSON.stringify(g)); close(); (pop._cb || srRandom)(g); });
     $('#pr-rclear').addEventListener('click', () => $('#pr-genres').querySelectorAll('input').forEach(c => { c.checked = false; }));
     $('#pr-rx').addEventListener('click', close); $('#rn-x').addEventListener('click', close); pop.addEventListener('click', e => { if (e.target === pop) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('on')) { e.stopPropagation(); close(); } }, true);
   }
-  pop._cb = typeof cb === 'function' ? cb : null; $('#pr-rgo .lbl').textContent = label || 'Fill the empty slots'; pop.classList.add('on');
+  $('#pr-rnative').checked = srOnlyNative(); pop._cb = typeof cb === 'function' ? cb : null; $('#pr-rgo .lbl').textContent = label || 'Fill the empty slots'; pop.classList.add('on');
 }
 $('#pr-random').addEventListener('click', () => { if (pView) srRandBox(g => pbFillRandom(pView, g), 'Fill the empty slots in this bank'); else srRandBox(); });
 

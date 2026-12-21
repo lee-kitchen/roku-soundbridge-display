@@ -12,6 +12,8 @@ control and radio features can. See `documentation/manuals/Models_Comparison.md`
 > stops around 2026-11-27, so parts of it are out of date (the default port is now 8090, and most of
 > the features below did not exist then). This file describes the app as it is now.
 
+**Full documentation:** open [`documentation/index.html`](documentation/index.html) for everything in one place: the user guide, the model comparison, the RCP and IRMAN command references, the Lyrion (LMS) connection guide, and the firmware research (how the firmware works, its menus, the emulator and the builder). This README is a summary.
+
 **User guide:** with the app running, open `http://localhost:8090/guide/` (or use the **? Help** link on any page of the app, which opens that page's guide). The guide is in `bin/guide/`.
 
 ## Running it

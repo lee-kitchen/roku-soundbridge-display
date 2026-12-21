@@ -731,7 +731,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(json.dumps(_CAP))
             elif p == '/api/npinfo/next':                   # the next-info button: step on to the next fact and hold it for a few seconds
                 import npview, trackinfo
-                it = trackinfo.items(npview.np_view(), True, bool(S.cfg['np'].get('infoOn')))
+                it = (trackinfo.items(npview.np_view(), True, False, False) if trackinfo.screen_mode() else trackinfo.items(npview.np_view(), True, bool(S.cfg['np'].get('infoOn'))))   # the facts screen uses the same list as the display
                 i = trackinfo.advance([t for _, t in it])
                 S.next_try = 0.0
                 _wake.set()

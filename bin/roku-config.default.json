@@ -1081,38 +1081,40 @@
   "playlist": {
     "steps": [
       {
-        "id": "6c1e9c",
-        "screen": "clock",
+        "id": "dflt01",
+        "screen": "screen",
         "layout": "",
-        "seconds": 10,
+        "sid": "now-playing-cover-art",
+        "seconds": 15,
         "enabled": true,
         "skipIdle": true,
         "transition": "cut"
-      },
+      }
+    ]
+  },
+  "idlePlaylist": {
+    "steps": [
       {
-        "id": "f29393",
-        "screen": "weather",
+        "id": "dflt02",
+        "screen": "screen",
         "layout": "",
-        "seconds": 10,
+        "sid": "weather-icon-and-temperature",
+        "seconds": 15,
         "enabled": true,
         "skipIdle": true,
         "transition": "cut"
-      },
+      }
+    ]
+  },
+  "standbyPlaylist": {
+    "steps": [
       {
-        "id": "ffb864",
-        "screen": "nowplaying",
+        "id": "dflt03",
+        "screen": "screen",
         "layout": "",
-        "seconds": 10,
-        "enabled": false,
-        "skipIdle": true,
-        "transition": "cut"
-      },
-      {
-        "id": "7pmtzm",
-        "screen": "custom",
-        "layout": "Solar",
-        "seconds": 10,
-        "enabled": false,
+        "sid": "clock-classic",
+        "seconds": 15,
+        "enabled": true,
         "skipIdle": true,
         "transition": "cut"
       }

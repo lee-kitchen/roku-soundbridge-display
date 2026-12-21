@@ -314,6 +314,27 @@ def update_now_playing(needed):
             sources.follow(f.get('resource[0] url') or f.get('playlisturl'), bool(re.search('Play', state)))    # the Remote's source follows what starts playing
         except Exception:
             pass
+        nat = None
+        if f and re.search('Play|Pause', state) and not lyrion.is_song(f.get('resource[0] url')):
+            try:
+                nat = lyrion.native_info(str(c['ip']))        # the Roku set up as a Lyrion player: Lyrion knows the song, the Roku only says "Internet Radio"
+            except Exception:
+                nat = None
+        if nat:
+            if nat['url']:
+                f['resource[0] url'] = nat['url']              # a real Lyrion song: the cover and details then come the same way as for a song the app queued
+            S.np.update(artist=nat['artist'] or nat['station'] or S.np['artist'], title=nat['title'] or S.np['title'],
+                        el='%d:%02d:%02d' % (nat['el'] // 3600, nat['el'] // 60 % 60, nat['el'] % 60))
+            if nat['tot']:
+                S.np['tot'] = '%d:%02d:%02d' % (nat['tot'] // 3600, nat['tot'] // 60 % 60, nat['tot'] % 60)
+            if nat['station']:
+                f['name'] = nat['station']
+            for k in ('album', 'track', 'year', 'genre'):
+                if nat[k]:
+                    f[k] = nat[k]
+            if nat['mode'] == 'pause' and 'Pause' not in S.np['state']:
+                S.np['state'] = 'Pause'
+        S.np['lms'] = nat
         x = lyrion.np_info(f.get('resource[0] url')) if f else None        # a song from the Lyrion page: the Roku calls it "Internet Radio", Lyrion knows what it is
         if x:
             S.np.update(artist=x['artist'] or S.np['artist'], title=x['title'] or S.np['title'], tot=x['tot'] or S.np['tot'])

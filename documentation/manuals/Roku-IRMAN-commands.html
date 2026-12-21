@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roku SoundBridge remote keys and the `irman` command</title>
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262e;--line:#2c313a;--text:#e6e8ec;
+ --muted:#9aa3b2;--accent:#62f2e0;--accent2:#ffcf6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.92);
+ backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+ padding:10px 22px;font-size:13px;display:flex;gap:16px;align-items:center}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--text)}
+.topbar .sep{color:#434a55}
+main{max-width:1500px;margin:0 auto;padding:30px 26px 96px}
+h1{font-size:29px;line-height:1.2;margin:.1em 0 .5em}
+h2{font-size:21px;margin:1.9em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:1.5em 0 .4em}
+h4{font-size:14px;margin:1.2em 0 .3em;color:var(--muted)}
+p,li{max-width:115ch}
+li{margin:4px 0}
+strong,b{color:#fff}
+code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.9em;
+ background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.06em .36em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+ padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+blockquote{border-left:3px solid var(--accent);margin:14px 0;padding:6px 16px;
+ color:var(--muted);background:var(--panel);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.8px;
+ display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+img{max-width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">&larr; Documentation home</a><span class="sep">/</span><span>Roku-IRMAN-commands.html</span></div>
+<main>
+<h1 id="roku-soundbridge-remote-keys-and-the-irman-command">Roku SoundBridge remote keys and the <code>irman</code> command</h1>
+<p>Reference for the shell command <code>irman</code> and the 74 remote-key names (<code>CK_...</code>) the firmware accepts. Compiled 21 December 2026 from the unit's own <code>irman list</code> and help text (M2000, firmware 3.0.44), the firmware's string table, and how this app and the Lyrion guide use the keys.</p>
+<p>Companion pages: <a href="Roku-RCP-commands.html">Roku-RCP-commands.md</a> (the network control commands, including the one that sends keys), <a href="../firmware/html/Firmware_Menus.html">Firmware_Menus.md</a> (what the keys do in each menu), <a href="../Connect-Roku-SoundBridge-to-LMS.html">Connect-Roku-SoundBridge-to-LMS.md</a> (a worked example).</p>
+<p><strong>How sure this is.</strong> The syntax and the key names are exact: they come from the unit. The <em>meaning</em> of a key is taken from its name unless the "Seen" column says it was used on the unit or by the app. Many keys belong to other models that share this firmware (AM/FM, alarm clocks, rotary dial) and were not tried on the M2000.</p>
+<h2 id="1-the-irman-command">1. The <code>irman</code> command</h2>
+<p>Open the shell with telnet to the unit on <strong>port 4444</strong> (prompt <code>SoundBridge&gt;</code>). There is no login. <code>help irman</code> is one of only two commands with help text (the other is <code>sketch</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>irman dispatch &lt;key&gt; [up\|down]</code></td>
+<td>Sends the key to the system <strong>as if it had been pressed on the remote</strong>. The optional <code>up</code> or <code>down</code> sends only the key-release or key-press event, so a <em>held</em> key can be made from many <code>down</code>s and one <code>up</code></td>
+</tr>
+<tr>
+<td><code>irman echo [updown]</code></td>
+<td>Prints every key pressed on the real remote to the shell. The key is <strong>still dispatched</strong> to the unit. <code>updown</code> gives separate lines for press and release</td>
+</tr>
+<tr>
+<td><code>irman intercept [updown]</code></td>
+<td>Like <code>echo</code>, but the key is <strong>not</strong> dispatched to the unit: the shell takes the key instead</td>
+</tr>
+<tr>
+<td><code>irman off</code></td>
+<td>Cancels <code>echo</code> or <code>intercept</code></td>
+</tr>
+<tr>
+<td><code>irman list</code></td>
+<td>Lists the known key names (74 on this unit)</td>
+</tr>
+</tbody>
+</table>
+<p><code>echo</code> prints lines like <code>irman: CK_PLAY</code>. Related: <strong><code>irwait {any|all} &lt;CK_KEY&gt; [&lt;CK_KEY&gt;] ...</code></strong> is a separate shell command that waits for one or all of the named keys (for scripts); it is listed as "wait for a specific IR command". It has not been tried.</p>
+<h3 id="over-the-network-without-telnet">Over the network without telnet</h3>
+<p>The RCP command <strong><code>IrDispatchCommand &lt;key&gt;</code></strong> (port 5555) does the same job as <code>irman dispatch</code> and is what this app's Remote uses for every button. <strong><code>IrDemodSubscribe</code></strong>, which should report keys pressed on the real remote, does <strong>not</strong> work on the M2000 (see the RCP reference), so <code>irman echo</code> over telnet is the only way to watch the real remote.</p>
+<h3 id="behaviour-worth-knowing-seen-on-the-unit">Behaviour worth knowing (seen on the unit)</h3>
+<ul>
+<li><strong>Spacing.</strong> The firmware ignores key presses that arrive too fast. Leave about <strong>0.2 s</strong> between menu keys; the Lyrion guide sends the revision keys that far apart.</li>
+<li><strong>A held key is a run of <code>down</code> events.</strong> The "Software Update / press and hold BRIGHTNESS" gate needs about 25 <code>irman dispatch CK_BRIGHTNESS down</code> at ~70 ms, then one <code>up</code>. A single press does not pass it.</li>
+<li><strong>Wrapping.</strong> In the app's source-switching code, <code>CK_NORTH</code> from the top of the Main Menu wraps to the last item (<strong>Change Library or Configuration</strong>), while the top of the server list inside it does <strong>not</strong> wrap.</li>
+</ul>
+<h2 id="2-key-names">2. Key names</h2>
+<p>74 names, grouped. <strong>Seen</strong>: <em>unit</em> = tried with <code>irman</code> or RCP on the M2000; <em>app</em> = sent by this app's Remote; blank = name only.</p>
+<h3 id="navigation">Navigation</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Remote button</th>
+<th>Seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CK_NORTH</code></td>
+<td>Up</td>
+<td>unit, app</td>
+</tr>
+<tr>
+<td><code>CK_SOUTH</code></td>
+<td>Down</td>
+<td>unit, app</td>
+</tr>
+<tr>
+<td><code>CK_WEST</code></td>
+<td>Left</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_EAST</code></td>
+<td>Right</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_SELECT</code></td>
+<td>Select</td>
+<td>unit, app</td>
+</tr>
+<tr>
+<td><code>CK_MENU</code></td>
+<td>Menu</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_EXIT</code></td>
+<td>Exit / back</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_SEARCH</code></td>
+<td>Search (in the Slim update screen: enter a revision manually)</td>
+<td>unit, app</td>
+</tr>
+<tr>
+<td><code>CK_ADD</code></td>
+<td>Add (to the song queue)</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_BROWSE</code></td>
+<td>Browse</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="transport-and-volume">Transport and volume</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Remote button</th>
+<th>Seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CK_PLAY</code></td>
+<td>Play (in the Slim update screen: accept the revision)</td>
+<td>unit, app</td>
+</tr>
+<tr>
+<td><code>CK_PAUSE</code></td>
+<td>Pause</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_STOP</code></td>
+<td>Stop</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_NEXT</code></td>
+<td>Next track</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_PREVIOUS</code></td>
+<td>Previous track</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_SHUFFLE</code></td>
+<td>Shuffle</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_REPEAT</code></td>
+<td>Repeat</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_VOLUME_UP</code>, <code>CK_VOLUME_DOWN</code></td>
+<td>Volume</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_VOLUME_50</code></td>
+<td>Set volume to 50 %</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="power-and-display">Power and display</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Remote button</th>
+<th>Seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CK_POWER</code></td>
+<td>Power (standby toggle)</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_POWER_ON</code>, <code>CK_POWER_OFF</code></td>
+<td>Discrete on and off</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CK_BRIGHTNESS</code></td>
+<td>Brightness. Opens the display menu; <strong>held</strong> it passes the Slim "Software Update" gate. In the display menu <code>NORTH</code>/<code>SOUTH</code> change the font (or contrast on text models), <code>WEST</code>/<code>EAST</code> dim and brighten, <code>SELECT</code> accepts, <code>EXIT</code> cancels</td>
+<td>unit, app</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sources-and-browsing">Sources and browsing</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Remote button</th>
+<th>Seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CK_SOURCE</code></td>
+<td>Source</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_PLAYLISTS</code></td>
+<td>Playlists</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_LAST_MUSIC_SERVER</code></td>
+<td>Jump to the last music server used</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_INTERNET_RADIO</code></td>
+<td>Internet Radio (needs the retired Roku Radio service for its lists)</td>
+<td>app</td>
+</tr>
+<tr>
+<td><code>CK_FM_RADIO</code>, <code>CK_AM_RADIO</code></td>
+<td>Tuner (tuner models only)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CK_BROWSE_ARTISTS</code>, <code>CK_BROWSE_ALBUMS</code>, <code>CK_BROWSE_SONGS</code>, <code>CK_BROWSE_GENRES</code>, <code>CK_BROWSE_COMPOSERS</code></td>
+<td>One-touch browse of that kind</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CK_GROUP</code></td>
+<td>Group (change the grouping)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="presets">Presets</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Remote button</th>
+<th>Seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CK_PRESET1</code> to <code>CK_PRESET6</code></td>
+<td>Presets 1 to 6 of the current bank</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CK_PRESET_A1</code> to <code>A6</code>, <code>CK_PRESET_B1</code> to <code>B6</code>, <code>CK_PRESET_C1</code> to <code>C6</code></td>
+<td>The 18 presets by bank (A, B, C)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CK_PRESET1_IR</code> to <code>CK_PRESET6_IR</code></td>
+<td>The same six, as the infrared remote sends them</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="alarm-tuner-and-dial-other-models">Alarm, tuner and dial (other models)</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Remote button</th>
+<th>Seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CK_ALARM</code>, <code>CK_SNOOZE</code></td>
+<td>Alarm clock keys</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CK_SCAN_UP</code>, <code>CK_SCAN_DOWN</code></td>
+<td>Tuner scan</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CK_ROTARY_CLOCKWISE</code>, <code>CK_ROTARY_COUNTERCLOCKWISE</code>, <code>CK_ROTARY_SWITCH</code></td>
+<td>The rotary dial and its push</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CK_PURPLE</code></td>
+<td>A coloured key on an OEM remote (not identified)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-recipes">3. Recipes</h2>
+<pre><code># Wake and play
+irman dispatch CK_POWER
+irman dispatch CK_PLAY
+
+# Open the source list (Menu, up wraps to &quot;Change Library or Configuration&quot;, select)
+irman dispatch CK_MENU
+irman dispatch CK_NORTH
+irman dispatch CK_SELECT
+
+# Clear the Lyrion &quot;Software Update&quot; loop (see the Lyrion guide for the full steps)
+irman dispatch CK_BRIGHTNESS down     (about 25 times, 70 ms apart)
+irman dispatch CK_BRIGHTNESS up
+irman dispatch CK_SELECT
+irman dispatch CK_SEARCH
+irman dispatch CK_NORTH / CK_SOUTH    (0.2 s apart, to revision 40)
+irman dispatch CK_PLAY
+
+# Watch the real remote
+irman echo updown
+irman off
+</code></pre>
+<h2 id="4-not-known">4. Not known</h2>
+<ul>
+<li>Which of the 74 names each model's own remote actually sends; the M2000's remote has no AM/FM, alarm or dial keys.</li>
+<li>Whether <code>CK_VOLUME_50</code>, <code>CK_PURPLE</code> and the <code>_IR</code> presets do anything on the M2000.</li>
+<li>What <code>irwait</code> returns and whether it times out.</li>
+</ul>
+</main>
+</body>
+</html>

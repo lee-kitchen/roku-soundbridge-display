@@ -870,6 +870,7 @@ def add_custom_scene(s, name, lay=None):
         return
     sig = json.dumps(lay['widgets'], separators=(',', ':')) if lay['widgets'] else ''
     ws = [w for w in lay['widgets'] if w.get('enabled')]
+    S.has_np = any(str(w.get('type')).startswith('np-') for w in ws)    # a screen that shows what is playing: the facts screen may take its place
     own = next((w for w in ws if w['type'].startswith('cd-') and w.get('cdate')), None)
     if own:                                                    # countdown parts without a date of their own follow the layout's first one
         ws = [dict(w, cdate=own['cdate'], ctime=own.get('ctime', ''), cname=w.get('cname') or own.get('cname', ''))
