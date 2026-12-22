@@ -24,11 +24,24 @@ function row(s) {
   play.type = 'button';
   play.setAttribute('aria-label', 'Play ' + s.name);
   play.onclick = () => start(s);
-  const info = el('div');
+  const info = el('div', '', 'info');
+  const logo = el('span', '', 'logo');
+  const img = el('img');
+  const plain = '/static/radio.svg';          // for stations with no logo, or a broken one
+  img.alt = '';
+  img.loading = 'lazy';
+  img.onerror = () => { img.onerror = null; img.src = plain; };
+  img.src = s.icon || plain;
+  logo.append(img);
   info.append(el('strong', s.name));
+  if (s.direct) {
+    const tag = el('span', 'Plays direct', 'direct');
+    tag.title = 'The SoundBridge can play this stream itself, without the relay';
+    info.append(tag);
+  }
   const bits = [s.country, s.tags.join(', '), s.codec, s.bitrate ? s.bitrate + 'k' : ''];
   info.append(el('small', bits.filter(Boolean).join(' · ')));
-  li.append(play, info, el('span', s.votes ? '★ ' + s.votes : '', 'votes'));
+  li.append(play, logo, info, el('span', s.votes ? '★ ' + s.votes : '', 'votes'));
   if (mine) li.append(mineButtons(s));
   return li;
 }
@@ -53,6 +66,8 @@ async function load(append) {
   $('more').hidden = true;
   const p = new URLSearchParams({ offset });
   for (const k of ['q', 'genre', 'country', 'language']) if ($(k).value) p.set(k, $(k).value);
+  const searching = p.size > 1;
+  if ($('direct').checked) p.set('direct', '1');
   try {
     const data = await getJson('/api/stations?' + p);
     if (mine !== request) return;
@@ -65,7 +80,7 @@ async function load(append) {
     $('status').textContent = e.message;
     $('more').hidden = !append;
   }
-  $('heading').textContent = p.size > 1 ? 'Matching stations' : 'Top stations';
+  $('heading').textContent = searching ? 'Matching stations' : 'Top stations';
 }
 
 async function fill(id, kind) {
@@ -116,13 +131,17 @@ function mineButtons(s) {
     if (!slot || (old && !confirm(`Replace ${slot} "${old.name}" with "${s.name}"?`))) return;
     change('PUT', '/api/radio/presets/' + slot, { name: s.name, url: s.url });
   };
-  box.append(fav, pick);
+  const cast = el('button', 'On radio', 'small');
+  cast.type = 'button';
+  cast.title = 'Play on my radio';
+  cast.onclick = () => control('station', { url: s.url });
+  box.append(cast, fav, pick);
   return box;
 }
 
 function drawMine() {
   $('mine').hidden = false;
-  $('mineStatus').textContent = mine.pending ? 'Waiting for the radio to collect your changes (up to 10 minutes).' : '';
+  $('mineStatus').textContent = '';
   $('banks').replaceChildren(...[...'ABC'].map(b => {
     const t = el('button', b, b === bank ? 'small on' : 'small');
     t.type = 'button';
@@ -131,7 +150,13 @@ function drawMine() {
   }));
   $('presets').replaceChildren(...SLOTS.filter(x => x[0] === bank).map(slot => {
     const p = mine.presets.find(x => x.slot === slot);
-    return el('li', p ? p.name : '(empty)');
+    const li = el('li');
+    if (!p) { li.textContent = '(empty)'; return li; }
+    const go = el('button', p.name, 'link');
+    go.type = 'button';
+    go.onclick = () => control('preset', { value: slot });
+    li.append(go);
+    return li;
   }));
   $('favs').replaceChildren(...mine.favourites.map(f => {
     const li = el('li');
@@ -144,6 +169,41 @@ function drawMine() {
     return li;
   }));
 }
+
+let playing = false;
+let polling = false;
+
+async function showNow() {
+  if (!mine || polling || document.hidden) return;
+  polling = true;
+  try {
+    const n = await getJson('/api/radio/now');
+    const off = n.power !== 'on';
+    playing = n.transport === 'Play' && !off;
+    $('track').textContent = off ? 'Radio in standby' : n.title || n.station || 'Nothing playing';
+    $('station').textContent = off || !n.title ? '\u00a0' : n.station;
+    $('toggle').textContent = playing ? 'Pause' : 'Play';
+    if (n.volume !== null && document.activeElement !== $('volume')) $('volume').value = n.volume;
+  } catch (e) {
+    $('track').textContent = e.message;
+    $('station').textContent = '\u00a0';
+  }
+  polling = false;
+}
+
+async function control(action, extra) {
+  $('mineStatus').textContent = 'Sending…';
+  try {
+    await send('POST', '/api/radio/control', { action, ...extra });
+    $('mineStatus').textContent = '';
+    setTimeout(showNow, 1500);
+  } catch (e) {
+    $('mineStatus').textContent = e.message;
+  }
+}
+
+$('toggle').addEventListener('click', () => control(playing ? 'pause' : 'play'));
+$('volume').addEventListener('change', () => control('volume', { value: Number($('volume').value) }));
 
 async function loadMine() {
   try {
@@ -160,10 +220,10 @@ async function loadMine() {
 }
 
 $('search').addEventListener('submit', e => { e.preventDefault(); load(false); });
-for (const id of ['genre', 'country', 'language']) $(id).addEventListener('change', () => load(false));
+for (const id of ['genre', 'country', 'language', 'direct']) $(id).addEventListener('change', () => load(false));
 $('more').addEventListener('click', () => load(true));
 fill('genre', 'genres');
 fill('country', 'countries');
 fill('language', 'languages');
-loadMine().then(() => load(false));
-setInterval(() => { if (mine && mine.pending) loadMine(); }, 30000);
+loadMine().then(() => { load(false); showNow(); });
+setInterval(showNow, 5000);

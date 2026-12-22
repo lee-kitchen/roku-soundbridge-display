@@ -4,12 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ site }}</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header>
-    <h1>{{ site }}</h1>
-    <p>Find internet radio stations from around the world</p>
+    <div>
+      <h1>{{ site }}</h1>
+      <p>Find internet radio stations from around the world</p>
+    </div>
+    <div class="looks">
+      <label>Theme <select id="theme"><option value="">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label class="check"><input id="duo" type="checkbox"> Two-tone logos</label>
+    </div>
   </header>
 
   <main>
@@ -20,6 +27,7 @@
         <label>Genre <select id="genre"><option value="">Any genre</option></select></label>
         <label>Country <select id="country"><option value="">Any country</option></select></label>
         <label>Language <select id="language"><option value="">Any language</option></select></label>
+        <label class="check"><input id="direct" type="checkbox"> Plays direct only</label>
         <button type="submit">Search</button>
       </form>
     </section>
@@ -27,6 +35,14 @@
     <section class="panel mine" id="mine" hidden>
       <h2>My radio</h2>
       <p id="mineStatus" role="status"></p>
+      <div class="screen">
+        <strong id="track">&nbsp;</strong>
+        <span id="station">&nbsp;</span>
+      </div>
+      <div class="transport">
+        <button id="toggle" type="button" class="small">Pause</button>
+        <label>Volume <input id="volume" type="range" min="0" max="100"></label>
+      </div>
       <h3>Presets</h3>
       <div id="banks"></div>
       <ol id="presets"></ol>

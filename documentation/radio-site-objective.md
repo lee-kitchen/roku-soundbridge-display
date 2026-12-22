@@ -21,6 +21,9 @@ A public web page, under our own name and branding, where people can find intern
 | 4 | Public hardening and deployment: HTTPS, domain, backups, privacy notice. | To do |
 | 5 | Optional: live control of the SoundBridge (see below). | To test first |
 
+## Standalone (22 December 2026)
+The site no longer depends on the Roku UI app: `radiosite/` has its own stream relay, radio service and DNS, made from the shared modules in `bin/py`, and a password for use from other devices. To deploy on the NAS see `radiosite/README.md`.
+
 ## Points to settle
 - **Station ids (phase 3).** The device service and this site must agree on how a directory station is identified and offered to the unit, including which formats the unit can play.
 - **Registration (phase 2).** Open sign-up, or invite only.

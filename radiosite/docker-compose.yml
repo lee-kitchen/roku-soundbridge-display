@@ -1,10 +1,20 @@
+# From the repo root:  docker compose -f radiosite/docker-compose.yml up -d --build
 services:
   radiosite:
-    build: .
+    build:
+      context: ..
+      dockerfile: radiosite/Dockerfile
     container_name: radiosite
     restart: unless-stopped
     environment:
-      SITE_NAME: "Radio Guide"   # change when the name is chosen
-      BEHIND_PROXY: "1"          # behind the DSM reverse proxy
+      SITE_NAME: "Radio Guide"
+      SITE_PASSWORD: "${SITE_PASSWORD:?put SITE_PASSWORD in radiosite/.env}"
+      DNS_IP: "192.168.1.162"          # this NAS; remove this and the 53 port if your router answers the radioroku.com names
+      DNS_UPSTREAM: "192.168.1.1"      # your router
     ports:
-      - "127.0.0.1:8095:8095"    # only the reverse proxy on the NAS reaches it
+      - "8095:8095"                    # website (password)
+      - "8096:8096"                    # stream relay for the radio
+      - "8080:8080"                    # radio service: DSM's reverse proxy sends www.radioroku.com port 80 here
+      - "192.168.1.162:53:53/udp"      # DNS for the radio
+    volumes:
+      - ./data:/data                   # site.json, favourites, short links, station list
