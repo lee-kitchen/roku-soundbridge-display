@@ -106,6 +106,29 @@ def mac_of(q):
             return norm_mac(q[k][0])
     return None
 
+def extra_stations(mac):
+    """Stations the website added for this unit (<mac>.stations.json): offered as favourites and by get_station."""
+    if not mac:
+        return []
+    try:
+        with open(_user_file(mac, ".stations.json"), encoding="utf-8") as f:
+            return [s for s in json.load(f) if s.get("id") and s.get("name") and s.get("url")]
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def _update_flag(mac):
+    """Exists while the website has preset changes the unit has not fetched yet."""
+    return _user_file(mac, ".update")
+
+
+def _clear_update(mac):
+    try:
+        os.remove(_update_flag(mac))
+    except OSError:
+        pass
+
+
 # ---- what the firmware parser accepts (Firmware_Radio_Protocol.md) ---------
 # The parser is a state machine: the tag that follows <response> picks the state.
 TOP_TAGS = {"result", "client", "Presets", "values", "Stations", "Genres", "Languages", "Countries"}
@@ -245,7 +268,7 @@ def reply_stations(q):
     if one("Top") == "true":
         rows = [s for s in rows if s["id"] in TOP]
     if one("Favorites") == "true":
-        rows = [s for s in rows if s["id"] in favs]
+        rows = [s for s in rows + extra_stations(mac_of(q)) if s["id"] in favs]
     rows = sorted(rows, key=lambda s: s["name"].lower())
     start, count = _page(q)
     st = ET.Element("Stations")
@@ -258,7 +281,7 @@ def reply_station(q):
     sid = (q.get("Id") or q.get("id") or [""])[0]
     favs = get_favs(mac_of(q))
     st = ET.Element("Stations")
-    for s in STATIONS:
+    for s in STATIONS + extra_stations(mac_of(q)):
         if s["id"] == sid:
             st.append(station_el(s, favs))
     return _doc(_result(len(st), None), st)
@@ -287,8 +310,9 @@ def reply_nothing(q):
 
 
 def reply_has_update(q):
-    """has_update.php: an answer starting with '1' makes the unit fetch presets.php (confirmed on a unit). Say no."""
-    return b"false"
+    """has_update.php: an answer starting with '1' makes the unit fetch presets.php (confirmed on a unit)."""
+    mac = mac_of(q)
+    return b"1" if mac and os.path.exists(_update_flag(mac)) else b"false"
 
 
 def save_presets(raw):
@@ -306,6 +330,7 @@ def save_presets(raw):
     os.makedirs(DATA_DIR, exist_ok=True)
     with open(_user_file(mac, ".presets.xml"), "wb") as f:
         f.write(raw)
+    _clear_update(mac)          # the unit's own save is newer than any change still waiting
     sys.stderr.write("  stored the preset list for %s (%d bytes)\n" % (mac, len(raw)))
 
 
@@ -325,6 +350,7 @@ def reply_presets(q):
                 for k in ("name", "type", "preset", "value"):
                     c = ET.SubElement(e, k)
                     c.text = (p.findtext(k) or "")
+            _clear_update(mac)
             return _doc(pres)
     return reply_empty_client(q)
 

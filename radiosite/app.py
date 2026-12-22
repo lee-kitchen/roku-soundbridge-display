@@ -155,5 +155,8 @@ def played(sid):
     return '', 204
 
 
+import myradio
+myradio.register(app)
+
 if __name__ == '__main__':
     app.run(port=int(os.environ.get('PORT', 8095)))

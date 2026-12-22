@@ -16,8 +16,8 @@ A public web page, under our own name and branding, where people can find intern
 | Phase | Contents | State |
 |---|---|---|
 | 1 | Search, browse by genre, country and language, play in the browser. No login. Code in `radiosite/`. | Built |
-| 2 | Accounts; favourites and presets per account. | To do |
-| 3 | Claim a SoundBridge by MAC and share data with `bin/py/roku_radio.py`. | To do |
+| 2 | Favourites and presets for one radio on the home network, no login (`radiosite/myradio.py`). Accounts later, if it goes public. | Built; to try on the radio |
+| 3 | Claim a SoundBridge by MAC and share data with `bin/py/roku_radio.py`. | Data sharing built; claiming waits for accounts |
 | 4 | Public hardening and deployment: HTTPS, domain, backups, privacy notice. | To do |
 | 5 | Optional: live control of the SoundBridge (see below). | To test first |
 

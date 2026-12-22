@@ -21,3 +21,16 @@ li small { display:block; color:var(--muted); }
 .player { position:fixed; left:0; right:0; bottom:0; background:var(--ink); color:#fff; padding:10px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
 .player span { display:block; font-size:.8rem; opacity:.8; }
 @media (max-width:700px) { main { grid-template-columns:1fr; } .player audio { width:100%; } }
+main { grid-template-rows:auto 1fr; }
+.mine { grid-column:1; }
+.results { grid-column:2; grid-row:1 / span 2; }
+.mine h3 { font-size:.85rem; margin:12px 0 6px; color:var(--muted); }
+.mine p { margin:0; font-size:.85rem; color:#8a6400; }
+#banks { display:flex; gap:6px; }
+#presets { margin:8px 0 0; padding-left:20px; }
+#presets li { display:list-item; padding:5px 0; }
+.small { width:auto; padding:4px 10px; font-size:.85rem; flex:none; }
+button.small { background:#fff; color:var(--brand); }
+button.small.on { background:var(--brand); color:#fff; }
+.actions { display:flex; gap:6px; flex:none; }
+@media (max-width:700px) { main { grid-template-rows:none; } .mine, .results { grid-column:1; grid-row:auto; } li { flex-wrap:wrap; } }
