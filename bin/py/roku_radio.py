@@ -287,7 +287,7 @@ def reply_nothing(q):
 
 
 def reply_has_update(q):
-    """has_update.php: the unit compares the answer with the text 'true' (presets changed on the server). Say no."""
+    """has_update.php: an answer starting with '1' makes the unit fetch presets.php (confirmed on a unit). Say no."""
     return b"false"
 
 

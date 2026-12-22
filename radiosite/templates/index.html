@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>{{ site }}</h1>
+    <p>Find internet radio stations from around the world</p>
+  </header>
+
+  <main>
+    <section class="panel controls">
+      <h2>Find stations</h2>
+      <form id="search">
+        <label>Name <input id="q" type="search" maxlength="60" placeholder="Station name"></label>
+        <label>Genre <select id="genre"><option value="">Any genre</option></select></label>
+        <label>Country <select id="country"><option value="">Any country</option></select></label>
+        <label>Language <select id="language"><option value="">Any language</option></select></label>
+        <button type="submit">Search</button>
+      </form>
+    </section>
+
+    <section class="panel results">
+      <h2 id="heading">Top stations</h2>
+      <ul id="list"></ul>
+      <p id="status" role="status"></p>
+      <button id="more" type="button" hidden>More stations</button>
+    </section>
+  </main>
+
+  <footer class="player" hidden>
+    <div>
+      <strong id="now"></strong>
+      <span id="state" role="status"></span>
+    </div>
+    <audio id="audio" controls></audio>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+services:
+  radiosite:
+    build: .
+    container_name: radiosite
+    restart: unless-stopped
+    environment:
+      SITE_NAME: "Radio Guide"   # change when the name is chosen
+      BEHIND_PROXY: "1"          # behind the DSM reverse proxy
+    ports:
+      - "127.0.0.1:8095:8095"    # only the reverse proxy on the NAS reaches it

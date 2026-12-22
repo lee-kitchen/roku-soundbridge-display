@@ -138,6 +138,23 @@ What this settles:
 
 Not yet seen on the wire: a `GET presets.php` and `has_update.php` (they may only be used when an account is assigned).
 
+## 5c. Server-to-unit preset sync (confirmed on the M2000, 22 December 2026)
+
+A server can change a unit's presets. Seen on the wire:
+
+1. Every 10 minutes: `GET http://services1.radioroku.com/has_update.php?mac=<MAC>&clear=true`.
+2. The reply must start with `1` (`fn_12722a` compares the first byte). `true` is ignored; it is the value of the `clear` parameter, not the expected answer (correcting section 5).
+3. The unit at once sends `GET http://www.radioroku.com/services/presets.php?mac=<MAC>&loc=GB`.
+4. It applies the gzip XML `<response><Presets><Preset><name/><type>Url</type><preset>A1</preset><value/></Preset>...`. Renaming C6 on the server renamed it on the unit.
+
+- The check only runs when **Data Upload** (`netControl` / `urlLoggingEnable`) is on. With all 18 slots empty, the code goes straight to the sync (`fn_126ff6`; read from the code, not tried).
+- Side effect: the reply carries no station id, and preset A1 lost its `id` and `filter exactMatch` went from 1 to 0. The other 16 unchanged presets compared identical.
+- Data Upload also makes the unit POST each title change to `url_playtitle.php` (URL, title, previous title; no MAC).
+
+## 5d. Remote control over port 80 (checked on the M2000, 22 December 2026)
+
+`/RCP` answers `command=<name>` by POST or GET with plain text, without a password (tried: `GetVolume`, `GetCurrentSongInfo`, `GetPowerState`). It sends no CORS headers and answers `OPTIONS` with 405, so a page from another site cannot read the replies.
+
 ## 6. Not known yet
 
 - Whether requests are GET or POST, and how the parameters are encoded (the helper that adds each one is `fn_04f48e`).
