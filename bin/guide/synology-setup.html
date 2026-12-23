@@ -14,13 +14,17 @@
 </table>
 <p>You need Container Manager on the NAS, and something that can answer DNS names. These steps use Pi-hole.</p>
 
-<h2>1. Copy the files to the NAS</h2>
+<h2>1. Make the folder on the NAS</h2>
+<p>The NAS builds Radio Guide straight from GitHub, so it only needs two files.</p>
 <ol>
-<li>In the NAS <code>docker</code> share, make a folder called <code>radio-guide</code>.</li>
-<li>Copy the whole <code>radiosite</code> folder into it.</li>
-<li>Make <code>radio-guide\bin\py</code> and copy these into it from the app's <code>bin\py</code>: <code>discover.py</code>, <code>fwdns.py</code>, <code>presetbanks.py</code>, <code>proxy.py</code>, <code>rcpclient.py</code>, <code>roku_radio.py</code>, <code>shortlinks.py</code>, <code>util.py</code>.</li>
-<li>Copy the app's <code>bin\version.json</code> into <code>radio-guide\bin</code>. It gives the version number shown in the header.</li>
-<li>Check <code>radiosite\data\site.json</code> names your radio, and the NAS as the relay:<br>
+<li>In the NAS <code>docker</code> share, make <code>radio-guide\radiosite\data</code>.</li>
+<li>Copy <code>radiosite\docker-compose.yml</code> into <code>radio-guide\radiosite</code>.</li>
+<li>In that copy, replace the two lines under <code>build:</code> and add the <code>pull_policy</code> line:
+<pre><code>    build:
+      context: https://github.com/lee-kitchen/roku-soundbridge-display.git#radio-website
+      dockerfile: radiosite/Dockerfile
+    pull_policy: build</code></pre></li>
+<li>Make <code>radio-guide\radiosite\data\site.json</code>, naming your radio, and the NAS as the relay:<br>
 <code>{"unit_ip": "192.168.1.149", "mac": "00:0D:4B:03:A5:6F", "relay": "http://192.168.1.162:8096/radio?u="}</code></li>
 </ol>
 
@@ -29,8 +33,8 @@
 <li>Open <b>Container Manager</b>, then <b>Project</b>, then <b>Create</b>.</li>
 <li>Name it <code>radio-guide</code>.</li>
 <li>For the path choose <code>docker/radio-guide/radiosite</code>, and use the <code>docker-compose.yml</code> that is there.</li>
-<li>Finish, and wait for the build.</li>
-<li>Open <code>http://192.168.1.162:8095</code> (or <code>http://ds923:8095</code>). You should see Radio Guide.</li>
+<li>Finish, and wait for the build. If it fails because it cannot find <code>git</code>, install <b>Git Server</b> from Package Center.</li>
+<li>Open <code>http://192.168.1.162:8095</code> (or <code>http://ds923:8095</code>). You should see Radio Guide, with its version number beside the name.</li>
 </ol>
 <div class="note">There is no password: anyone on your home network can use it. Do not forward ports 8095, 8096 or 8085 from your router.</div>
 
@@ -72,7 +76,12 @@
 <p><b>To undo:</b> run <code>ipset</code> again with your old DNS Server 1, or answer <code>A</code> (automatic), then <code>reboot</code>.</p>
 
 <h2>Updating Radio Guide</h2>
-<p>The NAS has its own copy of the files. After a change, copy the changed files across, then in Container Manager choose <b>Project</b>, <code>radio-guide</code>, <b>Action</b>, <b>Build</b>.</p>
+<ol>
+<li>Commit and push your changes to GitHub. Only pushed changes are built.</li>
+<li>In Container Manager choose <b>Project</b>, <code>radio-guide</code>, <b>Stop</b>, then <b>Build</b>.</li>
+<li>Refresh the page and check that the version number has gone up.</li>
+</ol>
+<p>If it has not, delete the project's container and image, then build again. Your settings, favourites and banks are in the <code>data</code> folder and are kept. A change to <code>docker-compose.yml</code> has to be made in the NAS copy too.</p>
 
 <h2>If something goes wrong</h2>
 <table>
