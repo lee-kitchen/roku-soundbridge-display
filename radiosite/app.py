@@ -129,9 +129,23 @@ def no_directory(_e):
     return jsonify(error='The station directory cannot be reached. Try again shortly.'), 502
 
 
+def app_version():
+    """The repo's version and release date (bin/version.json, updated on every commit), or 'dev' without the file."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for path in (os.path.join(here, 'version.json'), os.path.join(here, '..', 'bin', 'version.json')):  # Docker, repo
+        try:
+            with open(path, encoding='utf-8') as f:
+                v = json.load(f)
+            return str(v['version']), str(v.get('date', ''))
+        except (OSError, ValueError, KeyError):
+            pass
+    return 'dev', ''
+
+
 @app.get('/')
 def index():
-    return render_template('index.html', site=SITE_NAME)
+    version, released = app_version()
+    return render_template('index.html', site=SITE_NAME, version=version, released=released)
 
 
 @app.get('/api/stations')

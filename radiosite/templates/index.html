@@ -10,7 +10,7 @@
 <body>
   <header>
     <div>
-      <h1>{{ site }}</h1>
+      <h1>{{ site }} <small class="ver"{% if released %} title="Released {{ released }}"{% endif %}>v{{ version }}</small></h1>
       <p>Find internet radio stations from around the world</p>
     </div>
     <div class="looks">

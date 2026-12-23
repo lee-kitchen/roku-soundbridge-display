@@ -19,6 +19,7 @@
 <li>In the NAS <code>docker</code> share, make a folder called <code>radio-guide</code>.</li>
 <li>Copy the whole <code>radiosite</code> folder into it.</li>
 <li>Make <code>radio-guide\bin\py</code> and copy these into it from the app's <code>bin\py</code>: <code>discover.py</code>, <code>fwdns.py</code>, <code>presetbanks.py</code>, <code>proxy.py</code>, <code>rcpclient.py</code>, <code>roku_radio.py</code>, <code>shortlinks.py</code>, <code>util.py</code>.</li>
+<li>Copy the app's <code>bin\version.json</code> into <code>radio-guide\bin</code>. It gives the version number shown in the header.</li>
 <li>Check <code>radiosite\data\site.json</code> names your radio, and the NAS as the relay:<br>
 <code>{"unit_ip": "192.168.1.149", "mac": "00:0D:4B:03:A5:6F", "relay": "http://192.168.1.162:8096/radio?u="}</code></li>
 </ol>

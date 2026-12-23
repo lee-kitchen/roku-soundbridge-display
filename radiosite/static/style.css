@@ -7,6 +7,7 @@
 body { margin:0; font:15px/1.4 system-ui, sans-serif; color:var(--ink); background:var(--bg); padding-bottom:110px; }
 header { background:var(--brand); color:#fff; padding:14px 20px; }
 header h1 { margin:0; font-size:1.5rem; }
+header h1 .ver { font-size:.75rem; font-weight:400; opacity:.75; }
 header p { margin:0; opacity:.8; font-size:.85rem; }
 main { display:grid; grid-template-columns:clamp(280px, 32vw, 360px) 1fr; gap:16px; max-width:1200px; margin:16px auto; padding:0 16px; align-items:start; }
 .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; min-width:0; }
