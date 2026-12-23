@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roku UI on a Synology NAS - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Roku UI on a Synology NAS</h1>
+<p class="lead">Run Roku UI on your NAS, so your screens keep showing with the PC switched off.</p>
+<p>The addresses here are from the home network this was set up on: NAS <code>192.168.1.162</code>. Change them to yours. You need Container Manager on the NAS.</p>
+<div class="note">Only <b>one</b> Roku UI should run at a time. Two of them draw over each other on the SoundBridge, so stop the one on your PC before starting this one.</div>
+
+<h2>1. Save your settings from the PC</h2>
+<ol>
+<li>In Roku UI on the PC, open <b>Back up this app</b> and press <b>Download a backup</b>.</li>
+<li>Close Roku UI on the PC.</li>
+</ol>
+
+<h2>2. Make the folder on the NAS</h2>
+<ol>
+<li>In the NAS <code>docker</code> share, make <code>roku-ui</code>, and inside it <code>data</code>.</li>
+<li>Copy <code>docker\roku-ui\docker-compose.yml</code> into <code>roku-ui</code>. That is the only file to copy: the NAS builds the rest from GitHub.</li>
+<li>If you have no <code>music</code> shared folder, delete the last line of the file.</li>
+</ol>
+<p>If you set up the older <code>roku-display</code> project before, stop it and delete the project. Its folder can stay.</p>
+
+<h2>3. Build and start it</h2>
+<ol>
+<li>Open <b>Container Manager</b>, then <b>Project</b>, then <b>Create</b>.</li>
+<li>Name it <code>roku-ui</code>.</li>
+<li>For the path choose <code>docker/roku-ui</code>, and use the <code>docker-compose.yml</code> that is there.</li>
+<li>Finish, and wait for the build. If it fails because it cannot find <code>git</code>, install <b>Git Server</b> from Package Center.</li>
+<li>Open <code>http://192.168.1.162:8090</code>. The version number is shown in the header.</li>
+</ol>
+<div class="note">Do not forward port 8090 from your router. The page is for your home network only.</div>
+
+<h2>4. Put your settings back</h2>
+<ol>
+<li>On the new page open <b>Back up this app</b>, press <b>Restore from a backup&hellip;</b> and choose the file from step 1.</li>
+<li>In Container Manager stop the project and start it again.</li>
+<li>Type any tokens or passwords again (Home Assistant, MQTT, trains). They are not in the backup.</li>
+<li>Check the SoundBridge's address is right, then show a screen on it.</li>
+</ol>
+
+<h2>5. Move the radio stations to the NAS</h2>
+<p>Presets and banks that play through the relay still name the PC.</p>
+<ol>
+<li>On the new page, open the radio presets and find <b>Relay address for stream addresses</b>.</li>
+<li>Leave <b>Relay host</b> on <b>This PC (automatic)</b>. Here that means the NAS.</li>
+<li>Press <b>Apply to all presets</b>, check the list it shows, and confirm.</li>
+</ol>
+<p>This changes the presets on the SoundBridge, not your saved banks. Loading an old bank puts the PC's address back, so save your banks again afterwards.</p>
+
+<h2>6. Share with Radio Guide (optional)</h2>
+<p>This gives both apps the same device names and preset banks.</p>
+<div class="note">Do step 4 <b>first</b>. Once linked, Roku UI's list of banks replaces Radio Guide's, so linking to an empty Roku UI loses them.</div>
+<ol>
+<li>In the NAS folder <code>docker\radio-guide\radiosite</code>, make a file called <code>.env</code> with this line:<br><code>ROKU_UI_URL=http://192.168.1.162:8090</code></li>
+<li>In Container Manager stop <code>radio-guide</code>, then Build it.</li>
+</ol>
+
+<h2>Updating Roku UI</h2>
+<ol>
+<li>Commit and push your changes to GitHub. Only pushed changes are built.</li>
+<li>In Container Manager choose <b>Project</b>, <code>roku-ui</code>, <b>Stop</b>, then <b>Build</b>.</li>
+<li>Refresh the page and check that the version number has gone up.</li>
+</ol>
+<p>Your settings are in the <code>data</code> folder and are kept. A new build never overwrites your screens, sprites or fonts, so new starter ones do not appear by themselves.</p>
+
+<h2>What is different from a PC</h2>
+<table>
+<tr><td>Spoken messages and demo narration</td><td>Need Windows, so they are not available.</td></tr>
+<tr><td>Fonts</td><td>Windows fonts are not on the NAS. Copy any <code>.ttf</code> files you use into <code>data\fonts</code>.</td></tr>
+<tr><td>Firmware documents</td><td>The write-ups and ROM map are not included in the NAS version.</td></tr>
+<tr><td>Roku Remote</td><td>Roku UI uses its own built-in remote.</td></tr>
+</table>
+
+<h2>If something goes wrong</h2>
+<table>
+<tr><td>Build or start says <b>address already in use</b></td><td>Another program has port 8090 or 8091. Change <code>ROKU_PORT</code>, or add <code>ROKU_UPNP_PORT</code> with another number.</td></tr>
+<tr><td>The page does not open</td><td>In Container Manager, read the container's log. If the NAS firewall is on, allow ports 8090 and 8091.</td></tr>
+<tr><td>The display flickers between two things</td><td>Another Roku UI is still running, probably on the PC.</td></tr>
+</table>
+</main><script src="guide.js"></script></body></html>

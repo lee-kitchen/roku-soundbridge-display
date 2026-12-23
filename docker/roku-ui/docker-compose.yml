@@ -1,0 +1,18 @@
+# Roku UI on a NAS, built from GitHub. Copy just this file to the NAS. Steps: bin/guide/synology-roku-ui.html
+# To update: commit and push, then in Container Manager stop the project and Build.
+services:
+  roku-ui:
+    build:
+      context: https://github.com/lee-kitchen/roku-soundbridge-display.git#radio-website
+      dockerfile: docker/roku-ui/Dockerfile
+    pull_policy: build                  # build again from GitHub each time, even though an image already exists
+    container_name: roku-ui
+    restart: unless-stopped
+    # Host networking: the app can find the SoundBridge by scanning, and the radio can reach the stream relay.
+    network_mode: host
+    environment:
+      TZ: "Europe/London"               # your time zone, for the clock screens
+      ROKU_PORT: "8090"                 # the web page's port
+    volumes:
+      - ./data:/data                    # settings, secrets, screens, sprites, pictures and fonts: keep this folder
+      - /volume1/music:/music:ro        # your music, for the Music page (type /music as its folder). Delete if you have none
