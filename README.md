@@ -1,5 +1,18 @@
 # Roku SoundBridge display
 
+## Three apps
+
+| App | What it is for | Folder | Port |
+|---|---|---|---|
+| **Roku UI** | screens on the SoundBridge's display, and the rest of this README | `bin/` | 8090 |
+| **Radio Guide** | the replacement for the Radio Roku website: stations, favourites, presets, stream relay and radio service | [`radiosite/`](radiosite/README.md) | 8095, relay 8096 |
+| **Roku Remote** | a phone-friendly remote control | [`remote/`](remote/README.md) | 8094 |
+
+Radio Guide and Roku Remote run without Roku UI. All three share code in `bin/py/`. Roku UI's Remote button opens
+Roku Remote when it is running, and otherwise shows its own built-in remote.
+
+## Roku UI
+
 A web page and a small Python program that turn an old Roku SoundBridge (M1000, M1001 or M2000) into a programmable
 display, a remote control and an internet-radio manager. It draws on the SoundBridge's own display through its telnet
 "sketch" command, and controls it through its RCP port. It runs on any device that can run Python 3.9 or newer: a
@@ -217,6 +230,7 @@ The guide's *Folders and files* page (`bin/guide/folders.html`) says which of th
 | `Start-RokuUI-Python.cmd` | double-click launcher for Windows (Linux, macOS and Raspberry Pi use `bin/py/start-roku-ui.sh`) |
 | `bin/speech/` | the 14 short spoken clips (MP3) that Diagnostics plays through the Roku. They come with the app, so speech works on any computer; Windows and ffmpeg are only needed to make a new clip (`bin/py/speech.py`) |
 | `bin/fontmetrics.json`, `bin/fontglyphs.json` | measured sizes and pixels of the Roku's built-in fonts, used for layout and previews |
+| `radiosite/`, `remote/` | the Radio Guide and Roku Remote apps (see their READMEs) |
 | `documentation/` | write-ups and notes, in three folders: `manuals/`, `blog/` and `firmware/` |
 | `documentation/manuals/` | the SoundBridge manuals, and notes on models, firmware and commands (see below) |
 | `firmware/` | `update.rok` and its unpacked `x/main.bin`, used for the firmware notes. They contain certificates: keep them private |
@@ -249,6 +263,8 @@ Set `ROKU_DATA` to keep the settings, secrets and the data folders in another pl
 | `proxy.py`, `shortlinks.py`, `radiosearch.py`, `presetbanks.py`, `sleeptimer.py` | stream relay, short links, station search and logos, preset banks, sleep timer |
 | `upnp.py`, `musicsearch.py` | the UPnP playlists server, and search of the music folder |
 | `lyrion.py` | Lyrion Music Server bridge: discovery, browsing, the queue, covers |
+| `rcpclient.py` | one-off requests to the unit, shared by Radio Guide and Roku Remote |
+| `roku_radio.py` | the replacement Roku Radio service (the server the unit asks for radio menus and favourites) |
 | `fwserver.py`, `fwdns.py` | the software update trial (see below) |
 | `rcp_report.py` | rebuilds the command report in `documentation/manuals/` |
 | `splib.py`, `images.py`, `icons.py`, `backup.py` | sprite library, images, icons, back up and restore |

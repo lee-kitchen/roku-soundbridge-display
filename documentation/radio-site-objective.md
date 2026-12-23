@@ -1,6 +1,8 @@
 # Objective: a public replacement for the Radio Roku website
 
 ## Goal
+One of three apps: **Roku UI** (the display), **Radio Guide** (this one) and **Roku Remote** (`remote/`).
+
 A public web page, under our own name and branding, where people can find internet radio stations, play them in the browser and, once signed in, manage the favourites and presets of their SoundBridge.
 
 ## Decisions
@@ -16,10 +18,10 @@ A public web page, under our own name and branding, where people can find intern
 | Phase | Contents | State |
 |---|---|---|
 | 1 | Search, browse by genre, country and language, play in the browser. No login. Code in `radiosite/`. | Built |
-| 2 | Favourites and presets for one radio on the home network, no login (`radiosite/myradio.py`). Accounts later, if it goes public. | Built; to try on the radio |
+| 2 | Favourites, presets and live control of one radio on the home network (`radiosite/myradio.py`). A shared password on other devices; accounts later, if it goes public. | Built; buttons to try on the radio |
 | 3 | Claim a SoundBridge by MAC and share data with `bin/py/roku_radio.py`. | Data sharing built; claiming waits for accounts |
 | 4 | Public hardening and deployment: HTTPS, domain, backups, privacy notice. | To do |
-| 5 | Optional: live control of the SoundBridge (see below). | To test first |
+| 5 | Live control of the SoundBridge: done on the home network, by our server talking to the unit. | Built |
 
 ## Standalone (22 December 2026)
 The site no longer depends on the Roku UI app: `radiosite/` has its own stream relay, radio service and DNS, made from the shared modules in `bin/py`, and a password for use from other devices. To deploy on the NAS see `radiosite/README.md`.
@@ -28,4 +30,4 @@ The site no longer depends on the Roku UI app: `radiosite/` has its own stream r
 - **Station ids (phase 3).** The device service and this site must agree on how a directory station is identified and offered to the unit, including which formats the unit can play.
 - **Registration (phase 2).** Open sign-up, or invite only.
 - **Plain http streams.** Many stations have no https address. A browser on an https page may refuse them, although a SoundBridge can still play them. Relaying them through our server would fix this but costs bandwidth and needs protection against misuse.
-- **Live control (phase 5).** The old site's script posted commands from the visitor's browser to `http://<SoundBridge IP>/RCP`, so its server never reached into the home network. Modern browsers restrict a public page from calling a local device. Test this on a real unit before offering it.
+- **Live control from a public site.** Live control works on the home network. A public server could not reach into it; test what a browser allows before offering it.

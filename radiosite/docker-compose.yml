@@ -8,13 +8,17 @@ services:
     restart: unless-stopped
     environment:
       SITE_NAME: "Radio Guide"
-      SITE_PASSWORD: "${SITE_PASSWORD:?put SITE_PASSWORD in radiosite/.env}"
-      DNS_IP: "192.168.1.162"          # this NAS; remove this and the 53 port if your router answers the radioroku.com names
-      DNS_UPSTREAM: "192.168.1.1"      # your router
+      LAN_OPEN: "1"                    # no password: anyone on your home network can use it. Never open 8095 to the internet
+      SITE_PASSWORD: "${SITE_PASSWORD:-}"  # if you want one after all, put SITE_PASSWORD=... in radiosite/.env
+      # Only if nothing else (Pi-hole, DNS Server, router) can answer www.radioroku.com with this NAS. Needs port 53 free.
+      # DNS_IP: "192.168.1.162"
+      # DNS_UPSTREAM: "192.168.1.1"
+      ROKU_SCAN_NETS: "192.168.1.0/24" # where "Find radios" looks (the container cannot see your network by itself)
+      ROKU_UI_URL: "${ROKU_UI_URL:-}"  # empty: keep names and banks here. To share with Roku UI, set it in .env
     ports:
-      - "8095:8095"                    # website (password)
+      - "8095:8095"                    # website
       - "8096:8096"                    # stream relay for the radio
-      - "8080:8080"                    # radio service: DSM's reverse proxy sends www.radioroku.com port 80 here
-      - "192.168.1.162:53:53/udp"      # DNS for the radio
+      - "8085:8080"                    # radio service (8080 is taken on this NAS): DSM's reverse proxy sends www.radioroku.com port 80 here
+      # - "192.168.1.162:53:53/udp"    # DNS for the radio, with DNS_IP above
     volumes:
-      - ./data:/data                   # site.json, favourites, short links, station list
+      - ./data:/data                   # site.json, radios.json, favourites, short links, station list

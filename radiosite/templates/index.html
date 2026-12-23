@@ -33,28 +33,70 @@
     </section>
 
     <section class="panel mine" id="mine" hidden>
-      <h2>My radio</h2>
+      <h2>My SoundBridges</h2>
+      <div class="pickRow">
+        <label>Radio <select id="radioPick"></select></label>
+        <button id="infoBtn" type="button" title="About this radio" aria-label="About this radio" aria-haspopup="dialog">i</button>
+      </div>
+      <dialog id="infoBox" aria-labelledby="infoTitle">
+        <h3 id="infoTitle">About this radio</h3>
+        <div id="radioInfo" class="radio-info"></div>
+        <form method="dialog"><button class="small">Close</button></form>
+      </dialog>
+      <details id="manage">
+        <summary>Manage devices</summary>
+        <ul id="radioList"></ul>
+        <button id="scan" type="button" class="small ico">Find radios</button>
+        <form id="addRadio">
+          <input id="addIp" maxlength="15" placeholder="Or add by address, e.g. 192.168.1.50" aria-label="Address of the radio">
+          <button type="submit" class="small ico">Add</button>
+        </form>
+        <p id="radioMsg" role="status"></p>
+      </details>
       <p id="mineStatus" role="status"></p>
       <div class="screen">
         <strong id="track">&nbsp;</strong>
         <span id="station">&nbsp;</span>
       </div>
       <div class="transport">
-        <button id="toggle" type="button" class="small">Pause</button>
+        <button id="toggle" type="button" class="small ico">Pause</button>
         <label>Volume <input id="volume" type="range" min="0" max="100"></label>
       </div>
       <h3>Presets</h3>
+      <div class="pickRow" id="bankRow">
+        <label>Showing <select id="bankPick"><option value="">What is on the radio</option></select></label>
+        <button id="bankMenu" type="button" title="Bank options" aria-label="Bank options" aria-expanded="false" aria-controls="bankTools">&#8942;</button>
+        <div id="bankTools" hidden>
+          <button id="bankLoad" type="button">Load to radio</button>
+          <button id="bankKeep" type="button">Save as a bank</button>
+          <button id="bankNew" type="button">New empty bank</button>
+          <button id="bankRename" type="button">Rename</button>
+          <button id="bankDelete" type="button">Delete</button>
+        </div>
+      </div>
       <div id="banks"></div>
       <ol id="presets"></ol>
+      <details id="fillBox">
+        <summary>Fill empty presets with random stations</summary>
+        <p class="hint">Tick the kinds you want, or none for a mix. The Country chosen under Find stations is used too.</p>
+        <div id="genrePicks"></div>
+        <label class="check"><input id="fillDirect" type="checkbox"> Only streams the radio can play itself</label>
+        <button id="fillGo" type="button" class="small ico">Fill</button>
+      </details>
+      <p id="bankMsg" role="status"></p>
       <h3>Favourites</h3>
       <ul id="favs"></ul>
     </section>
 
     <section class="panel results">
       <h2 id="heading">Top stations</h2>
+      <div class="tools">
+        <label>Sort by <select id="sort"><option value="">Most played today</option><option value="rating">Rating (votes)</option><option value="name">Station name</option></select></label>
+        <label class="grow">Quick filter <input id="filter" type="search" maxlength="60" placeholder="Type to narrow this list"></label>
+      </div>
       <ul id="list"></ul>
       <p id="status" role="status"></p>
-      <button id="more" type="button" hidden>More stations</button>
+      <button id="more" type="button" class="ico" hidden>More stations</button>
     </section>
   </main>
 

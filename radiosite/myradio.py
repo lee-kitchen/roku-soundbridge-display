@@ -1,4 +1,4 @@
-"""Now playing, controls, presets and favourites of one SoundBridge on this network. Without a site password it answers
+"""Now playing, controls, presets and favourites of the SoundBridges on this network (the list is in radios.py). Without a site password it answers
 this computer only.
 
 Everything is sent straight to the radio and takes effect at once. Favourites are files that the radio service
@@ -6,40 +6,33 @@ Everything is sent straight to the radio and takes effect at once. Favourites ar
 Firmware_Radio_Protocol.md 5c; this module does not need that.)
 
 Set up in data/site.json: {"unit_ip": "...", "mac": "00:0D:4B:..", "relay": "http://<server>:8096/radio?u="}.
-Without that file the feature is off."""
+Which radio a request is for is given as ?radio=<MAC address>."""
 import ipaddress
 import json
 import os
 import re
-import socket
 import threading
 import time
 import urllib.parse
-import urllib.request
 
 from flask import abort, jsonify, request
 
 from paths import DATA
 
+import banks
+import radios
+import rcpclient
 import shortlinks
+from rcpclient import RadioError
 
 SLOT = re.compile(r'^[A-C][1-6]$')
 _lock = threading.Lock()
 
 
-class RadioError(Exception):
-    pass
-
-
-def config():
-    try:
-        with open(os.path.join(DATA, 'site.json'), encoding='utf-8') as f:
-            c = json.load(f)
-        if re.match(r'^[0-9A-F]{2}(:[0-9A-F]{2}){5}$', c['mac']) and c['unit_ip']:
-            return c
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
-    return None
+def config(mac=''):
+    """The settings for one radio (the first one when none is named), or None."""
+    r = radios.pick(mac)
+    return dict(radios.site(), unit_ip=r['ip'], mac=r.get('mac', '')) if r else None
 
 
 def path(c, ext):
@@ -62,48 +55,15 @@ def write(c, ext, data):
 
 
 def rcp(c, command):
-    body = urllib.parse.urlencode({'command': command}).encode()
-    try:
-        with urllib.request.urlopen('http://%s/RCP' % c['unit_ip'], body, timeout=6) as r:
-            return r.read(20000).decode('utf-8', 'replace').splitlines()
-    except OSError:
-        raise RadioError('The radio cannot be reached. Is it switched on?')
+    return rcpclient.rcp(c['unit_ip'], command)
 
 
 def fields(c, command):
-    """A reply of 'Command: key: value' lines as a dict."""
-    out = {}
-    for line in rcp(c, command):
-        k, sep, v = line.partition(command.split()[0] + ': ')[2].partition(': ')
-        if sep:
-            out[k] = v
-    return out
-
-
-def value(c, command):
-    for line in rcp(c, command):
-        if line.startswith(command + ': '):
-            return line[len(command) + 2:].strip()
-    return ''
+    return rcpclient.fields(c['unit_ip'], command)
 
 
 def send(c, commands):
-    """Changes go over one RCP session (port 5555): the unit keeps the 'working song' per session."""
-    try:
-        with socket.create_connection((c['unit_ip'], 5555), 6) as s:
-            f = s.makefile('rb')
-            f.readline()                                     # "roku: ready"
-            for command in commands:
-                s.sendall((command + '\r\n').encode())
-                name = command.split()[0] + ': '
-                for _ in range(20):
-                    reply = f.readline().decode('utf-8', 'replace').strip()
-                    if reply.startswith(name) or not reply:
-                        break
-                if not reply.startswith(name) or 'Error' in reply:
-                    raise RadioError('The radio did not accept that (%s).' % (reply or 'no reply'))
-    except OSError:
-        raise RadioError('The radio cannot be reached. Is it switched on?')
+    rcpclient.send(c['unit_ip'], commands)
 
 
 def unit_presets(c):
@@ -151,41 +111,115 @@ def save_preset(c, slot, name, url):
     time.sleep(2)                                # the unit takes a moment to store it
 
 
-def register(app, password):
-    def ready():
+def all_slots(items):
+    """Presets as the 18 of a bank, A1 to C6."""
+    out = [{'name': '', 'url': '', 'empty': True} for _ in range(18)]
+    for p in items:
+        out[slot_index(p['slot'])] = {'name': p['name'], 'url': p['url'], 'empty': False}
+    return out
+
+
+def slot_index(slot):
+    return (ord(slot[0]) - 65) * 6 + int(slot[1]) - 1
+
+
+def slot_name(i):
+    return 'ABC'[i // 6] + str(i % 6 + 1)
+
+
+def held(p):
+    """What a slot holds, for comparing: None when empty."""
+    return None if not p or p.get('empty') or not p.get('url') else (p.get('name', ''), p['url'])
+
+
+def write_slot(c, i, p):
+    if not held(p):
+        send(c, ['ClearWorkingSong', 'SetPreset %s working' % slot_name(i)])
+        time.sleep(2)
+        return
+    if not re.match(r'^https?://[^\s"\'<>]{4,190}$', p['url'], re.I) or len(p['url']) > 190:
+        raise RadioError("%s's address cannot be saved on the radio." % (p.get('name') or slot_name(i)))
+    save_preset(c, slot_name(i), clean_name(p.get('name')), p['url'])
+
+
+def home_address(text):
+    try:
+        a = ipaddress.ip_address(text.strip())
+    except ValueError:
+        return False
+    return a.is_private or a.is_loopback
+
+
+def open_to(req):
+    """LAN_OPEN=1: no password, for anyone on the home network. Not for a visitor passed on from the internet by a
+    reverse proxy, nor under a public name (which is how a web page elsewhere could try to reach us)."""
+    name = req.host.rsplit(':', 1)[0].lower()
+    passed_on = [x for x in req.headers.get('X-Forwarded-For', '').split(',') if x.strip()]
+    return (home_address(req.remote_addr or '') and all(map(home_address, passed_on))
+            and (home_address(name) or name == 'localhost' or '.' not in name or name.endswith(('.local', '.lan', '.home'))))
+
+
+def register(app, password, finder):
+    """finder(genres, country) gives stations, in no particular order, for filling empty presets."""
+    def allowed():
         # the radio is on the home network, so only the home network may drive it
         here = ipaddress.ip_address(request.remote_addr or '0.0.0.0')
         if password:
-            if not (here.is_private or here.is_loopback):
-                abort(403)
+            return here.is_private or here.is_loopback
+        if os.environ.get('LAN_OPEN') == '1':
+            return open_to(request)
         # no password: this computer only; another host name would mean a web page elsewhere is trying to reach us
-        elif not here.is_loopback or request.host.split(':')[0] not in ('127.0.0.1', 'localhost'):
+        return here.is_loopback and request.host.split(':')[0] in ('127.0.0.1', 'localhost')
+
+    def check():
+        if not allowed():
             abort(403)
         if request.method in ('POST', 'PUT') and not request.is_json:
             abort(415)
-        c = config()
+
+    def ready():
+        check()
+        c = config(request.args.get('radio', ''))
         if not c:
-            abort(404)
+            raise RadioError('That radio is not in the list.')
+        if not c['mac']:
+            raise RadioError('That radio has not answered yet.')
         return c
 
     @app.errorhandler(RadioError)
     def radio_error(e):
         return jsonify(error=str(e)), 502
 
+    @app.get('/api/radios')
+    def radio_list():
+        if not allowed():
+            return jsonify(enabled=False)
+        return jsonify(enabled=True, radios=radios.listing())
+
+    @app.post('/api/radios')
+    def radio_change():
+        check()
+        d = request.get_json(silent=True) or {}
+        action, found = d.get('action'), None
+        if action == 'scan':
+            found = radios.scan()
+        elif action == 'add':
+            radios.add(d.get('ip'), d.get('name'))
+        elif action == 'rename':
+            radios.rename(str(d.get('mac') or ''), d.get('name'))
+        elif action == 'remove':
+            radios.remove(str(d.get('mac') or ''))
+        else:
+            abort(400)
+        return jsonify(enabled=True, radios=radios.listing(), found=found)
+
     @app.get('/api/radio')
     def radio():
-        if not config():
-            return jsonify(enabled=False)
         return state(ready())
 
     @app.get('/api/radio/now')
     def now():
-        c = ready()
-        song = fields(c, 'GetCurrentSongInfo')
-        vol = value(c, 'GetVolume')
-        return jsonify(power=value(c, 'GetPowerState'), transport=value(c, 'GetTransportState'),
-                       title=song.get('title', ''), station=song.get('artist', ''),
-                       volume=int(vol) if vol.isdigit() else None)
+        return jsonify(rcpclient.now_playing(ready()['unit_ip']))
 
     @app.post('/api/radio/control')
     def control():
@@ -197,7 +231,7 @@ def register(app, password):
         elif action == 'volume' and isinstance(v, int) and 0 <= v <= 100:
             command = 'SetVolume %d' % v
         elif action == 'preset' and isinstance(v, str) and SLOT.match(v):
-            command = 'PlayPreset %d' % ((ord(v[0]) - 65) * 6 + int(v[1]) - 1)
+            command = 'PlayPreset %d' % slot_index(v)
         elif action == 'station':
             command = 'PlayStation ' + playable(c, d.get('url'))
         else:
@@ -219,6 +253,108 @@ def register(app, password):
                 os.remove(path(c, '.update'))
             except OSError:
                 pass
+        return state(c)
+
+    def pick_station(d, used):
+        """A random station not already in the list, as a preset with an address the radio can play."""
+        genres = [str(g)[:30] for g in d.get('genres') or [] if isinstance(g, str)][:30]
+        relay = not d.get('direct') and radios.site().get('relay')
+        urls = {p['url'] for p in used if held(p)}
+        names = {p['name'].lower() for p in used if held(p)}
+        for s in finder(genres, str(d.get('country') or '')[:2]):
+            if s['name'].lower() in names or not (s['direct'] or relay):
+                continue
+            url = s['url'] if s['direct'] else playable(radios.site(), s['url'])
+            if url not in urls and len(url) <= 190:
+                return {'name': clean_name(s['name']), 'url': url, 'empty': False}
+        return None
+
+    def bank_list():
+        items, shared, writable = banks.listing()
+        return jsonify(shared=shared, writable=writable, banks=[
+            {'id': b['id'], 'name': b['name'],
+             'presets': [{'slot': slot_name(i), 'name': p.get('name', '')} for i, p in enumerate(b['presets'][:18]) if held(p)]}
+            for b in items])
+
+    @app.get('/api/banks')
+    def get_banks():
+        check()
+        return bank_list()
+
+    @app.post('/api/banks')
+    def change_bank():
+        check()
+        d = request.get_json(silent=True) or {}
+        action, bank_id = d.get('action'), str(d.get('id') or '')
+        name = ' '.join(str(d.get('name') or '').split())[:40]
+        with _lock:
+            if action in ('new', 'keep'):                 # an empty bank, or what is on the radio now
+                if any(b['name'].lower() == name.lower() for b in banks.listing()[0]):
+                    raise RadioError('There is already a bank called "%s".' % name)
+                items = unit_presets(ready()) if action == 'keep' else []
+                banks.act({'action': 'save', 'name': name, 'presets': all_slots(items)})
+            elif action == 'rename':
+                banks.act({'action': 'rename', 'id': bank_id, 'name': name})
+            elif action == 'delete':
+                banks.act({'action': 'delete', 'id': bank_id})
+            elif action in ('set', 'fill'):
+                b = banks.get(bank_id)
+                presets = [dict(p) for p in b['presets'][:18]]
+                presets += [{'name': '', 'url': '', 'empty': True}] * (18 - len(presets))
+                if action == 'set':
+                    slot = str(d.get('slot') or '')
+                    if not SLOT.match(slot):
+                        abort(400)
+                    url = str(d.get('url') or '')
+                    if url and not d.get('direct'):
+                        url = playable(radios.site(), url)
+                    presets[slot_index(slot)] = {'name': clean_name(d.get('name')) if url else '', 'url': url, 'empty': not url}
+                else:
+                    for i in range(18):
+                        if not held(presets[i]):
+                            p = pick_station(d, presets)
+                            if not p:
+                                break
+                            presets[i] = p
+                banks.act({'action': 'save', 'id': b['id'], 'name': b['name'], 'presets': presets})
+            else:
+                abort(400)
+        return bank_list()
+
+    @app.get('/api/banks/<bank_id>/changes')
+    def bank_changes(bank_id):
+        """The slots of the radio that loading this bank would rewrite."""
+        c = ready()
+        now, want = all_slots(unit_presets(c)), banks.get(bank_id)['presets']
+        return jsonify(slots=[slot_name(i) for i in range(18) if held(now[i]) != held(want[i] if i < len(want) else None)])
+
+    @app.post('/api/banks/<bank_id>/load/<slot>')
+    def bank_load(bank_id, slot):
+        c = ready()
+        if not SLOT.match(slot):
+            abort(404)
+        want = banks.get(bank_id)['presets']
+        i = slot_index(slot)
+        with _lock:
+            write_slot(c, i, want[i] if i < len(want) else None)
+            try:                                  # a list still waiting for the unit would undo this
+                os.remove(path(c, '.update'))
+            except OSError:
+                pass
+        return jsonify(ok=True)
+
+    @app.post('/api/radio/fill/<slot>')
+    def fill_slot(slot):
+        c = ready()
+        if not SLOT.match(slot):
+            abort(404)
+        with _lock:
+            now = all_slots(unit_presets(c))
+            if not held(now[slot_index(slot)]):
+                p = pick_station(request.get_json(silent=True) or {}, now)
+                if not p:
+                    raise RadioError('No more suitable stations were found.')
+                write_slot(c, slot_index(slot), p)
         return state(c)
 
     @app.post('/api/radio/favourites')

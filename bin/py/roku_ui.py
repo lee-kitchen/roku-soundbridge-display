@@ -25,6 +25,7 @@ import threading
 import time
 import traceback
 import urllib.parse
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -156,6 +157,19 @@ def is_private(addr):
     return ip.is_loopback or ip.is_private
 
 
+def remote_app():
+    """Where Roku Remote answers ({'url': ''} if it does not). ROKU_REMOTE_URL says where to look."""
+    url = (os.environ.get('ROKU_REMOTE_URL') or 'http://127.0.0.1:8094').rstrip('/')
+    try:
+        with urllib.request.urlopen(url + '/api/ping', timeout=1) as r:
+            d = json.loads(r.read(1000))
+        if d.get('app') == 'roku-remote':
+            return {'url': url, 'lan': bool(d.get('lan'))}
+    except (OSError, ValueError):
+        pass
+    return {'url': ''}
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     server_version = 'RokuUI'
@@ -245,6 +259,8 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(f.read(), 'text/html')
             elif p == '/api/state':
                 self._send(state_json())
+            elif p == '/api/remoteapp':                     # is the separate Roku Remote app running? the Remote button opens it if so
+                self._send(json.dumps(remote_app()))
             elif p == '/api/version':                       # the app's version and release date
                 self._send(json.dumps(app_version()))
             elif p == '/api/radio/search':                  # internet radio stations from the free radio-browser.info directory

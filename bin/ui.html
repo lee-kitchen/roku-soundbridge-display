@@ -1613,7 +1613,7 @@
           <li style="margin-top:6px"><b>Option B: change the Roku</b> (if your router cannot do that)
             <ul><li>The Roku's menu cannot change its DNS, so connect to its shell: telnet to the Roku's address, port 4444.</li>
               <li>First note its current settings (run <code>ifconfig</code>, or Menu &gt; System configuration &gt; Show Wired Ethernet Status).</li>
-              <li>Run <code>ipset</code> and answer: <b>M</b> (manual), then its own IP address, subnet mask and default gateway exactly as noted, then DNS Server 1 = <b id="fw-ip2">this PC's address</b>. There is no prompt for a second DNS server.</li>
+              <li>Run <code>ipset</code> and answer: <b>M</b> (manual), then its own IP address, subnet mask and default gateway exactly as noted, then DNS Server 1 = <b id="fw-ip2">this PC's address</b>, and DNS Server 2 = your router. The new settings apply after a restart.</li>
               <li>The unit may stop responding after the last answer. If it does, unplug it for 10 seconds and plug it back in.</li>
               <li>While this is set, the Roku asks this PC for every name lookup. This app answers only that one name and passes the rest to your router (<b id="fw-up">the router</b>), but if this PC or the app is off, the Roku cannot look up names. Set it back as soon as you are done.</li>
               <li>Afterwards run <code>ipset</code> again, choose <b>A</b> (automatic), and restart the Roku.</li></ul></li>
@@ -2776,7 +2776,21 @@ $('#n-facts-btn').addEventListener('click', () => {
   const close = () => { bg.remove(); npFactsSum(); }; card.querySelector('#fl-done').addEventListener('click', close); bg.addEventListener('click', e => { if (e.target === bg) close(); });
 });
 
-$('#rc-rembtn').addEventListener('click', () => remOpen(!$('#rcremote').classList.contains('on')));
+let remApp = '';                                                  // the separate Roku Remote app, when it is running; else the built-in remote is used
+async function remAppFind() {
+  try {
+    const d = await (await fetch('/api/remoteapp')).json(), local = ['127.0.0.1', 'localhost'];
+    const u = d.url ? new URL(d.url) : null;
+    if (u && local.includes(u.hostname) && !local.includes(location.hostname)) { if (d.lan) u.hostname = location.hostname; else { remApp = ''; return; } }   // without a password it answers its own computer only
+    remApp = u ? u.href : '';
+  } catch (e) { remApp = ''; }
+}
+remAppFind(); setInterval(() => { if (!document.hidden) remAppFind(); }, 30000);
+$('#rc-rembtn').addEventListener('click', () => {
+  const on = $('#rcremote').classList.contains('on');
+  if (!on && remApp && !document.documentElement.classList.contains('remoteonly')) window.open(remApp, 'rokuremote', 'width=400,height=780');
+  else remOpen(!on);
+});
 $('#rcr-x').addEventListener('click', () => remOpen(false)); $('#rcr-scrim').addEventListener('click', () => remOpen(false));
 const PAUSE_HTML = '<i class="ic">&#10074;&#10074;</i>pause';
 function remPauseUI(paused, held) {                              // the play / pause key: lit while the Roku is paused; its tooltip says what a press will do

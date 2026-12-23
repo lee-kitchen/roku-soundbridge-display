@@ -3,6 +3,7 @@ Station data comes from the free radio-browser.info directory and is cached here
 import hmac
 import json
 import os
+import random
 import re
 import threading
 import time
@@ -136,7 +137,8 @@ def index():
 @app.get('/api/stations')
 def stations():
     a = request.args
-    q = {'hidebroken': 'true', 'order': 'clickcount', 'reverse': 'true', 'limit': PAGE,
+    order = {'rating': 'votes', 'name': 'name'}.get(a.get('sort'), 'clickcount')
+    q = {'hidebroken': 'true', 'order': order, 'reverse': 'false' if order == 'name' else 'true', 'limit': PAGE,
          'offset': max(0, min(a.get('offset', 0, type=int), 100000))}
     for ours, theirs in (('q', 'name'), ('genre', 'tag'), ('country', 'countrycode'), ('language', 'language')):
         v = a.get(ours, '').strip()[:60].lower()
@@ -183,4 +185,28 @@ def played(sid):
     return '', 204
 
 
-myradio.register(app, PASSWORD)
+GENRES = ['pop', 'rock', 'jazz', 'classical', 'dance', 'news', '80s', '90s', 'country', 'soul', 'chillout', 'talk',
+          'oldies', 'electronic', 'indie', 'blues', 'reggae', 'folk', 'hits', 'classic rock']
+
+
+def random_stations(genres, country):
+    """Popular stations of the chosen genres (or any of them), a genre at a time, in random order."""
+    tags = [g.lower() for g in genres] or list(GENRES)
+    random.shuffle(tags)
+    pools = []
+    for tag in tags:
+        q = {'hidebroken': 'true', 'order': 'clickcount', 'reverse': 'true', 'limit': 60, 'tag': tag}
+        if re.match(r'^[A-Za-z]{2}$', country):
+            q['countrycode'] = country.upper()
+        pool = [s for s in map(station, directory('/json/stations/search?' + urllib.parse.urlencode(q))) if s['url']]
+        random.shuffle(pool)
+        pools.append(pool)
+        if pool:
+            yield pool.pop()                       # one of each genre first, so that a mix is a mix
+    while any(pools):
+        for pool in pools:
+            if pool:
+                yield pool.pop()
+
+
+myradio.register(app, PASSWORD, random_stations)

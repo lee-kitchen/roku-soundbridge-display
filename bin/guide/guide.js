@@ -1,9 +1,9 @@
 /* The guide's menu, built from this list so every page stays small. To add a page: add a line here and make the .html file. */
 (function () {
   var PAGES = [
-    ['Start', [['index', 'Guide home'], ['getting-started', 'Getting started'], ['folders', 'Folders and files'], ['main-menu', 'The main menu']]],
+    ['Start', [['index', 'Guide home'], ['apps', 'The three apps'], ['getting-started', 'Getting started'], ['folders', 'Folders and files'], ['main-menu', 'The main menu']]],
     ['Screens', [['message', 'Message'], ['clock', 'Clock'], ['now-playing', 'Now playing'], ['weather', 'Weather'], ['headlines', 'Headlines'], ['trains', 'Trains'], ['flights', 'Flights'], ['countdown', 'Countdown'], ['sprites', 'Sprites'], ['custom-screens', 'Custom screens'], ['playlists', 'Screen playlists']]],
-    ['Control', [['remote-control', 'Remote control'], ['radio-presets', 'Radio presets'], ['music-server', 'Music server'], ['lyrion', 'Lyrion']]],
+    ['Control', [['remote-control', 'Remote control'], ['roku-remote', 'Roku Remote'], ['radio-guide', 'Radio Guide'], ['synology-setup', 'Synology setup'],['radio-presets', 'Radio presets'], ['music-server', 'Music server'], ['lyrion', 'Lyrion']]],
     ['Set up', [['my-devices', 'My Devices'], ['roku-settings', 'Roku settings and backup'], ['connections', 'Connections'], ['demo', 'Demo']]],
     ['The unit', [['soundbridge-models', 'The SoundBridge models'], ['firmware', 'Firmware'], ['compared-with-original', 'Compared with the original'], ['troubleshooting', 'Troubleshooting']]]
   ];

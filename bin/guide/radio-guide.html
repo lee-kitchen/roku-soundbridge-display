@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radio Guide - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Radio Guide</h1>
+<p class="lead">Find internet radio stations and put them on your SoundBridge.</p>
+<p class="where">On the computer running it: <code>http://127.0.0.1:8095</code></p>
+<h2>Finding stations</h2>
+<p>Search by name, genre, country and language. Stations come from the free radio-browser.info directory. Press &#9654; to listen in the browser.</p>
+<ul>
+<li><b>Sort by</b> puts the list in order of most played today (the usual order), rating or station name. The &#9733; number is how many votes listeners have given the station on radio-browser.info; it is not a score out of five. Without a search, sorting by name orders the most played stations that are loaded.</li>
+<li><b>Quick filter</b> narrows the stations already loaded as you type, by name, country, genre or format. Press <b>More stations</b> to load more, or use <b>Find stations</b> to search the whole directory.</li>
+<li><b>Plays direct</b> marks a plain http MP3 or WMA stream that the SoundBridge should be able to play without the relay. It goes by the directory's details, which are sometimes wrong. Tick <b>Plays direct only</b> to see just those.</li>
+<li><b>Logos</b> are two-tone to start with; untick <b>Two-tone logos</b> for full colour. A station with no logo gets a radio picture.</li>
+<li><b>Theme</b> can match your device, or be light or dark.</li>
+</ul>
+<h2>My SoundBridges</h2>
+<p>This panel appears once the unit's address is set in <code>radiosite/data/site.json</code>. It shows what is playing, with play, pause and volume, your presets (click a name to play it) and favourites. Each station in the list has <b>On radio</b> (play it now), &#9829; (favourite) and <b>Preset&hellip;</b> (save it to A1 to C6). Changes take effect at once.</p>
+<p><b>More than one radio:</b> choose it from the <b>Radio</b> list at the top of the panel. The <b>i</b> button beside it shows its model, unit name, address, MAC address and software version. <b>Manage devices</b> finds SoundBridges on your network, adds one by address, renames or removes them. Each browser remembers its own choice, and each radio has its own favourites.</p>
+<p><b>Naming your devices:</b> open <b>Manage devices</b> and type a name such as Office or Bedroom. While Roku UI is running the two share one device list and one set of names, so a change in either shows in both. Remove a shared device in Roku UI.</p>
+<p><b>Preset banks</b> keep all 18 presets under a name. The <b>&#8942;</b> button beside <b>Showing</b> holds the bank options: <b>Save as a bank</b> keeps what is on the radio; <b>New empty bank</b> starts one. <b>Showing</b> starts on the presets stored on your radio now. Choose a bank there to see it: the <b>Preset&hellip;</b> list on each station then saves into that bank, not the radio. <b>Load to radio</b> writes it to the radio, after telling you which presets will change. <b>Fill empty presets with random stations</b> fills the bank you are showing, or the radio. While Roku UI is running the banks are the same ones in both apps.</p>
+<p class="note">Saving a preset from here currently always goes through the relay, even for a station marked Plays direct, so the computer or NAS running Radio Guide must be on to play it.</p>
+<h2>Running it without your PC</h2>
+<p>Radio Guide can run in Docker on a NAS, with its own relay, radio service and DNS. See <a href="synology-setup.html">Synology setup</a> for the steps.</p>
+</main><script src="guide.js"></script></body></html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radio Guide on a Synology NAS - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Radio Guide on a Synology NAS</h1>
+<p class="lead">Run Radio Guide on your NAS and point your SoundBridge at it, so its Internet Radio menus work again.</p>
+
+<h2>Addresses used here</h2>
+<p>These are the ones from the home network this was set up on. Change them to yours.</p>
+<table>
+<tr><td>NAS</td><td><code>192.168.1.162</code> (named <code>ds923</code>)</td></tr>
+<tr><td>SoundBridge</td><td><code>192.168.1.149</code></td></tr>
+<tr><td>Router</td><td><code>192.168.1.1</code></td></tr>
+</table>
+<p>You need Container Manager on the NAS, and something that can answer DNS names. These steps use Pi-hole.</p>
+
+<h2>1. Copy the files to the NAS</h2>
+<ol>
+<li>In the NAS <code>docker</code> share, make a folder called <code>radio-guide</code>.</li>
+<li>Copy the whole <code>radiosite</code> folder into it.</li>
+<li>Make <code>radio-guide\bin\py</code> and copy these into it from the app's <code>bin\py</code>: <code>discover.py</code>, <code>fwdns.py</code>, <code>presetbanks.py</code>, <code>proxy.py</code>, <code>rcpclient.py</code>, <code>roku_radio.py</code>, <code>shortlinks.py</code>, <code>util.py</code>.</li>
+<li>Check <code>radiosite\data\site.json</code> names your radio, and the NAS as the relay:<br>
+<code>{"unit_ip": "192.168.1.149", "mac": "00:0D:4B:03:A5:6F", "relay": "http://192.168.1.162:8096/radio?u="}</code></li>
+</ol>
+
+<h2>2. Build and start it</h2>
+<ol>
+<li>Open <b>Container Manager</b>, then <b>Project</b>, then <b>Create</b>.</li>
+<li>Name it <code>radio-guide</code>.</li>
+<li>For the path choose <code>docker/radio-guide/radiosite</code>, and use the <code>docker-compose.yml</code> that is there.</li>
+<li>Finish, and wait for the build.</li>
+<li>Open <code>http://192.168.1.162:8095</code> (or <code>http://ds923:8095</code>). You should see Radio Guide.</li>
+</ol>
+<div class="note">There is no password: anyone on your home network can use it. Do not forward ports 8095, 8096 or 8085 from your router.</div>
+
+<h2>3. Tell Pi-hole where the radio service is</h2>
+<ol>
+<li>Open Pi-hole, here <code>http://192.168.1.162:8080/admin</code>.</li>
+<li>Go to <b>Settings</b>, then <b>Local DNS Records</b>.</li>
+<li>Add these three names, each with the NAS address <code>192.168.1.162</code>:<br>
+<code>www.radioroku.com</code><br><code>radioroku.com</code><br><code>services1.radioroku.com</code></li>
+</ol>
+
+<h2>4. Send those names to Radio Guide</h2>
+<p>The radio asks on port 80, which DSM passes on to Radio Guide.</p>
+<ol>
+<li>Open <b>Control Panel</b>, <b>Login Portal</b>, <b>Advanced</b>, <b>Reverse Proxy</b>, then <b>Create</b>.</li>
+<li>Name: <code>radio www</code>.</li>
+<li>Source: <b>HTTP</b>, host name <code>www.radioroku.com</code>, port <b>80</b>.</li>
+<li>Destination: <b>HTTP</b>, host name <code>localhost</code>, port <b>8085</b>. Save.</li>
+<li>Make a second rule the same way for <code>services1.radioroku.com</code>.</li>
+</ol>
+
+<h2>5. Point the SoundBridge at the NAS</h2>
+<p>This changes the radio's network settings and restarts it.</p>
+<ol>
+<li>Connect to the radio's shell: telnet to <code>192.168.1.149</code>, port <code>4444</code> (PuTTY works too).</li>
+<li>Type <code>ifconfig</code> and write down what it shows, so you can put it back.</li>
+<li>Type <code>ipset</code> and answer each question:
+<table>
+<tr><td>Automatic or Manual</td><td><code>M</code></td></tr>
+<tr><td>IP Address</td><td><code>192.168.1.149</code> (the radio's own)</td></tr>
+<tr><td>Subnet Mask</td><td><code>255.255.255.0</code></td></tr>
+<tr><td>Default Gateway</td><td><code>192.168.1.1</code></td></tr>
+<tr><td>DNS Server 1</td><td><code>192.168.1.162</code> (the NAS)</td></tr>
+<tr><td>DNS Server 2</td><td><code>192.168.1.1</code> (the router)</td></tr>
+</table></li>
+<li>Type <code>reboot</code>. The new settings only apply after a restart.</li>
+<li>On the radio, open <b>Internet Radio</b>, then <b>Top Stations</b> or <b>Browse</b>, and play a station.</li>
+</ol>
+<p><b>To undo:</b> run <code>ipset</code> again with your old DNS Server 1, or answer <code>A</code> (automatic), then <code>reboot</code>.</p>
+
+<h2>Updating Radio Guide</h2>
+<p>The NAS has its own copy of the files. After a change, copy the changed files across, then in Container Manager choose <b>Project</b>, <code>radio-guide</code>, <b>Action</b>, <b>Build</b>.</p>
+
+<h2>If something goes wrong</h2>
+<table>
+<tr><td>Build says <b>address already in use</b></td><td>Another program has one of the ports. Port 8080 is often taken (by Pi-hole here), which is why this uses 8085. Change the left-hand number in <code>docker-compose.yml</code> and match it in the reverse proxy.</td></tr>
+<tr><td><b>400 Request Header Or Cookie Too Large</b></td><td>A reverse proxy rule sends the name back to itself. The destination port must be 8085, not 80.</td></tr>
+<tr><td><code>radioroku.com</code> does not open Radio Guide in a browser</td><td>That is expected. The name is for the radio. Use <code>http://ds923:8095</code>.</td></tr>
+<tr><td>Menus work but a station does not play</td><td>Try another station. Station lists made on a PC may still play through that PC (below), so it needs to be on.</td></tr>
+</table>
+
+<h2>Stations that still go through a PC</h2>
+<p>If your preset banks were made with Roku UI on a PC, their links can point at the PC's relay, and the radio's menus use those links. Until they are changed to the NAS relay, keep the PC and Roku UI running to play them. <code>radiosite\move_presets.py</code> moves the presets stored on the first radio in the list; it does not change banks.</p>
+</main><script src="guide.js"></script></body></html>

@@ -1,0 +1,14 @@
+# From the repo root:  docker compose -f remote/docker-compose.yml up -d --build
+services:
+  roku-remote:
+    build:
+      context: ..
+      dockerfile: remote/Dockerfile
+    container_name: roku-remote
+    restart: unless-stopped
+    environment:
+      ROKU_IP: "192.168.1.149"         # your SoundBridge
+      # RELAY: "http://192.168.1.162:8096/radio?u="   # for stations the unit cannot play itself (the Radio Guide's relay)
+      REMOTE_PASSWORD: "${REMOTE_PASSWORD:?put REMOTE_PASSWORD in remote/.env}"
+    ports:
+      - "8094:8094"

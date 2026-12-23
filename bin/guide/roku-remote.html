@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roku Remote - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>Roku Remote</h1>
+<p class="lead">The keys and presets on your phone, without the rest of the app.</p>
+<p class="where">On the computer running it: <code>http://127.0.0.1:8094</code></p>
+<h2>What it has</h2>
+<p>What is playing, power, brightness, source, menu, exit, the arrows and Select, previous, play or pause, next, volume and mute, shuffle, repeat, the 18 presets (<b>radio</b>), the play queue and a sleep timer. It looks like the built-in remote. <b>search</b> opens the unit's own search menu. To find a new station online, press <b>radio</b>, then <b>Find a station online</b>; most stations need a relay address, see <code>remote/README.md</code>.</p>
+<p><b>source</b> is the unit's own source key. On a unit without a tuner, Roku Remote reads the screen and steps past AM and FM.</p>
+<h2>Set up</h2>
+<p>Put your unit's address in <code>remote/data/remote.json</code>, for example <code>{"unit_ip": "192.168.1.149"}</code>. To use it from a phone, set <code>REMOTE_PASSWORD</code> before starting it. See <code>remote/README.md</code>.</p>
+<h2>With Roku UI</h2>
+<p>While Roku UI is drawing on the display, the unit ignores its menu keys. Pressing one in Roku Remote makes Roku UI let go of the display, and it takes it back two minutes after your last press.</p>
+<p>If Roku Remote is running, the <b>Remote</b> button in Roku UI opens it in a small window. If not, the button shows the <a href="remote-control.html">built-in remote</a>. Roku UI checks every 30 seconds. It does not have the built-in remote's screen switching, live display or source and playlist lists: stop Roku Remote to get those back.</p>
+</main><script src="guide.js"></script></body></html>

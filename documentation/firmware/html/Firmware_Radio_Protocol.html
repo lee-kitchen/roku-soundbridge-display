@@ -291,6 +291,21 @@ img{max-width:100%;border-radius:8px}
 <p><code>&lt;id&gt;</code> is the station's id when the preset was saved from a station list, and empty for presets that were not. The unit carried on normally after a placeholder reply, so the exact answer to the POST does not matter for saving. The test server stores the posted list (in the temp folder) and returns it for a later <code>GET presets.php?mac=...</code> using the element names the unit's reader knows (<code>name</code>, <code>type</code>, <code>preset</code>, <code>value</code>; it does not read <code>&lt;id&gt;</code>). That GET reply is <strong>not yet seen on the wire</strong>: it is the reader-side format from the code, and should be checked by restarting the unit with a stored list.</p>
 <p><strong>What the unit asks at start-up (confirmed, 21 December 2026).</strong> After a reboot with the test server running the unit asked for: <code>GET /cgi-bin/debug4?...</code> (the usage report) and <code>GET /cgi-bin/check-for-upgrades?mymac=...&amp;myver=3.0.44</code> (both for <code>soundbridgeupgrade.rokulabs.com</code>, answered 404 by the radio server), and <code>GET /services/get_station.php?Id=&lt;last station&gt;&amp;mac=...</code>, which is how it resumed the radio station that was playing. It made <strong>no</strong> <code>presets.php</code> or <code>has_update.php</code> request. So the unit does not pull presets from the server at start-up; it only sends them (the POST above) when a preset is saved. The consequence for a permanent server: it must keep answering <code>get_station.php</code> for every station id it has ever given out, because the unit remembers the id, not the address.</p>
 <p>Not yet seen on the wire: a <code>GET presets.php</code> and <code>has_update.php</code> (they may only be used when an account is assigned).</p>
+<h2 id="5c-server-to-unit-preset-sync-confirmed-on-the-m2000-22-december-2026">5c. Server-to-unit preset sync (confirmed on the M2000, 22 December 2026)</h2>
+<p>A server can change a unit's presets. Seen on the wire:</p>
+<ol>
+<li>Every 10 minutes: <code>GET http://services1.radioroku.com/has_update.php?mac=&lt;MAC&gt;&amp;clear=true</code>.</li>
+<li>The reply must start with <code>1</code> (<code>fn_12722a</code> compares the first byte). <code>true</code> is ignored; it is the value of the <code>clear</code> parameter, not the expected answer (correcting section 5).</li>
+<li>The unit at once sends <code>GET http://www.radioroku.com/services/presets.php?mac=&lt;MAC&gt;&amp;loc=GB</code>.</li>
+<li>It applies the gzip XML <code>&lt;response&gt;&lt;Presets&gt;&lt;Preset&gt;&lt;name/&gt;&lt;type&gt;Url&lt;/type&gt;&lt;preset&gt;A1&lt;/preset&gt;&lt;value/&gt;&lt;/Preset&gt;...</code>. Renaming C6 on the server renamed it on the unit.</li>
+</ol>
+<ul>
+<li>The check only runs when <strong>Data Upload</strong> (<code>netControl</code> / <code>urlLoggingEnable</code>) is on. With all 18 slots empty, the code goes straight to the sync (<code>fn_126ff6</code>; read from the code, not tried).</li>
+<li>Side effect: the reply carries no station id, and preset A1 lost its <code>id</code> and <code>filter exactMatch</code> went from 1 to 0. The other 16 unchanged presets compared identical.</li>
+<li>Data Upload also makes the unit POST each title change to <code>url_playtitle.php</code> (URL, title, previous title; no MAC).</li>
+</ul>
+<h2 id="5d-remote-control-over-port-80-checked-on-the-m2000-22-december-2026">5d. Remote control over port 80 (checked on the M2000, 22 December 2026)</h2>
+<p><code>/RCP</code> answers <code>command=&lt;name&gt;</code> by POST or GET with plain text, without a password (tried: <code>GetVolume</code>, <code>GetCurrentSongInfo</code>, <code>GetPowerState</code>). It sends no CORS headers and answers <code>OPTIONS</code> with 405, so a page from another site cannot read the replies.</p>
 <h2 id="6-not-known-yet">6. Not known yet</h2>
 <ul>
 <li>Whether requests are GET or POST, and how the parameters are encoded (the helper that adds each one is <code>fn_04f48e</code>).</li>

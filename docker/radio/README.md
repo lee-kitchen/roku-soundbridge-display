@@ -1,5 +1,8 @@
 # Roku Radio service on a Synology (Docker)
 
+> Radio Guide (`radiosite/`) now includes this service together with the website, relay and DNS. Use this folder only
+> if you want the radio service on its own; do not run both (they use the same port).
+
 Runs `bin/py/roku_radio.py` in a container on port 8080. The Roku always asks on port 80, so DSM's reverse proxy passes `www.radioroku.com` to it.
 
 ## 1. Start the container

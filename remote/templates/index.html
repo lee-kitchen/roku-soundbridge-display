@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b0c0e">
+  <title>Roku Remote</title>
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="rcremote">
+    <div class="screen"><span id="np">&nbsp;</span></div>
+    <p id="rcr-msg" role="status"></p>
+    <div class="rcr-body">
+      <div class="rcr-row3"><span class="pwg"><button type="button" class="rk pw" data-k="CK_POWER" title="Power">&#9211;</button></span><span aria-hidden="true"></span><button type="button" class="rk sm" data-k="CK_BRIGHTNESS" title="Brightness"><i class="ic">&#9728;</i>bright</button></div>
+      <div class="rcr-row3"><button type="button" class="rk sm" data-k="CK_MENU" title="menu"><i class="ic">&#9776;</i>menu</button><button type="button" class="rk sm" id="rcr-find" data-k="CK_SEARCH" title="Search: the SoundBridge shows its own search menu"><i class="ic">&#8981;</i>search</button><button type="button" class="rk sm" data-k="CK_EXIT" title="exit"><i class="ic">&#10005;</i>exit</button></div>
+      <svg class="rcr-pad" viewBox="-9.5 -4 239 160">
+        <defs><linearGradient id="keyface" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#474b53"/><stop offset="1" stop-color="#282a2f"/></linearGradient></defs>
+        <g class="pk up" data-k="CK_NORTH" role="button" tabindex="0" aria-label="Up"><title>Up</title>
+          <path d="M22 3 Q110 -2 198 3 Q203 5 199 10 L174 36 Q170 40 165 40 L55 40 Q50 40 46 36 L21 10 Q17 5 22 3 Z"/>
+          <path class="mark" d="M110 13 L119 26 L101 26 Z"/>
+        </g>
+        <g class="pk lf" data-k="CK_WEST" role="button" tabindex="0" aria-label="Left"><title>Left</title>
+          <path d="M-3 29 Q-3 12 8 24 L38 52 Q43 57 43 63 L43 89 Q43 95 38 100 L8 128 Q-3 140 -3 123 Z"/>
+          <path class="mark" d="M14 76 L27 67 L27 85 Z"/>
+        </g>
+        <g class="pk sel" data-k="CK_SELECT" role="button" tabindex="0" aria-label="Select"><title>Select</title>
+          <rect x="72" y="56" width="76" height="40" rx="11"/>
+          <text x="110" y="81">select</text>
+        </g>
+        <g class="pk rt" data-k="CK_EAST" role="button" tabindex="0" aria-label="Right"><title>Right</title>
+          <path d="M223 29 Q223 12 212 24 L182 52 Q177 57 177 63 L177 89 Q177 95 182 100 L212 128 Q223 140 223 123 Z"/>
+          <path class="mark" d="M206 76 L193 67 L193 85 Z"/>
+        </g>
+        <g class="pk dn" data-k="CK_SOUTH" role="button" tabindex="0" aria-label="Down"><title>Down</title>
+          <path d="M22 149 Q110 154 198 149 Q203 147 199 142 L174 116 Q170 112 165 112 L55 112 Q50 112 46 116 L21 142 Q17 147 22 149 Z"/>
+          <path class="mark" d="M110 139 L119 126 L101 126 Z"/>
+        </g>
+      </svg>
+      <div class="rcr-row3 rcr-tr"><button type="button" class="rk sm" data-k="CK_PREVIOUS" title="Previous track" aria-label="Previous track"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" class="glyph"><rect x="4" y="5" width="3" height="14" rx="1"/><path d="M20 5v14L9 12z"/></svg></button><button type="button" class="rk sm" id="rcr-pp" data-k="CK_PAUSE" title="Play / pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" class="glyph"><path d="M2 5l9 7-9 7z"/><rect x="14" y="5" width="3.5" height="14" rx="1"/><rect x="19.5" y="5" width="3.5" height="14" rx="1"/></svg></button><button type="button" class="rk sm" data-k="CK_NEXT" title="Next track" aria-label="Next track"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" class="glyph"><rect x="17" y="5" width="3" height="14" rx="1"/><path d="M4 5v14l11-7z"/></svg></button></div>
+      <div class="rcr-row3 rcr-low">
+        <div class="lcol"><button type="button" class="rk sm" data-k="CK_SOURCE" title="Source: the SoundBridge shows its own sources; press again to step on"><i class="ic">&#8644;</i>source</button><button type="button" class="rk sm" id="rcr-queue" title="Show what is queued to play, jump to a track or remove one"><i class="ic">&#9776;</i>queue</button><button type="button" class="rk sm" id="rcr-sleep" title="Sleep timer: press to step through 15, 30, 60 and 90 minutes, then off. The music fades out and pauses when it ends"><i class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" class="moon"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></i><span class="sl-t">sleep</span></button></div>
+        <div class="vol"><button type="button" class="rk v" data-k="CK_VOLUME_UP" title="Volume up">&#9650;</button><button type="button" class="rk sm" id="rcr-mute" title="Mute" aria-label="Mute"><i class="ic">&#128263;</i><small id="rcr-vol">vol</small></button><button type="button" class="rk v" data-k="CK_VOLUME_DOWN" title="Volume down">&#9660;</button></div>
+        <div class="rcol"><button type="button" class="rk sm" id="rcr-radio" title="Internet radio presets"><i class="ic">&#9835;</i>radio</button><button type="button" class="rk sm" data-k="CK_SHUFFLE" title="Shuffle"><i class="ic">&#8644;</i>shuffle</button><button type="button" class="rk sm" data-k="CK_REPEAT" title="Repeat"><i class="ic">&#8635;</i>repeat</button></div>
+      </div>
+      <div class="rcr-logo"><span></span><span>Roku</span><span></span></div>
+      </div>
+    <div id="rcr-list" hidden><div class="rcr-lt"><button type="button" class="rk" id="rcr-lback" aria-label="Back">&#8592;</button><b id="rcr-lt"></b></div><form id="rcr-form" hidden><input id="rcr-q" type="search" maxlength="60" placeholder="Station name" aria-label="Station name"><button type="submit" class="rk">Find</button></form><div id="rcr-items"></div></div>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

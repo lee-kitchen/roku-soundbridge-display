@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The three apps - Roku SoundBridge guide</title><link rel="stylesheet" href="guide.css"></head>
+<body><main>
+<h1>The three apps</h1>
+<p class="lead">Three programs that work together, and each on its own.</p>
+<table>
+<tr><th>App</th><th>What it is for</th><th>Address</th><th>Start it with</th></tr>
+<tr><td><b>Roku UI</b></td><td>Screens, sprites, fonts, clocks, feeds: what the SoundBridge's display shows. This guide is mostly about it.</td><td>port 8090</td><td><code>Start-RokuUI-Python.cmd</code></td></tr>
+<tr><td><b><a href="radio-guide.html">Radio Guide</a></b></td><td>Replaces the old Radio Roku website: find stations, favourites, presets, and the server the unit needs for radio.</td><td>port 8095 (web), 8096 (relay)</td><td><code>radiosite\Start-RadioSite.cmd</code></td></tr>
+<tr><td><b><a href="roku-remote.html">Roku Remote</a></b></td><td>A phone-friendly remote control.</td><td>port 8094</td><td><code>remote\Start-RokuRemote.cmd</code></td></tr>
+</table>
+<p>Radio Guide and Roku Remote do not need Roku UI. They share the code in <code>bin/py</code>.</p>
+</main><script src="guide.js"></script></body></html>
