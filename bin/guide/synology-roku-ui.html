@@ -52,7 +52,7 @@
 <p>This gives both apps the same device names and preset banks.</p>
 <div class="note">Do step 4 <b>first</b>. Once linked, Roku UI's list of banks replaces Radio Guide's, so linking to an empty Roku UI loses them.</div>
 <ol>
-<li>In the NAS folder <code>docker\radio-guide\radiosite</code>, make a file called <code>.env</code> with this line:<br><code>ROKU_UI_URL=http://192.168.1.162:8090</code></li>
+<li>In the NAS file <code>docker\radio-guide\radiosite\docker-compose.yml</code>, change the <code>ROKU_UI_URL</code> line to:<br><code>ROKU_UI_URL: "http://192.168.1.162:8090"</code></li>
 <li>In Container Manager stop <code>radio-guide</code>, then Build it.</li>
 </ol>
 

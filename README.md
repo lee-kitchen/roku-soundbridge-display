@@ -47,6 +47,11 @@ packages by itself; if pip refuses system-wide installs (Raspberry Pi OS does) i
 Python 3.9+ with `pip` and `venv`. For AAC relay install ffmpeg (`sudo apt install ffmpeg`). Open `http://<the device's address>:8090/`.
 To start it at boot, use a systemd service or your system's own start-up list; this is not set up for you.
 
+**On a Synology NAS:** Roku UI and Radio Guide run in Docker, built from this repository on GitHub. Follow
+[Roku UI on a NAS](bin/guide/synology-roku-ui.html) and [Radio Guide on a NAS](bin/guide/synology-setup.html). To update,
+commit and push, then stop the project in Container Manager and Build it. Spoken messages need Windows, so they are not
+available there.
+
 | Option | What it does |
 |---|---|
 | `--port 9000` | the web page port (default **8090**) |

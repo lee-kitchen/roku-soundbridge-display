@@ -34,18 +34,9 @@ changed. Without Roku UI they are kept in `data/presetbanks.json`.
 `Start-RadioSite.cmd`, or `pip install -r requirements.txt` then `python serve.py`, and open http://127.0.0.1:8095.
 
 ## Run on the Synology (PC not needed)
-1. No password is needed: `LAN_OPEN=1` in the compose file lets the home network in (do not open port 8095 to the
-   internet; to require a password anyway, put `SITE_PASSWORD=...` in `radiosite/.env`). Put `site.json` in `radiosite/data/`, with `relay` set to
-   the NAS (`http://192.168.1.162:8096/radio?u=`). The radio's DNS server must be the NAS too.
-2. From the repo root: `docker compose -f radiosite/docker-compose.yml up -d --build`
-   (it uses port 8085 on the NAS, as 8080 is often taken).
-3. DSM Control Panel -> Login Portal -> Advanced -> Reverse Proxy: source HTTP `www.radioroku.com` port 80,
-   destination `http://localhost:8085`. Add `services1.radioroku.com` the same way.
-4. Open http://192.168.1.162:8095.
-5. Move the presets from the old relay. On a PC, with `data/site.json` naming the NAS:
-   `python move_presets.py` to look, then `python move_presets.py --apply`.
-   Then restart the container so the radio's menus load the new station list.
-6. On the radio's shell (`ipset`), set DNS Server 1 to the NAS, then restart the radio.
+The NAS builds this from GitHub. Full steps: [Radio Guide on a NAS](../bin/guide/synology-setup.html).
 
-The password crosses your home network unencrypted. Do not forward any of these ports from your router.
-If DSM's DNS Server package already uses port 53, add the `radioroku.com` names there and remove `DNS_IP`.
+- No password is needed: `LAN_OPEN=1` in the compose file lets the home network in. To require one, put
+  `SITE_PASSWORD=...` in `radiosite/.env`. It crosses your network unencrypted.
+- Do not forward ports 8095, 8096 or 8085 from your router.
+- If DSM's DNS Server package already uses port 53, add the `radioroku.com` names there and leave `DNS_IP` out.

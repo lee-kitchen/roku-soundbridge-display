@@ -1,5 +1,8 @@
 # Roku Radio service on a Synology (Docker)
 
+> **Most people should use Radio Guide instead**, which includes this service: see
+> [Radio Guide on a NAS](../../bin/guide/synology-setup.html). This folder runs the service on its own.
+
 > Radio Guide (`radiosite/`) now includes this service together with the website, relay and DNS. Use this folder only
 > if you want the radio service on its own; do not run both (they use the same port).
 
