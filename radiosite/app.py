@@ -148,6 +148,23 @@ def index():
     return render_template('index.html', site=SITE_NAME, version=version, released=released)
 
 
+@app.get('/favicon.ico')
+def favicon():
+    return app.send_static_file('app/favicon.ico')
+
+
+@app.get('/manifest.webmanifest')
+def manifest():
+    """Name and icons used when the page is added to a home screen."""
+    icons = [{'src': '/static/app/%s.png' % name, 'sizes': size, 'type': 'image/png', 'purpose': purpose}
+             for name, size, purpose in (('icon-192', '192x192', 'any'), ('icon-512', '512x512', 'any'),
+                                         ('icon-maskable-512', '512x512', 'maskable'))]
+    resp = jsonify(name=SITE_NAME, short_name=SITE_NAME, start_url='/', display='standalone',
+                   background_color='#14505c', theme_color='#14505c', icons=icons)
+    resp.mimetype = 'application/manifest+json'
+    return resp
+
+
 @app.get('/api/stations')
 def stations():
     a = request.args
